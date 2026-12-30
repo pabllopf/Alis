@@ -16,44 +16,158 @@ namespace Alis.Sample.CityBuilder
     /// </summary>
     public sealed class PopulationManager
     {
+        /// <summary>
+        /// The citizen
+        /// </summary>
         private readonly List<Citizen> _citizens = new List<Citizen>();
+        /// <summary>
+        /// The citizen agent
+        /// </summary>
         private readonly List<CitizenAgent> _agents = new List<CitizenAgent>();
+        /// <summary>
+        /// The city random
+        /// </summary>
         private CityRandom _random = new CityRandom(3301);
+        /// <summary>
+        /// The next citizen id
+        /// </summary>
         private int _nextCitizenId = 1;
+        /// <summary>
+        /// The next agent id
+        /// </summary>
         private int _nextAgentId = 1;
+        /// <summary>
+        /// The spawn timer
+        /// </summary>
         private float _spawnTimer;
+        /// <summary>
+        /// The last population
+        /// </summary>
         private int _lastPopulation;
+        /// <summary>
+        /// The last age year
+        /// </summary>
         private int _lastAgeYear = 1;
 
+        /// <summary>
+        /// Gets the value of the citizens
+        /// </summary>
         public IReadOnlyList<Citizen> Citizens => _citizens;
+        /// <summary>
+        /// Gets the value of the agents
+        /// </summary>
         public IReadOnlyList<CitizenAgent> Agents => _agents;
+        /// <summary>
+        /// Gets the value of the population
+        /// </summary>
         public int Population => _citizens.Count;
+        /// <summary>
+        /// Gets or sets the value of the housing capacity
+        /// </summary>
         public float HousingCapacity { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the housing occupied
+        /// </summary>
         public int HousingOccupied { get; private set; }
+        /// <summary>
+        /// Gets the value of the vacant housing
+        /// </summary>
         public float VacantHousing => Math.Max(0f, HousingCapacity - HousingOccupied);
+        /// <summary>
+        /// Gets or sets the value of the job capacity
+        /// </summary>
         public int JobCapacity { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the jobs filled
+        /// </summary>
         public int JobsFilled { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the workforce
+        /// </summary>
         public int Workforce { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the employed count
+        /// </summary>
         public int EmployedCount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the unemployment rate
+        /// </summary>
         public float UnemploymentRate { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the average happiness
+        /// </summary>
         public float AverageHappiness { get; private set; } = 50f;
+        /// <summary>
+        /// Gets or sets the value of the average satisfaction
+        /// </summary>
         public float AverageSatisfaction { get; private set; } = 50f;
+        /// <summary>
+        /// Gets or sets the value of the average health
+        /// </summary>
         public float AverageHealth { get; private set; } = 75f;
+        /// <summary>
+        /// Gets or sets the value of the average education
+        /// </summary>
         public float AverageEducation { get; private set; } = 0.35f;
+        /// <summary>
+        /// Gets or sets the value of the average income
+        /// </summary>
         public float AverageIncome { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the residential demand
+        /// </summary>
         public float ResidentialDemand { get; private set; } = 0.65f;
+        /// <summary>
+        /// Gets or sets the value of the commercial demand
+        /// </summary>
         public float CommercialDemand { get; private set; } = 0.35f;
+        /// <summary>
+        /// Gets or sets the value of the industrial demand
+        /// </summary>
         public float IndustrialDemand { get; private set; } = 0.35f;
+        /// <summary>
+        /// Gets or sets the value of the last growth
+        /// </summary>
         public int LastGrowth { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the growth rate
+        /// </summary>
         public float GrowthRate { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the total moved in
+        /// </summary>
         public int TotalMovedIn { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the total moved out
+        /// </summary>
         public int TotalMovedOut { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the births
+        /// </summary>
         public int Births { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the school age population
+        /// </summary>
         public int SchoolAgePopulation { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the university age population
+        /// </summary>
         public int UniversityAgePopulation { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the working age population
+        /// </summary>
         public int WorkingAgePopulation { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the max population reached
+        /// </summary>
         public int MaxPopulationReached { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the total agents spawned
+        /// </summary>
         public int TotalAgentsSpawned { get; private set; }
+        /// <summary>
+        /// Gets the value of the active visual agents
+        /// </summary>
         public int ActiveVisualAgents
         {
             get
@@ -106,7 +220,13 @@ namespace Alis.Sample.CityBuilder
 
         /// <summary>Gets RNG state for save serialization.</summary>
         public uint RandomState => _random.State;
+        /// <summary>
+        /// Gets the value of the next citizen id
+        /// </summary>
         public int NextCitizenId => _nextCitizenId;
+        /// <summary>
+        /// Gets the value of the next agent id
+        /// </summary>
         public int NextAgentId => _nextAgentId;
 
         /// <summary>Clears aggregate stats without deleting records (used by load restore).</summary>
@@ -439,6 +559,12 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Reroutes the from current using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="agent">The agent</param>
+        /// <returns>The bool</returns>
         private bool RerouteFromCurrent(CityGame game, CitizenAgent agent)
         {
             Citizen citizen = FindCitizen(agent.CitizenId);
@@ -466,6 +592,10 @@ namespace Alis.Sample.CityBuilder
             return CitizenAI.AssignRoute(game, agent, start, target, activity, destination.Id);
         }
 
+        /// <summary>
+        /// Spawns the agent using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
         private void SpawnAgent(CityGame game)
         {
             if (_citizens.Count == 0 || game.Buildings.Count == 0)
@@ -529,6 +659,10 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Prunes the agents using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
         private void PruneAgents(CityGame game)
         {
             for (int i = _agents.Count - 1; i >= 0; i--)
@@ -553,6 +687,11 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Finds the citizen using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The citizen</returns>
         private Citizen FindCitizen(int id)
         {
             for (int i = 0; i < _citizens.Count; i++)
@@ -566,6 +705,11 @@ namespace Alis.Sample.CityBuilder
             return null;
         }
 
+        /// <summary>
+        /// Agents the exists using the specified citizen id
+        /// </summary>
+        /// <param name="citizenId">The citizen id</param>
+        /// <returns>The bool</returns>
         private bool AgentExists(int citizenId)
         {
             for (int i = 0; i < _agents.Count; i++)
@@ -579,6 +723,10 @@ namespace Alis.Sample.CityBuilder
             return false;
         }
 
+        /// <summary>
+        /// Calculates the housing using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
         private void CalculateHousing(CityGame game)
         {
             float capacity = 0f;
@@ -598,6 +746,10 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Assigns the homes using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
         private void AssignHomes(CityGame game)
         {
             List<Building> homes = new List<Building>();
@@ -676,6 +828,11 @@ namespace Alis.Sample.CityBuilder
             HousingOccupied = occupied;
         }
 
+        /// <summary>
+        /// Adds the new citizens using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="count">The count</param>
         private void AddNewCitizens(CityGame game, int count)
         {
             List<Building> homes = new List<Building>();
@@ -730,6 +887,11 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Removes the citizens using the specified count
+        /// </summary>
+        /// <param name="count">The count</param>
+        /// <param name="housingOverflow">The housing overflow</param>
         private void RemoveCitizens(int count, bool housingOverflow)
         {
             for (int n = 0; n < count && _citizens.Count > 0; n++)
@@ -742,6 +904,10 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Updates the citizen state using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
         private void UpdateCitizenState(CityGame game)
         {
             float epidemic = game.Events != null && game.Events.IsActive(CityEventKind.Epidemic) ? 18f : 0f;
@@ -810,6 +976,9 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Recalculates the age counts
+        /// </summary>
         private void RecalculateAgeCounts()
         {
             SchoolAgePopulation = 0;
@@ -824,6 +993,10 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Updates the demand using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
         private void UpdateDemand(CityGame game)
         {
             int commercialJobs = 0;
@@ -871,6 +1044,9 @@ namespace Alis.Sample.CityBuilder
                                                taxIndPenalty + eventInd, 0.03f, 1f);
         }
 
+        /// <summary>
+        /// Updates the averages
+        /// </summary>
         private void UpdateAverages()
         {
             if (_citizens.Count == 0)

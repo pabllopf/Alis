@@ -382,6 +382,13 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Reads the string using the specified parent
+        /// </summary>
+        /// <param name="parent">The parent</param>
+        /// <param name="name">The name</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The fallback</returns>
         private static string ReadString(JsonElement parent, string name, string fallback)
         {
             if (parent.TryGetProperty(name, out JsonElement element) && element.ValueKind == JsonValueKind.String)
@@ -392,6 +399,13 @@ namespace Alis.App.Engine.Editor
             return fallback;
         }
 
+        /// <summary>
+        /// Reads the int using the specified parent
+        /// </summary>
+        /// <param name="parent">The parent</param>
+        /// <param name="name">The name</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The fallback</returns>
         private static int ReadInt(JsonElement parent, string name, int fallback)
         {
             if (parent.TryGetProperty(name, out JsonElement element) && element.ValueKind == JsonValueKind.Number &&
@@ -561,6 +575,12 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Tries the read preset using the specified element
+        /// </summary>
+        /// <param name="element">The element</param>
+        /// <param name="preset">The preset</param>
+        /// <returns>The bool</returns>
         private static bool TryReadPreset(JsonElement element, out EditorStylePreset preset)
         {
             return EditorStylePreset.TryReadJson(element, out preset, out _);
@@ -573,6 +593,9 @@ namespace Alis.App.Engine.Editor
         /// <summary>Storage key used by the style library document.</summary>
         public const string Key = "styles.json";
 
+        /// <summary>
+        /// The backend
+        /// </summary>
         private readonly ISaveStorageBackend _backend;
 
         /// <summary>Initializes a style library store using the platform user-data backend.</summary>

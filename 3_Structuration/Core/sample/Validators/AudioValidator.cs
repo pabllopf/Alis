@@ -33,6 +33,9 @@ namespace Alis.Core.Sample.Validators
                     ValidateMusicAndPlayer));
         }
 
+        /// <summary>
+        /// Validates the library mixer settings
+        /// </summary>
         private static void ValidateLibraryMixerSettings()
         {
             AudioLibrary library = new AudioLibrary();
@@ -130,6 +133,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.Near(1f, AudioConfiguration.Current.MasterVolume, 0.001f, "AudioConfiguration.Reset mismatch.");
         }
 
+        /// <summary>
+        /// Validates the engine voices
+        /// </summary>
         private static void ValidateEngineVoices()
         {
             AudioLibrary library = new AudioLibrary();
@@ -207,6 +213,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.Equal(0L, engine.Play("hit"), "Disposed engine must reject playback.");
         }
 
+        /// <summary>
+        /// Validates the music and player
+        /// </summary>
         private static void ValidateMusicAndPlayer()
         {
             AudioLibrary library = new AudioLibrary();

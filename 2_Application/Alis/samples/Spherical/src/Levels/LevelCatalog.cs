@@ -10,10 +10,19 @@ using System.Linq;
 
 namespace Alis.Sample.Spherical
 {
+    /// <summary>
+    /// The level catalog class
+    /// </summary>
     public static partial class LevelCatalog
     {
+        /// <summary>
+        /// The all
+        /// </summary>
         private static List<SphericalLevelDef> _all;
 
+        /// <summary>
+        /// Gets the value of the all
+        /// </summary>
         public static IReadOnlyList<SphericalLevelDef> All
         {
             get
@@ -23,23 +32,43 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Gets the campaign index
+        /// </summary>
+        /// <param name="campaignIndex">The campaign index</param>
+        /// <returns>The spherical level def</returns>
         public static SphericalLevelDef Get(int campaignIndex)
         {
             for (int i = 0; i < All.Count; i++) if (All[i].CampaignIndex == campaignIndex) return All[i];
             return All.Count > 0 ? All[Math.Max(0, Math.Min(All.Count - 1, campaignIndex - 1))] : null;
         }
 
+        /// <summary>
+        /// Gets the by id using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The spherical level def</returns>
         public static SphericalLevelDef GetById(string id)
         {
             for (int i = 0; i < All.Count; i++) if (All[i].Id == id) return All[i];
             return null;
         }
 
+        /// <summary>
+        /// Fors the world using the specified theme
+        /// </summary>
+        /// <param name="theme">The theme</param>
+        /// <returns>A list of spherical level def</returns>
         public static List<SphericalLevelDef> ForWorld(WorldTheme theme)
         {
             return All.Where(l => l.Theme == theme).OrderBy(l => l.CampaignIndex).ToList();
         }
 
+        /// <summary>
+        /// Worlds the name using the specified theme
+        /// </summary>
+        /// <param name="theme">The theme</param>
+        /// <returns>The string</returns>
         public static string WorldName(WorldTheme theme)
         {
             switch (theme)
@@ -52,6 +81,11 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Worlds the background using the specified theme
+        /// </summary>
+        /// <param name="theme">The theme</param>
+        /// <returns>The string</returns>
         public static string WorldBackground(WorldTheme theme)
         {
             switch (theme)
@@ -64,6 +98,11 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Worlds the music using the specified theme
+        /// </summary>
+        /// <param name="theme">The theme</param>
+        /// <returns>The string</returns>
         public static string WorldMusic(WorldTheme theme)
         {
             switch (theme)
@@ -76,6 +115,10 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Builds the all
+        /// </summary>
+        /// <returns>The list</returns>
         private static List<SphericalLevelDef> BuildAll()
         {
             List<SphericalLevelDef> list = new List<SphericalLevelDef>();
@@ -84,27 +127,88 @@ namespace Alis.Sample.Spherical
         }
 
         // Shared authoring helpers keep the 50 hand-designed definitions readable.
+        /// <summary>
+        /// Floors the l
+        /// </summary>
+        /// <param name="l">The </param>
+        /// <param name="x0">The </param>
+        /// <param name="x1">The </param>
+        /// <param name="top">The top</param>
+        /// <param name="mat">The mat</param>
+        /// <param name="thickness">The thickness</param>
         private static void Floor(SphericalLevelDef l, float x0, float x1, float top = 630f, MaterialType mat = MaterialType.Stone, float thickness = 90f)
         {
             if (x1 - x0 <= 1f) return;
             l.Box((x0 + x1) * 0.5f, top + thickness * 0.5f, x1 - x0, thickness, mat);
         }
 
+        /// <summary>
+        /// Walls the l
+        /// </summary>
+        /// <param name="l">The </param>
+        /// <param name="x">The </param>
+        /// <param name="yTop">The top</param>
+        /// <param name="yBottom">The bottom</param>
+        /// <param name="width">The width</param>
+        /// <param name="mat">The mat</param>
         private static void Wall(SphericalLevelDef l, float x, float yTop, float yBottom, float width = 28f, MaterialType mat = MaterialType.Stone)
         {
             l.Box(x, (yTop + yBottom) * 0.5f, width, yBottom - yTop, mat);
         }
 
+        /// <summary>
+        /// Ramps the l
+        /// </summary>
+        /// <param name="l">The </param>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="width">The width</param>
+        /// <param name="angleDeg">The angle deg</param>
+        /// <param name="mat">The mat</param>
         private static void Ramp(SphericalLevelDef l, float cx, float cy, float width, float angleDeg, MaterialType mat = MaterialType.Wood)
         {
             l.AddBox(cx, cy, width, 18f, mat, angleDeg, "ramp");
         }
 
+        /// <summary>
+        /// Oes the l
+        /// </summary>
+        /// <param name="l">The </param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The int</returns>
         private static int O(SphericalLevelDef l, float x, float y) => l.Pickup(PickupKind.EnergyOrb, x, y);
+        /// <summary>
+        /// Ks the l
+        /// </summary>
+        /// <param name="l">The </param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The int</returns>
         private static int K(SphericalLevelDef l, float x, float y) => l.Pickup(PickupKind.HiddenKey, x, y);
+        /// <summary>
+        /// Gs the l
+        /// </summary>
+        /// <param name="l">The </param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The int</returns>
         private static int G(SphericalLevelDef l, float x, float y) => l.Pickup(PickupKind.GoldenSphere, x, y);
+        /// <summary>
+        /// Ses the l
+        /// </summary>
+        /// <param name="l">The </param>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="name">The name</param>
         private static void S(SphericalLevelDef l, float cx, float cy, float w, float h, string name = "Secret Chamber") => l.Secret(cx, cy, w, h, name);
 
+        /// <summary>
+        /// Creates the sandbox
+        /// </summary>
+        /// <returns>The </returns>
         public static SphericalLevelDef CreateSandbox()
         {
             SphericalLevelDef l = LevelBuild.New("sandbox", "Physics Sandbox", 0, WorldTheme.GreenValley, 1600f, 900f, 60f, 45f, "Place mechanisms, objects and spheres from the palette. Physics is live.");

@@ -11,42 +11,144 @@ namespace Alis.Sample.Minesweeper
     /// <summary>Owns one playable run across modes while delegating all cell rules to MinesweeperBoard.</summary>
     public sealed class GameSession
     {
+        /// <summary>
+        /// The base difficulty
+        /// </summary>
         private DifficultyDefinition _baseDifficulty;
+        /// <summary>
+        /// The base config
+        /// </summary>
         private BoardConfig _baseConfig;
+        /// <summary>
+        /// The question marks setting
+        /// </summary>
         private bool _questionMarksSetting;
+        /// <summary>
+        /// The prefer no guessing
+        /// </summary>
         private bool _preferNoGuessing;
 
+        /// <summary>
+        /// Gets or sets the value of the mode
+        /// </summary>
         public GameMode Mode { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the difficulty
+        /// </summary>
         public DifficultyLevel Difficulty { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the board
+        /// </summary>
         public MinesweeperBoard Board { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the daily key
+        /// </summary>
         public string DailyKey { get; private set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the survival level
+        /// </summary>
         public int SurvivalLevel { get; private set; } = 1;
+        /// <summary>
+        /// Gets or sets the value of the levels cleared
+        /// </summary>
         public int LevelsCleared { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the elapsed seconds
+        /// </summary>
         public double ElapsedSeconds { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the time remaining
+        /// </summary>
         public double TimeRemaining { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the has time limit
+        /// </summary>
         public bool HasTimeLimit { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the paused
+        /// </summary>
         public bool Paused { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the hints used
+        /// </summary>
         public int HintsUsed { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the hint penalty seconds
+        /// </summary>
         public int HintPenaltySeconds { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the flags placed total
+        /// </summary>
         public int FlagsPlacedTotal { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the wrong flag placements
+        /// </summary>
         public int WrongFlagPlacements { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the mistakes
+        /// </summary>
         public int Mistakes { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the penalty seconds
+        /// </summary>
         public double PenaltySeconds { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the stats recorded
+        /// </summary>
         public bool StatsRecorded { get; set; }
 
+        /// <summary>
+        /// Gets the value of the config
+        /// </summary>
         public BoardConfig Config => Board.Config;
+        /// <summary>
+        /// Gets the value of the status
+        /// </summary>
         public BoardStatus Status => Board.Status;
+        /// <summary>
+        /// Gets the value of the loss reason
+        /// </summary>
         public LossReason LossReason => Board.LossReason;
+        /// <summary>
+        /// Gets the value of the is finished
+        /// </summary>
         public bool IsFinished => Board.Status == BoardStatus.Won || Board.Status == BoardStatus.Lost;
+        /// <summary>
+        /// Gets the value of the hints allowed
+        /// </summary>
         public bool HintsAllowed => ModeRules.AllowsHints(Mode);
+        /// <summary>
+        /// Gets the value of the question marks allowed
+        /// </summary>
         public bool QuestionMarksAllowed => Board.Config.AllowQuestionMarks;
+        /// <summary>
+        /// Gets the value of the final time seconds
+        /// </summary>
         public double FinalTimeSeconds => ElapsedSeconds + PenaltySeconds;
+        /// <summary>
+        /// Gets the value of the mode label
+        /// </summary>
         public string ModeLabel => DifficultyCatalog.ModeName(Mode);
+        /// <summary>
+        /// Gets the value of the difficulty label
+        /// </summary>
         public string DifficultyLabel => Difficulty == DifficultyLevel.Custom ? "Custom " + Config.Signature : DifficultyCatalog.Name(Difficulty);
+        /// <summary>
+        /// Gets the value of the bucket key
+        /// </summary>
         public string BucketKey => ModeRules.BucketKey(Mode, Difficulty, _baseConfig);
+        /// <summary>
+        /// Gets the value of the bucket label
+        /// </summary>
         public string BucketLabel => ModeRules.BucketLabel(BucketKey);
+        /// <summary>
+        /// Gets the value of the display time
+        /// </summary>
         public double DisplayTime => HasTimeLimit ? TimeRemaining : ElapsedSeconds;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="GameSession"/> class
+        /// </summary>
         private GameSession() { }
 
         /// <summary>Creates a new run with mode-specific configuration, timers and deterministic or random seed.</summary>
@@ -106,6 +208,9 @@ namespace Alis.Sample.Minesweeper
             return session;
         }
 
+        /// <summary>
+        /// Configures the timer
+        /// </summary>
         private void ConfigureTimer()
         {
             DifficultyDefinition def = Difficulty == DifficultyLevel.Custom ? DifficultyCatalog.Custom(_baseConfig) : DifficultyCatalog.Get(Difficulty);
@@ -151,10 +256,24 @@ namespace Alis.Sample.Minesweeper
             return false;
         }
 
+        /// <summary>
+        /// Pauses this instance
+        /// </summary>
         public void Pause() { Paused = true; }
+        /// <summary>
+        /// Resumes this instance
+        /// </summary>
         public void Resume() { if (!IsFinished) Paused = false; }
+        /// <summary>
+        /// Toggles the pause
+        /// </summary>
         public void TogglePause() { if (!IsFinished) Paused = !Paused; }
 
+        /// <summary>
+        /// Reveals the index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The turn result</returns>
         public TurnResult Reveal(int index)
         {
             if (Paused || IsFinished) return TurnResult.NoChange(Status, LossReason);
@@ -164,6 +283,11 @@ namespace Alis.Sample.Minesweeper
             return CompleteBoardResult(result);
         }
 
+        /// <summary>
+        /// Chords the index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The turn result</returns>
         public TurnResult Chord(int index)
         {
             if (Paused || IsFinished) return TurnResult.NoChange(Status, LossReason);
@@ -173,6 +297,11 @@ namespace Alis.Sample.Minesweeper
             return CompleteBoardResult(result);
         }
 
+        /// <summary>
+        /// Completes the board result using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
+        /// <returns>The turn</returns>
         private TurnResult CompleteBoardResult(MoveResult result)
         {
             TurnResult turn = new TurnResult
@@ -213,6 +342,11 @@ namespace Alis.Sample.Minesweeper
             return turn;
         }
 
+        /// <summary>
+        /// Cycles the mark using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The change</returns>
         public MarkChange CycleMark(int index)
         {
             if (Paused || IsFinished) return new MarkChange();
@@ -221,6 +355,11 @@ namespace Alis.Sample.Minesweeper
             return change;
         }
 
+        /// <summary>
+        /// Toggles the flag using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The change</returns>
         public MarkChange ToggleFlag(int index)
         {
             if (Paused || IsFinished) return new MarkChange();
@@ -229,12 +368,22 @@ namespace Alis.Sample.Minesweeper
             return change;
         }
 
+        /// <summary>
+        /// Toggles the question using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The mark change</returns>
         public MarkChange ToggleQuestion(int index)
         {
             if (Paused || IsFinished) return new MarkChange();
             return Board.ToggleQuestion(index);
         }
 
+        /// <summary>
+        /// Tracks the mark change using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <param name="change">The change</param>
         private void TrackMarkChange(int index, MarkChange change)
         {
             if (!change.Changed) return;
@@ -281,6 +430,10 @@ namespace Alis.Sample.Minesweeper
             };
         }
 
+        /// <summary>
+        /// Creates the snapshot
+        /// </summary>
+        /// <returns>The session snapshot</returns>
         public SessionSnapshot CreateSnapshot()
         {
             return new SessionSnapshot

@@ -10,40 +10,136 @@ using System.Linq;
 
 namespace Alis.Sample.CircuitMaster
 {
+    /// <summary>
+    /// The circuit master game class
+    /// </summary>
     public sealed class CircuitMasterGame
     {
+        /// <summary>
+        /// The design width
+        /// </summary>
         public const float DesignWidth = 1280f;
+        /// <summary>
+        /// The design height
+        /// </summary>
         public const float DesignHeight = 720f;
 
+        /// <summary>
+        /// Gets or sets the value of the screen
+        /// </summary>
         public GameScreen Screen { get; set; } = GameScreen.MainMenu;
+        /// <summary>
+        /// Gets or sets the value of the project
+        /// </summary>
         public CircuitProject Project { get; private set; } = new CircuitProject();
+        /// <summary>
+        /// Gets or sets the value of the editing subcircuit id
+        /// </summary>
         public string EditingSubcircuitId { get; private set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the simulation
+        /// </summary>
         public CircuitSimulation Simulation { get; private set; }
+        /// <summary>
+        /// Gets the value of the undo redo
+        /// </summary>
         public UndoRedoSystem UndoRedo { get; } = new UndoRedoSystem();
+        /// <summary>
+        /// Gets or sets the value of the clipboard
+        /// </summary>
         public CircuitClipboard Clipboard { get; private set; } = new CircuitClipboard();
+        /// <summary>
+        /// Gets or sets the value of the progress
+        /// </summary>
         public CircuitProgressData Progress { get; private set; } = new CircuitProgressData();
+        /// <summary>
+        /// Gets the value of the settings
+        /// </summary>
         public CircuitUserSettings Settings => Progress.Settings;
+        /// <summary>
+        /// Gets or sets the value of the save directory
+        /// </summary>
         public string SaveDirectory { get; set; } = SaveManager.GetDefaultDirectory();
+        /// <summary>
+        /// Gets or sets the value of the tool
+        /// </summary>
         public EditorTool Tool { get; set; } = EditorTool.Select;
+        /// <summary>
+        /// Gets the value of the selected components
+        /// </summary>
         public HashSet<string> SelectedComponents { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// Gets the value of the selected wires
+        /// </summary>
         public HashSet<string> SelectedWires { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// Gets or sets the value of the probe terminal id
+        /// </summary>
         public string ProbeTerminalId { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the selected catalog key
+        /// </summary>
         public string SelectedCatalogKey { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets the value of the subcircuit read only
+        /// </summary>
         public bool SubcircuitReadOnly => !string.IsNullOrEmpty(EditingSubcircuitId);
+        /// <summary>
+        /// Gets the value of the console log
+        /// </summary>
         public List<string> ConsoleLog { get; } = new List<string>();
+        /// <summary>
+        /// Gets or sets the value of the diagnostics
+        /// </summary>
         public List<CircuitDiagnostic> Diagnostics { get; private set; } = new List<CircuitDiagnostic>();
+        /// <summary>
+        /// Gets or sets the value of the active challenge
+        /// </summary>
         public ChallengeDefinition ActiveChallenge { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last evaluation
+        /// </summary>
         public ChallengeEvaluation LastEvaluation { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the challenge time
+        /// </summary>
         public float ChallengeTime { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the active tutorial
+        /// </summary>
         public TutorialDefinition ActiveTutorial { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the tutorial step
+        /// </summary>
         public int TutorialStep { get; private set; }
+        /// <summary>
+        /// Gets the value of the oscilloscope
+        /// </summary>
         public Oscilloscope Oscilloscope { get; } = new Oscilloscope();
+        /// <summary>
+        /// Gets the value of the favorites
+        /// </summary>
         public HashSet<string> Favorites { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// Gets or sets the value of the status message
+        /// </summary>
         public string StatusMessage { get; private set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the status timer
+        /// </summary>
         public float StatusTimer { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last saved slot
+        /// </summary>
         public int LastSavedSlot { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the search text
+        /// </summary>
         public string SearchText { get; set; } = string.Empty;
 
+        /// <summary>
+        /// Gets the value of the current components
+        /// </summary>
         public IList<CircuitComponent> CurrentComponents
         {
             get
@@ -53,6 +149,9 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Gets the value of the current wires
+        /// </summary>
         public IList<CircuitWire> CurrentWires
         {
             get
@@ -62,8 +161,14 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Gets the value of the current subcircuit
+        /// </summary>
         public SubcircuitDefinition CurrentSubcircuit => Project.FindSubcircuit(EditingSubcircuitId);
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CircuitMasterGame"/> class
+        /// </summary>
         public CircuitMasterGame()
         {
             Simulation = new CircuitSimulation(Project, BuildSimulationSettings());
@@ -71,6 +176,10 @@ namespace Alis.Sample.CircuitMaster
             AddLog("CIRCUIT MASTER ready. Build, simulate and measure digital circuits.");
         }
 
+        /// <summary>
+        /// Builds the simulation settings
+        /// </summary>
+        /// <returns>The </returns>
         private SimulationSettings BuildSimulationSettings()
         {
             SimulationSettings s = new SimulationSettings
@@ -87,6 +196,9 @@ namespace Alis.Sample.CircuitMaster
             return s;
         }
 
+        /// <summary>
+        /// Applies the user settings
+        /// </summary>
         public void ApplyUserSettings()
         {
             if (Simulation == null) return;
@@ -98,6 +210,9 @@ namespace Alis.Sample.CircuitMaster
             Simulation.Settings.ShowDiagnostics = Settings.ShowDiagnostics;
         }
 
+        /// <summary>
+        /// Loads the progress
+        /// </summary>
         public void LoadProgress()
         {
             CircuitProgressData data = SaveManager.LoadProgress(SaveDirectory, out _);
@@ -105,11 +220,19 @@ namespace Alis.Sample.CircuitMaster
             ApplyUserSettings();
         }
 
+        /// <summary>
+        /// Saves the progress
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool SaveProgress()
         {
             return SaveManager.SaveProgress(SaveDirectory, Progress, out _);
         }
 
+        /// <summary>
+        /// Shows the status using the specified message
+        /// </summary>
+        /// <param name="message">The message</param>
         public void ShowStatus(string message)
         {
             StatusMessage = message ?? string.Empty;
@@ -117,6 +240,10 @@ namespace Alis.Sample.CircuitMaster
             if (!string.IsNullOrEmpty(message)) AddLog(message);
         }
 
+        /// <summary>
+        /// Adds the log using the specified message
+        /// </summary>
+        /// <param name="message">The message</param>
         public void AddLog(string message)
         {
             if (string.IsNullOrEmpty(message)) return;
@@ -124,6 +251,10 @@ namespace Alis.Sample.CircuitMaster
             while (ConsoleLog.Count > 120) ConsoleLog.RemoveAt(0);
         }
 
+        /// <summary>
+        /// News the project using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
         public void NewProject(string name = "New Project")
         {
             Project = new CircuitProject { Name = string.IsNullOrWhiteSpace(name) ? "New Project" : name.Trim() };
@@ -143,6 +274,11 @@ namespace Alis.Sample.CircuitMaster
             AddLog("New project created: " + Project.Name);
         }
 
+        /// <summary>
+        /// Loads the project using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="clearUndo">The clear undo</param>
         public void LoadProject(CircuitProject project, bool clearUndo = true)
         {
             if (project == null) return;
@@ -163,12 +299,22 @@ namespace Alis.Sample.CircuitMaster
             AddLog("Loaded project: " + Project.Name);
         }
 
+        /// <summary>
+        /// Loads the example using the specified example id
+        /// </summary>
+        /// <param name="exampleId">The example id</param>
         public void LoadExample(string exampleId)
         {
             CircuitProject project = ExampleCircuits.Create(exampleId);
             LoadProject(project);
         }
 
+        /// <summary>
+        /// Saves the to slot using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <param name="error">The error</param>
+        /// <returns>The ok</returns>
         public bool SaveToSlot(int slot, out string error)
         {
             bool ok = SaveManager.SaveProject(SaveDirectory, slot, Project, out error);
@@ -183,6 +329,12 @@ namespace Alis.Sample.CircuitMaster
             return ok;
         }
 
+        /// <summary>
+        /// Loads the from slot using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         public bool LoadFromSlot(int slot, out string error)
         {
             CircuitProject project = SaveManager.LoadProject(SaveDirectory, slot, out error);
@@ -199,11 +351,19 @@ namespace Alis.Sample.CircuitMaster
             return true;
         }
 
+        /// <summary>
+        /// Hases the any saved project
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool HasAnySavedProject()
         {
             return SaveManager.HasProject(SaveDirectory, 1) || SaveManager.HasProject(SaveDirectory, 2) || SaveManager.HasProject(SaveDirectory, 3);
         }
 
+        /// <summary>
+        /// Enters the subcircuit using the specified subcircuit id
+        /// </summary>
+        /// <param name="subcircuitId">The subcircuit id</param>
         public void EnterSubcircuit(string subcircuitId)
         {
             if (Project.FindSubcircuit(subcircuitId) == null) return;
@@ -214,6 +374,9 @@ namespace Alis.Sample.CircuitMaster
             ShowStatus("Viewing subcircuit " + CurrentSubcircuit.Name + " (read-only hierarchy view).");
         }
 
+        /// <summary>
+        /// Leaves the subcircuit
+        /// </summary>
         public void LeaveSubcircuit()
         {
             EditingSubcircuitId = string.Empty;
@@ -222,24 +385,41 @@ namespace Alis.Sample.CircuitMaster
             ShowStatus("Returned to project root.");
         }
 
+        /// <summary>
+        /// Clears the selection
+        /// </summary>
         public void ClearSelection()
         {
             SelectedComponents.Clear();
             SelectedWires.Clear();
         }
 
+        /// <summary>
+        /// Selects the component using the specified component id
+        /// </summary>
+        /// <param name="componentId">The component id</param>
+        /// <param name="add">The add</param>
         public void SelectComponent(string componentId, bool add = false)
         {
             if (!add) ClearSelection();
             if (!string.IsNullOrEmpty(componentId) && FindActiveComponent(componentId) != null) SelectedComponents.Add(componentId);
         }
 
+        /// <summary>
+        /// Selects the wire using the specified wire id
+        /// </summary>
+        /// <param name="wireId">The wire id</param>
+        /// <param name="add">The add</param>
         public void SelectWire(string wireId, bool add = false)
         {
             if (!add) ClearSelection();
             if (!string.IsNullOrEmpty(wireId)) SelectedWires.Add(wireId);
         }
 
+        /// <summary>
+        /// Selects the group using the specified component id
+        /// </summary>
+        /// <param name="componentId">The component id</param>
         public void SelectGroup(string componentId)
         {
             CircuitComponent clicked = FindActiveComponent(componentId);
@@ -250,6 +430,11 @@ namespace Alis.Sample.CircuitMaster
                 if (string.Equals(c.GroupId, clicked.GroupId, StringComparison.OrdinalIgnoreCase)) SelectedComponents.Add(c.Id);
         }
 
+        /// <summary>
+        /// Finds the active component using the specified component id
+        /// </summary>
+        /// <param name="componentId">The component id</param>
+        /// <returns>The circuit component</returns>
         public CircuitComponent FindActiveComponent(string componentId)
         {
             if (string.IsNullOrEmpty(componentId)) return null;
@@ -257,6 +442,11 @@ namespace Alis.Sample.CircuitMaster
             return null;
         }
 
+        /// <summary>
+        /// Finds the active wire using the specified wire id
+        /// </summary>
+        /// <param name="wireId">The wire id</param>
+        /// <returns>The circuit wire</returns>
         public CircuitWire FindActiveWire(string wireId)
         {
             if (string.IsNullOrEmpty(wireId)) return null;
@@ -264,6 +454,13 @@ namespace Alis.Sample.CircuitMaster
             return null;
         }
 
+        /// <summary>
+        /// Tries the find active terminal using the specified terminal id
+        /// </summary>
+        /// <param name="terminalId">The terminal id</param>
+        /// <param name="component">The component</param>
+        /// <param name="terminal">The terminal</param>
+        /// <returns>The bool</returns>
         public bool TryFindActiveTerminal(string terminalId, out CircuitComponent component, out TerminalDefinition terminal)
         {
             component = null;
@@ -275,11 +472,19 @@ namespace Alis.Sample.CircuitMaster
             return CircuitGraph.TryFindTerminal(component, terminalId, out terminal);
         }
 
+        /// <summary>
+        /// Pushes the undo using the specified description
+        /// </summary>
+        /// <param name="description">The description</param>
         public void PushUndo(string description)
         {
             UndoRedo.Push(Project, EditingSubcircuitId, description);
         }
 
+        /// <summary>
+        /// Undoes this instance
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool Undo()
         {
             UndoSnapshot snap = UndoRedo.Undo(Project, EditingSubcircuitId);
@@ -289,6 +494,10 @@ namespace Alis.Sample.CircuitMaster
             return true;
         }
 
+        /// <summary>
+        /// Redoes this instance
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool Redo()
         {
             UndoSnapshot snap = UndoRedo.Redo(Project, EditingSubcircuitId);
@@ -298,6 +507,10 @@ namespace Alis.Sample.CircuitMaster
             return true;
         }
 
+        /// <summary>
+        /// Applies the snapshot using the specified snap
+        /// </summary>
+        /// <param name="snap">The snap</param>
         private void ApplySnapshot(UndoSnapshot snap)
         {
             Project.CopyFrom(snap.Project);
@@ -311,6 +524,10 @@ namespace Alis.Sample.CircuitMaster
             RefreshTutorial();
         }
 
+        /// <summary>
+        /// Builds the simulation settings preserve pause
+        /// </summary>
+        /// <returns>The </returns>
         private SimulationSettings BuildSimulationSettingsPreservePause()
         {
             bool paused = Simulation != null && Simulation.Settings != null && Simulation.Settings.Paused;
@@ -319,6 +536,9 @@ namespace Alis.Sample.CircuitMaster
             return s;
         }
 
+        /// <summary>
+        /// Notifies the editor changed
+        /// </summary>
         public void NotifyEditorChanged()
         {
             if (SubcircuitReadOnly) return;
@@ -327,12 +547,18 @@ namespace Alis.Sample.CircuitMaster
             RefreshTutorial();
         }
 
+        /// <summary>
+        /// Refreshes the diagnostics
+        /// </summary>
         public void RefreshDiagnostics()
         {
             if (Project == null || Simulation == null) return;
             Diagnostics = ErrorDetector.Diagnose(Project, Simulation);
         }
 
+        /// <summary>
+        /// Refreshes the tutorial
+        /// </summary>
         public void RefreshTutorial()
         {
             if (ActiveTutorial == null) return;
@@ -357,8 +583,15 @@ namespace Alis.Sample.CircuitMaster
             else if (advancedAny) ShowStatus("Tutorial step complete. Next: " + ActiveTutorial.Steps[TutorialStep].Title);
         }
 
+        /// <summary>
+        /// Gets the value of the is tutorial complete
+        /// </summary>
         public bool IsTutorialComplete => ActiveTutorial != null && TutorialStep >= ActiveTutorial.Steps.Count;
 
+        /// <summary>
+        /// Starts the challenge using the specified definition
+        /// </summary>
+        /// <param name="definition">The definition</param>
         public void StartChallenge(ChallengeDefinition definition)
         {
             if (definition == null) return;
@@ -379,6 +612,10 @@ namespace Alis.Sample.CircuitMaster
             AddLog("Challenge started: " + definition.Title);
         }
 
+        /// <summary>
+        /// Evaluates the active challenge
+        /// </summary>
+        /// <returns>The last evaluation</returns>
         public ChallengeEvaluation EvaluateActiveChallenge()
         {
             if (ActiveChallenge == null) return null;
@@ -393,6 +630,10 @@ namespace Alis.Sample.CircuitMaster
             return LastEvaluation;
         }
 
+        /// <summary>
+        /// Starts the tutorial using the specified definition
+        /// </summary>
+        /// <param name="definition">The definition</param>
         public void StartTutorial(TutorialDefinition definition)
         {
             if (definition == null) return;
@@ -413,6 +654,11 @@ namespace Alis.Sample.CircuitMaster
             AddLog("Tutorial started: " + definition.Title);
         }
 
+        /// <summary>
+        /// Renames the project using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <returns>The bool</returns>
         public bool RenameProject(string name)
         {
             if (string.IsNullOrWhiteSpace(name) || SubcircuitReadOnly) return false;
@@ -422,11 +668,19 @@ namespace Alis.Sample.CircuitMaster
             return true;
         }
 
+        /// <summary>
+        /// Dismisses the evaluation
+        /// </summary>
         public void DismissEvaluation()
         {
             LastEvaluation = null;
         }
 
+        /// <summary>
+        /// Toggles the favorite using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <returns>The bool</returns>
         public bool ToggleFavorite(string key)
         {
             if (string.IsNullOrEmpty(key)) return false;
@@ -434,12 +688,24 @@ namespace Alis.Sample.CircuitMaster
             return Favorites.Contains(key);
         }
 
+        /// <summary>
+        /// Cycles the tool
+        /// </summary>
         public void CycleTool()
         {
             Tool = Tool == EditorTool.Select ? EditorTool.Wire : Tool == EditorTool.Wire ? EditorTool.Delete : EditorTool.Select;
             ShowStatus("Tool: " + Tool);
         }
 
+        /// <summary>
+        /// Places the component using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="catalogKey">The catalog key</param>
+        /// <param name="properties">The properties</param>
+        /// <returns>The bool</returns>
         public bool PlaceComponent(ComponentKind kind, float x, float y, string catalogKey = null, Dictionary<string, string> properties = null)
         {
             if (SubcircuitReadOnly) { ShowStatus("Subcircuit view is read-only."); return false; }
@@ -452,6 +718,13 @@ namespace Alis.Sample.CircuitMaster
             return true;
         }
 
+        /// <summary>
+        /// Places the custom subcircuit using the specified subcircuit id
+        /// </summary>
+        /// <param name="subcircuitId">The subcircuit id</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The </returns>
         public CircuitComponent PlaceCustomSubcircuit(string subcircuitId, float x, float y)
         {
             if (SubcircuitReadOnly) { ShowStatus("Subcircuit view is read-only."); return null; }
@@ -469,6 +742,15 @@ namespace Alis.Sample.CircuitMaster
             return c;
         }
 
+        /// <summary>
+        /// Adds the component to active using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="catalogKey">The catalog key</param>
+        /// <param name="properties">The properties</param>
+        /// <returns>The </returns>
         private CircuitComponent AddComponentToActive(ComponentKind kind, float x, float y, string catalogKey, Dictionary<string, string> properties)
         {
             CircuitComponent c = ComponentFactory.Create(kind, Project.NextComponentId(), x, y, Project, catalogKey, properties);
@@ -476,6 +758,10 @@ namespace Alis.Sample.CircuitMaster
             return c;
         }
 
+        /// <summary>
+        /// Deletes the selected
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool DeleteSelected()
         {
             if (SubcircuitReadOnly) { ShowStatus("Subcircuit view is read-only."); return false; }
@@ -489,6 +775,10 @@ namespace Alis.Sample.CircuitMaster
             return true;
         }
 
+        /// <summary>
+        /// Removes the component internal using the specified component id
+        /// </summary>
+        /// <param name="componentId">The component id</param>
         private void RemoveComponentInternal(string componentId)
         {
             CircuitComponent c = FindActiveComponent(componentId);
@@ -504,12 +794,20 @@ namespace Alis.Sample.CircuitMaster
             CurrentComponents.Remove(c);
         }
 
+        /// <summary>
+        /// Removes the wire internal using the specified wire id
+        /// </summary>
+        /// <param name="wireId">The wire id</param>
         private void RemoveWireInternal(string wireId)
         {
             for (int i = CurrentWires.Count - 1; i >= 0; i--)
                 if (CurrentWires[i].Id == wireId) CurrentWires.RemoveAt(i);
         }
 
+        /// <summary>
+        /// Rotates the selected
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool RotateSelected()
         {
             if (SubcircuitReadOnly) { ShowStatus("Subcircuit view is read-only."); return false; }
@@ -525,6 +823,10 @@ namespace Alis.Sample.CircuitMaster
             return true;
         }
 
+        /// <summary>
+        /// Copies the selection
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool CopySelection()
         {
             if (SelectedComponents.Count == 0) return false;
@@ -533,6 +835,12 @@ namespace Alis.Sample.CircuitMaster
             return true;
         }
 
+        /// <summary>
+        /// Pastes the clipboard using the specified dx
+        /// </summary>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
+        /// <returns>The bool</returns>
         public bool PasteClipboard(float dx = 40f, float dy = 40f)
         {
             if (SubcircuitReadOnly) return false;
@@ -546,6 +854,12 @@ namespace Alis.Sample.CircuitMaster
             return true;
         }
 
+        /// <summary>
+        /// Duplicates the selected using the specified dx
+        /// </summary>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
+        /// <returns>The bool</returns>
         public bool DuplicateSelected(float dx = 48f, float dy = 48f)
         {
             if (SelectedComponents.Count == 0 || SubcircuitReadOnly) return false;
@@ -559,6 +873,13 @@ namespace Alis.Sample.CircuitMaster
             return true;
         }
 
+        /// <summary>
+        /// Pastes the into active using the specified clip
+        /// </summary>
+        /// <param name="clip">The clip</param>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
+        /// <returns>The added</returns>
         private List<string> PasteIntoActive(CircuitClipboard clip, float dx, float dy)
         {
             List<string> added = new List<string>();
@@ -597,6 +918,10 @@ namespace Alis.Sample.CircuitMaster
             return added;
         }
 
+        /// <summary>
+        /// Groups the selected
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool GroupSelected()
         {
             if (SelectedComponents.Count == 0 || SubcircuitReadOnly) return false;
@@ -611,6 +936,10 @@ namespace Alis.Sample.CircuitMaster
             return true;
         }
 
+        /// <summary>
+        /// Ungroups the selected
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool UngroupSelected()
         {
             if (SelectedComponents.Count == 0 || SubcircuitReadOnly) return false;
@@ -624,6 +953,14 @@ namespace Alis.Sample.CircuitMaster
             return true;
         }
 
+        /// <summary>
+        /// Connects the terminals using the specified from terminal id
+        /// </summary>
+        /// <param name="fromTerminalId">The from terminal id</param>
+        /// <param name="toTerminalId">The to terminal id</param>
+        /// <param name="color">The color</param>
+        /// <param name="waypoints">The waypoints</param>
+        /// <returns>The result</returns>
         public ConnectionResult ConnectTerminals(string fromTerminalId, string toTerminalId, string color = null, List<WirePoint> waypoints = null)
         {
             if (SubcircuitReadOnly) return ConnectionResult.Fail("Subcircuit view is read-only.");
@@ -644,12 +981,22 @@ namespace Alis.Sample.CircuitMaster
             return result;
         }
 
+        /// <summary>
+        /// Terminals the display using the specified terminal id
+        /// </summary>
+        /// <param name="terminalId">The terminal id</param>
+        /// <returns>The string</returns>
         public string TerminalDisplay(string terminalId)
         {
             if (!TryFindActiveTerminal(terminalId, out CircuitComponent c, out TerminalDefinition t)) return terminalId;
             return c.Label + "." + t.Name;
         }
 
+        /// <summary>
+        /// Disconnects the wire using the specified wire id
+        /// </summary>
+        /// <param name="wireId">The wire id</param>
+        /// <returns>The bool</returns>
         public bool DisconnectWire(string wireId)
         {
             if (SubcircuitReadOnly) return false;
@@ -662,6 +1009,13 @@ namespace Alis.Sample.CircuitMaster
             return true;
         }
 
+        /// <summary>
+        /// Sets the component property using the specified component id
+        /// </summary>
+        /// <param name="componentId">The component id</param>
+        /// <param name="key">The key</param>
+        /// <param name="value">The value</param>
+        /// <returns>The bool</returns>
         public bool SetComponentProperty(string componentId, string key, string value)
         {
             if (SubcircuitReadOnly) { ShowStatus("Subcircuit view is read-only."); return false; }
@@ -679,6 +1033,11 @@ namespace Alis.Sample.CircuitMaster
             return true;
         }
 
+        /// <summary>
+        /// Affectses the terminals using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <returns>The bool</returns>
         private static bool AffectsTerminals(string key)
         {
             if (string.IsNullOrEmpty(key)) return false;
@@ -697,6 +1056,12 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Sets the component label using the specified component id
+        /// </summary>
+        /// <param name="componentId">The component id</param>
+        /// <param name="label">The label</param>
+        /// <returns>The bool</returns>
         public bool SetComponentLabel(string componentId, string label)
         {
             if (SubcircuitReadOnly) return false;
@@ -708,6 +1073,12 @@ namespace Alis.Sample.CircuitMaster
             return true;
         }
 
+        /// <summary>
+        /// Sets the wire color using the specified wire id
+        /// </summary>
+        /// <param name="wireId">The wire id</param>
+        /// <param name="color">The color</param>
+        /// <returns>The bool</returns>
         public bool SetWireColor(string wireId, string color)
         {
             if (SubcircuitReadOnly) return false;
@@ -718,6 +1089,11 @@ namespace Alis.Sample.CircuitMaster
             return true;
         }
 
+        /// <summary>
+        /// Creates the subcircuit from selection using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <returns>The custom</returns>
         public CircuitComponent CreateSubcircuitFromSelection(string name)
         {
             if (SubcircuitReadOnly)
@@ -747,6 +1123,12 @@ namespace Alis.Sample.CircuitMaster
             return custom;
         }
 
+        /// <summary>
+        /// Moves the selected using the specified dx
+        /// </summary>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
+        /// <param name="commit">The commit</param>
         public void MoveSelected(float dx, float dy, bool commit = true)
         {
             if (SubcircuitReadOnly) return;
@@ -758,24 +1140,36 @@ namespace Alis.Sample.CircuitMaster
             if (commit) NotifyEditorChanged();
         }
 
+        /// <summary>
+        /// Toggles the pause
+        /// </summary>
         public void TogglePause()
         {
             Simulation.Settings.Paused = !Simulation.Settings.Paused;
             ShowStatus(Simulation.Settings.Paused ? "Simulation paused." : "Simulation running.");
         }
 
+        /// <summary>
+        /// Runs the simulation
+        /// </summary>
         public void RunSimulation()
         {
             Simulation.Settings.Paused = false;
             ShowStatus("Simulation running.");
         }
 
+        /// <summary>
+        /// Pauses the simulation
+        /// </summary>
         public void PauseSimulation()
         {
             Simulation.Settings.Paused = true;
             ShowStatus("Simulation paused.");
         }
 
+        /// <summary>
+        /// Steps the simulation
+        /// </summary>
         public void StepSimulation()
         {
             Simulation.Settings.Paused = true;
@@ -785,6 +1179,9 @@ namespace Alis.Sample.CircuitMaster
             ShowStatus("Stepped to tick " + Simulation.TickCount + ".");
         }
 
+        /// <summary>
+        /// Resets the simulation
+        /// </summary>
         public void ResetSimulation()
         {
             Simulation.ResetSimulation();
@@ -792,36 +1189,63 @@ namespace Alis.Sample.CircuitMaster
             ShowStatus("Simulation reset.");
         }
 
+        /// <summary>
+        /// Sets the input using the specified component id
+        /// </summary>
+        /// <param name="componentId">The component id</param>
+        /// <param name="value">The value</param>
         public void SetInput(string componentId, bool value)
         {
             Simulation.SetInput(componentId, value);
             RefreshTutorial();
         }
 
+        /// <summary>
+        /// Sets the input value using the specified component id
+        /// </summary>
+        /// <param name="componentId">The component id</param>
+        /// <param name="value">The value</param>
         public void SetInputValue(string componentId, uint value)
         {
             Simulation.SetInputValue(componentId, value);
             RefreshTutorial();
         }
 
+        /// <summary>
+        /// Sets the temperature using the specified component id
+        /// </summary>
+        /// <param name="componentId">The component id</param>
+        /// <param name="value">The value</param>
         public void SetTemperature(string componentId, float value)
         {
             Simulation.SetTemperature(componentId, value);
             RefreshTutorial();
         }
 
+        /// <summary>
+        /// Sets the simulation speed using the specified speed
+        /// </summary>
+        /// <param name="speed">The speed</param>
         public void SetSimulationSpeed(float speed)
         {
             Settings.SimulationSpeed = Math.Max(0.1f, Math.Min(8f, speed));
             Simulation.Settings.Speed = Settings.SimulationSpeed;
         }
 
+        /// <summary>
+        /// Sets the global clock frequency using the specified hz
+        /// </summary>
+        /// <param name="hz">The hz</param>
         public void SetGlobalClockFrequency(float hz)
         {
             Simulation.SetGlobalClockFrequency(hz);
             ShowStatus("Global clock set to " + Simulation.Settings.GlobalClockFrequency.ToString("0.##") + " Hz.");
         }
 
+        /// <summary>
+        /// Updates the delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         public void Update(float deltaTime)
         {
             if (deltaTime <= 0f) return;
@@ -832,16 +1256,28 @@ namespace Alis.Sample.CircuitMaster
             if (ActiveTutorial != null) RefreshTutorial();
         }
 
+        /// <summary>
+        /// Measures the probe
+        /// </summary>
+        /// <returns>The multimeter reading</returns>
         public MultimeterReading MeasureProbe()
         {
             return Multimeter.Measure(Simulation, ProbeTerminalId);
         }
 
+        /// <summary>
+        /// Analyzes the probe
+        /// </summary>
+        /// <returns>The signal analysis</returns>
         public SignalAnalysis AnalyzeProbe()
         {
             return LogicAnalyzer.Analyze(Simulation, ProbeTerminalId, Simulation.Settings.TickMs);
         }
 
+        /// <summary>
+        /// Captures the oscilloscope using the specified secondary terminal
+        /// </summary>
+        /// <param name="secondaryTerminal">The secondary terminal</param>
         public void CaptureOscilloscope(string secondaryTerminal = null)
         {
             Oscilloscope.Capture(Simulation, ProbeTerminalId, secondaryTerminal ?? string.Empty);

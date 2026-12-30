@@ -44,10 +44,25 @@ namespace Alis.Sample.TowerDefense
     /// </summary>
     public sealed class TowerEffects
     {
+        /// <summary>
+        /// The tower floating text
+        /// </summary>
         private readonly List<TowerFloatingText> _texts = new List<TowerFloatingText>();
+        /// <summary>
+        /// The spark emitter
+        /// </summary>
         private ParticleEmitter _sparkEmitter;
+        /// <summary>
+        /// The dust emitter
+        /// </summary>
         private ParticleEmitter _dustEmitter;
+        /// <summary>
+        /// The smoke emitter
+        /// </summary>
         private ParticleEmitter _smokeEmitter;
+        /// <summary>
+        /// The mote emitter
+        /// </summary>
         private ParticleEmitter _moteEmitter;
 
         /// <summary>Initializes the particle system with bounded capacity.</summary>
@@ -815,6 +830,14 @@ namespace Alis.Sample.TowerDefense
             });
         }
 
+        /// <summary>
+        /// Emits the dust using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="count">The count</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="color">The color</param>
         private void EmitDust(float x, float y, int count, float scale, Color color)
         {
             _dustEmitter.Count = count;
@@ -835,6 +858,13 @@ namespace Alis.Sample.TowerDefense
             Particles.Emit(_dustEmitter);
         }
 
+        /// <summary>
+        /// Emits the smoke using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="count">The count</param>
+        /// <param name="color">The color</param>
         private void EmitSmoke(float x, float y, int count, Color color)
         {
             _smokeEmitter.Count = count;
@@ -855,6 +885,9 @@ namespace Alis.Sample.TowerDefense
             Particles.Emit(_smokeEmitter);
         }
 
+        /// <summary>
+        /// Creates the reusable emitters
+        /// </summary>
         private void CreateReusableEmitters()
         {
             _sparkEmitter = new ParticleEmitter();
@@ -868,6 +901,12 @@ namespace Alis.Sample.TowerDefense
             _moteEmitter.SpreadDegrees = 360f;
         }
 
+        /// <summary>
+        /// Adds the alpha using the specified color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color WithAlpha(Color color, int alpha)
         {
             return new Color((int) color.R, (int) color.G, (int) color.B, Math.Max(0, Math.Min(255, alpha)));

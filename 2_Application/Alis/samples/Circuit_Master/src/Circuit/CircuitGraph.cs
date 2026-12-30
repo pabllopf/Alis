@@ -9,15 +9,36 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.CircuitMaster
 {
+    /// <summary>
+    /// The circuit clipboard class
+    /// </summary>
     public sealed class CircuitClipboard
     {
+        /// <summary>
+        /// The circuit component
+        /// </summary>
         public List<CircuitComponent> Components = new List<CircuitComponent>();
+        /// <summary>
+        /// The circuit wire
+        /// </summary>
         public List<CircuitWire> Wires = new List<CircuitWire>();
+        /// <summary>
+        /// Gets the value of the has data
+        /// </summary>
         public bool HasData => Components.Count > 0;
     }
 
+    /// <summary>
+    /// The circuit graph class
+    /// </summary>
     public static class CircuitGraph
     {
+        /// <summary>
+        /// Finds the component using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="id">The id</param>
+        /// <returns>The circuit component</returns>
         public static CircuitComponent FindComponent(this CircuitProject project, string id)
         {
             if (project == null || string.IsNullOrEmpty(id)) return null;
@@ -25,6 +46,12 @@ namespace Alis.Sample.CircuitMaster
             return null;
         }
 
+        /// <summary>
+        /// Finds the wire using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="id">The id</param>
+        /// <returns>The circuit wire</returns>
         public static CircuitWire FindWire(this CircuitProject project, string id)
         {
             if (project == null || string.IsNullOrEmpty(id)) return null;
@@ -32,6 +59,12 @@ namespace Alis.Sample.CircuitMaster
             return null;
         }
 
+        /// <summary>
+        /// Finds the subcircuit using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="id">The id</param>
+        /// <returns>The subcircuit definition</returns>
         public static SubcircuitDefinition FindSubcircuit(this CircuitProject project, string id)
         {
             if (project == null || string.IsNullOrEmpty(id)) return null;
@@ -39,6 +72,13 @@ namespace Alis.Sample.CircuitMaster
             return null;
         }
 
+        /// <summary>
+        /// Tries the find terminal using the specified component
+        /// </summary>
+        /// <param name="component">The component</param>
+        /// <param name="terminalId">The terminal id</param>
+        /// <param name="terminal">The terminal</param>
+        /// <returns>The bool</returns>
         public static bool TryFindTerminal(CircuitComponent component, string terminalId, out TerminalDefinition terminal)
         {
             terminal = null;
@@ -50,6 +90,14 @@ namespace Alis.Sample.CircuitMaster
             return terminal != null;
         }
 
+        /// <summary>
+        /// Tries the find terminal using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="terminalId">The terminal id</param>
+        /// <param name="component">The component</param>
+        /// <param name="terminal">The terminal</param>
+        /// <returns>The bool</returns>
         public static bool TryFindTerminal(this CircuitProject project, string terminalId, out CircuitComponent component, out TerminalDefinition terminal)
         {
             component = null;
@@ -63,16 +111,37 @@ namespace Alis.Sample.CircuitMaster
             return TryFindTerminal(component, terminalId, out terminal);
         }
 
+        /// <summary>
+        /// Nexts the component id using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="prefix">The prefix</param>
+        /// <returns>The string</returns>
         public static string NextComponentId(this CircuitProject project, string prefix = "u")
         {
             return prefix + project.NextComponentNumber++;
         }
 
+        /// <summary>
+        /// Nexts the wire id using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <returns>The string</returns>
         public static string NextWireId(this CircuitProject project)
         {
             return "w" + project.NextWireNumber++;
         }
 
+        /// <summary>
+        /// Adds the component using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="catalogKey">The catalog key</param>
+        /// <param name="properties">The properties</param>
+        /// <returns>The </returns>
         public static CircuitComponent AddComponent(this CircuitProject project, ComponentKind kind, float x, float y,
             string catalogKey = null, Dictionary<string, string> properties = null)
         {
@@ -81,6 +150,14 @@ namespace Alis.Sample.CircuitMaster
             return c;
         }
 
+        /// <summary>
+        /// Adds the custom subcircuit using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="subcircuitId">The subcircuit id</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The </returns>
         public static CircuitComponent AddCustomSubcircuit(this CircuitProject project, string subcircuitId, float x, float y)
         {
             SubcircuitDefinition def = project.FindSubcircuit(subcircuitId);
@@ -92,6 +169,11 @@ namespace Alis.Sample.CircuitMaster
             return c;
         }
 
+        /// <summary>
+        /// Removes the component using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="componentId">The component id</param>
         public static void RemoveComponent(this CircuitProject project, string componentId)
         {
             CircuitComponent c = project.FindComponent(componentId);
@@ -102,11 +184,23 @@ namespace Alis.Sample.CircuitMaster
                                          w.ToTerminalId.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
         }
 
+        /// <summary>
+        /// Removes the wire using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="wireId">The wire id</param>
         public static void RemoveWire(this CircuitProject project, string wireId)
         {
             project.Wires.RemoveAll(w => w.Id == wireId);
         }
 
+        /// <summary>
+        /// Validates the connection using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="fromTerminalId">The from terminal id</param>
+        /// <param name="toTerminalId">The to terminal id</param>
+        /// <returns>The connection result</returns>
         public static ConnectionResult ValidateConnection(this CircuitProject project, string fromTerminalId, string toTerminalId)
         {
             if (!project.TryFindTerminal(fromTerminalId, out CircuitComponent a, out TerminalDefinition ta))
@@ -133,6 +227,15 @@ namespace Alis.Sample.CircuitMaster
             return ConnectionResult.Ok();
         }
 
+        /// <summary>
+        /// Connects the project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="fromTerminalId">The from terminal id</param>
+        /// <param name="toTerminalId">The to terminal id</param>
+        /// <param name="color">The color</param>
+        /// <param name="waypoints">The waypoints</param>
+        /// <returns>The connection result</returns>
         public static ConnectionResult Connect(this CircuitProject project, string fromTerminalId, string toTerminalId,
             string color = "#ffb347", List<WirePoint> waypoints = null)
         {
@@ -153,6 +256,12 @@ namespace Alis.Sample.CircuitMaster
             return ConnectionResult.Ok(wire.Id);
         }
 
+        /// <summary>
+        /// Disconnects the project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="wireId">The wire id</param>
+        /// <returns>The bool</returns>
         public static bool Disconnect(this CircuitProject project, string wireId)
         {
             int before = project.Wires.Count;
@@ -160,6 +269,11 @@ namespace Alis.Sample.CircuitMaster
             return project.Wires.Count != before;
         }
 
+        /// <summary>
+        /// Prunes the invalid wires using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <returns>The removed</returns>
         public static int PruneInvalidWires(this CircuitProject project)
         {
             int removed = 0;
@@ -176,6 +290,11 @@ namespace Alis.Sample.CircuitMaster
             return removed;
         }
 
+        /// <summary>
+        /// Rebuilds the component terminals using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="componentId">The component id</param>
         public static void RebuildComponentTerminals(this CircuitProject project, string componentId)
         {
             CircuitComponent c = project.FindComponent(componentId);
@@ -184,6 +303,10 @@ namespace Alis.Sample.CircuitMaster
             project.PruneInvalidWires();
         }
 
+        /// <summary>
+        /// Rebuilds the all terminals using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
         public static void RebuildAllTerminals(this CircuitProject project)
         {
             for (int i = 0; i < project.Components.Count; i++) ComponentFactory.RebuildTerminals(project.Components[i], project);
@@ -195,6 +318,12 @@ namespace Alis.Sample.CircuitMaster
             project.PruneInvalidWires();
         }
 
+        /// <summary>
+        /// Groups the components using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="componentIds">The component ids</param>
+        /// <param name="groupId">The group id</param>
         public static void GroupComponents(this CircuitProject project, IEnumerable<string> componentIds, string groupId)
         {
             HashSet<string> set = new HashSet<string>(componentIds ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase);
@@ -204,6 +333,11 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Clones the components using the specified source
+        /// </summary>
+        /// <param name="source">The source</param>
+        /// <returns>The list</returns>
         public static List<CircuitComponent> CloneComponents(IEnumerable<CircuitComponent> source)
         {
             List<CircuitComponent> list = new List<CircuitComponent>();
@@ -228,6 +362,11 @@ namespace Alis.Sample.CircuitMaster
             return list;
         }
 
+        /// <summary>
+        /// Clones the wires using the specified source
+        /// </summary>
+        /// <param name="source">The source</param>
+        /// <returns>The list</returns>
         public static List<CircuitWire> CloneWires(IEnumerable<CircuitWire> source)
         {
             List<CircuitWire> list = new List<CircuitWire>();
@@ -240,6 +379,11 @@ namespace Alis.Sample.CircuitMaster
             return list;
         }
 
+        /// <summary>
+        /// Clones the project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <returns>The copy</returns>
         public static CircuitProject Clone(this CircuitProject project)
         {
             CircuitProject copy = new CircuitProject
@@ -262,6 +406,11 @@ namespace Alis.Sample.CircuitMaster
             return copy;
         }
 
+        /// <summary>
+        /// Copies the from using the specified target
+        /// </summary>
+        /// <param name="target">The target</param>
+        /// <param name="source">The source</param>
         public static void CopyFrom(this CircuitProject target, CircuitProject source)
         {
             target.Name = source.Name;
@@ -283,6 +432,12 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Copies the selection using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="componentIds">The component ids</param>
+        /// <returns>The clip</returns>
         public static CircuitClipboard CopySelection(this CircuitProject project, IEnumerable<string> componentIds)
         {
             CircuitClipboard clip = new CircuitClipboard();
@@ -299,6 +454,13 @@ namespace Alis.Sample.CircuitMaster
             return clip;
         }
 
+        /// <summary>
+        /// Copies the container using the specified components
+        /// </summary>
+        /// <param name="components">The components</param>
+        /// <param name="wires">The wires</param>
+        /// <param name="componentIds">The component ids</param>
+        /// <returns>The circuit clipboard</returns>
         public static CircuitClipboard CopyContainer(IList<CircuitComponent> components, IList<CircuitWire> wires, IEnumerable<string> componentIds)
         {
             CircuitProject temp = new CircuitProject();
@@ -307,6 +469,15 @@ namespace Alis.Sample.CircuitMaster
             return temp.CopySelection(componentIds);
         }
 
+        /// <summary>
+        /// Pastes the clipboard using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="clipboard">The clipboard</param>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
+        /// <param name="definitionsSource">The definitions source</param>
+        /// <returns>The added</returns>
         public static List<string> PasteClipboard(this CircuitProject project, CircuitClipboard clipboard, float dx, float dy,
             CircuitProject definitionsSource = null)
         {
@@ -343,6 +514,15 @@ namespace Alis.Sample.CircuitMaster
             return added;
         }
 
+        /// <summary>
+        /// Duplicates the selection using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="componentIds">The component ids</param>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
+        /// <param name="definitionsSource">The definitions source</param>
+        /// <returns>A list of string</returns>
         public static List<string> DuplicateSelection(this CircuitProject project, IEnumerable<string> componentIds, float dx, float dy,
             CircuitProject definitionsSource = null)
         {
@@ -350,6 +530,14 @@ namespace Alis.Sample.CircuitMaster
             return project.PasteClipboard(clip, dx, dy, definitionsSource);
         }
 
+        /// <summary>
+        /// Creates the subcircuit from selection using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="componentIds">The component ids</param>
+        /// <param name="name">The name</param>
+        /// <param name="customComponentId">The custom component id</param>
+        /// <returns>The connection result</returns>
         public static ConnectionResult CreateSubcircuitFromSelection(this CircuitProject project, IEnumerable<string> componentIds,
             string name, out string customComponentId)
         {
@@ -416,6 +604,11 @@ namespace Alis.Sample.CircuitMaster
             return ConnectionResult.Ok(custom.Id);
         }
 
+        /// <summary>
+        /// Terminals the component id using the specified terminal id
+        /// </summary>
+        /// <param name="terminalId">The terminal id</param>
+        /// <returns>The string</returns>
         public static string TerminalComponentId(string terminalId)
         {
             if (string.IsNullOrEmpty(terminalId)) return string.Empty;
@@ -423,6 +616,12 @@ namespace Alis.Sample.CircuitMaster
             return dot <= 0 ? string.Empty : terminalId.Substring(0, dot);
         }
 
+        /// <summary>
+        /// Counts the components of kind using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="kind">The kind</param>
+        /// <returns>The count</returns>
         public static int CountComponentsOfKind(this CircuitProject project, ComponentKind kind)
         {
             int count = 0;

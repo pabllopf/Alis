@@ -49,6 +49,9 @@ namespace Alis.Core.Sample.Validators
                     ValidateCollections));
         }
 
+        /// <summary>
+        /// Validates the vectors
+        /// </summary>
         private static void ValidateVectors()
         {
             Vector2F a = new Vector2F(3f, 4f);
@@ -97,6 +100,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.NotEqual(a, b, "Vector2F inequality mismatch.");
         }
 
+        /// <summary>
+        /// Validates the matrices
+        /// </summary>
         private static void ValidateMatrices()
         {
             Matrix2X2 rotation = new Matrix2X2((float) (Math.PI / 2.0));
@@ -148,6 +154,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.Contains(translation.ToString(), "M41", "Matrix4X4 ToString must describe components.");
         }
 
+        /// <summary>
+        /// Validates the shapes and colors
+        /// </summary>
         private static void ValidateShapesAndColors()
         {
             IShape point = new PointF(1f, 2f);
@@ -189,6 +198,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.Equal(7, depth.Value, "Depth value mismatch.");
         }
 
+        /// <summary>
+        /// Validates the helpers and random
+        /// </summary>
         private static void ValidateHelpersAndRandom()
         {
             AssertEx.Near(3f, CustomMathF.Sqrt(9f), 0.001f, "CustomMathF.Sqrt mismatch.");
@@ -239,6 +251,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.Throws<ArgumentException>(() => RandomUtils.GetInt32(-1), "Negative RandomUtils bound must throw.");
         }
 
+        /// <summary>
+        /// Validates the collections
+        /// </summary>
         private static void ValidateCollections()
         {
             FastImmutableArray<int>.Builder builder = FastImmutableArray<int>.CreateBuilder<int>(4);

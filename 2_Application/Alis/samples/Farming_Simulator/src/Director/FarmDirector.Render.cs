@@ -14,19 +14,55 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.FarmingSimulator
 {
+    /// <summary>
+    /// The farm director class
+    /// </summary>
     public sealed partial class FarmDirector
     {
+        /// <summary>
+        /// The invariant culture
+        /// </summary>
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClText = new Color(240, 242, 230, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClMuted = new Color(172, 184, 168, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClAccent = new Color(255, 208, 92, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClAccentSoft = new Color(148, 214, 108, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClGood = new Color(136, 234, 158, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClBad = new Color(255, 124, 116, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClWarn = new Color(255, 176, 92, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClBorder = new Color(86, 102, 72, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClTrack = new Color(10, 16, 10, 255);
 
+        /// <summary>
+        /// The color
+        /// </summary>
         private readonly UiWidgetTheme _theme = new UiWidgetTheme
         {
             Shape = UiWidgetShape.CutCorner,
@@ -39,20 +75,74 @@ namespace Alis.Sample.FarmingSimulator
             SelectedText = new Color(255, 246, 210, 255), Track = new Color(10, 16, 10, 255),
             Positive = new Color(136, 234, 158, 255), Negative = new Color(255, 124, 116, 255)
         };
+        /// <summary>
+        /// Gets the value of the theme
+        /// </summary>
         private UiWidgetTheme Theme => _theme;
 
+        /// <summary>
+        /// Cs the r
+        /// </summary>
+        /// <param name="r">The </param>
+        /// <param name="g">The </param>
+        /// <param name="b">The </param>
+        /// <param name="a">The </param>
+        /// <returns>The color</returns>
         private static Color C(int r, int g, int b, int a = 255) => new Color(r, g, b, a);
+        /// <summary>
+        /// As the c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color A(Color c, int alpha) => new Color((int)c.R, (int)c.G, (int)c.B, Math.Max(0, Math.Min(255, alpha)));
 
+        /// <summary>
+        /// Moneys the v
+        /// </summary>
+        /// <param name="v">The </param>
+        /// <returns>The string</returns>
         private static string Money(double v) => "$" + v.ToString("#,##0", Inv);
+        /// <summary>
+        /// Moneys the 2 using the specified v
+        /// </summary>
+        /// <param name="v">The </param>
+        /// <returns>The string</returns>
         private static string Money2(double v) => "$" + v.ToString("#,##0.00", Inv);
+        /// <summary>
+        /// Pcts the v
+        /// </summary>
+        /// <param name="v">The </param>
+        /// <returns>The string</returns>
         private static string Pct(float v) => (Math.Round(Math.Max(0f, Math.Min(1f, v)) * 100f)).ToString("0", Inv) + "%";
 
+        /// <summary>
+        /// Labels the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="align">The align</param>
+        /// <param name="shadow">The shadow</param>
         private void Label(UiBatch ui, string text, float x, float y, Color color, float scale = 0.62f, UiTextAlign align = UiTextAlign.Left, bool shadow = true)
         {
             ui.Text(text ?? string.Empty, x, y, color, Math.Max(0.36f, scale), align, shadow);
         }
 
+        /// <summary>
+        /// Draws the wrapped using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="maxWidth">The max width</param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="maxLines">The max lines</param>
         private void DrawWrapped(UiBatch ui, string text, float x, float y, float maxWidth, Color color, float scale, int maxLines)
         {
             string[] words = (text ?? string.Empty).Split(new[] { ' ', '\n' }, StringSplitOptions.RemoveEmptyEntries);
@@ -67,8 +157,29 @@ namespace Alis.Sample.FarmingSimulator
             if (current.Length > 0 && lines < maxLines) ui.Text(current, x, y + lines * lineHeight, color, scale);
         }
 
+        /// <summary>
+        /// Hovers the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <returns>The bool</returns>
         private bool Hover(float x, float y, float w, float h) => _mouseValid && _mouseX >= x && _mouseX <= x + w && _mouseY >= y && _mouseY <= y + h;
 
+        /// <summary>
+        /// Buttons the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="scale">The scale</param>
+        /// <returns>The bool</returns>
         private bool Button(UiBatch ui, float x, float y, float w, float h, string label, bool selected = false, bool enabled = true, float scale = 0.62f)
         {
             bool hover = Hover(x, y, w, h);
@@ -77,6 +188,19 @@ namespace Alis.Sample.FarmingSimulator
             return false;
         }
 
+        /// <summary>
+        /// Toggles the row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="on">The on</param>
+        /// <param name="toggle">The toggle</param>
+        /// <param name="scale">The scale</param>
+        /// <returns>The bool</returns>
         private bool ToggleRow(UiBatch ui, float x, float y, float w, float h, string label, bool on, Action toggle, float scale = 0.56f)
         {
             bool hover = Hover(x, y, w, h);
@@ -85,6 +209,21 @@ namespace Alis.Sample.FarmingSimulator
             return false;
         }
 
+        /// <summary>
+        /// Steps the row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="minus">The minus</param>
+        /// <param name="plus">The plus</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="enabled">The enabled</param>
+        /// <returns>The changed</returns>
         private bool StepRow(UiBatch ui, float x, float y, float w, float h, string label, string value, Action minus, Action plus, float scale = 0.54f, bool enabled = true)
         {
             Label(ui, label, x + 4f, y + h * 0.24f, ClText, scale);
@@ -98,6 +237,16 @@ namespace Alis.Sample.FarmingSimulator
             return changed;
         }
 
+        /// <summary>
+        /// Draws the bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="fraction">The fraction</param>
+        /// <param name="color">The color</param>
         private void DrawBar(UiBatch ui, float x, float y, float w, float h, float fraction, Color color)
         {
             float frac = Math.Max(0f, Math.Min(1f, fraction));
@@ -106,6 +255,12 @@ namespace Alis.Sample.FarmingSimulator
             ui.Outline(x, y, w, h, 1f, A(ClBorder, 170));
         }
 
+        /// <summary>
+        /// Draws the background using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="image">The image</param>
+        /// <param name="dimAlpha">The dim alpha</param>
         private void DrawBackground(UiBatch ui, string image, int dimAlpha = 145)
         {
             ui.Rect(0f, 0f, DesignW, DesignH, new Color(8, 12, 8, 255));
@@ -114,6 +269,12 @@ namespace Alis.Sample.FarmingSimulator
             ui.Rect(0f, 0f, DesignW, DesignH, new Color(6, 10, 6, dimAlpha));
         }
 
+        /// <summary>
+        /// Draws the header using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="title">The title</param>
+        /// <param name="subtitle">The subtitle</param>
         private void DrawHeader(UiBatch ui, string title, string subtitle)
         {
             ui.Rect(0f, 0f, DesignW, 64f, new Color(10, 16, 10, 230));
@@ -124,6 +285,11 @@ namespace Alis.Sample.FarmingSimulator
             Label(ui, subtitle, 94f, 35f, ClMuted, 0.52f);
         }
 
+        /// <summary>
+        /// Draws the game using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="viewport">The viewport</param>
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
             _frameTimeSmoothed = Math.Max(1f / 240f, _frameTimeSmoothed);
@@ -152,6 +318,10 @@ namespace Alis.Sample.FarmingSimulator
             if (_screenFade > 0f) ui.Rect(0f, 0f, DesignW, DesignH, new Color(0, 0, 0, (int)(220f * _screenFade * _screenFade)));
         }
 
+        /// <summary>
+        /// Draws the particles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawParticles(UiBatch ui)
         {
             if (!_config.Settings.ShowParticles) return;
@@ -166,6 +336,10 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Draws the banner and toasts using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBannerAndToasts(UiBatch ui)
         {
             if (_bannerTimer > 0f && !string.IsNullOrEmpty(_bannerText))
@@ -193,6 +367,10 @@ namespace Alis.Sample.FarmingSimulator
         //  Main menu and navigation screens
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the main menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMainMenu(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_menu.bmp", 118);
@@ -237,6 +415,11 @@ namespace Alis.Sample.FarmingSimulator
             Label(ui, "Save slots used: " + saves + "/3", x + 4f, 618f, ClMuted, 0.46f);
         }
 
+        /// <summary>
+        /// Modes the name using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <returns>The string</returns>
         private static string ModeName(FarmMode m)
         {
             switch (m)
@@ -249,6 +432,11 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Modes the description using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <returns>The string</returns>
         private static string ModeDescription(FarmMode m)
         {
             switch (m)
@@ -261,6 +449,10 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Draws the new game using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawNewGame(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_farm_spring.bmp", 156);
@@ -329,6 +521,10 @@ namespace Alis.Sample.FarmingSimulator
             Label(ui, "You can save at any time to three slots. Autosave also runs every new day.", 344f, 650f, ClMuted, 0.48f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the load game using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawLoadGame(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_farm_autumn.bmp", 166);
@@ -369,6 +565,10 @@ namespace Alis.Sample.FarmingSimulator
             Label(ui, "Saved farms include crops, soil, weather, livestock, machinery, storage, market, contracts and ledger.", 1210f, 656f, ClMuted, 0.46f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Draws the settings using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawSettings(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_menu.bmp", 160);
@@ -392,6 +592,10 @@ namespace Alis.Sample.FarmingSimulator
             if (Button(ui, 856f, 634f, 152f, 38f, "BACK", true, true, 0.58f)) { _config.SaveSettings(); GoToScreen(_settingsReturn); }
         }
 
+        /// <summary>
+        /// Draws the credits using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawCredits(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_farm_summer.bmp", 170);
@@ -444,6 +648,10 @@ namespace Alis.Sample.FarmingSimulator
         //  Pause and result overlays
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the pause overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPauseOverlay(UiBatch ui)
         {
             UiWidgets.ModalScrim(ui, DesignW, DesignH, 178, new Color(0, 0, 0, 255));
@@ -460,6 +668,10 @@ namespace Alis.Sample.FarmingSimulator
             Label(ui, "The simulation is paused. Escape resumes.", 640f, 586f, ClMuted, 0.46f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the result overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawResultOverlay(UiBatch ui)
         {
             FarmWorld w = _game.World; if (w == null) return;

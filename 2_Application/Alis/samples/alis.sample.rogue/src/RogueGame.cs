@@ -67,42 +67,153 @@ namespace Alis.Sample.Rogue
         /// <summary>Base energy regeneration per second.</summary>
         public const float BaseEnergyRegen = 6f;
 
+        /// <summary>
+        /// The grid height
+        /// </summary>
         private readonly bool[,] _walls = new bool[GridWidth, GridHeight];
+        /// <summary>
+        /// The rogue room
+        /// </summary>
         private readonly List<RogueRoom> _rooms = new List<RogueRoom>();
+        /// <summary>
+        /// The rogue treasure
+        /// </summary>
         private readonly List<RogueTreasure> _treasures = new List<RogueTreasure>();
+        /// <summary>
+        /// The rogue enemy
+        /// </summary>
         private readonly List<RogueEnemy> _enemies = new List<RogueEnemy>();
+        /// <summary>
+        /// The rogue chest
+        /// </summary>
         private readonly List<RogueChest> _chests = new List<RogueChest>();
+        /// <summary>
+        /// The rogue drop
+        /// </summary>
         private readonly List<RogueDrop> _drops = new List<RogueDrop>();
+        /// <summary>
+        /// The rogue projectile
+        /// </summary>
         private readonly List<RogueProjectile> _projectiles = new List<RogueProjectile>();
+        /// <summary>
+        /// The rogue effect
+        /// </summary>
         private readonly List<RogueEffect> _effects = new List<RogueEffect>();
+        /// <summary>
+        /// The rogue floating text
+        /// </summary>
         private readonly List<RogueFloatingText> _floatingTexts = new List<RogueFloatingText>();
+        /// <summary>
+        /// The rogue item
+        /// </summary>
         private readonly List<RogueItem> _backpack = new List<RogueItem>();
+        /// <summary>
+        /// The rogue item
+        /// </summary>
         private readonly Dictionary<EquipmentSlot, RogueItem> _equipped = new Dictionary<EquipmentSlot, RogueItem>();
+        /// <summary>
+        /// The rogue upgrade def
+        /// </summary>
         private readonly List<RogueUpgradeDef> _upgrades = new List<RogueUpgradeDef>();
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         private readonly Dictionary<string, int> _upgradeCounts = new Dictionary<string, int>(StringComparer.Ordinal);
+        /// <summary>
+        /// The rogue upgrade def
+        /// </summary>
         private readonly List<RogueUpgradeDef> _upgradeChoices = new List<RogueUpgradeDef>();
+        /// <summary>
+        /// The rogue inventory entry
+        /// </summary>
         private readonly List<RogueInventoryEntry> _inventoryEntries = new List<RogueInventoryEntry>();
+        /// <summary>
+        /// The ability cooldowns
+        /// </summary>
         private readonly float[] _abilityCooldowns = new float[3];
+        /// <summary>
+        /// The run seed
+        /// </summary>
         private const uint RunSeed = 0x20C0E026u;
+        /// <summary>
+        /// The floor random
+        /// </summary>
         private RogueRandom _floorRandom;
+        /// <summary>
+        /// The combat random
+        /// </summary>
         private RogueRandom _combatRandom;
+        /// <summary>
+        /// The choice random
+        /// </summary>
         private RogueRandom _choiceRandom;
+        /// <summary>
+        /// The attack timer
+        /// </summary>
         private float _attackTimer;
+        /// <summary>
+        /// The attack cooldown
+        /// </summary>
         private float _attackCooldown;
+        /// <summary>
+        /// The damage cooldown
+        /// </summary>
         private float _damageCooldown;
+        /// <summary>
+        /// The invulnerable
+        /// </summary>
         private float _invulnerable;
+        /// <summary>
+        /// The elapsed
+        /// </summary>
         private float _elapsed;
+        /// <summary>
+        /// The exit
+        /// </summary>
         private float _exitX;
+        /// <summary>
+        /// The exit
+        /// </summary>
         private float _exitY;
+        /// <summary>
+        /// The exit open
+        /// </summary>
         private bool _exitOpen;
+        /// <summary>
+        /// The energy regen carry
+        /// </summary>
         private float _energyRegenCarry;
+        /// <summary>
+        /// The pending level ups
+        /// </summary>
         private int _pendingLevelUps;
+        /// <summary>
+        /// The level up selection
+        /// </summary>
         private int _levelUpSelection;
+        /// <summary>
+        /// The playing
+        /// </summary>
         private RogueScreen _inventoryReturnScreen = RogueScreen.Playing;
+        /// <summary>
+        /// The menu
+        /// </summary>
         private RogueScreen _helpReturnScreen = RogueScreen.Menu;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _notificationKey = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private object[] _notificationArgs = Array.Empty<object>();
+        /// <summary>
+        /// The notification timer
+        /// </summary>
         private float _notificationTimer;
+        /// <summary>
+        /// The event serial
+        /// </summary>
         private int _eventSerial;
 
         /// <summary>Initializes the game in the main menu.</summary>
@@ -1133,6 +1244,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Recalculates the stats using the specified grant health delta
+        /// </summary>
+        /// <param name="grantHealthDelta">The grant health delta</param>
         private void RecalculateStats(bool grantHealthDelta)
         {
             int oldMaxHealth = MaxHealth;
@@ -1222,11 +1337,17 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Applies the loadout change
+        /// </summary>
         private void ApplyLoadoutChange()
         {
             RecalculateStats(true);
         }
 
+        /// <summary>
+        /// Rebuilds the stats after level up
+        /// </summary>
         private void RebuildStatsAfterLevelUp()
         {
             int oldMax = MaxHealth;
@@ -1236,6 +1357,10 @@ namespace Alis.Sample.Rogue
             Energy = Math.Min(MaxEnergy, Energy + 20);
         }
 
+        /// <summary>
+        /// Gains the experience using the specified amount
+        /// </summary>
+        /// <param name="amount">The amount</param>
         private void GainExperience(int amount)
         {
             if (amount <= 0)
@@ -1268,6 +1393,9 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Rolls the upgrade choices
+        /// </summary>
         private void RollUpgradeChoices()
         {
             _upgradeChoices.Clear();
@@ -1276,6 +1404,10 @@ namespace Alis.Sample.Rogue
             Screen = RogueScreen.LevelUp;
         }
 
+        /// <summary>
+        /// Applies the upgrade using the specified upgrade
+        /// </summary>
+        /// <param name="upgrade">The upgrade</param>
         private void ApplyUpgrade(RogueUpgradeDef upgrade)
         {
             int oldMaxHealth = MaxHealth;
@@ -1293,6 +1425,10 @@ namespace Alis.Sample.Rogue
             RebuildInventoryMenu();
         }
 
+        /// <summary>
+        /// Updates the timers using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateTimers(float deltaTime)
         {
             if (_attackTimer > 0f)
@@ -1358,6 +1494,9 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Updates the facing direction
+        /// </summary>
         private void UpdateFacingDirection()
         {
             if (Math.Abs(FacingX) >= Math.Abs(FacingY))
@@ -1370,6 +1509,11 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Moves the player using the specified dx
+        /// </summary>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
         private void MovePlayer(float dx, float dy)
         {
             float nextX = PlayerX + dx;
@@ -1385,6 +1529,13 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Collideses the with wall using the specified center x
+        /// </summary>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="radius">The radius</param>
+        /// <returns>The bool</returns>
         private bool CollidesWithWall(float centerX, float centerY, float radius)
         {
             float minX = centerX - radius;
@@ -1409,6 +1560,9 @@ namespace Alis.Sample.Rogue
             return false;
         }
 
+        /// <summary>
+        /// Updates the treasure pickups
+        /// </summary>
         private void UpdateTreasurePickups()
         {
             for (int i = 0; i < _treasures.Count; i++)
@@ -1439,6 +1593,9 @@ namespace Alis.Sample.Rogue
             UpdateExitState();
         }
 
+        /// <summary>
+        /// Updates the exit state
+        /// </summary>
         private void UpdateExitState()
         {
             bool relicsCollected = _treasures.Count > 0 && CollectedTreasures >= _treasures.Count;
@@ -1446,6 +1603,9 @@ namespace Alis.Sample.Rogue
             _exitOpen = relicsCollected && bossCleared;
         }
 
+        /// <summary>
+        /// Updates the drops
+        /// </summary>
         private void UpdateDrops()
         {
             for (int i = 0; i < _drops.Count; i++)
@@ -1486,6 +1646,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Updates the projectiles using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateProjectiles(float deltaTime)
         {
             for (int i = _projectiles.Count - 1; i >= 0; i--)
@@ -1558,6 +1722,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Updates the enemies using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateEnemies(float deltaTime)
         {
             for (int i = 0; i < _enemies.Count; i++)
@@ -1630,6 +1798,14 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Updates the ranged enemy using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
+        /// <param name="distance">The distance</param>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateRangedEnemy(RogueEnemy enemy, float dx, float dy, float distance, float deltaTime)
         {
             if (enemy.RangedTimer > 0f)
@@ -1663,6 +1839,17 @@ namespace Alis.Sample.Rogue
             EmitEvent(RogueEvent.EnemyShot, enemy.X + nx * 16f, enemy.Y + ny * 16f);
         }
 
+        /// <summary>
+        /// Spawns the projectile using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="nx">The nx</param>
+        /// <param name="ny">The ny</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="damage">The damage</param>
+        /// <param name="friendly">The friendly</param>
+        /// <param name="radius">The radius</param>
         private void SpawnProjectile(float x, float y, float nx, float ny, float speed, int damage, bool friendly, float radius)
         {
             float length = (float) Math.Sqrt(nx * nx + ny * ny);
@@ -1690,6 +1877,12 @@ namespace Alis.Sample.Rogue
             });
         }
 
+        /// <summary>
+        /// Tries the move enemy using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
         private void TryMoveEnemy(RogueEnemy enemy, float dx, float dy)
         {
             if (dx != 0f)
@@ -1711,6 +1904,11 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Applies the damage to enemy using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="damage">The damage</param>
         private void ApplyDamageToEnemy(RogueEnemy enemy, int damage)
         {
             if (!enemy.Alive)
@@ -1750,6 +1948,10 @@ namespace Alis.Sample.Rogue
             GainExperience(enemy.Experience);
         }
 
+        /// <summary>
+        /// Spawns the enemy drops using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
         private void SpawnEnemyDrops(RogueEnemy enemy)
         {
             _drops.Add(new RogueDrop
@@ -1780,6 +1982,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Damages the player using the specified raw damage
+        /// </summary>
+        /// <param name="rawDamage">The raw damage</param>
         private void DamagePlayer(int rawDamage)
         {
             if (Screen != RogueScreen.Playing || _invulnerable > 0f || _damageCooldown > 0f)
@@ -1810,6 +2016,11 @@ namespace Alis.Sample.Rogue
             EmitEvent(RogueEvent.GameOver, PlayerX, PlayerY, true, false);
         }
 
+        /// <summary>
+        /// Heals the hero using the specified amount
+        /// </summary>
+        /// <param name="amount">The amount</param>
+        /// <param name="emitEffect">The emit effect</param>
         private void HealHero(int amount, bool emitEffect)
         {
             if (amount <= 0)
@@ -1831,6 +2042,9 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Wins the run
+        /// </summary>
         private void WinRun()
         {
             if (Score > BestScore)
@@ -1844,6 +2058,10 @@ namespace Alis.Sample.Rogue
             EmitEvent(RogueEvent.Victory, PlayerX, PlayerY, true, false);
         }
 
+        /// <summary>
+        /// Opens the chest using the specified chest
+        /// </summary>
+        /// <param name="chest">The chest</param>
         private void OpenChest(RogueChest chest)
         {
             chest.Opened = true;
@@ -1879,6 +2097,10 @@ namespace Alis.Sample.Rogue
             EmitEvent(RogueEvent.Chest, chest.X, chest.Y, false, false);
         }
 
+        /// <summary>
+        /// Executes the whirlwind
+        /// </summary>
+        /// <returns>The bool</returns>
         private bool ExecuteWhirlwind()
         {
             float radius = 95f * (1f + AreaPercent / 100f);
@@ -1908,6 +2130,10 @@ namespace Alis.Sample.Rogue
             return true;
         }
 
+        /// <summary>
+        /// Executes the shadow bolt
+        /// </summary>
+        /// <returns>The bool</returns>
         private bool ExecuteShadowBolt()
         {
             float nx = FacingX;
@@ -1923,6 +2149,10 @@ namespace Alis.Sample.Rogue
             return true;
         }
 
+        /// <summary>
+        /// Executes the blink
+        /// </summary>
+        /// <returns>The bool</returns>
         private bool ExecuteBlink()
         {
             float nx = FacingX;
@@ -1961,6 +2191,10 @@ namespace Alis.Sample.Rogue
             return true;
         }
 
+        /// <summary>
+        /// Builds the floor using the specified level
+        /// </summary>
+        /// <param name="level">The level</param>
         private void BuildFloor(int level)
         {
             Level = Math.Max(1, level);
@@ -2063,6 +2297,9 @@ namespace Alis.Sample.Rogue
             UpdateExitState();
         }
 
+        /// <summary>
+        /// Generates the dungeon
+        /// </summary>
         private void GenerateDungeon()
         {
             for (int y = 0; y < GridHeight; y++)
@@ -2147,6 +2384,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Carves the room using the specified room
+        /// </summary>
+        /// <param name="room">The room</param>
         private void CarveRoom(RogueRoom room)
         {
             for (int y = room.Y; y < room.Y + room.Height; y++)
@@ -2158,6 +2399,12 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Connects the rooms using the specified from
+        /// </summary>
+        /// <param name="from">The from</param>
+        /// <param name="to">The to</param>
+        /// <param name="horizontalFirst">The horizontal first</param>
         private void ConnectRooms(RogueRoom from, RogueRoom to, bool horizontalFirst)
         {
             if (horizontalFirst)
@@ -2172,6 +2419,12 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Carves the horizontal using the specified x 1
+        /// </summary>
+        /// <param name="x1">The </param>
+        /// <param name="x2">The </param>
+        /// <param name="y">The </param>
         private void CarveHorizontal(int x1, int x2, int y)
         {
             if (y <= 0 || y >= GridHeight - 1)
@@ -2187,6 +2440,12 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Carves the vertical using the specified y 1
+        /// </summary>
+        /// <param name="y1">The </param>
+        /// <param name="y2">The </param>
+        /// <param name="x">The </param>
         private void CarveVertical(int y1, int y2, int x)
         {
             if (x <= 0 || x >= GridWidth - 1)
@@ -2202,16 +2461,35 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Cells the center x using the specified cell x
+        /// </summary>
+        /// <param name="cellX">The cell</param>
+        /// <returns>The float</returns>
         private static float CellCenterX(int cellX)
         {
             return BoardX + cellX * TileSize + TileSize * 0.5f;
         }
 
+        /// <summary>
+        /// Cells the center y using the specified cell y
+        /// </summary>
+        /// <param name="cellY">The cell</param>
+        /// <returns>The float</returns>
         private static float CellCenterY(int cellY)
         {
             return BoardY + cellY * TileSize + TileSize * 0.5f;
         }
 
+        /// <summary>
+        /// Tries the find spawn cell using the specified last room only
+        /// </summary>
+        /// <param name="lastRoomOnly">The last room only</param>
+        /// <param name="avoidPlayer">The avoid player</param>
+        /// <param name="avoidExit">The avoid exit</param>
+        /// <param name="worldX">The world</param>
+        /// <param name="worldY">The world</param>
+        /// <returns>The bool</returns>
         private bool TryFindSpawnCell(bool lastRoomOnly, float avoidPlayer, float avoidExit, out float worldX, out float worldY)
         {
             for (int attempt = 0; attempt < 320; attempt++)
@@ -2275,6 +2553,13 @@ namespace Alis.Sample.Rogue
             return false;
         }
 
+        /// <summary>
+        /// Ises the spawn occupied using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="spacing">The spacing</param>
+        /// <returns>The bool</returns>
         private bool IsSpawnOccupied(float x, float y, float spacing)
         {
             float min = spacing * spacing;
@@ -2305,6 +2590,10 @@ namespace Alis.Sample.Rogue
             return false;
         }
 
+        /// <summary>
+        /// Picks the enemy kind
+        /// </summary>
+        /// <returns>The rogue enemy kind</returns>
         private RogueEnemyKind PickEnemyKind()
         {
             int roll = _floorRandom.Range(0, 100);
@@ -2341,6 +2630,13 @@ namespace Alis.Sample.Rogue
             return RogueEnemyKind.Brute;
         }
 
+        /// <summary>
+        /// Creates the enemy using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The rogue enemy</returns>
         private RogueEnemy CreateEnemy(RogueEnemyKind kind, float x, float y)
         {
             int floorBonus = Math.Max(0, Level - 1);
@@ -2475,6 +2771,11 @@ namespace Alis.Sample.Rogue
             };
         }
 
+        /// <summary>
+        /// Gains the gold using the specified base amount
+        /// </summary>
+        /// <param name="baseAmount">The base amount</param>
+        /// <returns>The amount</returns>
         private int GainGold(int baseAmount)
         {
             if (baseAmount <= 0)
@@ -2487,6 +2788,14 @@ namespace Alis.Sample.Rogue
             return amount;
         }
 
+        /// <summary>
+        /// Emits the event using the specified game event
+        /// </summary>
+        /// <param name="gameEvent">The game event</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="kill">The kill</param>
+        /// <param name="boss">The boss</param>
         private void EmitEvent(RogueEvent gameEvent, float x, float y, bool kill = false, bool boss = false)
         {
             LastEvent = gameEvent;
@@ -2497,6 +2806,14 @@ namespace Alis.Sample.Rogue
             _eventSerial++;
         }
 
+        /// <summary>
+        /// Adds the effect using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="radius">The radius</param>
+        /// <param name="duration">The duration</param>
+        /// <param name="kind">The kind</param>
         private void AddEffect(float x, float y, float radius, float duration, RogueEffectKind kind)
         {
             _effects.Add(new RogueEffect
@@ -2510,6 +2827,15 @@ namespace Alis.Sample.Rogue
             });
         }
 
+        /// <summary>
+        /// Adds the floating text using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="text">The text</param>
+        /// <param name="color">The color</param>
+        /// <param name="literal">The literal</param>
+        /// <param name="args">The args</param>
         private void AddFloatingText(float x, float y, string text, Color color, bool literal, params object[] args)
         {
             _floatingTexts.Add(new RogueFloatingText
@@ -2525,6 +2851,11 @@ namespace Alis.Sample.Rogue
             });
         }
 
+        /// <summary>
+        /// Notifies the key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="args">The args</param>
         private void Notify(string key, params object[] args)
         {
             _notificationKey = key ?? string.Empty;
@@ -2532,6 +2863,14 @@ namespace Alis.Sample.Rogue
             _notificationTimer = 2.4f;
         }
 
+        /// <summary>
+        /// Distances the squared using the specified x 1
+        /// </summary>
+        /// <param name="x1">The </param>
+        /// <param name="y1">The </param>
+        /// <param name="x2">The </param>
+        /// <param name="y2">The </param>
+        /// <returns>The float</returns>
         private static float DistanceSquared(float x1, float y1, float x2, float y2)
         {
             float dx = x2 - x1;
@@ -2539,6 +2878,9 @@ namespace Alis.Sample.Rogue
             return dx * dx + dy * dy;
         }
 
+        /// <summary>
+        /// Normalizes the menus
+        /// </summary>
         private void NormalizeMenus()
         {
             if (MainMenu.Count > 0)

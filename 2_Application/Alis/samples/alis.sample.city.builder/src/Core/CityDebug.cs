@@ -25,6 +25,9 @@ namespace Alis.Sample.CityBuilder
             DebugOverlayFlag.Zones
         };
 
+        /// <summary>
+        /// The length
+        /// </summary>
         private readonly bool[] _enabledFlags = new bool[AllFlags.Length];
 
         /// <summary>Initializes debug layers enabled with the master overlay disabled.</summary>
@@ -138,6 +141,11 @@ namespace Alis.Sample.CityBuilder
             return lines;
         }
 
+        /// <summary>
+        /// Indexes the of using the specified flag
+        /// </summary>
+        /// <param name="flag">The flag</param>
+        /// <returns>The int</returns>
         private static int IndexOf(DebugOverlayFlag flag)
         {
             for (int i = 0; i < AllFlags.Length; i++)

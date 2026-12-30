@@ -15,15 +15,44 @@ using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.Minesweeper
 {
+    /// <summary>
+    /// The minesweeper director class
+    /// </summary>
     public sealed partial class MinesweeperDirector
     {
+        /// <summary>
+        /// Gets the value of the pal
+        /// </summary>
         private MinesweeperPalette Pal => BoardThemes.Get(_config.Settings.Theme);
 
+        /// <summary>
+        /// Labels the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="align">The align</param>
+        /// <param name="translate">The translate</param>
         private void Label(UiBatch ui, string text, float x, float y, Color color, float scale = 0.72f, UiTextAlign align = UiTextAlign.Left, bool translate = true)
         {
             ui.Text(translate ? T(text) : text, x, y, color, Math.Max(0.62f, scale), align);
         }
 
+        /// <summary>
+        /// Draws the wrapped using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="maxWidth">The max width</param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="maxLines">The max lines</param>
+        /// <param name="translate">The translate</param>
         private void DrawWrapped(UiBatch ui, string text, float x, float y, float maxWidth, Color color, float scale, int maxLines, bool translate = true)
         {
             string input = translate ? T(text ?? string.Empty) : (text ?? string.Empty);
@@ -46,11 +75,34 @@ namespace Alis.Sample.Minesweeper
             if (current.Length > 0 && lines < maxLines) ui.Text(current, x, y + lines * lineHeight, color, scale);
         }
 
+        /// <summary>
+        /// Hovers the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <returns>The bool</returns>
         private bool Hover(float x, float y, float w, float h)
         {
             return _mouseValid && _mouseX >= x && _mouseX <= x + w && _mouseY >= y && _mouseY <= y + h;
         }
 
+        /// <summary>
+        /// Buttons the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="force">The force</param>
+        /// <param name="translate">The translate</param>
+        /// <returns>The bool</returns>
         private bool Button(UiBatch ui, float x, float y, float w, float h, string label, bool selected = false, bool enabled = true,
             float scale = 0.72f, bool force = false, bool translate = true)
         {
@@ -66,6 +118,16 @@ namespace Alis.Sample.Minesweeper
             return false;
         }
 
+        /// <summary>
+        /// Cards the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="selected">The selected</param>
+        /// <returns>The bool</returns>
         private bool Card(UiBatch ui, float x, float y, float w, float h, bool selected)
         {
             bool hover = !_blockUiInput && Hover(x, y, w, h);
@@ -79,6 +141,11 @@ namespace Alis.Sample.Minesweeper
             return false;
         }
 
+        /// <summary>
+        /// Draws the game using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="viewport">The viewport</param>
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
             MinesweeperPalette pal = Pal;
@@ -114,6 +181,10 @@ namespace Alis.Sample.Minesweeper
             if (_toastTimer > 0f && !string.IsNullOrEmpty(_toastText)) DrawToast(ui);
         }
 
+        /// <summary>
+        /// Draws the toast using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawToast(UiBatch ui)
         {
             MinesweeperPalette pal = Pal;
@@ -123,6 +194,12 @@ namespace Alis.Sample.Minesweeper
             Label(ui, _toastText, 640f, 25f, ToColor(pal.SelectedText), 0.68f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the menu header using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="title">The title</param>
+        /// <param name="subtitle">The subtitle</param>
         private void DrawMenuHeader(UiBatch ui, string title, string subtitle)
         {
             MinesweeperPalette pal = Pal;
@@ -133,6 +210,15 @@ namespace Alis.Sample.Minesweeper
             Label(ui, "F8 " + SampleLocalization.CurrentLanguageName + "   F11", 1240f, 32f, ToColor(pal.MutedText), 0.63f, UiTextAlign.Right, false);
         }
 
+        /// <summary>
+        /// Draws the mini cell using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="state">The state</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="size">The size</param>
+        /// <param name="alpha">The alpha</param>
         private void DrawMiniCell(UiBatch ui, string state, float x, float y, float size, int alpha = 255)
         {
             Image sprite = GetImage("Cells/" + Pal.Key + "_" + state + ".bmp");
@@ -145,6 +231,13 @@ namespace Alis.Sample.Minesweeper
             }
         }
 
+        /// <summary>
+        /// Draws the demo board using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="cell">The cell</param>
         private void DrawDemoBoard(UiBatch ui, float x, float y, float cell)
         {
             MinesweeperPalette pal = Pal;
@@ -178,6 +271,10 @@ namespace Alis.Sample.Minesweeper
             ui.Outline(x, y, size, size, 2f, ToColor(pal.Frame));
         }
 
+        /// <summary>
+        /// Draws the main menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMainMenu(UiBatch ui)
         {
             MinesweeperPalette pal = Pal;
@@ -253,6 +350,10 @@ namespace Alis.Sample.Minesweeper
             for (int i = 0; i < tips.Length; i++) Label(ui, tips[i], 466f, 510f + i * 27f, ToColor(pal.Text), 0.66f, UiTextAlign.Left, false);
         }
 
+        /// <summary>
+        /// Draws the difficulty using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawDifficulty(UiBatch ui)
         {
             MinesweeperPalette pal = Pal;
@@ -283,6 +384,10 @@ namespace Alis.Sample.Minesweeper
             if (Button(ui, 342f, 640f, 220f, 40f, "BACK", false, true, 0.78f)) GoToScreen(AppScreen.MainMenu);
         }
 
+        /// <summary>
+        /// Draws the game modes using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawGameModes(UiBatch ui)
         {
             MinesweeperPalette pal = Pal;
@@ -306,6 +411,11 @@ namespace Alis.Sample.Minesweeper
             if (Button(ui, 596f, 636f, 250f, 40f, "DAILY CHALLENGE", false, true, 0.72f)) GoToScreen(AppScreen.Daily);
         }
 
+        /// <summary>
+        /// Modes the detail text using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <returns>The string</returns>
         private string ModeDetailText(GameMode mode)
         {
             DifficultyDefinition def = DifficultyCatalog.Get(_selectedDifficulty);
@@ -321,6 +431,10 @@ namespace Alis.Sample.Minesweeper
             return "Board: " + def.Width + " x " + def.Height + " with " + def.Mines + " mines  •  No timer";
         }
 
+        /// <summary>
+        /// Draws the daily using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawDaily(UiBatch ui)
         {
             MinesweeperPalette pal = Pal;
@@ -367,6 +481,10 @@ namespace Alis.Sample.Minesweeper
             }
         }
 
+        /// <summary>
+        /// Draws the custom using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawCustom(UiBatch ui)
         {
             MinesweeperPalette pal = Pal;
@@ -405,6 +523,9 @@ namespace Alis.Sample.Minesweeper
                         ", " + (preview.AllowQuestionMarks ? "question marks enabled" : "flags only") + ", " + (preview.NoGuessing ? "bounded no-guess generation" : "standard random generation") + ".", 686f, 548f, 520f, ToColor(pal.MutedText), 0.66f, 3, false);
         }
 
+        /// <summary>
+        /// Clamps the custom values silently
+        /// </summary>
         private void ClampCustomValuesSilently()
         {
             _customWidth = Math.Max(4, Math.Min(40, _customWidth));
@@ -413,6 +534,15 @@ namespace Alis.Sample.Minesweeper
             _customMines = Math.Max(1, Math.Min(max, _customMines));
         }
 
+        /// <summary>
+        /// Draws the preview board using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="cfg">The cfg</param>
         private void DrawPreviewBoard(UiBatch ui, float x, float y, float w, float h, BoardConfig cfg)
         {
             MinesweeperPalette pal = Pal;
@@ -440,6 +570,10 @@ namespace Alis.Sample.Minesweeper
             else Label(ui, "Board too large for a live preview (" + cfg.Signature + ")", x + 12f, y + h * 0.5f, ToColor(pal.MutedText), 0.66f, UiTextAlign.Left, false);
         }
 
+        /// <summary>
+        /// Draws the statistics using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawStatistics(UiBatch ui)
         {
             MinesweeperPalette pal = Pal;
@@ -494,6 +628,15 @@ namespace Alis.Sample.Minesweeper
             if (Button(ui, 44f, 672f, 170f, 34f, "BACK", false, true, 0.72f)) GoToScreen(AppScreen.MainMenu);
         }
 
+        /// <summary>
+        /// Draws the metric card using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
         private void DrawMetricCard(UiBatch ui, string label, string value, float x, float y, float w)
         {
             MinesweeperPalette pal = Pal;
@@ -502,6 +645,11 @@ namespace Alis.Sample.Minesweeper
             Label(ui, value, x + 12f, y + 30f, ToColor(pal.SelectedText), 0.96f, UiTextAlign.Left, false);
         }
 
+        /// <summary>
+        /// Formats the duration using the specified seconds
+        /// </summary>
+        /// <param name="seconds">The seconds</param>
+        /// <returns>The string</returns>
         private static string FormatDuration(double seconds)
         {
             if (seconds < 60) return ((int)seconds) + "s";
@@ -510,6 +658,10 @@ namespace Alis.Sample.Minesweeper
             return h > 0 ? h + "h " + m + "m" : m + "m " + s + "s";
         }
 
+        /// <summary>
+        /// Draws the achievements using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawAchievements(UiBatch ui)
         {
             MinesweeperPalette pal = Pal;
@@ -531,6 +683,10 @@ namespace Alis.Sample.Minesweeper
             if (Button(ui, 44f, 672f, 180f, 34f, "BACK", false, true, 0.72f)) GoToScreen(AppScreen.MainMenu);
         }
 
+        /// <summary>
+        /// Draws the records using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawRecords(UiBatch ui)
         {
             MinesweeperPalette pal = Pal;
@@ -582,6 +738,10 @@ namespace Alis.Sample.Minesweeper
             if (Button(ui, 44f, 668f, 180f, 34f, "BACK", false, true, 0.72f)) GoToScreen(AppScreen.MainMenu);
         }
 
+        /// <summary>
+        /// Draws the settings using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawSettings(UiBatch ui)
         {
             MinesweeperPalette pal = Pal;
@@ -640,6 +800,14 @@ namespace Alis.Sample.Minesweeper
             if (Button(ui, 44f, 696f - 28f, 150f, 30f, "BACK", false, true, 0.66f)) { _config.Save(); GoToScreen(AppScreen.MainMenu); }
         }
 
+        /// <summary>
+        /// Draws the theme preview using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
         private void DrawThemePreview(UiBatch ui, float x, float y, float w, float h)
         {
             MinesweeperPalette pal = Pal;
@@ -668,6 +836,16 @@ namespace Alis.Sample.Minesweeper
             ui.Outline(ox, y, totalW, cell * 2f, 2f, ToColor(pal.Frame));
         }
 
+        /// <summary>
+        /// Draws the volume slider using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="dragKind">The drag kind</param>
         private void DrawVolumeSlider(UiBatch ui, float x, float y, float w, string label, int value, int dragKind)
         {
             MinesweeperPalette pal = Pal;
@@ -698,6 +876,17 @@ namespace Alis.Sample.Minesweeper
             }
         }
 
+        /// <summary>
+        /// Draws the toggle using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="on">The on</param>
+        /// <param name="toggle">The toggle</param>
         private void DrawToggle(UiBatch ui, float x, float y, float w, float h, string label, bool on, Action toggle)
         {
             bool hover = !_blockUiInput && Hover(x, y, w, h);

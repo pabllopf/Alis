@@ -8,8 +8,15 @@ using System;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The utilities system class
+    /// </summary>
     public static class UtilitiesSystem
     {
+        /// <summary>
+        /// Initializes the world
+        /// </summary>
+        /// <param name="world">The world</param>
         public static void Initialize(WorldState world)
         {
             if (world == null) return;
@@ -24,6 +31,12 @@ namespace Alis.Sample.ProjectZ
             u.NextBlackoutCheckHours = (float)(start + 24.0);
         }
 
+        /// <summary>
+        /// Updates the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="gameHours">The game hours</param>
+        /// <param name="deltaSeconds">The delta seconds</param>
         public static void Update(WorldState world, float gameHours, float deltaSeconds)
         {
             if (world == null || world.Rules == null) return;
@@ -65,6 +78,11 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Triggers the blackout using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="hours">The hours</param>
         public static void TriggerBlackout(WorldState world, float hours)
         {
             if (world == null) return;
@@ -72,6 +90,13 @@ namespace Alis.Sample.ProjectZ
             world.Utilities.ElectricityOn = false;
         }
 
+        /// <summary>
+        /// Hases the power using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="worldX">The world</param>
+        /// <param name="worldY">The world</param>
+        /// <returns>The bool</returns>
         public static bool HasPower(WorldState world, float worldX, float worldY)
         {
             if (world == null) return false;
@@ -88,17 +113,41 @@ namespace Alis.Sample.ProjectZ
             return false;
         }
 
+        /// <summary>
+        /// Hases the power at tile using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <returns>The bool</returns>
         public static bool HasPowerAtTile(WorldState world, int tileX, int tileY)
         {
             return HasPower(world, (tileX + 0.5f) * ProjectZConstants.TileSize, (tileY + 0.5f) * ProjectZConstants.TileSize);
         }
 
+        /// <summary>
+        /// Gets the refrigeration multiplier using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <returns>The float</returns>
         public static float GetRefrigerationMultiplier(WorldState world, int tileX, int tileY)
         {
             bool powered = HasPowerAtTile(world, tileX, tileY);
             return WeatherSystem.GetFoodSpoilageMultiplier(world, powered);
         }
 
+        /// <summary>
+        /// Adds the generator using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <param name="buildingId">The building id</param>
+        /// <param name="playerBuilt">The player built</param>
+        /// <param name="initialFuel">The initial fuel</param>
+        /// <returns>The </returns>
         public static GeneratorState AddGenerator(WorldState world, int tileX, int tileY, int buildingId, bool playerBuilt, float initialFuel = 5f)
         {
             GeneratorState g = new GeneratorState
@@ -110,6 +159,14 @@ namespace Alis.Sample.ProjectZ
             return g;
         }
 
+        /// <summary>
+        /// Refuels the generator using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="generator">The generator</param>
+        /// <param name="character">The character</param>
+        /// <param name="liters">The liters</param>
+        /// <returns>The bool</returns>
         public static bool RefuelGenerator(WorldState world, GeneratorState generator, CharacterState character, float liters)
         {
             if (world == null || generator == null || character == null || liters <= 0f) return false;
@@ -123,6 +180,12 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Toggles the generator using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="generator">The generator</param>
+        /// <returns>The bool</returns>
         public static bool ToggleGenerator(WorldState world, GeneratorState generator)
         {
             if (world == null || generator == null) return false;
@@ -132,6 +195,14 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Adds the water collector using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <param name="playerBuilt">The player built</param>
+        /// <returns>The </returns>
         public static WaterCollectorState AddWaterCollector(WorldState world, int tileX, int tileY, bool playerBuilt)
         {
             WaterCollectorState c = new WaterCollectorState { Id = world.NextId(), TileX = tileX, TileY = tileY, WaterLiters = 0f, Clean = false };
@@ -139,6 +210,13 @@ namespace Alis.Sample.ProjectZ
             return c;
         }
 
+        /// <summary>
+        /// Collects the water from collector using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="collector">The collector</param>
+        /// <returns>The int</returns>
         public static int CollectWaterFromCollector(WorldState world, CharacterState c, WaterCollectorState collector)
         {
             if (world == null || c == null || collector == null) return 0;
@@ -151,6 +229,14 @@ namespace Alis.Sample.ProjectZ
             return 1;
         }
 
+        /// <summary>
+        /// Ises the adjacent to water using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <param name="range">The range</param>
+        /// <returns>The bool</returns>
         public static bool IsAdjacentToWater(WorldState world, int tileX, int tileY, float range = 1.9f)
         {
             if (world == null) return false;
@@ -168,6 +254,12 @@ namespace Alis.Sample.ProjectZ
             return false;
         }
 
+        /// <summary>
+        /// Fills the bottle from environment using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <returns>The int</returns>
         public static int FillBottleFromEnvironment(WorldState world, CharacterState c)
         {
             if (world == null || c == null) return 0;
@@ -189,6 +281,12 @@ namespace Alis.Sample.ProjectZ
             return 0;
         }
 
+        /// <summary>
+        /// Fills the bottle at sink using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <returns>The bool</returns>
         public static bool FillBottleAtSink(WorldState world, CharacterState c)
         {
             if (world == null || c == null || !world.Utilities.WaterOn) return false;
@@ -199,6 +297,14 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Ises the near sink using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <param name="range">The range</param>
+        /// <returns>The bool</returns>
         public static bool IsNearSink(WorldState world, int tileX, int tileY, float range)
         {
             int r = (int)Math.Ceiling(range);
@@ -213,6 +319,11 @@ namespace Alis.Sample.ProjectZ
             return false;
         }
 
+        /// <summary>
+        /// Describes the supply using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <returns>The string</returns>
         public static string DescribeSupply(WorldState world)
         {
             UtilitiesState u = world.Utilities;

@@ -10,6 +10,9 @@ using Alis.Core.Aspect.Math.Definition;
 
 namespace Alis.Sample.TowerDefense
 {
+    /// <summary>
+    /// The tower game class
+    /// </summary>
     public sealed partial class TowerGame
     {
         /// <summary>Validates a potential tower placement without modifying state.</summary>
@@ -296,6 +299,12 @@ namespace Alis.Sample.TowerDefense
             return tower == null ? 0 : tower.GetSellRefund(SellRefundRatio);
         }
 
+        /// <summary>
+        /// Hases the ground enemy in cell using the specified cell x
+        /// </summary>
+        /// <param name="cellX">The cell</param>
+        /// <param name="cellY">The cell</param>
+        /// <returns>The bool</returns>
         private bool HasGroundEnemyInCell(int cellX, int cellY)
         {
             for (int i = 0; i < _enemies.Count; i++)
@@ -315,6 +324,11 @@ namespace Alis.Sample.TowerDefense
             return false;
         }
 
+        /// <summary>
+        /// Terrains the label using the specified terrain
+        /// </summary>
+        /// <param name="terrain">The terrain</param>
+        /// <returns>The string</returns>
         private static string TerrainLabel(TileTerrain terrain)
         {
             switch (terrain)
@@ -336,16 +350,28 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Sets the gold for test using the specified gold
+        /// </summary>
+        /// <param name="gold">The gold</param>
         internal void SetGoldForTest(int gold)
         {
             Gold = Math.Max(0, gold);
         }
 
+        /// <summary>
+        /// Grants the gold for test using the specified amount
+        /// </summary>
+        /// <param name="amount">The amount</param>
         internal void GrantGoldForTest(int amount)
         {
             AddGold(amount);
         }
 
+        /// <summary>
+        /// Sets the base health for test using the specified health
+        /// </summary>
+        /// <param name="health">The health</param>
         internal void SetBaseHealthForTest(int health)
         {
             BaseHealth = Math.Max(0, Math.Min(BaseMaxHealth, health));

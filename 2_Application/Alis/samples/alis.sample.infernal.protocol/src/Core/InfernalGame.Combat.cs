@@ -9,16 +9,44 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The infernal game class
+    /// </summary>
     public sealed partial class InfernalGame
     {
+        /// <summary>
+        /// The random
+        /// </summary>
         private readonly Random _rng = new Random(0x1F3A11);
+        /// <summary>
+        /// Gets or sets the value of the meat hook active
+        /// </summary>
         public bool MeatHookActive { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the meat hook enemy
+        /// </summary>
         public Enemy MeatHookEnemy { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the meat hook feature
+        /// </summary>
         public WorldFeature MeatHookFeature { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the meat hook timer
+        /// </summary>
         public float MeatHookTimer { get; private set; }
+        /// <summary>
+        /// The primary previous
+        /// </summary>
         private bool _primaryPrevious;
+        /// <summary>
+        /// The alt previous
+        /// </summary>
         private bool _altPrevious;
 
+        /// <summary>
+        /// Cans the primary auto fire
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool CanPrimaryAutoFire()
         {
             WeaponDefinition def = Weapons.Definition;
@@ -26,6 +54,9 @@ namespace Alis.Sample.InfernalProtocol
             return def.Id == WeaponId.CombatShotgun && Resources.IsModUnlocked(def.Id, 1) && Resources.GetActiveMod(def.Id) == 1;
         }
 
+        /// <summary>
+        /// Handles the fire input
+        /// </summary>
         private void HandleFireInput()
         {
             bool primary = PrimaryFireHeld;
@@ -46,6 +77,11 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Tries the use weapon using the specified alt
+        /// </summary>
+        /// <param name="alt">The alt</param>
+        /// <returns>The bool</returns>
         public bool TryUseWeapon(bool alt)
         {
             if (Screen != GameScreen.Playing || Player == null || Player.IsDead) return false;
@@ -259,6 +295,9 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Empties the weapon
+        /// </summary>
         private void EmptyWeapon()
         {
             QueueSound("empty");
@@ -266,6 +305,17 @@ namespace Alis.Sample.InfernalProtocol
             Weapons.SetFireCooldown(0.18f);
         }
 
+        /// <summary>
+        /// Finishes the weapon shot using the specified def
+        /// </summary>
+        /// <param name="def">The def</param>
+        /// <param name="cooldown">The cooldown</param>
+        /// <param name="state">The state</param>
+        /// <param name="animationTime">The animation time</param>
+        /// <param name="recoilScale">The recoil scale</param>
+        /// <param name="shakeBonus">The shake bonus</param>
+        /// <param name="sound">The sound</param>
+        /// <param name="preserveShotStats">The preserve shot stats</param>
         private void FinishWeaponShot(WeaponDefinition def, float cooldown, WeaponAnimState state, float animationTime,
             float recoilScale, float shakeBonus, string sound, bool preserveShotStats)
         {
@@ -281,6 +331,15 @@ namespace Alis.Sample.InfernalProtocol
             _ = preserveShotStats;
         }
 
+        /// <summary>
+        /// Fires the hitscan using the specified damage
+        /// </summary>
+        /// <param name="damage">The damage</param>
+        /// <param name="pellets">The pellets</param>
+        /// <param name="spreadDegrees">The spread degrees</param>
+        /// <param name="range">The range</param>
+        /// <param name="type">The type</param>
+        /// <returns>The any hit</returns>
         public bool FireHitscan(float damage, int pellets, float spreadDegrees, float range, DamageType type)
         {
             if (Player == null || Map == null) return false;
@@ -336,6 +395,22 @@ namespace Alis.Sample.InfernalProtocol
             return anyHit;
         }
 
+        /// <summary>
+        /// Spawns the player projectile using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="direction">The direction</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="damage">The damage</param>
+        /// <param name="range">The range</param>
+        /// <param name="type">The type</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="explosiveRadius">The explosive radius</param>
+        /// <param name="piercing">The piercing</param>
+        /// <param name="homing">The homing</param>
+        /// <param name="homingTargetId">The homing target id</param>
+        /// <param name="remote">The remote</param>
+        /// <returns>The </returns>
         private Projectile SpawnPlayerProjectile(ProjectileKind kind, Vec2 direction, float speed, float damage, float range,
             DamageType type, float radius, float explosiveRadius, bool piercing, bool homing, int homingTargetId, bool remote)
         {
@@ -351,6 +426,11 @@ namespace Alis.Sample.InfernalProtocol
             return p;
         }
 
+        /// <summary>
+        /// Finds the lock on target using the specified range
+        /// </summary>
+        /// <param name="range">The range</param>
+        /// <returns>The best</returns>
         private Enemy FindLockOnTarget(float range)
         {
             Enemy best = null;
@@ -373,6 +453,11 @@ namespace Alis.Sample.InfernalProtocol
             return best;
         }
 
+        /// <summary>
+        /// Tries the fire meat hook using the specified chain mod
+        /// </summary>
+        /// <param name="chainMod">The chain mod</param>
+        /// <returns>The bool</returns>
         public bool TryFireMeatHook(bool chainMod)
         {
             if (MeatHookActive || Player == null || Map == null) return false;
@@ -437,6 +522,10 @@ namespace Alis.Sample.InfernalProtocol
             return false;
         }
 
+        /// <summary>
+        /// Updates the meat hook using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateMeatHook(float dt)
         {
             if (!MeatHookActive) return;
@@ -480,6 +569,9 @@ namespace Alis.Sample.InfernalProtocol
             Player.OnGround = false;
         }
 
+        /// <summary>
+        /// Ends the meat hook
+        /// </summary>
         private void EndMeatHook()
         {
             MeatHookActive = false;
@@ -488,6 +580,13 @@ namespace Alis.Sample.InfernalProtocol
             MeatHookTimer = 0f;
         }
 
+        /// <summary>
+        /// Handles the projectile impact using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <param name="hitWall">The hit wall</param>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="point">The point</param>
         public void HandleProjectileImpact(Projectile p, bool hitWall, Enemy enemy, Vec2 point)
         {
             if (p == null || !p.Active) return;
@@ -543,6 +642,16 @@ namespace Alis.Sample.InfernalProtocol
             Projectiles.Deactivate(p);
         }
 
+        /// <summary>
+        /// Handles the explosion using the specified position
+        /// </summary>
+        /// <param name="position">The position</param>
+        /// <param name="z">The </param>
+        /// <param name="radius">The radius</param>
+        /// <param name="damage">The damage</param>
+        /// <param name="type">The type</param>
+        /// <param name="fromPlayer">The from player</param>
+        /// <param name="color">The color</param>
         public void HandleExplosion(Vec2 position, float z, float radius, float damage, DamageType type, bool fromPlayer, Color32 color)
         {
             DamageSystem.Explode(this, position, z, radius, damage, fromPlayer, type);
@@ -552,6 +661,10 @@ namespace Alis.Sample.InfernalProtocol
             QueueSound("explosion");
         }
 
+        /// <summary>
+        /// Tries the interact
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool TryInteract()
         {
             if (Screen != GameScreen.Playing || Player.IsDead || Level == null) return false;
@@ -591,6 +704,9 @@ namespace Alis.Sample.InfernalProtocol
             return false;
         }
 
+        /// <summary>
+        /// Updates the pickups
+        /// </summary>
         private void UpdatePickups()
         {
             if (Level == null || Player.IsDead) return;
@@ -611,6 +727,10 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Updates the features using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateFeatures(float dt)
         {
             if (Level == null || Player.IsDead) return;
@@ -639,6 +759,11 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Ons the enemy killed using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="info">The info</param>
         public void OnEnemyKilled(Enemy enemy, DamageInfo info)
         {
             if (enemy == null) return;
@@ -674,6 +799,10 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Ons the arena cleared using the specified arena
+        /// </summary>
+        /// <param name="arena">The arena</param>
         public void OnArenaCleared(ArenaDefinition arena)
         {
             Resources.AddAmmo(20f);
@@ -683,6 +812,9 @@ namespace Alis.Sample.InfernalProtocol
             SaveCheckpoint(false);
         }
 
+        /// <summary>
+        /// Ons the player died
+        /// </summary>
         public void OnPlayerDied()
         {
             Statistics.RecordDeath();

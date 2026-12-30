@@ -17,105 +17,362 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.Spherical
 {
+    /// <summary>
+    /// The spherical particle class
+    /// </summary>
     internal sealed class SphericalParticle
     {
+        /// <summary>
+        /// The vy
+        /// </summary>
         public float X, Y, VX, VY;
+        /// <summary>
+        /// The size
+        /// </summary>
         public float Life, MaxLife, Size;
+        /// <summary>
+        /// The color
+        /// </summary>
         public Color Color;
+        /// <summary>
+        /// The gravity
+        /// </summary>
         public float Gravity;
+        /// <summary>
+        /// The image
+        /// </summary>
         public string Image = "Props/dot.bmp";
+        /// <summary>
+        /// The rotation
+        /// </summary>
         public float Rotation;
+        /// <summary>
+        /// The spin
+        /// </summary>
         public float Spin;
+        /// <summary>
+        /// The grow
+        /// </summary>
         public float Grow;
+        /// <summary>
+        /// The additive
+        /// </summary>
         public bool Additive;
     }
 
+    /// <summary>
+    /// The toast entry class
+    /// </summary>
     internal sealed class ToastEntry
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Text = string.Empty;
+        /// <summary>
+        /// The color
+        /// </summary>
         public Color Color;
+        /// <summary>
+        /// The life
+        /// </summary>
         public float Life;
+        /// <summary>
+        /// The max life
+        /// </summary>
         public float MaxLife;
     }
 
+    /// <summary>
+    /// The spherical director class
+    /// </summary>
+    /// <seealso cref="ImmediateModeGame"/>
     public sealed partial class SphericalDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The design
+        /// </summary>
         public const float DesignW = 1280f;
+        /// <summary>
+        /// The design
+        /// </summary>
         public const float DesignH = 720f;
+        /// <summary>
+        /// The editor canvas
+        /// </summary>
         public const float EditorCanvasX = 262f;
+        /// <summary>
+        /// The editor canvas
+        /// </summary>
         public const float EditorCanvasY = 92f;
+        /// <summary>
+        /// The editor canvas
+        /// </summary>
         public const float EditorCanvasW = 762f;
+        /// <summary>
+        /// The editor canvas
+        /// </summary>
         public const float EditorCanvasH = 604f;
 
+        /// <summary>
+        /// The config
+        /// </summary>
         private readonly SphericalConfiguration _config;
+        /// <summary>
+        /// The spherical game
+        /// </summary>
         private readonly SphericalGame _game = new SphericalGame();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, Image> _images = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The spherical particle
+        /// </summary>
         private readonly List<SphericalParticle> _particles = new List<SphericalParticle>();
+        /// <summary>
+        /// The spherical event
+        /// </summary>
         private readonly List<SphericalEvent> _eventBuffer = new List<SphericalEvent>();
+        /// <summary>
+        /// The toast entry
+        /// </summary>
         private readonly List<ToastEntry> _toasts = new List<ToastEntry>();
+        /// <summary>
+        /// The console key
+        /// </summary>
         private readonly HashSet<ConsoleKey> _keysDown = new HashSet<ConsoleKey>();
+        /// <summary>
+        /// The random
+        /// </summary>
         private readonly Random _rng = new Random(20260417);
 
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private SphericalScreen _screen = SphericalScreen.MainMenu;
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private SphericalScreen _settingsReturn = SphericalScreen.MainMenu;
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private SphericalScreen _controlsReturn = SphericalScreen.MainMenu;
+        /// <summary>
+        /// The green valley
+        /// </summary>
         private WorldTheme _selectedWorld = WorldTheme.GreenValley;
+        /// <summary>
+        /// The campaign
+        /// </summary>
         private GameMode _selectedGameMode = GameMode.Campaign;
+        /// <summary>
+        /// The selected level index
+        /// </summary>
         private int _selectedLevelIndex = 1;
+        /// <summary>
+        /// The challenge index
+        /// </summary>
         private int _challengeIndex;
+        /// <summary>
+        /// The level editor
+        /// </summary>
         private LevelEditor _editor = new LevelEditor();
+        /// <summary>
+        /// The level editor
+        /// </summary>
         private LevelEditor _sandboxEditor = new LevelEditor();
+        /// <summary>
+        /// The editor preview
+        /// </summary>
         private LevelRuntime _editorPreview;
+        /// <summary>
+        /// The editor preview dirty
+        /// </summary>
         private bool _editorPreviewDirty = true;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _editorMessage = string.Empty;
+        /// <summary>
+        /// The tool page
+        /// </summary>
         private int _toolPage;
+        /// <summary>
+        /// The custom level index
+        /// </summary>
         private int _customLevelIndex = -1;
+        /// <summary>
+        /// The editor drag last
+        /// </summary>
         private float _editorDragLastX, _editorDragLastY;
+        /// <summary>
+        /// The editor dragging
+        /// </summary>
         private bool _editorDragging;
+        /// <summary>
+        /// The sandbox dirty
+        /// </summary>
         private bool _sandboxDirty;
+        /// <summary>
+        /// The sandbox play mode
+        /// </summary>
         private bool _sandboxPlayMode;
+        /// <summary>
+        /// The playtest from editor
+        /// </summary>
         private bool _playtestFromEditor;
+        /// <summary>
+        /// The completion handled
+        /// </summary>
         private bool _completionHandled;
+        /// <summary>
+        /// The current level
+        /// </summary>
         private SphericalLevelDef _currentLevel;
+        /// <summary>
+        /// The campaign
+        /// </summary>
         private GameMode _currentMode = GameMode.Campaign;
+        /// <summary>
+        /// The current challenge
+        /// </summary>
         private ChallengeDef _currentChallenge;
+        /// <summary>
+        /// The last input
+        /// </summary>
         private SphericalInput _lastInput;
+        /// <summary>
+        /// The game time real
+        /// </summary>
         private float _gameTimeReal;
 
+        /// <summary>
+        /// The time
+        /// </summary>
         private float _time;
+        /// <summary>
+        /// The screen fade
+        /// </summary>
         private float _screenFade = 1f;
+        /// <summary>
+        /// The camera
+        /// </summary>
         private float _cameraX, _cameraY;
+        /// <summary>
+        /// The camera zoom
+        /// </summary>
         private float _cameraZoom = 1f;
+        /// <summary>
+        /// The camera snap
+        /// </summary>
         private bool _cameraSnap = true;
+        /// <summary>
+        /// The frame time smoothed
+        /// </summary>
         private float _frameTimeSmoothed = 1f / 60f;
+        /// <summary>
+        /// The ambient timer
+        /// </summary>
         private float _ambientTimer;
+        /// <summary>
+        /// The roll timer
+        /// </summary>
         private float _rollTimer;
+        /// <summary>
+        /// The dust timer
+        /// </summary>
         private float _dustTimer;
+        /// <summary>
+        /// The combo flash
+        /// </summary>
         private float _comboFlash;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _bannerText = string.Empty;
+        /// <summary>
+        /// The color
+        /// </summary>
         private Color _bannerColor = new Color(255, 210, 110, 255);
+        /// <summary>
+        /// The banner timer
+        /// </summary>
         private float _bannerTimer;
 
+        /// <summary>
+        /// The prev mouse
+        /// </summary>
         private float _mouseX, _mouseY, _prevMouseX, _prevMouseY;
+        /// <summary>
+        /// The mouse valid
+        /// </summary>
         private bool _mouseValid;
+        /// <summary>
+        /// The right down
+        /// </summary>
         private bool _leftPressed, _leftDown, _rightPressed, _rightDown;
+        /// <summary>
+        /// The restart latch
+        /// </summary>
         private bool _jumpLatch, _interactLatch, _restartLatch;
 
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The music ready
+        /// </summary>
         private bool _musicReady;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _musicTrack = string.Empty;
+        /// <summary>
+        /// The last music volume
+        /// </summary>
         private float _lastMusicVolume = -1f;
 
+        /// <summary>
+        /// Gets the value of the configuration
+        /// </summary>
         public SphericalConfiguration Configuration => _config;
+        /// <summary>
+        /// Gets the value of the game
+        /// </summary>
         public SphericalGame Game => _game;
+        /// <summary>
+        /// Gets the value of the screen
+        /// </summary>
         public SphericalScreen Screen => _screen;
+        /// <summary>
+        /// Gets the value of the editor
+        /// </summary>
         public LevelEditor Editor => _screen == SphericalScreen.Sandbox ? _sandboxEditor : _editor;
+        /// <summary>
+        /// Gets the value of the sandbox play mode
+        /// </summary>
         public bool SandboxPlayMode => _sandboxPlayMode;
+        /// <summary>
+        /// Gets the value of the design width
+        /// </summary>
         protected override float DesignWidth => DesignW;
+        /// <summary>
+        /// Gets the value of the design height
+        /// </summary>
         protected override float DesignHeight => DesignH;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SphericalDirector"/> class
+        /// </summary>
         public SphericalDirector() : this(null) { }
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SphericalDirector"/> class
+        /// </summary>
+        /// <param name="config">The config</param>
         public SphericalDirector(SphericalConfiguration config)
         {
             _config = config ?? new SphericalConfiguration();
@@ -125,6 +382,10 @@ namespace Alis.Sample.Spherical
             _selectedLevelIndex = DetermineStartLevel();
         }
 
+        /// <summary>
+        /// Determines the start level
+        /// </summary>
+        /// <returns>The last</returns>
         private int DetermineStartLevel()
         {
             for (int i = 1; i <= SphericalConstants.TotalCampaignLevels; i++)
@@ -143,6 +404,9 @@ namespace Alis.Sample.Spherical
             return last;
         }
 
+        /// <summary>
+        /// Ons the game start
+        /// </summary>
         protected override void OnGameStart()
         {
             _config.Settings.Sanitize();
@@ -151,6 +415,9 @@ namespace Alis.Sample.Spherical
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Ons the game exit
+        /// </summary>
         protected override void OnGameExit()
         {
             try { _config.SaveSettings(); } catch (Exception) { }
@@ -161,6 +428,11 @@ namespace Alis.Sample.Spherical
         //  Assets, audio, toast and particles
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Gets the image using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <returns>The loaded</returns>
         private Image GetImage(string name)
         {
             if (string.IsNullOrWhiteSpace(name)) return null;
@@ -170,6 +442,11 @@ namespace Alis.Sample.Spherical
             return loaded;
         }
 
+        /// <summary>
+        /// Sfxes the file
+        /// </summary>
+        /// <param name="file">The file</param>
+        /// <param name="scale">The scale</param>
         private void Sfx(string file, float scale = 1f)
         {
             if (string.IsNullOrEmpty(file)) return;
@@ -177,6 +454,9 @@ namespace Alis.Sample.Spherical
             try { PlaySound(file, Math.Max(2f, Math.Min(100f, _config.Settings.SfxVolume * scale))); } catch (Exception) { }
         }
 
+        /// <summary>
+        /// Updates the music track
+        /// </summary>
         private void UpdateMusicTrack()
         {
             string wanted = "Audio/music_menu.wav";
@@ -208,6 +488,12 @@ namespace Alis.Sample.Spherical
             catch (Exception) { }
         }
 
+        /// <summary>
+        /// Shows the toast using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="color">The color</param>
+        /// <param name="life">The life</param>
         private void ShowToast(string text, Color color, float life = 3.2f)
         {
             if (string.IsNullOrWhiteSpace(text)) return;
@@ -216,17 +502,44 @@ namespace Alis.Sample.Spherical
             while (_toasts.Count > 6) _toasts.RemoveAt(0);
         }
 
+        /// <summary>
+        /// Shows the banner using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="color">The color</param>
+        /// <param name="seconds">The seconds</param>
         private void ShowBanner(string text, Color color, float seconds = 2.2f)
         {
             _bannerText = text ?? string.Empty; _bannerColor = color; _bannerTimer = seconds;
         }
 
+        /// <summary>
+        /// Spawns the particle using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="vx">The vx</param>
+        /// <param name="vy">The vy</param>
+        /// <param name="life">The life</param>
+        /// <param name="size">The size</param>
+        /// <param name="color">The color</param>
+        /// <param name="image">The image</param>
+        /// <param name="gravity">The gravity</param>
+        /// <param name="additive">The additive</param>
         private void SpawnParticle(float x, float y, float vx, float vy, float life, float size, Color color, string image = "Props/dot.bmp", float gravity = 0f, bool additive = true)
         {
             if (!_config.Settings.ShowParticles || _particles.Count >= 420) return;
             _particles.Add(new SphericalParticle { X = x, Y = y, VX = vx, VY = vy, Life = life, MaxLife = life, Size = size, Color = color, Image = image, Gravity = gravity, Additive = additive });
         }
 
+        /// <summary>
+        /// Spawns the ring using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="color">The color</param>
+        /// <param name="count">The count</param>
+        /// <param name="speed">The speed</param>
         private void SpawnRing(float x, float y, Color color, int count = 12, float speed = 120f)
         {
             for (int i = 0; i < count; i++)
@@ -237,6 +550,13 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Spawns the dust using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="mat">The mat</param>
+        /// <param name="strength">The strength</param>
         private void SpawnDust(float x, float y, MaterialType mat, float strength)
         {
             Color c;
@@ -254,6 +574,9 @@ namespace Alis.Sample.Spherical
             for (int i = 0; i < n; i++) SpawnParticle(x + (float)(_rng.NextDouble() - 0.5) * 18f, y + 10f, (float)(_rng.NextDouble() - 0.5) * 70f, -20f - (float)_rng.NextDouble() * 55f, 0.3f + (float)_rng.NextDouble() * 0.35f, 4f + (float)_rng.NextDouble() * 4f, c, "Props/dot.bmp", 90f);
         }
 
+        /// <summary>
+        /// Clears the effects
+        /// </summary>
         private void ClearEffects()
         {
             _particles.Clear();
@@ -264,6 +587,9 @@ namespace Alis.Sample.Spherical
             _comboFlash = 0f;
         }
 
+        /// <summary>
+        /// Reads the pointer
+        /// </summary>
         private void ReadPointer()
         {
             _prevMouseX = _mouseX; _prevMouseY = _mouseY;
@@ -285,6 +611,10 @@ namespace Alis.Sample.Spherical
         //  Frame update
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Updates the game using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         protected override void UpdateGame(float deltaTime)
         {
             _time += deltaTime;
@@ -311,6 +641,10 @@ namespace Alis.Sample.Spherical
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Builds the input
+        /// </summary>
+        /// <returns>The input</returns>
         private SphericalInput BuildInput()
         {
             float x = 0f;
@@ -327,6 +661,11 @@ namespace Alis.Sample.Spherical
             return input;
         }
 
+        /// <summary>
+        /// Updates the gameplay using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        /// <param name="allowInput">The allow input</param>
         private void UpdateGameplay(float dt, bool allowInput)
         {
             if (_game.State == PlayState.Playing)
@@ -351,6 +690,10 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Updates the sandbox using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateSandbox(float dt)
         {
             if (_sandboxEditor == null) return;
@@ -400,6 +743,10 @@ namespace Alis.Sample.Spherical
             if (_sandboxEditor.Tool == EditorTool.Select && !_editorDragging) { }
         }
 
+        /// <summary>
+        /// Updates the editor using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateEditor(float dt)
         {
             if (_editorPreviewDirty)
@@ -425,6 +772,11 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Pans the editor with keys using the specified ed
+        /// </summary>
+        /// <param name="ed">The ed</param>
+        /// <param name="dt">The dt</param>
         private void PanEditorWithKeys(LevelEditor ed, float dt)
         {
             float speed = 420f * dt / Math.Max(0.2f, ed.Zoom);
@@ -436,22 +788,59 @@ namespace Alis.Sample.Spherical
             ed.PanY = Math.Max(-200f, Math.Min(ed.Level.Height + 200f, ed.PanY));
         }
 
+        /// <summary>
+        /// Ins the editor canvas
+        /// </summary>
+        /// <returns>The bool</returns>
         private bool InEditorCanvas()
         {
             return _mouseX >= EditorCanvasX && _mouseX <= EditorCanvasX + EditorCanvasW && _mouseY >= EditorCanvasY && _mouseY <= EditorCanvasY + EditorCanvasH;
         }
 
+        /// <summary>
+        /// Canvases the to world x using the specified sx
+        /// </summary>
+        /// <param name="sx">The sx</param>
+        /// <param name="ed">The ed</param>
+        /// <returns>The float</returns>
         private float CanvasToWorldX(float sx, LevelEditor ed) => ed.PanX + (sx - EditorCanvasX) / Math.Max(0.15f, ed.Zoom);
+        /// <summary>
+        /// Canvases the to world y using the specified sy
+        /// </summary>
+        /// <param name="sy">The sy</param>
+        /// <param name="ed">The ed</param>
+        /// <returns>The float</returns>
         private float CanvasToWorldY(float sy, LevelEditor ed) => ed.PanY + (sy - EditorCanvasY) / Math.Max(0.15f, ed.Zoom);
+        /// <summary>
+        /// Worlds the to canvas x using the specified wx
+        /// </summary>
+        /// <param name="wx">The wx</param>
+        /// <param name="ed">The ed</param>
+        /// <returns>The float</returns>
         private float WorldToCanvasX(float wx, LevelEditor ed) => EditorCanvasX + (wx - ed.PanX) * ed.Zoom;
+        /// <summary>
+        /// Worlds the to canvas y using the specified wy
+        /// </summary>
+        /// <param name="wy">The wy</param>
+        /// <param name="ed">The ed</param>
+        /// <returns>The float</returns>
         private float WorldToCanvasY(float wy, LevelEditor ed) => EditorCanvasY + (wy - ed.PanY) * ed.Zoom;
 
+        /// <summary>
+        /// Begins the editor drag using the specified ed
+        /// </summary>
+        /// <param name="ed">The ed</param>
         private void BeginEditorDrag(LevelEditor ed)
         {
             float wx = CanvasToWorldX(_mouseX, ed), wy = CanvasToWorldY(_mouseY, ed);
             if (ed.SelectAt(wx, wy)) { _editorDragging = true; _editorDragLastX = wx; _editorDragLastY = wy; }
         }
 
+        /// <summary>
+        /// Continues the editor drag using the specified ed
+        /// </summary>
+        /// <param name="ed">The ed</param>
+        /// <param name="sandbox">The sandbox</param>
         private void ContinueEditorDrag(LevelEditor ed, bool sandbox)
         {
             if (!_editorDragging) return;
@@ -464,6 +853,11 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Ends the editor drag using the specified ed
+        /// </summary>
+        /// <param name="ed">The ed</param>
+        /// <param name="sandbox">The sandbox</param>
         private void EndEditorDrag(LevelEditor ed, bool sandbox)
         {
             if (!_editorDragging) return;
@@ -471,6 +865,10 @@ namespace Alis.Sample.Spherical
             if (sandbox) _sandboxDirty = true; else _editorPreviewDirty = true;
         }
 
+        /// <summary>
+        /// Updates the camera using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateCamera(float dt)
         {
             if (_game?.Runtime?.Player?.Body == null) return;
@@ -500,6 +898,9 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Updates the sandbox camera
+        /// </summary>
         private void UpdateSandboxCamera()
         {
             if (_game?.Runtime?.Player?.Body == null || _sandboxEditor == null) return;
@@ -512,6 +913,10 @@ namespace Alis.Sample.Spherical
             _sandboxEditor.PanY += (cy - _sandboxEditor.PanY) * 0.12f;
         }
 
+        /// <summary>
+        /// Updates the particles using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateParticles(float dt)
         {
             for (int i = _particles.Count - 1; i >= 0; i--)
@@ -524,6 +929,10 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Updates the ambient and roll using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateAmbientAndRoll(float dt)
         {
             LevelRuntime rt = _game.Runtime;
@@ -603,6 +1012,9 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Processes the events
+        /// </summary>
         private void ProcessEvents()
         {
             if (_game?.Runtime == null) return;
@@ -655,6 +1067,11 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Events the color using the specified e
+        /// </summary>
+        /// <param name="e">The </param>
+        /// <returns>The color</returns>
         private static Color EventColor(SphericalEvent e)
         {
             switch (e.Type)
@@ -670,6 +1087,9 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Handles the completed
+        /// </summary>
         private void HandleCompleted()
         {
             _completionHandled = true;
@@ -683,6 +1103,9 @@ namespace Alis.Sample.Spherical
             _config.SaveProgress();
         }
 
+        /// <summary>
+        /// Handles the failed
+        /// </summary>
         private void HandleFailed()
         {
             _completionHandled = true;
@@ -691,6 +1114,9 @@ namespace Alis.Sample.Spherical
             SpawnRing(_game.Runtime.Player.Body.X, _game.Runtime.Player.Body.Y, new Color(255, 92, 92, 220), 18, 180f);
         }
 
+        /// <summary>
+        /// Spawns the confetti
+        /// </summary>
         private void SpawnConfetti()
         {
             if (!_config.Settings.ShowParticles) return;
@@ -703,12 +1129,19 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Updates the music after screen change
+        /// </summary>
         private void UpdateMusicAfterScreenChange() => UpdateMusicTrack();
 
         // ------------------------------------------------------------------
         //  Screen and session flow
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Goes the to screen using the specified screen
+        /// </summary>
+        /// <param name="screen">The screen</param>
         private void GoToScreen(SphericalScreen screen)
         {
             _screen = screen;
@@ -723,10 +1156,25 @@ namespace Alis.Sample.Spherical
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Opens the worlds
+        /// </summary>
         private void OpenWorlds() { GoToScreen(SphericalScreen.Worlds); }
+        /// <summary>
+        /// Opens the settings using the specified return screen
+        /// </summary>
+        /// <param name="returnScreen">The return screen</param>
         private void OpenSettings(SphericalScreen returnScreen) { _settingsReturn = returnScreen; GoToScreen(SphericalScreen.Settings); }
+        /// <summary>
+        /// Opens the controls using the specified return screen
+        /// </summary>
+        /// <param name="returnScreen">The return screen</param>
         private void OpenControls(SphericalScreen returnScreen) { _controlsReturn = returnScreen; GoToScreen(SphericalScreen.Controls); }
 
+        /// <summary>
+        /// Opens the level select using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
         private void OpenLevelSelect(WorldTheme world)
         {
             _selectedWorld = world;
@@ -740,6 +1188,9 @@ namespace Alis.Sample.Spherical
             GoToScreen(SphericalScreen.LevelSelect);
         }
 
+        /// <summary>
+        /// Continues the last
+        /// </summary>
         private void ContinueLast()
         {
             int idx = DetermineStartLevel();
@@ -748,6 +1199,12 @@ namespace Alis.Sample.Spherical
             StartLevel(def, GameMode.Campaign, null);
         }
 
+        /// <summary>
+        /// Starts the level using the specified def
+        /// </summary>
+        /// <param name="def">The def</param>
+        /// <param name="mode">The mode</param>
+        /// <param name="challenge">The challenge</param>
         private void StartLevel(SphericalLevelDef def, GameMode mode, ChallengeDef challenge)
         {
             if (def == null) return;
@@ -766,6 +1223,10 @@ namespace Alis.Sample.Spherical
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Starts the selected level using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
         private void StartSelectedLevel(GameMode mode)
         {
             SphericalLevelDef def = LevelCatalog.Get(_selectedLevelIndex);
@@ -774,6 +1235,9 @@ namespace Alis.Sample.Spherical
             StartLevel(def, mode, null);
         }
 
+        /// <summary>
+        /// Starts the selected challenge
+        /// </summary>
         private void StartSelectedChallenge()
         {
             if (_challengeIndex < 0 || _challengeIndex >= ChallengeCatalog.All.Length) return;
@@ -784,6 +1248,9 @@ namespace Alis.Sample.Spherical
             StartLevel(def, GameMode.Challenge, ch);
         }
 
+        /// <summary>
+        /// Opens the sandbox
+        /// </summary>
         private void OpenSandbox()
         {
             _sandboxEditor.Load(LevelCatalog.CreateSandbox());
@@ -801,6 +1268,9 @@ namespace Alis.Sample.Spherical
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Reloads the sandbox
+        /// </summary>
         private void ReloadSandbox()
         {
             _completionHandled = false;
@@ -809,6 +1279,9 @@ namespace Alis.Sample.Spherical
             _cameraSnap = true; ClearEffects();
         }
 
+        /// <summary>
+        /// Applies the sandbox sphere
+        /// </summary>
         private void ApplySandboxSphere()
         {
             if (_game.Runtime == null || _sandboxEditor == null) return;
@@ -820,6 +1293,9 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Opens the editor
+        /// </summary>
         private void OpenEditor()
         {
             _editor.PanX = 0f; _editor.PanY = 0f;
@@ -830,6 +1306,9 @@ namespace Alis.Sample.Spherical
             GoToScreen(SphericalScreen.Editor);
         }
 
+        /// <summary>
+        /// Playtests the editor
+        /// </summary>
         private void PlaytestEditor()
         {
             if (!_editor.Validate(out string err)) { _editorMessage = "Fix validation errors: " + err; ShowToast(_editorMessage, new Color(255, 130, 120, 255)); Sfx("Audio/defeat.wav", 0.25f); return; }
@@ -841,17 +1320,26 @@ namespace Alis.Sample.Spherical
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Pauses the game
+        /// </summary>
         private void PauseGame()
         {
             if (_game.State == PlayState.Playing) _game.Pause();
         }
 
+        /// <summary>
+        /// Resumes the game
+        /// </summary>
         private void ResumeGame()
         {
             if (_game.State == PlayState.Paused) _game.Resume();
             _keysDown.Clear();
         }
 
+        /// <summary>
+        /// Retries the current
+        /// </summary>
         private void RetryCurrent()
         {
             _completionHandled = false;
@@ -874,6 +1362,9 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Restarts the during play
+        /// </summary>
         private void RestartDuringPlay()
         {
             _game.RestartLevel();
@@ -883,6 +1374,9 @@ namespace Alis.Sample.Spherical
             if (_game.State == PlayState.Failed) HandleFailed();
         }
 
+        /// <summary>
+        /// Continues the after complete
+        /// </summary>
         private void ContinueAfterComplete()
         {
             if (_playtestFromEditor)
@@ -903,6 +1397,9 @@ namespace Alis.Sample.Spherical
             OpenLevelSelect(_currentLevel?.Theme ?? WorldTheme.GreenValley);
         }
 
+        /// <summary>
+        /// Exits the game to level select
+        /// </summary>
         private void ExitGameToLevelSelect()
         {
             if (_playtestFromEditor) { _playtestFromEditor = false; _editorPreviewDirty = true; GoToScreen(SphericalScreen.Editor); return; }
@@ -910,6 +1407,9 @@ namespace Alis.Sample.Spherical
             OpenLevelSelect(_currentLevel?.Theme ?? _selectedWorld);
         }
 
+        /// <summary>
+        /// Exits the game to main menu
+        /// </summary>
         private void ExitGameToMainMenu()
         {
             _keysDown.Clear();
@@ -917,6 +1417,11 @@ namespace Alis.Sample.Spherical
             GoToScreen(SphericalScreen.MainMenu);
         }
 
+        /// <summary>
+        /// Opens the custom level using the specified ed
+        /// </summary>
+        /// <param name="ed">The ed</param>
+        /// <param name="dir">The dir</param>
         private void OpenCustomLevel(LevelEditor ed, int dir)
         {
             List<SphericalLevelDef> customs = _config.Progress.CustomLevels;
@@ -929,6 +1434,12 @@ namespace Alis.Sample.Spherical
             if (ed == _editor) _editorPreviewDirty = true;
         }
 
+        /// <summary>
+        /// Handles the editor key using the specified ed
+        /// </summary>
+        /// <param name="ed">The ed</param>
+        /// <param name="key">The key</param>
+        /// <param name="sandbox">The sandbox</param>
         private void HandleEditorKey(LevelEditor ed, ConsoleKey key, bool sandbox)
         {
             if (key == ConsoleKey.Delete || key == ConsoleKey.Backspace) { ed.DeleteSelected(); }
@@ -945,6 +1456,10 @@ namespace Alis.Sample.Spherical
         //  Keyboard
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Ons the game key pressed using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
             if (key == ConsoleKey.F11)
@@ -1023,6 +1538,10 @@ namespace Alis.Sample.Spherical
             else if (key == ConsoleKey.R) _restartLatch = true;
         }
 
+        /// <summary>
+        /// Ons the game key released using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyReleased(ConsoleKey key)
         {
             _keysDown.Remove(key);

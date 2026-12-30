@@ -9,27 +9,83 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The project game class
+    /// </summary>
     public sealed class ProjectZGame
     {
+        /// <summary>
+        /// The game event
+        /// </summary>
         private readonly List<GameEvent> _events = new List<GameEvent>();
+        /// <summary>
+        /// The accumulator
+        /// </summary>
         private double _accumulator;
+        /// <summary>
+        /// The move
+        /// </summary>
         private float _moveX, _moveY;
+        /// <summary>
+        /// The sneak
+        /// </summary>
         private bool _sprint, _sneak;
+        /// <summary>
+        /// The explore timer
+        /// </summary>
         private float _exploreTimer;
+        /// <summary>
+        /// The autosave timer
+        /// </summary>
         private float _autosaveTimer;
+        /// <summary>
+        /// The project game options
+        /// </summary>
         private ProjectZGameOptions _options = new ProjectZGameOptions();
 
+        /// <summary>
+        /// Gets or sets the value of the world
+        /// </summary>
         public WorldState World { get; private set; }
+        /// <summary>
+        /// Gets the value of the options
+        /// </summary>
         public ProjectZGameOptions Options => _options;
+        /// <summary>
+        /// Gets or sets the value of the chunks
+        /// </summary>
         public ChunkManager Chunks { get; private set; } = new ChunkManager();
+        /// <summary>
+        /// Gets or sets the value of the paused
+        /// </summary>
         public bool Paused { get; set; }
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string SaveDirectory = string.Empty;
+        /// <summary>
+        /// The autosave interval seconds
+        /// </summary>
         public float AutosaveIntervalSeconds = 90f;
+        /// <summary>
+        /// Gets or sets the value of the last autosave failed
+        /// </summary>
         public bool LastAutosaveFailed { get; private set; }
+        /// <summary>
+        /// Gets the value of the run ended
+        /// </summary>
         public bool RunEnded => World != null && World.RunEnded;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ProjectZGame"/> class
+        /// </summary>
         private ProjectZGame() { }
 
+        /// <summary>
+        /// Creates the new using the specified options
+        /// </summary>
+        /// <param name="options">The options</param>
+        /// <returns>The game</returns>
         public static ProjectZGame CreateNew(ProjectZGameOptions options)
         {
             options = options != null ? options.Clone() : new ProjectZGameOptions();
@@ -46,6 +102,12 @@ namespace Alis.Sample.ProjectZ
             return game;
         }
 
+        /// <summary>
+        /// Creates the loaded world using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="options">The options</param>
+        /// <returns>The game</returns>
         public static ProjectZGame FromLoadedWorld(WorldState world, ProjectZGameOptions options)
         {
             ProjectZGame game = new ProjectZGame { World = world, _options = options ?? OptionsFromWorld(world) };
@@ -59,6 +121,11 @@ namespace Alis.Sample.ProjectZ
             return game;
         }
 
+        /// <summary>
+        /// Optionses the from world using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <returns>The </returns>
         public static ProjectZGameOptions OptionsFromWorld(WorldState world)
         {
             ProjectZGameOptions o = new ProjectZGameOptions();
@@ -77,11 +144,22 @@ namespace Alis.Sample.ProjectZ
             return o;
         }
 
+        /// <summary>
+        /// Sets the move input using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="sprint">The sprint</param>
+        /// <param name="sneak">The sneak</param>
         public void SetMoveInput(float x, float y, bool sprint, bool sneak)
         {
             _moveX = x; _moveY = y; _sprint = sprint; _sneak = sneak;
         }
 
+        /// <summary>
+        /// Drains the events using the specified destination
+        /// </summary>
+        /// <param name="destination">The destination</param>
         public void DrainEvents(List<GameEvent> destination)
         {
             if (destination == null) { _events.Clear(); return; }
@@ -89,11 +167,24 @@ namespace Alis.Sample.ProjectZ
             _events.Clear();
         }
 
+        /// <summary>
+        /// Emits the type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <param name="message">The message</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="success">The success</param>
+        /// <param name="value">The value</param>
         private void Emit(GameEventType type, string message, float x, float y, bool success = true, int value = 0)
         {
             _events.Add(new GameEvent { Type = type, Message = message ?? string.Empty, X = x, Y = y, Success = success, Value = value });
         }
 
+        /// <summary>
+        /// Updates the delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         public void Update(double deltaTime)
         {
             if (Paused || World == null || World.RunEnded) return;
@@ -110,6 +201,10 @@ namespace Alis.Sample.ProjectZ
             if (steps >= 16) _accumulator = 0.0;
         }
 
+        /// <summary>
+        /// Steps the dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void Step(float dt)
         {
             WorldState w = World;
@@ -211,6 +306,10 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Updates the player on foot using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdatePlayerOnFoot(float dt)
         {
             WorldState w = World;
@@ -258,6 +357,11 @@ namespace Alis.Sample.ProjectZ
             p.AnimTime += dt;
         }
 
+        /// <summary>
+        /// Discovers the nearby buildings using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
         private void DiscoverNearbyBuildings(WorldState w, CharacterState p)
         {
             float ts = ProjectZConstants.TileSize;
@@ -276,6 +380,9 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Handles the player death
+        /// </summary>
         private void HandlePlayerDeath()
         {
             WorldState w = World;
@@ -301,6 +408,10 @@ namespace Alis.Sample.ProjectZ
         //  Timed actions
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Cans the start action
+        /// </summary>
+        /// <returns>The bool</returns>
         private bool CanStartAction()
         {
             CharacterState p = World.Player;
@@ -311,6 +422,20 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Starts the action using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="label">The label</param>
+        /// <param name="duration">The duration</param>
+        /// <param name="targetId">The target id</param>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <param name="recipeId">The recipe id</param>
+        /// <param name="itemId">The item id</param>
+        /// <param name="injuryIndex">The injury index</param>
+        /// <param name="bodyPart">The body part</param>
+        /// <param name="extra">The extra</param>
         private void StartAction(ActionKind kind, string label, float duration, int targetId = -1, int tileX = -1, int tileY = -1, string recipeId = "", string itemId = "", int injuryIndex = -1, BodyPart bodyPart = BodyPart.Torso, int extra = -1)
         {
             World.ActiveAction = new PendingAction
@@ -322,6 +447,9 @@ namespace Alis.Sample.ProjectZ
             Emit(GameEventType.Info, label, World.Player.X, World.Player.Y, true);
         }
 
+        /// <summary>
+        /// Cancels the action
+        /// </summary>
         public void CancelAction()
         {
             if (World.ActiveAction == null || World.ActiveAction.Kind == ActionKind.None) return;
@@ -329,6 +457,9 @@ namespace Alis.Sample.ProjectZ
             Emit(GameEventType.Info, "Action cancelled.", World.Player.X, World.Player.Y, true);
         }
 
+        /// <summary>
+        /// Completes the active action
+        /// </summary>
         private void CompleteActiveAction()
         {
             PendingAction action = World.ActiveAction;
@@ -449,6 +580,10 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Reads the book now using the specified item id
+        /// </summary>
+        /// <param name="itemId">The item id</param>
         private void ReadBookNow(string itemId)
         {
             CharacterState p = World.Player;
@@ -470,6 +605,11 @@ namespace Alis.Sample.ProjectZ
             else Emit(GameEventType.Info, "You have already learned what this book offers.", p.X, p.Y, false);
         }
 
+        /// <summary>
+        /// Begins the search container using the specified container id
+        /// </summary>
+        /// <param name="containerId">The container id</param>
+        /// <returns>The bool</returns>
         public bool BeginSearchContainer(int containerId)
         {
             if (!CanStartAction()) return false;
@@ -483,6 +623,11 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Begins the craft using the specified recipe id
+        /// </summary>
+        /// <param name="recipeId">The recipe id</param>
+        /// <returns>The bool</returns>
         public bool BeginCraft(string recipeId)
         {
             if (!CanStartAction()) return false;
@@ -493,6 +638,13 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Begins the build using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <returns>The bool</returns>
         public bool BeginBuild(ConstructionType type, int tileX, int tileY)
         {
             if (!CanStartAction()) return false;
@@ -502,6 +654,13 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Begins the treat injury using the specified part
+        /// </summary>
+        /// <param name="part">The part</param>
+        /// <param name="injuryId">The injury id</param>
+        /// <param name="itemId">The item id</param>
+        /// <returns>The bool</returns>
         public bool BeginTreatInjury(BodyPart part, int injuryId, string itemId)
         {
             if (!CanStartAction()) return false;
@@ -517,6 +676,11 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Uses the medical now using the specified item id
+        /// </summary>
+        /// <param name="itemId">The item id</param>
+        /// <returns>The ok</returns>
         public bool UseMedicalNow(string itemId)
         {
             CharacterState p = World.Player;
@@ -526,6 +690,11 @@ namespace Alis.Sample.ProjectZ
             return ok;
         }
 
+        /// <summary>
+        /// Begins the cooking using the specified recipe id
+        /// </summary>
+        /// <param name="recipeId">The recipe id</param>
+        /// <returns>The bool</returns>
         public bool BeginCooking(string recipeId)
         {
             if (!CanStartAction()) return false;
@@ -536,6 +705,12 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Begins the disassemble using the specified tile x
+        /// </summary>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <returns>The bool</returns>
         public bool BeginDisassemble(int tileX, int tileY)
         {
             if (!CanStartAction()) return false;
@@ -547,6 +722,11 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Begins the refuel vehicle using the specified vehicle id
+        /// </summary>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <returns>The bool</returns>
         public bool BeginRefuelVehicle(int vehicleId)
         {
             if (!CanStartAction()) return false;
@@ -558,6 +738,11 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Begins the refuel generator using the specified generator id
+        /// </summary>
+        /// <param name="generatorId">The generator id</param>
+        /// <returns>The bool</returns>
         public bool BeginRefuelGenerator(int generatorId)
         {
             if (!CanStartAction()) return false;
@@ -569,6 +754,12 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Begins the repair vehicle using the specified vehicle id
+        /// </summary>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <param name="part">The part</param>
+        /// <returns>The bool</returns>
         public bool BeginRepairVehicle(int vehicleId, string part)
         {
             if (!CanStartAction()) return false;
@@ -580,6 +771,12 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Begins the replace tire using the specified vehicle id
+        /// </summary>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <param name="tireIndex">The tire index</param>
+        /// <returns>The bool</returns>
         public bool BeginReplaceTire(int vehicleId, int tireIndex)
         {
             if (!CanStartAction()) return false;
@@ -591,6 +788,11 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Begins the replace battery using the specified vehicle id
+        /// </summary>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <returns>The bool</returns>
         public bool BeginReplaceBattery(int vehicleId)
         {
             if (!CanStartAction()) return false;
@@ -602,6 +804,11 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Begins the collect water from collector using the specified collector id
+        /// </summary>
+        /// <param name="collectorId">The collector id</param>
+        /// <returns>The bool</returns>
         public bool BeginCollectWaterFromCollector(int collectorId)
         {
             if (!CanStartAction()) return false;
@@ -614,6 +821,11 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Begins the fill bottle using the specified from sink
+        /// </summary>
+        /// <param name="fromSink">The from sink</param>
+        /// <returns>The bool</returns>
         public bool BeginFillBottle(bool fromSink)
         {
             if (!CanStartAction()) return false;
@@ -622,6 +834,11 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Begins the read book using the specified item id
+        /// </summary>
+        /// <param name="itemId">The item id</param>
+        /// <returns>The bool</returns>
         public bool BeginReadBook(string itemId)
         {
             if (!CanStartAction()) return false;
@@ -631,6 +848,12 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Begins the plant seed using the specified tile x
+        /// </summary>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <returns>The bool</returns>
         public bool BeginPlantSeed(int tileX, int tileY)
         {
             if (!CanStartAction()) return false;
@@ -639,6 +862,12 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Begins the harvest using the specified tile x
+        /// </summary>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <returns>The bool</returns>
         public bool BeginHarvest(int tileX, int tileY)
         {
             if (!CanStartAction()) return false;
@@ -647,6 +876,10 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Begins the forage
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool BeginForage()
         {
             if (!CanStartAction()) return false;
@@ -654,6 +887,10 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Begins the fish
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool BeginFish()
         {
             if (!CanStartAction()) return false;
@@ -666,6 +903,12 @@ namespace Alis.Sample.ProjectZ
         //  Direct player interactions
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Toggles the door at using the specified tile x
+        /// </summary>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <returns>The bool</returns>
         public bool ToggleDoorAt(int tileX, int tileY)
         {
             CharacterState p = World.Player; Tile tile = InteractionTile(tileX, tileY);
@@ -690,6 +933,12 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Breaks the window at using the specified tile x
+        /// </summary>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <returns>The bool</returns>
         public bool BreakWindowAt(int tileX, int tileY)
         {
             CharacterState p = World.Player; Tile tile = InteractionTile(tileX, tileY);
@@ -711,6 +960,12 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Interactions the tile using the specified tile x
+        /// </summary>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <returns>The tile</returns>
         private Tile InteractionTile(int tileX, int tileY)
         {
             CharacterState p = World.Player;
@@ -721,18 +976,44 @@ namespace Alis.Sample.ProjectZ
             return World.TileAt(tileX, tileY);
         }
 
+        /// <summary>
+        /// Attacks the at using the specified aim x
+        /// </summary>
+        /// <param name="aimX">The aim</param>
+        /// <param name="aimY">The aim</param>
+        /// <returns>The bool</returns>
         public bool AttackAt(float aimX, float aimY)
         {
             if (World.Player.IsInVehicle) return false;
             return CombatSystem.Attack(World, World.Player, aimX, aimY, _events);
         }
 
+        /// <summary>
+        /// Pushes the at using the specified aim x
+        /// </summary>
+        /// <param name="aimX">The aim</param>
+        /// <param name="aimY">The aim</param>
+        /// <returns>The bool</returns>
         public bool PushAt(float aimX, float aimY) => !World.Player.IsInVehicle && CombatSystem.Push(World, World.Player, aimX, aimY, _events);
 
+        /// <summary>
+        /// Executes the at using the specified aim x
+        /// </summary>
+        /// <param name="aimX">The aim</param>
+        /// <param name="aimY">The aim</param>
+        /// <returns>The bool</returns>
         public bool ExecuteAt(float aimX, float aimY) => !World.Player.IsInVehicle && CombatSystem.Execute(World, World.Player, aimX, aimY, _events);
 
+        /// <summary>
+        /// Reloads the weapon
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool ReloadWeapon() => CombatSystem.Reload(World, World.Player, _events);
 
+        /// <summary>
+        /// Picks the up nearest item
+        /// </summary>
+        /// <returns>The ok</returns>
         public bool PickUpNearestItem()
         {
             CharacterState p = World.Player;
@@ -745,6 +1026,10 @@ namespace Alis.Sample.ProjectZ
             return ok;
         }
 
+        /// <summary>
+        /// Enters the nearest vehicle
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool EnterNearestVehicle()
         {
             if (World.Player.IsInVehicle) return false;
@@ -753,12 +1038,20 @@ namespace Alis.Sample.ProjectZ
             return VehicleSystem.EnterVehicle(World, World.Player, v, _events);
         }
 
+        /// <summary>
+        /// Exits the vehicle
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool ExitVehicle()
         {
             if (!World.Player.IsInVehicle) return false;
             return VehicleSystem.ExitVehicle(World, World.Player, _events);
         }
 
+        /// <summary>
+        /// Toggles the vehicle engine
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool ToggleVehicleEngine()
         {
             CharacterState p = World.Player;
@@ -767,6 +1060,10 @@ namespace Alis.Sample.ProjectZ
             return v != null && VehicleSystem.ToggleEngine(World, p, v, _events);
         }
 
+        /// <summary>
+        /// Talks the to nearest survivor
+        /// </summary>
+        /// <returns>The string</returns>
         public string TalkToNearestSurvivor()
         {
             Survivor sv = FindNearbySurvivor(2.8f);
@@ -774,12 +1071,23 @@ namespace Alis.Sample.ProjectZ
             return SurvivorSystem.Talk(World, sv, _events);
         }
 
+        /// <summary>
+        /// Gives the item to nearest survivor using the specified item id
+        /// </summary>
+        /// <param name="itemId">The item id</param>
+        /// <returns>The bool</returns>
         public bool GiveItemToNearestSurvivor(string itemId)
         {
             Survivor sv = FindNearbySurvivor(2.8f);
             return sv != null && SurvivorSystem.GiveItem(World, sv, itemId, _events);
         }
 
+        /// <summary>
+        /// Assigns the task using the specified survivor id
+        /// </summary>
+        /// <param name="survivorId">The survivor id</param>
+        /// <param name="task">The task</param>
+        /// <returns>The bool</returns>
         public bool AssignTask(int survivorId, SurvivorTask task)
         {
             Survivor sv = World.GetSurvivor(survivorId);
@@ -789,6 +1097,11 @@ namespace Alis.Sample.ProjectZ
             return SurvivorSystem.AssignTask(World, sv, task, _events);
         }
 
+        /// <summary>
+        /// Finds the nearby survivor using the specified range tiles
+        /// </summary>
+        /// <param name="rangeTiles">The range tiles</param>
+        /// <returns>The found</returns>
         public Survivor FindNearbySurvivor(float rangeTiles)
         {
             float ts = ProjectZConstants.TileSize; float best = rangeTiles * ts; Survivor found = null;
@@ -802,13 +1115,26 @@ namespace Alis.Sample.ProjectZ
             return found;
         }
 
+        /// <summary>
+        /// Toggles the radio
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool ToggleRadio() => RadioSystem.ToggleListening(World, _events);
+        /// <summary>
+        /// Uses the walkie talkie
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool UseWalkieTalkie() => RadioSystem.UseWalkieTalkie(World, _events);
 
         // ------------------------------------------------------------------
         //  Sleep, passive time and new character in the same world
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Ises the bed near using the specified range tiles
+        /// </summary>
+        /// <param name="rangeTiles">The range tiles</param>
+        /// <returns>The bool</returns>
         public bool IsBedNear(float rangeTiles)
         {
             float ts = ProjectZConstants.TileSize; int r = (int)Math.Ceiling(rangeTiles);
@@ -823,6 +1149,11 @@ namespace Alis.Sample.ProjectZ
             return false;
         }
 
+        /// <summary>
+        /// Sleeps the hours
+        /// </summary>
+        /// <param name="hours">The hours</param>
+        /// <returns>The bool</returns>
         public bool Sleep(double hours)
         {
             CharacterState p = World.Player;
@@ -902,6 +1233,12 @@ namespace Alis.Sample.ProjectZ
             if (affectPlayer && p != null && p.IsDead) HandlePlayerDeath();
         }
 
+        /// <summary>
+        /// Starts the new character in same world using the specified options
+        /// </summary>
+        /// <param name="options">The options</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         public bool StartNewCharacterInSameWorld(ProjectZGameOptions options, out string error)
         {
             error = string.Empty;
@@ -928,9 +1265,22 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Starts the block center x
+        /// </summary>
+        /// <returns>The int</returns>
         private int StartBlockCenterX() => 1 * ProjectZConstants.BlockSize + 8;
+        /// <summary>
+        /// Starts the block center y
+        /// </summary>
+        /// <returns>The int</returns>
         private int StartBlockCenterY() => 1 * ProjectZConstants.BlockSize + 8;
 
+        /// <summary>
+        /// Relocates the nearby zombies using the specified nc
+        /// </summary>
+        /// <param name="nc">The nc</param>
+        /// <param name="radiusTiles">The radius tiles</param>
         private void RelocateNearbyZombies(CharacterState nc, float radiusTiles)
         {
             float ts = ProjectZConstants.TileSize;
@@ -948,6 +1298,10 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Creates the result
+        /// </summary>
+        /// <returns>The </returns>
         public ProjectZRunResult CreateResult()
         {
             WorldState w = World; CharacterState p = w.Player;
@@ -968,24 +1322,51 @@ namespace Alis.Sample.ProjectZ
             return r;
         }
 
+        /// <summary>
+        /// Counts the discovered buildings using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <returns>The </returns>
         private static int CountDiscoveredBuildings(WorldState w)
         {
             int c = 0; for (int i = 0; i < w.Buildings.Count; i++) if (w.Buildings[i].Discovered) c++; return c;
         }
+        /// <summary>
+        /// Counts the survivors met using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <returns>The </returns>
         private static int CountSurvivorsMet(WorldState w)
         {
             int c = 0; for (int i = 0; i < w.Survivors.Count; i++) if (w.Survivors[i].MetPlayer) c++; return c;
         }
+        /// <summary>
+        /// Counts the recruited using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <returns>The </returns>
         private static int CountRecruited(WorldState w)
         {
             int c = 0; for (int i = 0; i < w.Survivors.Count; i++) if (w.Survivors[i].GroupId == 1 && !w.Survivors[i].Hostile && !w.Survivors[i].Character.IsDead) c++; return c;
         }
+        /// <summary>
+        /// Sums the skills using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <returns>The sum</returns>
         private static int SumSkills(CharacterState p)
         {
             if (p?.Skills == null) return 0;
             int sum = 0; for (int i = 0; i < p.Skills.Levels.Length; i++) sum += p.Skills.Levels[i]; return sum;
         }
 
+        /// <summary>
+        /// Saves the game using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <param name="autosave">The autosave</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         public bool SaveGame(string slot, bool autosave, out string error)
         {
             if (string.IsNullOrEmpty(SaveDirectory)) { error = "No save directory configured."; return false; }

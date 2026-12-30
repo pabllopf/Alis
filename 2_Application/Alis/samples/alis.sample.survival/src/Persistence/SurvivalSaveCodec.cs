@@ -418,6 +418,11 @@ namespace Alis.Sample.Survival
             return d;
         }
 
+        /// <summary>
+        /// Encodes the slot using the specified s
+        /// </summary>
+        /// <param name="s">The </param>
+        /// <returns>The string</returns>
         private static string EncodeSlot(SavedSlot s)
         {
             if (s == null)
@@ -431,6 +436,11 @@ namespace Alis.Sample.Survival
                    s.Age.ToString("R", ci) + "|" + (s.Contaminated ? "1" : "0");
         }
 
+        /// <summary>
+        /// Decodes the slot using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The </returns>
         private static SavedSlot DecodeSlot(string value)
         {
             string[] p = value.Split('|');
@@ -444,6 +454,11 @@ namespace Alis.Sample.Survival
             return s;
         }
 
+        /// <summary>
+        /// Decodes the structure using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The </returns>
         private static SavedStructure DecodeStructure(string value)
         {
             string[] p = value.Split('|');
@@ -472,6 +487,11 @@ namespace Alis.Sample.Survival
             return s;
         }
 
+        /// <summary>
+        /// Decodes the resource using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The </returns>
         private static SavedResource DecodeResource(string value)
         {
             string[] p = value.Split('|');
@@ -482,6 +502,12 @@ namespace Alis.Sample.Survival
             return r;
         }
 
+        /// <summary>
+        /// Parses the int using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The int</returns>
         private static int ParseInt(string value, int fallback)
         {
             return int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int result)
@@ -489,6 +515,12 @@ namespace Alis.Sample.Survival
                 : fallback;
         }
 
+        /// <summary>
+        /// Parses the float using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The float</returns>
         private static float ParseFloat(string value, float fallback)
         {
             return float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float result)
@@ -496,6 +528,10 @@ namespace Alis.Sample.Survival
                 : fallback;
         }
 
+        /// <summary>
+        /// Builds the default path
+        /// </summary>
+        /// <returns>The string</returns>
         private static string BuildDefaultPath()
         {
             string root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);

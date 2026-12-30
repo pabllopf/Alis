@@ -12,46 +12,151 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Happiness and contributing factors for one map district.</summary>
     public sealed class DistrictData
     {
+        /// <summary>
+        /// Gets or sets the value of the id
+        /// </summary>
         public int Id { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the origin x
+        /// </summary>
         public int OriginX { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the origin y
+        /// </summary>
         public int OriginY { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the width
+        /// </summary>
         public int Width { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the height
+        /// </summary>
         public int Height { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the population
+        /// </summary>
         public int Population { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the jobs
+        /// </summary>
         public int Jobs { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the buildings
+        /// </summary>
         public int Buildings { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the happiness
+        /// </summary>
         public float Happiness { get; set; } = 50f;
+        /// <summary>
+        /// Gets or sets the value of the education coverage
+        /// </summary>
         public float EducationCoverage { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the health coverage
+        /// </summary>
         public float HealthCoverage { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the security coverage
+        /// </summary>
         public float SecurityCoverage { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the park coverage
+        /// </summary>
         public float ParkCoverage { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the transport coverage
+        /// </summary>
         public float TransportCoverage { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the utility score
+        /// </summary>
         public float UtilityScore { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the pollution load
+        /// </summary>
         public float PollutionLoad { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the traffic load
+        /// </summary>
         public float TrafficLoad { get; set; }
     }
 
     /// <summary>Computes happiness by neighbourhood from services, utilities, taxes, pollution, crime and events.</summary>
     public sealed class HappinessSystem
     {
+        /// <summary>
+        /// The district size
+        /// </summary>
         public const int DistrictSize = 8;
+        /// <summary>
+        /// The district data
+        /// </summary>
         private readonly List<DistrictData> _districts = new List<DistrictData>();
+        /// <summary>
+        /// The columns
+        /// </summary>
         private int _columns;
+        /// <summary>
+        /// The rows
+        /// </summary>
         private int _rows;
+        /// <summary>
+        /// The map width
+        /// </summary>
         private int _mapWidth;
+        /// <summary>
+        /// The map height
+        /// </summary>
         private int _mapHeight;
 
+        /// <summary>
+        /// Gets the value of the districts
+        /// </summary>
         public IReadOnlyList<DistrictData> Districts => _districts;
+        /// <summary>
+        /// Gets or sets the value of the average happiness
+        /// </summary>
         public float AverageHappiness { get; private set; } = 50f;
+        /// <summary>
+        /// Gets or sets the value of the average satisfaction
+        /// </summary>
         public float AverageSatisfaction { get; private set; } = 50f;
+        /// <summary>
+        /// Gets or sets the value of the average education coverage
+        /// </summary>
         public float AverageEducationCoverage { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the average health coverage
+        /// </summary>
         public float AverageHealthCoverage { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the average security coverage
+        /// </summary>
         public float AverageSecurityCoverage { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the average park coverage
+        /// </summary>
         public float AverageParkCoverage { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the average utility score
+        /// </summary>
         public float AverageUtilityScore { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the average tax burden
+        /// </summary>
         public float AverageTaxBurden { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last tax penalty
+        /// </summary>
         public float LastTaxPenalty { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last tax burden
+        /// </summary>
         public float LastTaxBurden { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last pollution penalty
+        /// </summary>
         public float LastPollutionPenalty { get; private set; }
 
         /// <summary>Creates empty district grid for a map size.</summary>
@@ -324,6 +429,12 @@ namespace Alis.Sample.CityBuilder
             _ = totalScore;
         }
 
+        /// <summary>
+        /// Ds the buildings capacity using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="d">The </param>
+        /// <returns>The float</returns>
         private static float dBuildingsCapacity(CityGame game, DistrictData d)
         {
             float capacity = 0f;

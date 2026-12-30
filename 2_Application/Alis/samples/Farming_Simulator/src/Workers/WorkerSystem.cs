@@ -10,10 +10,20 @@ using System.Linq;
 
 namespace Alis.Sample.FarmingSimulator
 {
+    /// <summary>
+    /// The worker system class
+    /// </summary>
     public static class WorkerSystem
     {
+        /// <summary>
+        /// The candidate names
+        /// </summary>
         public static readonly string[] CandidateNames = { "Marta Ruiz", "Tomás Vega", "Elena Park", "Hugo Lind", "Nora Blake", "Iván Costa", "Sofía Marín" };
 
+        /// <summary>
+        /// Generates the candidates using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         public static void GenerateCandidates(FarmWorld w)
         {
             if (w.Workers.Count > 0) return;
@@ -32,6 +42,13 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Hires the w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="workerId">The worker id</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool Hire(FarmWorld w, int workerId, out string msg)
         {
             msg = string.Empty;
@@ -48,6 +65,13 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Fires the w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="workerId">The worker id</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool Fire(FarmWorld w, int workerId, out string msg)
         {
             msg = string.Empty; Worker wk = w.GetWorker(workerId);
@@ -58,6 +82,12 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Cans the assign role using the specified wk
+        /// </summary>
+        /// <param name="wk">The wk</param>
+        /// <param name="job">The job</param>
+        /// <returns>The bool</returns>
         public static bool CanAssignRole(Worker wk, JobType job)
         {
             if (wk == null) return false;
@@ -74,6 +104,11 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Operations the for using the specified job
+        /// </summary>
+        /// <param name="job">The job</param>
+        /// <returns>The tool operation</returns>
         private static ToolOperation OperationFor(JobType job)
         {
             switch (job)
@@ -88,6 +123,20 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Assigns the job using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="workerId">The worker id</param>
+        /// <param name="job">The job</param>
+        /// <param name="parcelId">The parcel id</param>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <param name="implementId">The implement id</param>
+        /// <param name="cropId">The crop id</param>
+        /// <param name="productId">The product id</param>
+        /// <param name="amount">The amount</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool AssignJob(FarmWorld w, int workerId, JobType job, int parcelId, int vehicleId, int implementId, string cropId, string productId, double amount, out string msg)
         {
             msg = string.Empty;
@@ -139,6 +188,11 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Updates the hourly using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="hours">The hours</param>
         public static void UpdateHourly(FarmWorld w, double hours)
         {
             if (hours <= 0) return;
@@ -169,6 +223,13 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Executes the job using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="wk">The wk</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         private static bool ExecuteJob(FarmWorld w, Worker wk, out string msg)
         {
             msg = string.Empty;
@@ -211,6 +272,13 @@ namespace Alis.Sample.FarmingSimulator
             return false;
         }
 
+        /// <summary>
+        /// Executes the field job using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="wk">The wk</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The ok</returns>
         private static bool ExecuteFieldJob(FarmWorld w, Worker wk, out string msg)
         {
             msg = string.Empty;
@@ -305,6 +373,13 @@ namespace Alis.Sample.FarmingSimulator
             return ok;
         }
 
+        /// <summary>
+        /// Executes the transport using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="wk">The wk</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         private static bool ExecuteTransport(FarmWorld w, Worker wk, out string msg)
         {
             msg = string.Empty;

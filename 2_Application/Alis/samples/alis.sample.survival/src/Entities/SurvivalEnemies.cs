@@ -71,6 +71,9 @@ namespace Alis.Sample.Survival
     /// <summary>Catalog of Shadow Slime, Forest Goblin, Night Wolf, Dark Knight and Cave Monster.</summary>
     public static class EnemyCatalog
     {
+        /// <summary>
+        /// The build
+        /// </summary>
         private static readonly Dictionary<EnemyKind, EnemyDef> Map = Build();
 
         /// <summary>Gets all definitions.</summary>
@@ -84,6 +87,10 @@ namespace Alis.Sample.Survival
             return Map[kind];
         }
 
+        /// <summary>
+        /// Builds
+        /// </summary>
+        /// <returns>The map</returns>
         private static Dictionary<EnemyKind, EnemyDef> Build()
         {
             EnemyDef[] defs =

@@ -19,10 +19,16 @@ namespace Alis.Core.Sample.Validators
     internal static class GraphicValidator
     {
         // 2x2 RGBA PNG (red/green top row, blue/white bottom row).
+        /// <summary>
+        /// The sample png base 64
+        /// </summary>
         private const string SamplePngBase64 =
             "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEklEQVR4nGP4z8DwHwyBNBgAAEnICff5q7YNAAAAAElFTkSuQmCC";
 
         // 2x2 baseline JPEG generated from the same color grid.
+        /// <summary>
+        /// The sample jpeg base 64
+        /// </summary>
         private const string SampleJpegBase64 =
             "/9j/4AAQSkZJRgABAQAASABIAAD/4QCARXhpZgAATU0AKgAAAAgABAEaAAUAAAABAAAAPgEbAAUAAAABAAAARgEoAAMAAAABAAIAAIdpAAQAAAABAAAATgAAAAAAAABIAAAAAQAAAEgAAAABAAOgAQADAAAAAQABAACgAgAEAAAAAQAAAAKgAwAEAAAAAQAAAAIAAAAA/+0AOFBob3Rvc2hvcCAzLjAAOEJJTQQEAAAAAAAAOEJJTQQlAAAAAAAQ1B2M2Y8AsgTpgAmY7PhCfv/AABEIAAIAAgMBIgACEQEDEQH/xAAfAAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBwgJCgv/xAC1EAACAQMDAgQDBQUEBAAAAX0BAgMABBEFEiExQQYTUWEHInEUMoGRoQgjQrHBFVLR8CQzYnKCCQoWFxgZGiUmJygpKjQ1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4eLj5OXm5+jp6vHy8/T19vf4+fr/xAAfAQADAQEBAQEBAQEBAAAAAAAAAQIDBAUGBwgJCgv/xAC1EQACAQIEBAMEBwUEBAABAncAAQIDEQQFITEGEkFRB2FxEyIygQgUQpGhscEJIzNS8BVictEKFiQ04SXxFxgZGiYnKCkqNTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqCg4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2dri4+Tl5ufo6ery8/T19vf4+fr/2wBDAAICAgICAgMCAgMFAwMDBQYFBQUFBggGBgYGBggKCAgICAgICgoKCgoKCgoMDAwMDAwODg4ODg8PDw8PDw8PDw//2wBDAQICAgQEBAcEBAcQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/3QAEAAH/2gAMAwEAAhEDEQA/AP1g/Zv8B+B9S/Z4+F2o6j4d066u7rwtoks00tpC8kkj2MLM7sykszEkkk5J5Ne0f8K2+Hf/AEK2lf8AgDB/8RXBfsxf8m2fCb/sUtB/9IIa9xoA/9k=";
 
@@ -55,6 +61,9 @@ namespace Alis.Core.Sample.Validators
                     ValidateRenderOptionsAndBackends));
         }
 
+        /// <summary>
+        /// Validates the images
+        /// </summary>
         private static void ValidateImages()
         {
             Image rgba = Image.FromRgba(2, 2, new byte[]
@@ -99,6 +108,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.Throws<InvalidDataException>(() => TextureImageLoader.LoadEmbedded("FontSample.otf"), "Unsupported image payload must throw.");
         }
 
+        /// <summary>
+        /// Validates the software framebuffer
+        /// </summary>
         private static void ValidateSoftwareFramebuffer()
         {
             SoftwareFramebuffer target = new SoftwareFramebuffer(4, 4);
@@ -154,6 +166,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.True(roundtrip == new Rgba32(255, 0, 128, 255), "Rgba32 equality mismatch.");
         }
 
+        /// <summary>
+        /// Validates the particles and effects
+        /// </summary>
         private static void ValidateParticlesAndEffects()
         {
             ParticleSystem first = new ParticleSystem(3, 1234u);
@@ -234,6 +249,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.Equal(0, batch.Count, "Effects batch Clear must remove commands.");
         }
 
+        /// <summary>
+        /// Validates the ui batch
+        /// </summary>
         private static void ValidateUiBatch()
         {
             BitmapFont font = BitmapFont.Default;
@@ -324,6 +342,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.Equal(-1, menu.SelectedIndex, "UiMenu.Clear must reset selection.");
         }
 
+        /// <summary>
+        /// Validates the render options and backends
+        /// </summary>
         private static void ValidateRenderOptionsAndBackends()
         {
             GraphicsRenderOptions low = GraphicsRenderOptions.FromPreset(GraphicsQualityPreset.Low);

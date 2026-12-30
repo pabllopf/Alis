@@ -8,8 +8,14 @@ using Xunit;
 
 namespace Alis.Sample.Spherical.Tests
 {
+    /// <summary>
+    /// The spherical content tests class
+    /// </summary>
     public sealed class SphericalContentTests
     {
+        /// <summary>
+        /// Tests that game every campaign level completes when goal reached with required keys
+        /// </summary>
         [Fact]
         public void Game_EveryCampaignLevelCompletesWhenGoalReachedWithRequiredKeys()
         {
@@ -33,6 +39,9 @@ namespace Alis.Sample.Spherical.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that assets embedded asset pack contains spherical backdrops spheres tiles props and audio
+        /// </summary>
         [Fact]
         public void Assets_EmbeddedAssetPackContainsSphericalBackdropsSpheresTilesPropsAndAudio()
         {

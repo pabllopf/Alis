@@ -387,6 +387,17 @@ namespace Alis.Core.Graphic.Ui
                 new Color(baseColor.R, baseColor.G, baseColor.B, Math.Max(0, Math.Min(255, alpha))));
         }
 
+        /// <summary>
+        /// Draws the cut corner panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="fill">The fill</param>
+        /// <param name="border">The border</param>
+        /// <param name="theme">The theme</param>
         private static void DrawCutCornerPanel(UiBatch ui, float x, float y, float width, float height,
             Color fill, Color border, UiWidgetTheme theme)
         {
@@ -404,6 +415,17 @@ namespace Alis.Core.Graphic.Ui
             ui.Rect(x + cut + 4f, y + 1f, Math.Max(0f, width - cut * 2f - 8f), 1f, theme.AccentSoft);
         }
 
+        /// <summary>
+        /// Draws the beveled panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="fill">The fill</param>
+        /// <param name="border">The border</param>
+        /// <param name="theme">The theme</param>
         private static void DrawBeveledPanel(UiBatch ui, float x, float y, float width, float height,
             Color fill, Color border, UiWidgetTheme theme)
         {
@@ -417,6 +439,17 @@ namespace Alis.Core.Graphic.Ui
             ui.Rect(x + 6f, y + 6f, 10f, 2f, theme.Accent);
         }
 
+        /// <summary>
+        /// Draws the pixel panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="fill">The fill</param>
+        /// <param name="border">The border</param>
+        /// <param name="theme">The theme</param>
         private static void DrawPixelPanel(UiBatch ui, float x, float y, float width, float height,
             Color fill, Color border, UiWidgetTheme theme)
         {
@@ -430,6 +463,17 @@ namespace Alis.Core.Graphic.Ui
             ui.Rect(x + width - 7f, y + height - 7f, 4f, 4f, theme.Accent);
         }
 
+        /// <summary>
+        /// Draws the ornate panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="fill">The fill</param>
+        /// <param name="border">The border</param>
+        /// <param name="theme">The theme</param>
         private static void DrawOrnatePanel(UiBatch ui, float x, float y, float width, float height,
             Color fill, Color border, UiWidgetTheme theme)
         {
@@ -443,6 +487,16 @@ namespace Alis.Core.Graphic.Ui
             DrawDiamond(ui, x + width - 8f, y + height - 8f, 4f, theme.Accent);
         }
 
+        /// <summary>
+        /// Draws the button cut corners using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="border">The border</param>
+        /// <param name="selected">The selected</param>
         private static void DrawButtonCutCorners(UiBatch ui, float x, float y, float width, float height,
             Color border, bool selected)
         {
@@ -459,6 +513,14 @@ namespace Alis.Core.Graphic.Ui
             }
         }
 
+        /// <summary>
+        /// Draws the diamond using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="color">The color</param>
         private static void DrawDiamond(UiBatch ui, float cx, float cy, float radius, Color color)
         {
             ui.Rect(cx - radius, cy - 1f, radius * 2f, 2f, color);
@@ -466,16 +528,33 @@ namespace Alis.Core.Graphic.Ui
             ui.Rect(cx - radius * 0.5f, cy - radius * 0.5f, radius, radius, color);
         }
 
+        /// <summary>
+        /// Opaques the color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <returns>The color</returns>
         private static Color Opaque(Color color)
         {
             return new Color((int) color.R, (int) color.G, (int) color.B, 255);
         }
 
+        /// <summary>
+        /// Adds the alpha using the specified color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color WithAlpha(Color color, int alpha)
         {
             return new Color((int) color.R, (int) color.G, (int) color.B, Math.Max(0, Math.Min(255, alpha)));
         }
 
+        /// <summary>
+        /// Lightens the color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <param name="amount">The amount</param>
+        /// <returns>The color</returns>
         private static Color Lighten(Color color, float amount)
         {
             float t = Math.Max(0f, Math.Min(1f, amount));
@@ -486,6 +565,12 @@ namespace Alis.Core.Graphic.Ui
                 color.A);
         }
 
+        /// <summary>
+        /// Darkens the color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <param name="amount">The amount</param>
+        /// <returns>The color</returns>
         private static Color Darken(Color color, float amount)
         {
             float t = Math.Max(0f, Math.Min(1f, amount));

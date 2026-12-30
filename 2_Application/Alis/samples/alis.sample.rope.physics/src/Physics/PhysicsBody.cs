@@ -15,9 +15,21 @@ namespace Alis.Sample.RopePhysics
     /// </summary>
     public sealed class PhysicsBody
     {
+        /// <summary>
+        /// The mass
+        /// </summary>
         private float _mass = 1f;
+        /// <summary>
+        /// The half width
+        /// </summary>
         private float _halfWidth = 8f;
+        /// <summary>
+        /// The half height
+        /// </summary>
         private float _halfHeight = 8f;
+        /// <summary>
+        /// The radius
+        /// </summary>
         private float _radius = 8f;
 
         /// <summary>Initializes a dynamic body at a position.</summary>
@@ -470,6 +482,9 @@ namespace Alis.Sample.RopePhysics
             PreviousAngle = Angle;
         }
 
+        /// <summary>
+        /// Recalculates the inertia
+        /// </summary>
         private void RecalculateInertia()
         {
             float inertia;

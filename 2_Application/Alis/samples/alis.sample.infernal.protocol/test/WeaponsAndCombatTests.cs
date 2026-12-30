@@ -10,8 +10,21 @@ using Xunit;
 
 namespace Alis.Sample.InfernalProtocol.Test
 {
+    /// <summary>
+    /// The weapons and combat tests class
+    /// </summary>
     public class WeaponsAndCombatTests
     {
+        /// <summary>
+        /// Dummies the game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="facing">The facing</param>
+        /// <param name="health">The health</param>
+        /// <returns>The </returns>
         private static Enemy Dummy(InfernalGame game, EnemyKind kind, float x, float y, float facing = (float)Math.PI, float health = 5000f)
         {
             Enemy e = InfernalTestSupport.SpawnEnemyAt(game, kind, x, y, facing);
@@ -25,12 +38,22 @@ namespace Alis.Sample.InfernalProtocol.Test
             return e;
         }
 
+        /// <summary>
+        /// Aims the east using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
         private static void AimEast(InfernalGame game)
         {
             InfernalTestSupport.Teleport(game, 3.0f, 16.5f, 0f);
             game.Player.Pitch = 0f;
         }
 
+        /// <summary>
+        /// Selects the weapon using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="id">The id</param>
+        /// <param name="mod">The mod</param>
         private static void SelectWeapon(InfernalGame game, WeaponId id, int mod = 0)
         {
             Assert.True(game.Resources.HasWeapon(id));
@@ -40,6 +63,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             game.Weapons.CurrentRuntime.State = WeaponAnimState.Idle;
         }
 
+        /// <summary>
+        /// Tests that arsenal should expose eight weapons magazines mods and sprite sheets
+        /// </summary>
         [Fact]
         public void Arsenal_ShouldExposeEightWeaponsMagazinesModsAndSpriteSheets()
         {
@@ -94,6 +120,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             Assert.False(game.TrySelectWeaponSlot(99));
         }
 
+        /// <summary>
+        /// Tests that weapon manager should switch equip reload animate and respect magazines
+        /// </summary>
         [Fact]
         public void WeaponManager_ShouldSwitchEquipReloadAnimateAndRespectMagazines()
         {
@@ -195,6 +224,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             Assert.Equal("EXPLOSIVE GRENADE", game.CurrentModName());
         }
 
+        /// <summary>
+        /// Tests that weapons should fire hitscan pellets and projectiles across the arsenal
+        /// </summary>
         [Fact]
         public void Weapons_ShouldFireHitscanPelletsAndProjectilesAcrossTheArsenal()
         {
@@ -354,6 +386,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             Assert.Contains("cannon", cannonGame.DrainSoundCues());
         }
 
+        /// <summary>
+        /// Tests that super shotgun meat hook should latch enemies cones and grapple features
+        /// </summary>
         [Fact]
         public void SuperShotgun_MeatHook_ShouldLatchEnemiesConesAndGrappleFeatures()
         {
@@ -387,6 +422,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             Assert.True(game.Player.Position.X > 3.5f || game.Player.VelocityZ > 0f);
         }
 
+        /// <summary>
+        /// Tests that projectiles and explosions should collide explode pool and expire
+        /// </summary>
         [Fact]
         public void ProjectilesAndExplosions_ShouldCollideExplodePoolAndExpire()
         {
@@ -459,6 +497,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             Assert.Equal(0, game.Projectiles.ActiveCount);
         }
 
+        /// <summary>
+        /// Tests that damage and resources should handle armor weak points shield stagger and pickups
+        /// </summary>
         [Fact]
         public void DamageAndResources_ShouldHandleArmorWeakPointsShieldStaggerAndPickups()
         {
@@ -474,6 +515,10 @@ namespace Alis.Sample.InfernalProtocol.Test
             secondHalfOfResourcesTest(game);
         }
 
+        /// <summary>
+        /// Seconds the half of resources test using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
         private static void secondHalfOfResourcesTest(InfernalGame game)
         {
             Assert.True(game.Resources.ApplyPickup(PickupKind.Health, 100f));

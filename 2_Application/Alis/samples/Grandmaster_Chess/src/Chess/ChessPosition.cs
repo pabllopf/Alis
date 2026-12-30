@@ -12,35 +12,107 @@ namespace Alis.Sample.GrandmasterChess
     /// <summary>Complete legal chess position with reversible move state.</summary>
     public sealed class ChessPosition
     {
+        /// <summary>
+        /// The white king start
+        /// </summary>
         public const int WhiteKingStart = 60;
+        /// <summary>
+        /// The black king start
+        /// </summary>
         public const int BlackKingStart = 4;
+        /// <summary>
+        /// The castle white king
+        /// </summary>
         public const int CastleWhiteKing = 1;
+        /// <summary>
+        /// The castle white queen
+        /// </summary>
         public const int CastleWhiteQueen = 2;
+        /// <summary>
+        /// The castle black king
+        /// </summary>
         public const int CastleBlackKing = 4;
+        /// <summary>
+        /// The castle black queen
+        /// </summary>
         public const int CastleBlackQueen = 8;
 
+        /// <summary>
+        /// The piece
+        /// </summary>
         private readonly Piece[] _board = new Piece[64];
+        /// <summary>
+        /// The undo info
+        /// </summary>
         private readonly Stack<UndoInfo> _undo = new Stack<UndoInfo>();
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<ulong> _hashHistory = new List<ulong>();
 
+        /// <summary>
+        /// The white
+        /// </summary>
         public PieceColor SideToMove = PieceColor.White;
+        /// <summary>
+        /// The castle black queen
+        /// </summary>
         public int CastlingRights = CastleWhiteKing | CastleWhiteQueen | CastleBlackKing | CastleBlackQueen;
+        /// <summary>
+        /// The en passant square
+        /// </summary>
         public int EnPassantSquare = -1;
+        /// <summary>
+        /// The halfmove clock
+        /// </summary>
         public int HalfmoveClock;
+        /// <summary>
+        /// The fullmove number
+        /// </summary>
         public int FullmoveNumber = 1;
+        /// <summary>
+        /// The hash
+        /// </summary>
         public ulong Hash;
 
+        /// <summary>
+        /// The undo info class
+        /// </summary>
         private sealed class UndoInfo
         {
+            /// <summary>
+            /// The captured square
+            /// </summary>
             public int From, To, CapturedSquare;
+            /// <summary>
+            /// The captured piece
+            /// </summary>
             public Piece MovedPiece, CapturedPiece;
+            /// <summary>
+            /// The promotion
+            /// </summary>
             public PieceType Promotion;
+            /// <summary>
+            /// The flags
+            /// </summary>
             public MoveFlags Flags;
+            /// <summary>
+            /// The fullmove number
+            /// </summary>
             public int CastlingRights, EnPassantSquare, HalfmoveClock, FullmoveNumber;
+            /// <summary>
+            /// The side to move
+            /// </summary>
             public PieceColor SideToMove;
+            /// <summary>
+            /// The hash
+            /// </summary>
             public ulong Hash;
         }
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ChessPosition"/> class
+        /// </summary>
         public ChessPosition() { }
 
         /// <summary>Creates a position from the standard initial array.</summary>
@@ -71,13 +143,39 @@ namespace Alis.Sample.GrandmasterChess
             return p;
         }
 
+        /// <summary>
+        /// Gets the square
+        /// </summary>
+        /// <param name="square">The square</param>
+        /// <returns>The piece</returns>
         public Piece Get(int square) => square >= 0 && square < 64 ? _board[square] : Piece.None;
+        /// <summary>
+        /// Sets the square
+        /// </summary>
+        /// <param name="square">The square</param>
+        /// <param name="piece">The piece</param>
         public void Set(int square, Piece piece) { if (square >= 0 && square < 64) _board[square] = piece; }
+        /// <summary>
+        /// Gets the value of the move history count
+        /// </summary>
         public int MoveHistoryCount => _undo.Count;
+        /// <summary>
+        /// Gets the value of the hash history
+        /// </summary>
         public IReadOnlyList<ulong> HashHistory => _hashHistory;
 
+        /// <summary>
+        /// Opponents the color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <returns>The piece color</returns>
         public PieceColor Opponent(PieceColor color) => color == PieceColor.White ? PieceColor.Black : PieceColor.White;
 
+        /// <summary>
+        /// Finds the king using the specified color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <returns>The int</returns>
         public int FindKing(PieceColor color)
         {
             for (int i = 0; i < 64; i++)
@@ -85,6 +183,11 @@ namespace Alis.Sample.GrandmasterChess
             return -1;
         }
 
+        /// <summary>
+        /// Hases the non pawn material using the specified color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <returns>The bool</returns>
         public bool HasNonPawnMaterial(PieceColor color)
         {
             for (int i = 0; i < 64; i++)
@@ -111,6 +214,9 @@ namespace Alis.Sample.GrandmasterChess
             return h;
         }
 
+        /// <summary>
+        /// Recalculates the hash
+        /// </summary>
         public void RecalculateHash() { Hash = ComputeHash(); }
 
         /// <summary>En-passant square only if a pawn of the side to move can actually capture there.</summary>
@@ -132,8 +238,17 @@ namespace Alis.Sample.GrandmasterChess
             return -1;
         }
 
+        /// <summary>
+        /// Repetitions the count
+        /// </summary>
+        /// <returns>The int</returns>
         public int RepetitionCount() => RepetitionCount(Hash);
 
+        /// <summary>
+        /// Repetitions the count using the specified hash
+        /// </summary>
+        /// <param name="hash">The hash</param>
+        /// <returns>The </returns>
         public int RepetitionCount(ulong hash)
         {
             int n = 0;
@@ -261,6 +376,10 @@ namespace Alis.Sample.GrandmasterChess
             return copy;
         }
 
+        /// <summary>
+        /// Copies the from using the specified other
+        /// </summary>
+        /// <param name="other">The other</param>
         public void CopyFrom(ChessPosition other)
         {
             for (int i = 0; i < 64; i++) _board[i] = other._board[i];

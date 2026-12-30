@@ -22,6 +22,10 @@ namespace Alis.Sample.Space.Simulator.Test
     /// </summary>
     public class SpaceGameTests
     {
+        /// <summary>
+        /// Starteds
+        /// </summary>
+        /// <returns>The game</returns>
         private static SpaceGame Started()
         {
             SpaceGame game = new SpaceGame();

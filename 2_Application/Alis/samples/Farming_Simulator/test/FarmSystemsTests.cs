@@ -9,8 +9,18 @@ using Xunit;
 
 namespace Alis.Sample.FarmingSimulator.Tests
 {
+    /// <summary>
+    /// The farm systems tests class
+    /// </summary>
     public sealed class FarmSystemsTests
     {
+        /// <summary>
+        /// News the career using the specified disable weather
+        /// </summary>
+        /// <param name="disableWeather">The disable weather</param>
+        /// <param name="mode">The mode</param>
+        /// <param name="challengeId">The challenge id</param>
+        /// <returns>The </returns>
         private static FarmGame NewCareer(bool disableWeather = false, FarmMode mode = FarmMode.Career, string challengeId = "")
         {
             FarmGame g = new FarmGame(new FarmSettings());
@@ -20,21 +30,43 @@ namespace Alis.Sample.FarmingSimulator.Tests
             return g;
         }
 
+        /// <summary>
+        /// Calms the weather using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         private static void CalmWeather(FarmWorld w)
         {
             w.Options.WeatherEnabled = false;
             w.Weather.Current = WeatherKind.Clear; w.Weather.Rain = 0; w.Weather.Wind = 1; w.Weather.Drought = 0; w.Weather.HailDamage = 0; w.Weather.FrostRisk = 0; w.Weather.TemperatureC = 18f;
         }
 
+        /// <summary>
+        /// Firsts the owned using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <returns>The parcel</returns>
         private static Parcel FirstOwned(FarmWorld w) => w.Parcels.First(p => p.Owner == PlotOwner.Player);
+        /// <summary>
+        /// Seconds the owned using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <returns>The parcel</returns>
         private static Parcel SecondOwned(FarmWorld w) => w.Parcels.Where(p => p.Owner == PlotOwner.Player).Skip(1).First();
 
+        /// <summary>
+        /// Prepares the seedbed using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
         private static void PrepareSeedbed(FarmWorld w, Parcel p)
         {
             Assert.True(CropSystem.ApplyLandOperation(w, p, ToolOperation.Plow, out _));
             Assert.True(CropSystem.ApplyLandOperation(w, p, ToolOperation.Cultivate, out _));
         }
 
+        /// <summary>
+        /// Tests that catalogs are complete and consistent
+        /// </summary>
         [Fact]
         public void Catalogs_AreCompleteAndConsistent()
         {
@@ -78,6 +110,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.All(CropCatalog.All, c => Assert.True(ProductCatalog.Exists("seed_" + c.Id)));
         }
 
+        /// <summary>
+        /// Tests that assets embedded archive contains all generated categories
+        /// </summary>
         [Fact]
         public void Assets_EmbeddedArchiveContainsAllGeneratedCategories()
         {
@@ -97,6 +132,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.Contains(entries, e => e.EndsWith("app.bmp"));
         }
 
+        /// <summary>
+        /// Tests that new game initializes complete farm
+        /// </summary>
         [Fact]
         public void NewGame_InitializesCompleteFarm()
         {
@@ -123,6 +161,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.True(w.NetWorth() > 0);
         }
 
+        /// <summary>
+        /// Tests that land purchase transfers ownership charges money and supports lease and sale
+        /// </summary>
         [Fact]
         public void LandPurchase_TransfersOwnershipChargesMoneyAndSupportsLeaseAndSale()
         {
@@ -151,6 +192,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.False(EconomySystem.BuyParcel(w, locked.Id, out _));
         }
 
+        /// <summary>
+        /// Tests that crop cycle plough cultivate seed grow and hand harvest
+        /// </summary>
         [Fact]
         public void CropCycle_PloughCultivateSeedGrowAndHandHarvest()
         {
@@ -177,6 +221,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.Contains("lettuce", p.RotationHistory);
         }
 
+        /// <summary>
+        /// Tests that seed consumption deducts stored seed and rejects shortage
+        /// </summary>
         [Fact]
         public void SeedConsumption_DeductsStoredSeedAndRejectsShortage()
         {
@@ -204,6 +251,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.Contains("Insufficient", fmsg);
         }
 
+        /// <summary>
+        /// Tests that soil changes operations fertilizer and overuse
+        /// </summary>
         [Fact]
         public void SoilChanges_OperationsFertilizerAndOveruse()
         {
@@ -235,6 +285,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.False(CropSystem.ApplyFertilizer(w, p, "wheat", 10, out _));
         }
 
+        /// <summary>
+        /// Tests that weather system updates daily forecast and moisture effects
+        /// </summary>
         [Fact]
         public void Weather_SystemUpdatesDailyForecastAndMoistureEffects()
         {
@@ -261,6 +314,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.True(TimeWeatherSystem.IsFieldWorkBlocked(w, p));
         }
 
+        /// <summary>
+        /// Tests that seasons and time roll through four seasons and years
+        /// </summary>
         [Fact]
         public void SeasonsAndTime_RollThroughFourSeasonsAndYears()
         {
@@ -280,6 +336,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.Equal(337, w.Time.Day);
         }
 
+        /// <summary>
+        /// Tests that machinery configuration power and category compatibility
+        /// </summary>
         [Fact]
         public void MachineryConfiguration_PowerAndCategoryCompatibility()
         {
@@ -311,6 +370,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.Equal(5, VehicleCatalog.All.Count(v => v.Category == VehicleCategory.Harvester));
         }
 
+        /// <summary>
+        /// Tests that implement compatibility loads only accepted inputs with capacity
+        /// </summary>
         [Fact]
         public void ImplementCompatibility_LoadsOnlyAcceptedInputsWithCapacity()
         {
@@ -339,6 +401,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.Equal(25, trailer.LoadedKg, 2);
         }
 
+        /// <summary>
+        /// Tests that fuel wear and maintenance consume fuel wear parts repair and refuel
+        /// </summary>
         [Fact]
         public void FuelWearAndMaintenance_ConsumeFuelWearPartsRepairAndRefuel()
         {
@@ -382,6 +447,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.False(v.Damaged);
         }
 
+        /// <summary>
+        /// Tests that field work tractor with plough prepares parcel
+        /// </summary>
         [Fact]
         public void FieldWork_TractorWithPloughPreparesParcel()
         {
@@ -401,6 +469,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.True(plow.Condition <= 1f);
         }
 
+        /// <summary>
+        /// Tests that harvest coherence plant grow and harvest with compatible harvester
+        /// </summary>
         [Fact]
         public void HarvestCoherence_PlantGrowAndHarvestWithCompatibleHarvester()
         {
@@ -434,6 +505,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.True(hv.Cargo.Amount("wheat") < 0.01);
         }
 
+        /// <summary>
+        /// Tests that animals housing capacity welfare feeding water and cleaning
+        /// </summary>
         [Fact]
         public void Animals_HousingCapacityWelfareFeedingWaterAndCleaning()
         {
@@ -477,6 +551,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.False(AnimalSystem.BuyAnimal(w, AnimalSpecies.Chicken, out _, out _));
         }
 
+        /// <summary>
+        /// Tests that animals production breeding and sale
+        /// </summary>
         [Fact]
         public void Animals_ProductionBreedingAndSale()
         {
@@ -507,6 +584,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.DoesNotContain(ewe, w.Animals);
         }
 
+        /// <summary>
+        /// Tests that building capacity construction completes and adds storage and housing
+        /// </summary>
         [Fact]
         public void BuildingCapacity_ConstructionCompletesAndAddsStorageAndHousing()
         {
@@ -546,6 +626,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.DoesNotContain(stable, w.Buildings);
         }
 
+        /// <summary>
+        /// Tests that storage capacity limits aggregates and cold chain
+        /// </summary>
         [Fact]
         public void Storage_CapacityLimitsAggregatesAndColdChain()
         {
@@ -577,6 +660,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.Equal(5, taken, 2);
         }
 
+        /// <summary>
+        /// Tests that factories all nine chains consume real inputs and produce outputs
+        /// </summary>
         [Fact]
         public void Factories_AllNineChainsConsumeRealInputsAndProduceOutputs()
         {
@@ -606,6 +692,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that market dynamic prices buyers and trading
+        /// </summary>
         [Fact]
         public void Market_DynamicPricesBuyersAndTrading()
         {
@@ -644,6 +733,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.NotEmpty(w.Market.News);
         }
 
+        /// <summary>
+        /// Tests that contracts accept partial deliver complete and deadline failure
+        /// </summary>
         [Fact]
         public void Contracts_AcceptPartialDeliverCompleteAndDeadlineFailure()
         {
@@ -675,6 +767,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.Contains(w.Ledger, e => e.Category == "Penalties" && e.Amount < 0);
         }
 
+        /// <summary>
+        /// Tests that missions accept track claim rewards
+        /// </summary>
         [Fact]
         public void Missions_AcceptTrackClaimRewards()
         {
@@ -703,6 +798,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.True(f.Failed);
         }
 
+        /// <summary>
+        /// Tests that workers hire role checks assign and complete field job
+        /// </summary>
         [Fact]
         public void Workers_HireRoleChecksAssignAndCompleteFieldJob()
         {
@@ -753,6 +851,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.True(w.SoldUnits.TryGetValue("wheat", out double soldAfter) && soldAfter > soldBefore);
         }
 
+        /// <summary>
+        /// Tests that economy loans interest daily upkeep and annual tax
+        /// </summary>
         [Fact]
         public void Economy_LoansInterestDailyUpkeepAndAnnualTax()
         {
@@ -781,6 +882,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.True(double.IsFinite(w.Money) && double.IsFinite(w.NetWorth()));
         }
 
+        /// <summary>
+        /// Tests that save load round trip preserves critical state and rejects corruption
+        /// </summary>
         [Fact]
         public void SaveLoad_RoundTripPreservesCriticalStateAndRejectsCorruption()
         {
@@ -850,6 +954,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             finally { try { Directory.Delete(dir, true); } catch (Exception) { } }
         }
 
+        /// <summary>
+        /// Tests that game modes all modes apply their rules and challenges evaluate
+        /// </summary>
         [Fact]
         public void GameModes_AllModesApplyTheirRulesAndChallengesEvaluate()
         {
@@ -896,6 +1003,9 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.Equal(WeatherKind.Drought, TimeWeatherSystem.PickWeather(drought.World, Season.Summer, 0));
         }
 
+        /// <summary>
+        /// Tests that long run stability two years of simulation stays finite and bounded
+        /// </summary>
         [Fact]
         public void LongRunStability_TwoYearsOfSimulationStaysFiniteAndBounded()
         {

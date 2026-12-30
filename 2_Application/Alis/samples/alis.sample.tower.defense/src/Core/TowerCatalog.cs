@@ -77,6 +77,9 @@ namespace Alis.Sample.TowerDefense
     /// <summary>Catalog of the five tower archetypes and level scaling rules.</summary>
     public static class TowerCatalog
     {
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly TowerDef[] Definitions =
         {
             new TowerDef
@@ -322,6 +325,9 @@ namespace Alis.Sample.TowerDefense
     /// <summary>Catalog of all seven enemy archetypes and their resistances.</summary>
     public static class EnemyCatalog
     {
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly EnemyDef[] Definitions =
         {
             new EnemyDef

@@ -9,28 +9,76 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.CircuitMaster
 {
+    /// <summary>
+    /// The component catalog entry class
+    /// </summary>
     public sealed class ComponentCatalogEntry
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Key = string.Empty;
+        /// <summary>
+        /// The kind
+        /// </summary>
         public ComponentKind Kind;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The category
+        /// </summary>
         public ComponentCategory Category;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Description = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Function = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string TruthTable = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Example = string.Empty;
+        /// <summary>
+        /// The default width
+        /// </summary>
         public int DefaultWidth = 1;
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         public Dictionary<string, string> DefaultProperties = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     }
 
+    /// <summary>
+    /// The component catalog class
+    /// </summary>
     public static class ComponentCatalog
     {
+        /// <summary>
+        /// The build
+        /// </summary>
         private static readonly List<ComponentCatalogEntry> Entries = Build();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private static readonly Dictionary<string, ComponentCatalogEntry> ByKey =
             new Dictionary<string, ComponentCatalogEntry>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The component catalog entry
+        /// </summary>
         private static readonly Dictionary<ComponentKind, ComponentCatalogEntry> ByKind =
             new Dictionary<ComponentKind, ComponentCatalogEntry>();
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ComponentCatalog"/> class
+        /// </summary>
         static ComponentCatalog()
         {
             foreach (ComponentCatalogEntry entry in Entries)
@@ -40,7 +88,15 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Gets the value of the all
+        /// </summary>
         public static IReadOnlyList<ComponentCatalogEntry> All => Entries;
+        /// <summary>
+        /// Fors the category using the specified category
+        /// </summary>
+        /// <param name="category">The category</param>
+        /// <returns>The list</returns>
         public static IReadOnlyList<ComponentCatalogEntry> ForCategory(ComponentCategory category)
         {
             List<ComponentCatalogEntry> list = new List<ComponentCatalogEntry>();
@@ -48,16 +104,31 @@ namespace Alis.Sample.CircuitMaster
             return list;
         }
 
+        /// <summary>
+        /// Gets the key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <returns>The component catalog entry</returns>
         public static ComponentCatalogEntry Get(string key)
         {
             return ByKey.TryGetValue(key ?? string.Empty, out ComponentCatalogEntry entry) ? entry : null;
         }
 
+        /// <summary>
+        /// Gets the kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The component catalog entry</returns>
         public static ComponentCatalogEntry Get(ComponentKind kind)
         {
             return ByKind.TryGetValue(kind, out ComponentCatalogEntry entry) ? entry : null;
         }
 
+        /// <summary>
+        /// Categories the name using the specified category
+        /// </summary>
+        /// <param name="category">The category</param>
+        /// <returns>The string</returns>
         public static string CategoryName(ComponentCategory category)
         {
             switch (category)
@@ -75,6 +146,20 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Adds the list
+        /// </summary>
+        /// <param name="list">The list</param>
+        /// <param name="key">The key</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="name">The name</param>
+        /// <param name="category">The category</param>
+        /// <param name="desc">The desc</param>
+        /// <param name="function">The function</param>
+        /// <param name="table">The table</param>
+        /// <param name="example">The example</param>
+        /// <param name="defaultWidth">The default width</param>
+        /// <param name="props">The props</param>
         private static void Add(List<ComponentCatalogEntry> list, string key, ComponentKind kind, string name,
             ComponentCategory category, string desc, string function, string table = "", string example = "",
             int defaultWidth = 1, params (string key, string value)[] props)
@@ -88,6 +173,10 @@ namespace Alis.Sample.CircuitMaster
             list.Add(e);
         }
 
+        /// <summary>
+        /// Builds
+        /// </summary>
+        /// <returns>The list</returns>
         private static List<ComponentCatalogEntry> Build()
         {
             List<ComponentCatalogEntry> list = new List<ComponentCatalogEntry>();

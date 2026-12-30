@@ -15,16 +15,43 @@ using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.RopePhysics
 {
+    /// <summary>
+    /// The rope director class
+    /// </summary>
     public sealed partial class RopeDirector
     {
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color GoldText = new Color(255, 228, 156, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color DimText = new Color(176, 190, 210, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color GoodGreen = new Color(132, 232, 156, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color BadRed = new Color(255, 110, 110, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color BlueText = new Color(140, 214, 250, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color VioletText = new Color(202, 174, 255, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color CyanText = new Color(112, 224, 230, 255);
 
+        /// <summary>
+        /// The cut corner
+        /// </summary>
         private static readonly UiWidgetTheme RopeTheme = new UiWidgetTheme
         {
             PanelFill = new Color(9, 17, 26, 255),
@@ -46,12 +73,25 @@ namespace Alis.Sample.RopePhysics
             Shape = UiWidgetShape.CutCorner
         };
 
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly UiWidgetTheme RopeCardLockedTheme = BuildCardTheme(
             new Color(14, 20, 28, 255), new Color(66, 76, 90, 255), new Color(22, 30, 40, 255));
 
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly UiWidgetTheme RopeCardClearedTheme = BuildCardTheme(
             new Color(10, 26, 28, 255), new Color(96, 178, 134, 255), new Color(18, 44, 46, 255));
 
+        /// <summary>
+        /// Builds the card theme using the specified fill
+        /// </summary>
+        /// <param name="fill">The fill</param>
+        /// <param name="border">The border</param>
+        /// <param name="buttonFill">The button fill</param>
+        /// <returns>The theme</returns>
         private static UiWidgetTheme BuildCardTheme(Color fill, Color border, Color buttonFill)
         {
             UiWidgetTheme theme = RopeTheme.Clone();
@@ -121,11 +161,22 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Ls the text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <returns>The string</returns>
         private static string L(string text)
         {
             return SampleLocalization.Translate(text);
         }
 
+        /// <summary>
+        /// Fits the text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="maxChars">The max chars</param>
+        /// <returns>The string</returns>
         private static string Fit(string text, int maxChars)
         {
             if (string.IsNullOrEmpty(text))
@@ -136,6 +187,13 @@ namespace Alis.Sample.RopePhysics
             return text.Length <= maxChars ? text : text.Substring(0, Math.Max(0, maxChars - 2)) + "..";
         }
 
+        /// <summary>
+        /// Fits the width using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="maxWidth">The max width</param>
+        /// <param name="scale">The scale</param>
+        /// <returns>The string</returns>
         private static string FitWidth(string text, float maxWidth, float scale)
         {
             if (string.IsNullOrEmpty(text) || scale <= 0f)
@@ -147,6 +205,16 @@ namespace Alis.Sample.RopePhysics
             return Fit(text, maxChars);
         }
 
+        /// <summary>
+        /// Draws the rope button using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="rect">The rect</param>
+        /// <param name="label">The label</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="theme">The theme</param>
         private void DrawRopeButton(UiBatch ui, RopeUiRect rect, string label, bool selected, bool enabled,
             float scale = 0.7f, UiWidgetTheme theme = null)
         {
@@ -155,6 +223,19 @@ namespace Alis.Sample.RopePhysics
                 scale, enabled);
         }
 
+        /// <summary>
+        /// Draws the menu panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="menu">The menu</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="top">The top</param>
+        /// <param name="width">The width</param>
+        /// <param name="itemHeight">The item height</param>
+        /// <param name="spacing">The spacing</param>
+        /// <param name="titleHeight">The title height</param>
+        /// <param name="title">The title</param>
+        /// <param name="titleScale">The title scale</param>
         private void DrawMenuPanel(UiBatch ui, UiMenu menu, float centerX, float top, float width, float itemHeight,
             float spacing, float titleHeight, string title, float titleScale = 0.95f)
         {
@@ -175,6 +256,10 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the main menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMainMenu(UiBatch ui)
         {
             Image background = GetImage("UI/bg_title.bmp");
@@ -255,6 +340,14 @@ namespace Alis.Sample.RopePhysics
             DrawNotice(ui, 168f, 216f, 288f);
         }
 
+        /// <summary>
+        /// Draws the gear motif using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="color">The color</param>
         private static void DrawGearMotif(UiBatch ui, float cx, float cy, float radius, Color color)
         {
             int segments = 10;
@@ -276,6 +369,10 @@ namespace Alis.Sample.RopePhysics
             ui.Rect(cx - 2f, cy - 2f, 4f, 4f, color);
         }
 
+        /// <summary>
+        /// Draws the level select using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawLevelSelect(UiBatch ui)
         {
             DrawMenuBackdrop(ui);
@@ -357,6 +454,10 @@ namespace Alis.Sample.RopePhysics
                 new Color(214, 226, 244, 235), 0.65f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the options screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawOptionsScreen(UiBatch ui)
         {
             DrawMenuBackdrop(ui);
@@ -400,6 +501,10 @@ namespace Alis.Sample.RopePhysics
                 new Color(170, 190, 214, 235), 0.65f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the menu backdrop using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMenuBackdrop(UiBatch ui)
         {
             Image background = GetImage("UI/bg_title.bmp");
@@ -414,6 +519,10 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHud(UiBatch ui)
         {
             LevelRuntime level = _game.CurrentLevel;
@@ -454,6 +563,10 @@ namespace Alis.Sample.RopePhysics
                 new Color(186, 204, 226, 240), 0.65f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the interaction prompt using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawInteractionPrompt(UiBatch ui)
         {
             string prompt = _game.InteractionPrompt;
@@ -470,6 +583,10 @@ namespace Alis.Sample.RopePhysics
                 UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the toast and banner using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawToastAndBanner(UiBatch ui)
         {
             bool lab = _game.Screen == RopeScreen.PhysicsLab;
@@ -490,6 +607,13 @@ namespace Alis.Sample.RopePhysics
             DrawNotice(ui, centerX, lab ? 66f : 100f, maxWidth);
         }
 
+        /// <summary>
+        /// Draws the notice using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="y">The </param>
+        /// <param name="maxWidth">The max width</param>
         private void DrawNotice(UiBatch ui, float centerX, float y, float maxWidth)
         {
             if (_game.NoticeTimer > 0f && !string.IsNullOrEmpty(_game.NoticeText))
@@ -504,6 +628,10 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the debug toggles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawDebugToggles(UiBatch ui)
         {
             RopeUiRect panel = RopeUiLayout.DebugTogglePanel;
@@ -528,6 +656,10 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the pause overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPauseOverlay(UiBatch ui)
         {
             UiWidgets.ModalScrim(ui, RopeConfig.DesignWidth, RopeConfig.DesignHeight, 205,
@@ -566,6 +698,10 @@ namespace Alis.Sample.RopePhysics
                 new Color(160, 182, 208, 235), 0.65f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the victory overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawVictoryOverlay(UiBatch ui)
         {
             LevelRuntime level = _game.CurrentLevel;
@@ -614,6 +750,13 @@ namespace Alis.Sample.RopePhysics
                 new Color(170, 190, 216, 235), 0.65f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the stat row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="y">The </param>
         private void DrawStatRow(UiBatch ui, string label, string value, ref float y)
         {
             ui.Text(L(label), 192f, y, DimText, 0.68f);
@@ -621,6 +764,10 @@ namespace Alis.Sample.RopePhysics
             y += 15f;
         }
 
+        /// <summary>
+        /// Draws the lab ui using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawLabUi(UiBatch ui)
         {
             PhysicsLab lab = _game.Lab;
@@ -690,6 +837,16 @@ namespace Alis.Sample.RopePhysics
                 help.X + 12f, help.Y + 47f, new Color(174, 198, 224, 235), 0.65f);
         }
 
+        /// <summary>
+        /// Draws the compact slider using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="value">The value</param>
+        /// <param name="focused">The focused</param>
         private static void DrawCompactSlider(UiBatch ui, float x, float y, float width, float height, float value,
             bool focused)
         {
@@ -711,6 +868,11 @@ namespace Alis.Sample.RopePhysics
             ui.Rect(knobX + 2f, y - 1f, knobWidth - 4f, height + 2f, RopeTheme.PanelRaised);
         }
 
+        /// <summary>
+        /// Formats the time using the specified seconds
+        /// </summary>
+        /// <param name="seconds">The seconds</param>
+        /// <returns>The string</returns>
         private static string FormatTime(float seconds)
         {
             if (float.IsNaN(seconds) || seconds < 0f)

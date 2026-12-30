@@ -11,24 +11,64 @@ using Xunit;
 
 namespace Alis.Sample.CityBuilder.Test
 {
+    /// <summary>
+    /// The city test support class
+    /// </summary>
     internal static class CityTestSupport
     {
+        /// <summary>
+        /// The layout class
+        /// </summary>
         public sealed class Layout
         {
+            /// <summary>
+            /// The center
+            /// </summary>
             public int CenterX;
+            /// <summary>
+            /// The center
+            /// </summary>
             public int CenterY;
+            /// <summary>
+            /// The power plant
+            /// </summary>
             public Building PowerPlant;
+            /// <summary>
+            /// The water pump
+            /// </summary>
             public Building WaterPump;
+            /// <summary>
+            /// The substation
+            /// </summary>
             public Building Substation;
+            /// <summary>
+            /// The road count
+            /// </summary>
             public int RoadCount;
+            /// <summary>
+            /// The pipe count
+            /// </summary>
             public int PipeCount;
         }
 
+        /// <summary>
+        /// Temps the directory
+        /// </summary>
+        /// <returns>The string</returns>
         public static string TempDirectory()
         {
             return Path.Combine(Path.GetTempPath(), "alis-metropolis-tests", Guid.NewGuid().ToString("N"));
         }
 
+        /// <summary>
+        /// News the game using the specified auto events
+        /// </summary>
+        /// <param name="autoEvents">The auto events</param>
+        /// <param name="autoSave">The auto save</param>
+        /// <param name="seed">The seed</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <returns>The game</returns>
         public static CityGame NewGame(bool autoEvents = false, bool autoSave = false, int seed = CityConfig.DefaultSeed,
             int width = 40, int height = 40)
         {
@@ -40,6 +80,14 @@ namespace Alis.Sample.CityBuilder.Test
             return game;
         }
 
+        /// <summary>
+        /// Clears the land using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="x0">The </param>
+        /// <param name="y0">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
         public static void ClearLand(CityGame game, int x0, int y0, int width, int height)
         {
             for (int y = y0; y < y0 + height; y++)
@@ -65,6 +113,16 @@ namespace Alis.Sample.CityBuilder.Test
             }
         }
 
+        /// <summary>
+        /// Builds the road line using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="type">The type</param>
+        /// <param name="x0">The </param>
+        /// <param name="y0">The </param>
+        /// <param name="length">The length</param>
+        /// <param name="horizontal">The horizontal</param>
+        /// <returns>The built</returns>
         public static int BuildRoadLine(CityGame game, RoadType type, int x0, int y0, int length, bool horizontal)
         {
             int built = 0;
@@ -81,6 +139,11 @@ namespace Alis.Sample.CityBuilder.Test
             return built;
         }
 
+        /// <summary>
+        /// Builds the standard utilities using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <returns>The layout</returns>
         public static Layout BuildStandardUtilities(CityGame game)
         {
             Layout layout = new Layout { CenterX = game.Map.Width / 2, CenterY = game.Map.Height / 2 };
@@ -112,6 +175,15 @@ namespace Alis.Sample.CityBuilder.Test
             return layout;
         }
 
+        /// <summary>
+        /// Zones the cells using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="zone">The zone</param>
+        /// <param name="originX">The origin</param>
+        /// <param name="originY">The origin</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
         public static void ZoneCells(CityGame game, ZoneType zone, int originX, int originY, int width, int height)
         {
             for (int y = originY; y < originY + height; y++)
@@ -140,11 +212,18 @@ namespace Alis.Sample.CityBuilder.Test
             return result.Building;
         }
 
+        /// <summary>
+        /// Noops
+        /// </summary>
+        /// <returns>The physics test data</returns>
         public static PhysicsTestData Noop()
         {
             return new PhysicsTestData();
         }
 
+        /// <summary>
+        /// The physics test data class
+        /// </summary>
         public sealed class PhysicsTestData
         {
         }

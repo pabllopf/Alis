@@ -24,6 +24,9 @@ namespace Alis.Benchmark
     /// </summary>
     internal sealed class QuickConfig : ManualConfig
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="QuickConfig"/> class
+        /// </summary>
         public QuickConfig()
         {
             Options |= ConfigOptions.DisableLogFile;

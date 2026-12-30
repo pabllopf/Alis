@@ -19,85 +19,319 @@ namespace Alis.Sample.Survival
     /// </summary>
     public sealed partial class SurvivalGame
     {
+        /// <summary>
+        /// The save manager
+        /// </summary>
         private readonly SurvivalSaveManager _saveManager;
+        /// <summary>
+        /// The survival settings
+        /// </summary>
         private readonly SurvivalSettings _settings = new SurvivalSettings();
+        /// <summary>
+        /// The world clock
+        /// </summary>
         private readonly WorldClock _clock = new WorldClock(1);
+        /// <summary>
+        /// The weather
+        /// </summary>
         private readonly WeatherSystem _weather;
+        /// <summary>
+        /// The survival player
+        /// </summary>
         private readonly SurvivalPlayer _player = new SurvivalPlayer();
+        /// <summary>
+        /// The survival effects
+        /// </summary>
         private readonly SurvivalEffects _effects = new SurvivalEffects();
+        /// <summary>
+        /// The survival progression
+        /// </summary>
         private readonly SurvivalProgression _progression = new SurvivalProgression();
+        /// <summary>
+        /// The resource node
+        /// </summary>
         private readonly List<ResourceNode> _activeResources = new List<ResourceNode>();
+        /// <summary>
+        /// The animal entity
+        /// </summary>
         private readonly List<AnimalEntity> _activeAnimals = new List<AnimalEntity>();
+        /// <summary>
+        /// The enemy entity
+        /// </summary>
         private readonly List<EnemyEntity> _enemies = new List<EnemyEntity>();
+        /// <summary>
+        /// The structure entity
+        /// </summary>
         private readonly List<StructureEntity> _structures = new List<StructureEntity>();
+        /// <summary>
+        /// The survival drop
+        /// </summary>
         private readonly List<SurvivalDrop> _drops = new List<SurvivalDrop>();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, ResourceNode> _activeResourceById =
             new Dictionary<string, ResourceNode>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, SavedResource> _resourceOverrides =
             new Dictionary<string, SavedResource>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The hash set
+        /// </summary>
         private readonly HashSet<int> _discoveredChunks = new HashSet<int>();
+        /// <summary>
+        /// The biome type
+        /// </summary>
         private readonly HashSet<BiomeType> _discoveredBiomes = new HashSet<BiomeType>();
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<string> _soundCues = new List<string>();
+        /// <summary>
+        /// The recipe def
+        /// </summary>
         private readonly List<RecipeDef> _uiRecipes = new List<RecipeDef>();
+        /// <summary>
+        /// The recipe def
+        /// </summary>
         private readonly List<RecipeDef> _stationRecipes = new List<RecipeDef>();
+        /// <summary>
+        /// The map
+        /// </summary>
         private SurvivalWorldMap _map;
+        /// <summary>
+        /// The chunks
+        /// </summary>
         private SurvivalChunkManager _chunks;
+        /// <summary>
+        /// The rng
+        /// </summary>
         private SurvivalRandom _rng;
+        /// <summary>
+        /// The default seed
+        /// </summary>
         private int _seed = SurvivalConfig.DefaultSeed;
+        /// <summary>
+        /// The default seed
+        /// </summary>
         private int _selectedSeed = SurvivalConfig.DefaultSeed;
+        /// <summary>
+        /// The next structure id
+        /// </summary>
         private int _nextStructureId = 1;
+        /// <summary>
+        /// The next enemy id
+        /// </summary>
         private int _nextEnemyId = 1;
+        /// <summary>
+        /// The next drop id
+        /// </summary>
         private int _nextDropId = 1;
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private SurvivalScreen _screen = SurvivalScreen.MainMenu;
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private SurvivalScreen _optionsReturnScreen = SurvivalScreen.MainMenu;
+        /// <summary>
+        /// The none
+        /// </summary>
         private SurvivalPanel _panel = SurvivalPanel.None;
+        /// <summary>
+        /// The options row
+        /// </summary>
         private int _optionsRow;
+        /// <summary>
+        /// The selected inventory slot
+        /// </summary>
         private int _selectedInventorySlot = -1;
+        /// <summary>
+        /// The selected recipe index
+        /// </summary>
         private int _selectedRecipeIndex;
+        /// <summary>
+        /// The selected station recipe index
+        /// </summary>
         private int _selectedStationRecipeIndex;
+        /// <summary>
+        /// The materials
+        /// </summary>
         private RecipeCategory _craftingCategory = RecipeCategory.Materials;
+        /// <summary>
+        /// The build selection index
+        /// </summary>
         private int _buildSelectionIndex;
+        /// <summary>
+        /// The placement kind
+        /// </summary>
         private StructureKind? _placementKind;
+        /// <summary>
+        /// The placement rotation
+        /// </summary>
         private int _placementRotation;
+        /// <summary>
+        /// The open structure
+        /// </summary>
         private StructureEntity _openStructure;
+        /// <summary>
+        /// The interact held
+        /// </summary>
         private bool _interactHeld;
+        /// <summary>
+        /// The gather node
+        /// </summary>
         private ResourceNode _gatherNode;
+        /// <summary>
+        /// The gather progress
+        /// </summary>
         private float _gatherProgress;
+        /// <summary>
+        /// The gather duration
+        /// </summary>
         private float _gatherDuration = 1f;
+        /// <summary>
+        /// The fishing active
+        /// </summary>
         private bool _fishingActive;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _interactionPrompt = string.Empty;
+        /// <summary>
+        /// The interaction marker
+        /// </summary>
         private float _interactionMarkerX;
+        /// <summary>
+        /// The interaction marker
+        /// </summary>
         private float _interactionMarkerY;
+        /// <summary>
+        /// The has interaction marker
+        /// </summary>
         private bool _hasInteractionMarker;
+        /// <summary>
+        /// The craft recipe
+        /// </summary>
         private RecipeDef _craftRecipe;
+        /// <summary>
+        /// The craft timer
+        /// </summary>
         private float _craftTimer;
+        /// <summary>
+        /// The craft total
+        /// </summary>
         private float _craftTotal;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _craftResultItemId = string.Empty;
+        /// <summary>
+        /// The craft result count
+        /// </summary>
         private int _craftResultCount;
+        /// <summary>
+        /// The play time
+        /// </summary>
         private float _playTime;
+        /// <summary>
+        /// The resources gathered
+        /// </summary>
         private int _resourcesGathered;
+        /// <summary>
+        /// The enemies defeated
+        /// </summary>
         private int _enemiesDefeated;
+        /// <summary>
+        /// The animals hunted
+        /// </summary>
         private int _animalsHunted;
+        /// <summary>
+        /// The days survived
+        /// </summary>
         private int _daysSurvived;
+        /// <summary>
+        /// The camera
+        /// </summary>
         private float _cameraX;
+        /// <summary>
+        /// The camera
+        /// </summary>
         private float _cameraY;
+        /// <summary>
+        /// The banner timer
+        /// </summary>
         private float _bannerTimer;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _bannerText = string.Empty;
+        /// <summary>
+        /// The notice timer
+        /// </summary>
         private float _noticeTimer;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _noticeText = string.Empty;
+        /// <summary>
+        /// The enemy spawn timer
+        /// </summary>
         private float _enemySpawnTimer;
+        /// <summary>
+        /// The ambient timer
+        /// </summary>
         private float _ambientTimer;
+        /// <summary>
+        /// The auto save timer
+        /// </summary>
         private float _autoSaveTimer;
+        /// <summary>
+        /// The inventory full notice cooldown
+        /// </summary>
         private float _inventoryFullNoticeCooldown;
+        /// <summary>
+        /// The shake time
+        /// </summary>
         private float _shakeTime;
+        /// <summary>
+        /// The shake duration
+        /// </summary>
         private float _shakeDuration;
+        /// <summary>
+        /// The shake intensity
+        /// </summary>
         private float _shakeIntensity;
+        /// <summary>
+        /// The shake
+        /// </summary>
         private float _shakeX;
+        /// <summary>
+        /// The shake
+        /// </summary>
         private float _shakeY;
+        /// <summary>
+        /// The debug enabled
+        /// </summary>
         private bool _debugEnabled;
+        /// <summary>
+        /// The exit requested
+        /// </summary>
         private bool _exitRequested;
+        /// <summary>
+        /// The day
+        /// </summary>
         private TimePhase _lastPhase = TimePhase.Day;
+        /// <summary>
+        /// The last day
+        /// </summary>
         private int _lastDay = 1;
+        /// <summary>
+        /// The last rain intensity
+        /// </summary>
         private float _lastRainIntensity;
 
         /// <summary>Initializes menus, settings, save manager and a preview world.</summary>
@@ -733,6 +967,10 @@ namespace Alis.Sample.Survival
             UpdateTimersUnscaled(deltaTime);
         }
 
+        /// <summary>
+        /// Updates the timers unscaled using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateTimersUnscaled(float deltaTime)
         {
             if (_bannerTimer > 0f)
@@ -795,11 +1033,21 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Nexts the random float
+        /// </summary>
+        /// <returns>The float</returns>
         private float NextRandomFloat()
         {
             return _rng.NextFloat();
         }
 
+        /// <summary>
+        /// Nexts the random range using the specified min inclusive
+        /// </summary>
+        /// <param name="minInclusive">The min inclusive</param>
+        /// <param name="maxExclusive">The max exclusive</param>
+        /// <returns>The int</returns>
         private int NextRandomRange(int minInclusive, int maxExclusive)
         {
             return _rng.Range(minInclusive, maxExclusive);

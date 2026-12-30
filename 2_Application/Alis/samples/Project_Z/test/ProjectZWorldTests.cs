@@ -6,8 +6,14 @@ using Xunit;
 
 namespace Alis.Sample.ProjectZ.Tests
 {
+    /// <summary>
+    /// The project world tests class
+    /// </summary>
     public sealed class ProjectZWorldTests
     {
+        /// <summary>
+        /// Tests that city generation contains all fifteen districts and a connected road network
+        /// </summary>
         [Fact]
         public void CityGeneration_ContainsAllFifteenDistrictsAndAConnectedRoadNetwork()
         {
@@ -55,6 +61,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.Equal(roadTiles, reached);
         }
 
+        /// <summary>
+        /// Tests that city generation buildings have explorable interiors doors windows containers and loot
+        /// </summary>
         [Fact]
         public void CityGeneration_BuildingsHaveExplorableInteriorsDoorsWindowsContainersAndLoot()
         {
@@ -125,6 +134,12 @@ namespace Alis.Sample.ProjectZ.Tests
                 Assert.Contains(item, allLootIds);
         }
 
+        /// <summary>
+        /// Reachables the interior cells using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The seen</returns>
         private static HashSet<int> ReachableInteriorCells(WorldState w, Building b)
         {
             HashSet<int> seen = new HashSet<int>();
@@ -151,6 +166,9 @@ namespace Alis.Sample.ProjectZ.Tests
             return seen;
         }
 
+        /// <summary>
+        /// Tests that city generation is deterministic by seed and varies between seeds
+        /// </summary>
         [Fact]
         public void CityGeneration_IsDeterministicBySeedAndVariesBetweenSeeds()
         {
@@ -178,6 +196,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.True(differs, "Different seeds should produce different worlds.");
         }
 
+        /// <summary>
+        /// Tests that city generation start house has supplies vehicle survivors and no immediate zombie
+        /// </summary>
         [Fact]
         public void CityGeneration_StartHouseHasSuppliesVehicleSurvivorsAndNoImmediateZombie()
         {
@@ -215,6 +236,9 @@ namespace Alis.Sample.ProjectZ.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that chunks load unload and keep world changes across visits
+        /// </summary>
         [Fact]
         public void Chunks_LoadUnloadAndKeepWorldChangesAcrossVisits()
         {
@@ -247,6 +271,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.True(chunks.WasChunkExplored(w, 4, 4));
         }
 
+        /// <summary>
+        /// Tests that loot tables fill containers with valid district specific items and variable states
+        /// </summary>
         [Fact]
         public void LootTables_FillContainersWithValidDistrictSpecificItemsAndVariableStates()
         {
@@ -287,6 +314,9 @@ namespace Alis.Sample.ProjectZ.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that world doors windows and vaulting stay consistent
+        /// </summary>
         [Fact]
         public void World_DoorsWindowsAndVaultingStayConsistent()
         {
@@ -331,6 +361,13 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.True(game.World.Noises.Count > noiseBefore);
         }
 
+        /// <summary>
+        /// Expecteds the loaded chunks using the specified cx
+        /// </summary>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="radius">The radius</param>
+        /// <returns>The count</returns>
         private static int ExpectedLoadedChunks(int cx, int cy, int radius)
         {
             int count = 0;

@@ -10,13 +10,30 @@ using System.Linq;
 
 namespace Alis.Sample.FarmingSimulator
 {
+    /// <summary>
+    /// The vehicle system class
+    /// </summary>
     public static class VehicleSystem
     {
+        /// <summary>
+        /// Attacheds the w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="v">The </param>
+        /// <returns>The implement instance</returns>
         public static ImplementInstance Attached(FarmWorld w, VehicleInstance v)
         {
             return v == null || v.AttachedImplementId < 0 ? null : w.GetImplement(v.AttachedImplementId);
         }
 
+        /// <summary>
+        /// Cans the attach using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="v">The </param>
+        /// <param name="im">The im</param>
+        /// <param name="reason">The reason</param>
+        /// <returns>The bool</returns>
         public static bool CanAttach(FarmWorld w, VehicleInstance v, ImplementInstance im, out string reason)
         {
             reason = string.Empty;
@@ -31,6 +48,14 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Attaches the w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="v">The </param>
+        /// <param name="im">The im</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool Attach(FarmWorld w, VehicleInstance v, ImplementInstance im, out string msg)
         {
             if (!CanAttach(w, v, im, out msg)) return false;
@@ -41,6 +66,13 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Detaches the w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="v">The </param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool Detach(FarmWorld w, VehicleInstance v, out string msg)
         {
             msg = string.Empty;
@@ -51,6 +83,12 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Acceptses the product using the specified im
+        /// </summary>
+        /// <param name="im">The im</param>
+        /// <param name="productId">The product id</param>
+        /// <returns>The bool</returns>
         public static bool AcceptsProduct(ImplementInstance im, string productId)
         {
             ImplementDef d = ImplementCatalog.Get(im?.DefId);
@@ -64,6 +102,16 @@ namespace Alis.Sample.FarmingSimulator
             return false;
         }
 
+        /// <summary>
+        /// Loads the implement using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="im">The im</param>
+        /// <param name="productId">The product id</param>
+        /// <param name="kg">The kg</param>
+        /// <param name="msg">The msg</param>
+        /// <param name="takeFromFarmStorage">The take from farm storage</param>
+        /// <returns>The bool</returns>
         public static bool LoadImplement(FarmWorld w, ImplementInstance im, string productId, double kg, out string msg, bool takeFromFarmStorage = true)
         {
             msg = string.Empty;
@@ -86,12 +134,31 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Loads the trailer from storage using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="trailer">The trailer</param>
+        /// <param name="productId">The product id</param>
+        /// <param name="amount">The amount</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool LoadTrailerFromStorage(FarmWorld w, VehicleInstance vehicle, ImplementInstance trailer, string productId, double amount, out string msg)
         {
             if (trailer == null || trailer.AttachedVehicleId != vehicle?.Id) { msg = "Trailer is not attached."; return false; }
             return LoadImplement(w, trailer, productId, amount, out msg, true);
         }
 
+        /// <summary>
+        /// Unloads the vehicle using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="v">The </param>
+        /// <param name="productId">The product id</param>
+        /// <param name="amount">The amount</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The stored</returns>
         public static double UnloadVehicle(FarmWorld w, VehicleInstance v, string productId, double amount, out string msg)
         {
             msg = string.Empty;
@@ -103,6 +170,13 @@ namespace Alis.Sample.FarmingSimulator
             return stored;
         }
 
+        /// <summary>
+        /// Terrains the factor using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The float</returns>
         public static float TerrainFactor(FarmWorld w, float x, float y)
         {
             int tx = (int)Math.Floor(x), ty = (int)Math.Floor(y);
@@ -115,6 +189,13 @@ namespace Alis.Sample.FarmingSimulator
             return 0.82f;
         }
 
+        /// <summary>
+        /// Blockeds the by building using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         public static bool BlockedByBuilding(FarmWorld w, float x, float y)
         {
             foreach (BuildingInstance b in w.Buildings)
@@ -125,6 +206,15 @@ namespace Alis.Sample.FarmingSimulator
             return false;
         }
 
+        /// <summary>
+        /// Updates the vehicle using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="v">The </param>
+        /// <param name="dt">The dt</param>
+        /// <param name="gameHours">The game hours</param>
+        /// <param name="throttle">The throttle</param>
+        /// <param name="steer">The steer</param>
         public static void UpdateVehicle(FarmWorld w, VehicleInstance v, float dt, double gameHours, float throttle, float steer)
         {
             if (v == null || dt <= 0f) return;
@@ -201,6 +291,14 @@ namespace Alis.Sample.FarmingSimulator
             if (im != null && im.AttachedVehicleId == v.Id) { im.X = v.X + (float)Math.Cos(v.Angle) * 1.8f; im.Y = v.Y + (float)Math.Sin(v.Angle) * 1.8f; }
         }
 
+        /// <summary>
+        /// Refuels the w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="v">The </param>
+        /// <param name="liters">The liters</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool Refuel(FarmWorld w, VehicleInstance v, double liters, out string msg)
         {
             msg = string.Empty;
@@ -213,6 +311,13 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Lowers the implement using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="v">The </param>
+        /// <param name="lowered">The lowered</param>
+        /// <param name="msg">The msg</param>
         public static void LowerImplement(FarmWorld w, VehicleInstance v, bool lowered, out string msg)
         {
             ImplementInstance im = Attached(w, v); msg = string.Empty;
@@ -222,6 +327,13 @@ namespace Alis.Sample.FarmingSimulator
             msg = (lowered ? "Lowered " : "Raised ") + ImplementCatalog.Get(im.DefId).Name + ".";
         }
 
+        /// <summary>
+        /// Sets the working using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="v">The </param>
+        /// <param name="working">The working</param>
+        /// <param name="msg">The msg</param>
         public static void SetWorking(FarmWorld w, VehicleInstance v, bool working, out string msg)
         {
             ImplementInstance im = Attached(w, v); msg = string.Empty;
@@ -232,6 +344,13 @@ namespace Alis.Sample.FarmingSimulator
             msg = (working ? "Activated " : "Stopped ") + ImplementCatalog.Get(im.DefId).Name + ".";
         }
 
+        /// <summary>
+        /// Parcels the at using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The parcel</returns>
         public static Parcel ParcelAt(FarmWorld w, float x, float y)
         {
             foreach (Parcel p in w.Parcels)
@@ -239,6 +358,13 @@ namespace Alis.Sample.FarmingSimulator
             return null;
         }
 
+        /// <summary>
+        /// Updates the field work using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="v">The </param>
+        /// <param name="dt">The dt</param>
+        /// <param name="message">The message</param>
         public static void UpdateFieldWork(FarmWorld w, VehicleInstance v, float dt, out string message)
         {
             message = string.Empty;
@@ -337,6 +463,12 @@ namespace Alis.Sample.FarmingSimulator
             if (!string.IsNullOrEmpty(msg)) { message = msg; w.Emit(ok ? FarmEventType.FieldWork : FarmEventType.Error, msg, ok ? 1 : 0, v.X, v.Y); }
         }
 
+        /// <summary>
+        /// Effectives the work speed using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="v">The </param>
+        /// <returns>The float</returns>
         public static float EffectiveWorkSpeed(FarmWorld w, VehicleInstance v)
         {
             if (v == null) return 0f;
@@ -344,6 +476,14 @@ namespace Alis.Sample.FarmingSimulator
             return d == null ? 0f : Math.Max(0.2f, d.MaxSpeed * (0.5f + 0.5f * v.OverallCondition));
         }
 
+        /// <summary>
+        /// Maintains the w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="v">The </param>
+        /// <param name="service">The service</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool Maintain(FarmWorld w, VehicleInstance v, string service, out string msg)
         {
             msg = string.Empty;

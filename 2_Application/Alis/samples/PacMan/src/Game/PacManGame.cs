@@ -12,77 +12,282 @@ namespace Alis.Sample.PacMan
     /// <summary>Complete arcade simulation independent from rendering, input devices, audio and persistence.</summary>
     public sealed class PacManGame
     {
+        /// <summary>
+        /// The fixed step
+        /// </summary>
         public const double FixedStep = 1.0 / 120.0;
+        /// <summary>
+        /// The death duration
+        /// </summary>
         public const double DeathDuration = 1.9;
+        /// <summary>
+        /// The level transition duration
+        /// </summary>
         public const double LevelTransitionDuration = 2.1;
+        /// <summary>
+        /// The time attack level bonus
+        /// </summary>
         public const double TimeAttackLevelBonus = 15.0;
+        /// <summary>
+        /// The time attack level bonus score
+        /// </summary>
         public const int TimeAttackLevelBonusScore = 1000;
 
+        /// <summary>
+        /// The game event
+        /// </summary>
         private readonly List<GameEvent> _events = new List<GameEvent>();
+        /// <summary>
+        /// The accumulator
+        /// </summary>
         private double _accumulator;
+        /// <summary>
+        /// The frightened timer
+        /// </summary>
         private double _frightenedTimer;
+        /// <summary>
+        /// The frightened duration
+        /// </summary>
         private double _frightenedDuration;
+        /// <summary>
+        /// The phase timer
+        /// </summary>
         private double _phaseTimer;
+        /// <summary>
+        /// The fruit timer
+        /// </summary>
         private double _fruitTimer;
+        /// <summary>
+        /// The phase index
+        /// </summary>
         private int _phaseIndex;
+        /// <summary>
+        /// The current scatter
+        /// </summary>
         private bool _currentScatter = true;
+        /// <summary>
+        /// The ghost chain
+        /// </summary>
         private int _ghostChain;
+        /// <summary>
+        /// The ghosts eaten
+        /// </summary>
         private int _ghostsEaten;
+        /// <summary>
+        /// The fruits collected
+        /// </summary>
         private int _fruitsCollected;
+        /// <summary>
+        /// The pellets collected
+        /// </summary>
         private int _pelletsCollected;
+        /// <summary>
+        /// The max ghost chain
+        /// </summary>
         private int _maxGhostChain;
+        /// <summary>
+        /// The fruit thresholds triggered
+        /// </summary>
         private int _fruitThresholdsTriggered;
+        /// <summary>
+        /// The extra life awarded
+        /// </summary>
         private bool _extraLifeAwarded;
+        /// <summary>
+        /// The fruit active
+        /// </summary>
         private bool _fruitActive;
+        /// <summary>
+        /// The active fruit
+        /// </summary>
         private FruitType _activeFruit;
+        /// <summary>
+        /// The challenge failed on death
+        /// </summary>
         private bool _challengeFailedOnDeath;
 
+        /// <summary>
+        /// Gets or sets the value of the options
+        /// </summary>
         public PacManGameOptions Options { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the maze
+        /// </summary>
         public MazeGrid Maze { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the pac man
+        /// </summary>
         public PacManActor PacMan { get; private set; } = new PacManActor();
+        /// <summary>
+        /// Gets or sets the value of the ghosts
+        /// </summary>
         public Ghost[] Ghosts { get; private set; } = new Ghost[4];
+        /// <summary>
+        /// Gets or sets the value of the level config
+        /// </summary>
         public LevelConfig LevelConfig { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the state
+        /// </summary>
         public GameState State { get; private set; } = GameState.Ready;
+        /// <summary>
+        /// Gets or sets the value of the state timer
+        /// </summary>
         public double StateTimer { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the paused
+        /// </summary>
         public bool Paused { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the stats recorded
+        /// </summary>
         public bool StatsRecorded { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the challenge failed
+        /// </summary>
         public bool ChallengeFailed { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the ended by abandon
+        /// </summary>
         public bool EndedByAbandon { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the time expired
+        /// </summary>
         public bool TimeExpired { get; private set; }
 
+        /// <summary>
+        /// Gets or sets the value of the score
+        /// </summary>
         public int Score { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the lives
+        /// </summary>
         public int Lives { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the level
+        /// </summary>
         public int Level { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the levels cleared
+        /// </summary>
         public int LevelsCleared { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the elapsed time
+        /// </summary>
         public double ElapsedTime { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the time remaining
+        /// </summary>
         public double TimeRemaining { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the has time limit
+        /// </summary>
         public bool HasTimeLimit { get; private set; }
+        /// <summary>
+        /// Gets the value of the ghosts eaten total
+        /// </summary>
         public int GhostsEatenTotal => _ghostsEaten;
+        /// <summary>
+        /// Gets the value of the fruits collected total
+        /// </summary>
         public int FruitsCollectedTotal => _fruitsCollected;
+        /// <summary>
+        /// Gets the value of the pellets collected total
+        /// </summary>
         public int PelletsCollectedTotal => _pelletsCollected;
+        /// <summary>
+        /// Gets the value of the max ghost chain
+        /// </summary>
         public int MaxGhostChain => _maxGhostChain;
+        /// <summary>
+        /// Gets the value of the ghost chain
+        /// </summary>
         public int GhostChain => _ghostChain;
+        /// <summary>
+        /// Gets or sets the value of the level start score
+        /// </summary>
         public int LevelStartScore { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last level score
+        /// </summary>
         public int LastLevelScore { get; private set; }
+        /// <summary>
+        /// Gets the value of the fruit active
+        /// </summary>
         public bool FruitActive => _fruitActive;
+        /// <summary>
+        /// Gets the value of the active fruit
+        /// </summary>
         public FruitType ActiveFruit => _activeFruit;
+        /// <summary>
+        /// Gets the value of the active fruit value
+        /// </summary>
         public int ActiveFruitValue => FruitCatalog.Value(_activeFruit);
+        /// <summary>
+        /// Gets the value of the fruit time remaining
+        /// </summary>
         public double FruitTimeRemaining => _fruitTimer;
+        /// <summary>
+        /// Gets the value of the fruit tile
+        /// </summary>
         public TilePoint FruitTile => Maze.FruitSpawn;
+        /// <summary>
+        /// Gets the value of the frightened timer
+        /// </summary>
         public double FrightenedTimer => _frightenedTimer;
+        /// <summary>
+        /// Gets the value of the frightened duration
+        /// </summary>
         public double FrightenedDuration => _frightenedDuration;
+        /// <summary>
+        /// Gets the value of the frightened active
+        /// </summary>
         public bool FrightenedActive => _frightenedTimer > 0.0 && State == GameState.Playing;
+        /// <summary>
+        /// Gets the value of the current phase is scatter
+        /// </summary>
         public bool CurrentPhaseIsScatter => _currentScatter;
+        /// <summary>
+        /// Gets the value of the phase index
+        /// </summary>
         public int PhaseIndex => _phaseIndex;
+        /// <summary>
+        /// Gets the value of the phase timer
+        /// </summary>
         public double PhaseTimer => _phaseTimer;
+        /// <summary>
+        /// Gets the value of the global ghost mode
+        /// </summary>
         public GhostState GlobalGhostMode => _currentScatter ? GhostState.Scatter : GhostState.Chase;
+        /// <summary>
+        /// Gets the value of the game ended
+        /// </summary>
         public bool GameEnded => State == GameState.GameOver || State == GameState.ChallengeWon;
+        /// <summary>
+        /// Gets the value of the is waiting for ready
+        /// </summary>
         public bool IsWaitingForReady => State == GameState.Ready;
+        /// <summary>
+        /// Gets the value of the is dying
+        /// </summary>
         public bool IsDying => State == GameState.Dying;
+        /// <summary>
+        /// Gets the value of the is level transition
+        /// </summary>
         public bool IsLevelTransition => State == GameState.LevelTransition;
+        /// <summary>
+        /// Gets the value of the challenge
+        /// </summary>
         public GhostChallengeDefinition Challenge => Options != null ? Options.Challenge : null;
+        /// <summary>
+        /// Gets or sets the value of the active ghost mask
+        /// </summary>
         public int ActiveGhostMask { get; private set; }
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PacManGame"/> class
+        /// </summary>
+        /// <param name="options">The options</param>
         private PacManGame(PacManGameOptions options)
         {
             Options = options ?? new PacManGameOptions();
@@ -98,8 +303,17 @@ namespace Alis.Sample.PacMan
             StartRun();
         }
 
+        /// <summary>
+        /// Creates the options
+        /// </summary>
+        /// <param name="options">The options</param>
+        /// <returns>The pac man game</returns>
         public static PacManGame Create(PacManGameOptions options = null) => new PacManGame(options);
 
+        /// <summary>
+        /// Initials the lives
+        /// </summary>
+        /// <returns>The int</returns>
         private int InitialLives()
         {
             if (Options.Mode == GameMode.GhostChallenge && Options.Challenge != null) return Math.Max(1, Options.Challenge.Lives);
@@ -144,6 +358,9 @@ namespace Alis.Sample.PacMan
             StartRun();
         }
 
+        /// <summary>
+        /// Abandons this instance
+        /// </summary>
         public void Abandon()
         {
             if (GameEnded) return;
@@ -154,6 +371,9 @@ namespace Alis.Sample.PacMan
             Emit(new GameEvent { Type = GameEventType.GameOver });
         }
 
+        /// <summary>
+        /// Prepares the level
+        /// </summary>
         private void PrepareLevel()
         {
             LevelConfig = LevelConfig.ForLevel(Level, Options.Difficulty, Options);
@@ -174,6 +394,9 @@ namespace Alis.Sample.PacMan
             if (StateTimer <= 0.0) BeginPlaying();
         }
 
+        /// <summary>
+        /// Resets the actors for level
+        /// </summary>
         private void ResetActorsForLevel()
         {
             PacMan.Reset(Maze.PacStart);
@@ -185,12 +408,18 @@ namespace Alis.Sample.PacMan
             }
         }
 
+        /// <summary>
+        /// Begins the playing
+        /// </summary>
         private void BeginPlaying()
         {
             State = GameState.Playing;
             StateTimer = 0.0;
         }
 
+        /// <summary>
+        /// Resets the phase schedule
+        /// </summary>
         private void ResetPhaseSchedule()
         {
             _phaseIndex = 0;
@@ -198,6 +427,11 @@ namespace Alis.Sample.PacMan
             _phaseTimer = _levelConfigPhase(0);
         }
 
+        /// <summary>
+        /// Levels the config phase using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The double</returns>
         private double _levelConfigPhase(int index)
         {
             if (LevelConfig == null || LevelConfig.Phases == null || LevelConfig.Phases.Length == 0) return double.PositiveInfinity;
@@ -314,6 +548,10 @@ namespace Alis.Sample.PacMan
             UpdateOccupancy();
         }
 
+        /// <summary>
+        /// Computes the pac speed
+        /// </summary>
+        /// <returns>The speed</returns>
         private float ComputePacSpeed()
         {
             float speed = LevelConfig.PacSpeed;
@@ -321,6 +559,11 @@ namespace Alis.Sample.PacMan
             return speed;
         }
 
+        /// <summary>
+        /// Computes the ghost speed using the specified ghost
+        /// </summary>
+        /// <param name="ghost">The ghost</param>
+        /// <returns>The speed</returns>
         private float ComputeGhostSpeed(Ghost ghost)
         {
             if (ghost.State == GhostState.Eaten) return LevelConfig.EatenSpeed;
@@ -344,6 +587,10 @@ namespace Alis.Sample.PacMan
             return speed;
         }
 
+        /// <summary>
+        /// Ons the pac center using the specified tile index
+        /// </summary>
+        /// <param name="tileIndex">The tile index</param>
         private void OnPacCenter(int tileIndex)
         {
             if (State != GameState.Playing) return;
@@ -367,6 +614,9 @@ namespace Alis.Sample.PacMan
             }
         }
 
+        /// <summary>
+        /// Tries the award extra life
+        /// </summary>
         private void TryAwardExtraLife()
         {
             if (_extraLifeAwarded || Score < LevelConfig.ExtraLifeAt) return;
@@ -375,6 +625,9 @@ namespace Alis.Sample.PacMan
             Emit(new GameEvent { Type = GameEventType.ExtraLife, Points = LevelConfig.ExtraLifeAt });
         }
 
+        /// <summary>
+        /// Tries the spawn fruits
+        /// </summary>
         private void TrySpawnFruits()
         {
             if (LevelConfig.FruitThresholds == null) return;
@@ -391,6 +644,9 @@ namespace Alis.Sample.PacMan
             }
         }
 
+        /// <summary>
+        /// Activates the frightened
+        /// </summary>
         private void ActivateFrightened()
         {
             _frightenedDuration = LevelConfig.FrightenedSeconds;
@@ -409,6 +665,9 @@ namespace Alis.Sample.PacMan
             }
         }
 
+        /// <summary>
+        /// Ends the frightened
+        /// </summary>
         private void EndFrightened()
         {
             _ghostChain = 0;
@@ -426,6 +685,9 @@ namespace Alis.Sample.PacMan
             Emit(new GameEvent { Type = GameEventType.FrightenedEnd });
         }
 
+        /// <summary>
+        /// Advances the phase
+        /// </summary>
         private void AdvancePhase()
         {
             if (LevelConfig.Phases == null || _phaseIndex >= LevelConfig.Phases.Length - 1)
@@ -450,6 +712,9 @@ namespace Alis.Sample.PacMan
             Emit(new GameEvent { Type = GameEventType.ModeChanged });
         }
 
+        /// <summary>
+        /// Checks the actor collisions
+        /// </summary>
         private void CheckActorCollisions()
         {
             bool deadly = false;
@@ -472,6 +737,11 @@ namespace Alis.Sample.PacMan
             if (deadly) Die();
         }
 
+        /// <summary>
+        /// Eats the ghost using the specified ghost
+        /// </summary>
+        /// <param name="ghost">The ghost</param>
+        /// <param name="index">The index</param>
         private void EatGhost(Ghost ghost, int index)
         {
             int points = FruitCatalog.GhostEatScore(_ghostChain);
@@ -486,6 +756,9 @@ namespace Alis.Sample.PacMan
             CheckChallengeProgress();
         }
 
+        /// <summary>
+        /// Checks the fruit collection
+        /// </summary>
         private void CheckFruitCollection()
         {
             if (!_fruitActive) return;
@@ -499,6 +772,9 @@ namespace Alis.Sample.PacMan
             TryAwardExtraLife();
         }
 
+        /// <summary>
+        /// Dies this instance
+        /// </summary>
         private void Die()
         {
             if (State != GameState.Playing) return;
@@ -516,6 +792,9 @@ namespace Alis.Sample.PacMan
             Emit(new GameEvent { Type = GameEventType.Death, TileX = PacMan.X, TileY = PacMan.Y });
         }
 
+        /// <summary>
+        /// Respawns the after death
+        /// </summary>
         private void RespawnAfterDeath()
         {
             PacMan.ResetForRespawn(Maze.PacStart);
@@ -536,6 +815,9 @@ namespace Alis.Sample.PacMan
             if (StateTimer <= 0.0) BeginPlaying();
         }
 
+        /// <summary>
+        /// Completes the level
+        /// </summary>
         private void CompleteLevel()
         {
             if (State != GameState.Playing) return;
@@ -568,12 +850,18 @@ namespace Alis.Sample.PacMan
             StateTimer = LevelTransitionDuration;
         }
 
+        /// <summary>
+        /// Advances the level
+        /// </summary>
         private void AdvanceLevel()
         {
             Level++;
             PrepareLevel();
         }
 
+        /// <summary>
+        /// Checks the challenge progress
+        /// </summary>
         private void CheckChallengeProgress()
         {
             if (Options.Mode != GameMode.GhostChallenge || Options.Challenge == null || State != GameState.Playing) return;
@@ -583,6 +871,9 @@ namespace Alis.Sample.PacMan
             if (c.SurviveSeconds > 0.0 && ElapsedTime >= c.SurviveSeconds) { WinChallenge(); }
         }
 
+        /// <summary>
+        /// Wins the challenge
+        /// </summary>
         private void WinChallenge()
         {
             if (GameEnded) return;
@@ -592,6 +883,9 @@ namespace Alis.Sample.PacMan
             Emit(new GameEvent { Type = GameEventType.ChallengeWon });
         }
 
+        /// <summary>
+        /// Updates the occupancy
+        /// </summary>
         private void UpdateOccupancy()
         {
             if (Maze == null) return;
@@ -601,6 +895,10 @@ namespace Alis.Sample.PacMan
                 if (Ghosts[i] != null && Ghosts[i].Active) Maze.MarkOccupied(Ghosts[i].TileX, Ghosts[i].TileY);
         }
 
+        /// <summary>
+        /// Emits the evt
+        /// </summary>
+        /// <param name="evt">The evt</param>
         private void Emit(GameEvent evt)
         {
             _events.Add(evt);
@@ -629,8 +927,17 @@ namespace Alis.Sample.PacMan
             };
         }
 
+        /// <summary>
+        /// Gets the value of the pellets remaining
+        /// </summary>
         public int PelletsRemaining => Maze != null ? Maze.PelletsRemaining : 0;
+        /// <summary>
+        /// Gets the value of the power pellets remaining
+        /// </summary>
         public int PowerPelletsRemaining => Maze != null ? Maze.PowerPelletsRemaining : 0;
+        /// <summary>
+        /// Gets the value of the mode label
+        /// </summary>
         public string ModeLabel => Options.Mode == GameMode.GhostChallenge && Options.Challenge != null
             ? "Ghost Challenge: " + Options.Challenge.Name
             : FruitCatalog.ModeName(Options.Mode);

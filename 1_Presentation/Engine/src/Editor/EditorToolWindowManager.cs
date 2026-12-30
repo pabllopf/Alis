@@ -716,6 +716,12 @@ namespace Alis.App.Engine.Editor
             return state;
         }
 
+        /// <summary>
+        /// Captures the sidebar using the specified sidebar
+        /// </summary>
+        /// <param name="sidebar">The sidebar</param>
+        /// <param name="top">The top</param>
+        /// <param name="bottom">The bottom</param>
         private void CaptureSidebar(List<EditorToolWindowId> sidebar, List<string> top, List<string> bottom)
         {
             for (int i = 0; i < sidebar.Count; i++)
@@ -807,6 +813,13 @@ namespace Alis.App.Engine.Editor
             ShowToolWindowNames = state.ShowToolWindowNames;
         }
 
+        /// <summary>
+        /// Appends the sidebar state using the specified ids
+        /// </summary>
+        /// <param name="ids">The ids</param>
+        /// <param name="side">The side</param>
+        /// <param name="section">The section</param>
+        /// <param name="placed">The placed</param>
         private void AppendSidebarState(List<string> ids, EditorToolWindowSidebar side,
             EditorToolWindowSection section, HashSet<EditorToolWindowId> placed)
         {
@@ -851,6 +864,11 @@ namespace Alis.App.Engine.Editor
             ActiveLayout = EditorWorkspaceLayout.Default;
         }
 
+        /// <summary>
+        /// Ises the default left sidebar using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The bool</returns>
         private static bool IsDefaultLeftSidebar(EditorToolWindowId id)
         {
             for (int i = 0; i < DefaultLeftSidebar.Length; i++)

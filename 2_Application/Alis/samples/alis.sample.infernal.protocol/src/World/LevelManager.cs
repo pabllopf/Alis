@@ -9,94 +9,283 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The wave definition class
+    /// </summary>
     public sealed class WaveDefinition
     {
+        /// <summary>
+        /// The kind
+        /// </summary>
         public EnemyKind Kind;
+        /// <summary>
+        /// The count
+        /// </summary>
         public int Count;
+        /// <summary>
+        /// The delay
+        /// </summary>
         public float Delay = 0.35f;
+        /// <summary>
+        /// Initializes a new instance of the <see cref="WaveDefinition"/> class
+        /// </summary>
         public WaveDefinition() { }
+        /// <summary>
+        /// Initializes a new instance of the <see cref="WaveDefinition"/> class
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="count">The count</param>
+        /// <param name="delay">The delay</param>
         public WaveDefinition(EnemyKind kind, int count, float delay = 0.35f) { Kind = kind; Count = count; Delay = delay; }
     }
 
+    /// <summary>
+    /// The arena definition class
+    /// </summary>
     public sealed class ArenaDefinition
     {
+        /// <summary>
+        /// The id
+        /// </summary>
         public int Id;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The 
+        /// </summary>
         public int X;
+        /// <summary>
+        /// The 
+        /// </summary>
         public int Y;
+        /// <summary>
+        /// The width
+        /// </summary>
         public int Width;
+        /// <summary>
+        /// The height
+        /// </summary>
         public int Height;
+        /// <summary>
+        /// The is boss arena
+        /// </summary>
         public bool IsBossArena;
+        /// <summary>
+        /// The boss
+        /// </summary>
         public BossKind Boss;
+        /// <summary>
+        /// The vec
+        /// </summary>
         public List<Vec2> SpawnPoints = new List<Vec2>();
+        /// <summary>
+        /// The wave definition
+        /// </summary>
         public List<WaveDefinition> Waves = new List<WaveDefinition>();
+        /// <summary>
+        /// The list
+        /// </summary>
         public List<int> DoorIds = new List<int>();
+        /// <summary>
+        /// The completed
+        /// </summary>
         public bool Completed;
+        /// <summary>
+        /// The active
+        /// </summary>
         public bool Active;
+        /// <summary>
+        /// The current wave
+        /// </summary>
         public int CurrentWave;
+        /// <summary>
+        /// Gets the value of the center
+        /// </summary>
         public Vec2 Center => new Vec2(X + Width * 0.5f, Y + Height * 0.5f);
+        /// <summary>
+        /// Containses the p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <returns>The bool</returns>
         public bool Contains(Vec2 p) => p.X >= X + 0.1f && p.Y >= Y + 0.1f && p.X <= X + Width - 0.1f && p.Y <= Y + Height - 0.1f;
     }
 
+    /// <summary>
+    /// The level definition class
+    /// </summary>
     public sealed class LevelDefinition
     {
+        /// <summary>
+        /// The index
+        /// </summary>
         public int Index;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Code = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Subtitle = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Objective = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Theme = string.Empty;
+        /// <summary>
+        /// The primary wall
+        /// </summary>
         public WallMaterial PrimaryWall;
+        /// <summary>
+        /// The secondary wall
+        /// </summary>
         public WallMaterial SecondaryWall;
+        /// <summary>
+        /// The primary floor
+        /// </summary>
         public FloorMaterial PrimaryFloor;
+        /// <summary>
+        /// The secondary floor
+        /// </summary>
         public FloorMaterial SecondaryFloor;
+        /// <summary>
+        /// The ceiling
+        /// </summary>
         public CeilingMaterial Ceiling;
+        /// <summary>
+        /// The ceiling height
+        /// </summary>
         public float CeilingHeight;
+        /// <summary>
+        /// The ambient
+        /// </summary>
         public float AmbientR;
+        /// <summary>
+        /// The ambient
+        /// </summary>
         public float AmbientG;
+        /// <summary>
+        /// The ambient
+        /// </summary>
         public float AmbientB;
+        /// <summary>
+        /// The boss
+        /// </summary>
         public BossKind Boss;
+        /// <summary>
+        /// The reward weapon
+        /// </summary>
         public WeaponId RewardWeapon;
+        /// <summary>
+        /// The has reward weapon
+        /// </summary>
         public bool HasRewardWeapon;
+        /// <summary>
+        /// The enemy kind
+        /// </summary>
         public EnemyKind[] Roster = new EnemyKind[0];
     }
 
+    /// <summary>
+    /// The level runtime class
+    /// </summary>
     public sealed class LevelRuntime
     {
+        /// <summary>
+        /// The definition
+        /// </summary>
         public LevelDefinition Definition;
+        /// <summary>
+        /// The map
+        /// </summary>
         public WorldMap Map;
+        /// <summary>
+        /// The arena definition
+        /// </summary>
         public List<ArenaDefinition> Arenas = new List<ArenaDefinition>();
+        /// <summary>
+        /// The player start
+        /// </summary>
         public Vec2 PlayerStart;
+        /// <summary>
+        /// The start yaw
+        /// </summary>
         public float StartYaw;
+        /// <summary>
+        /// The exit portal
+        /// </summary>
         public WorldFeature ExitPortal;
+        /// <summary>
+        /// The total secrets
+        /// </summary>
         public int TotalSecrets;
+        /// <summary>
+        /// The total pickups
+        /// </summary>
         public int TotalPickups;
     }
 
     /// <summary>Campaign catalog and deterministic level geometry/arena builder.</summary>
     public static class LevelManager
     {
+        /// <summary>
+        /// The build definitions
+        /// </summary>
         private static readonly List<LevelDefinition> Definitions = BuildDefinitions();
 
+        /// <summary>
+        /// Gets the value of the levels
+        /// </summary>
         public static IReadOnlyList<LevelDefinition> Levels => Definitions;
+        /// <summary>
+        /// Gets the value of the count
+        /// </summary>
         public static int Count => Definitions.Count;
 
+        /// <summary>
+        /// Gets the definition using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The level definition</returns>
         public static LevelDefinition GetDefinition(int index)
         {
             int safe = GameConfig.ClampInt(index, 0, Definitions.Count - 1);
             return Definitions[safe];
         }
 
+        /// <summary>
+        /// Levels the has boss using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The bool</returns>
         public static bool LevelHasBoss(int index)
         {
             return GetDefinition(index).Boss != BossKind.None;
         }
 
+        /// <summary>
+        /// Rewards the weapon for level using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The weapon id</returns>
         public static WeaponId RewardWeaponForLevel(int index)
         {
             return GetDefinition(index).RewardWeapon;
         }
 
+        /// <summary>
+        /// Builds the definitions
+        /// </summary>
+        /// <returns>The list</returns>
         private static List<LevelDefinition> BuildDefinitions()
         {
             List<LevelDefinition> list = new List<LevelDefinition>();
@@ -176,6 +365,11 @@ namespace Alis.Sample.InfernalProtocol
             return list;
         }
 
+        /// <summary>
+        /// Builds the level using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The runtime</returns>
         public static LevelRuntime BuildLevel(int index)
         {
             LevelDefinition def = GetDefinition(index);
@@ -314,6 +508,18 @@ namespace Alis.Sample.InfernalProtocol
             return runtime;
         }
 
+        /// <summary>
+        /// Adds the pillars using the specified map
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <param name="def">The def</param>
+        /// <param name="rx">The rx</param>
+        /// <param name="ry">The ry</param>
+        /// <param name="rw">The rw</param>
+        /// <param name="rh">The rh</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="seed">The seed</param>
+        /// <param name="doorIds">The door ids</param>
         private static void AddPillars(WorldMap map, LevelDefinition def, int rx, int ry, int rw, int rh, int centerY, int seed, List<int> doorIds)
         {
             bool[,] pattern =
@@ -346,6 +552,17 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Adds the room dressing using the specified map
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <param name="def">The def</param>
+        /// <param name="seed">The seed</param>
+        /// <param name="rx">The rx</param>
+        /// <param name="ry">The ry</param>
+        /// <param name="rw">The rw</param>
+        /// <param name="rh">The rh</param>
+        /// <param name="hostileRoom">The hostile room</param>
         private static void AddRoomDressing(WorldMap map, LevelDefinition def, int seed, int rx, int ry, int rw, int rh, bool hostileRoom)
         {
             // torches near top and bottom corners, energy core in larger rooms
@@ -402,6 +619,21 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Creates the arena using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="doors">The doors</param>
+        /// <param name="map">The map</param>
+        /// <param name="def">The def</param>
+        /// <param name="bossArena">The boss arena</param>
+        /// <param name="boss">The boss</param>
+        /// <returns>The arena</returns>
         private static ArenaDefinition CreateArena(int id, string name, int x, int y, int w, int h, List<int> doors, WorldMap map, LevelDefinition def, bool bossArena, BossKind boss)
         {
             ArenaDefinition arena = new ArenaDefinition
@@ -446,8 +678,17 @@ namespace Alis.Sample.InfernalProtocol
         }
     }
 
+    /// <summary>
+    /// The world map spawn extensions class
+    /// </summary>
     internal static class WorldMapSpawnExtensions
     {
+        /// <summary>
+        /// Ises the panic free spawn using the specified map
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <param name="p">The </param>
+        /// <returns>The bool</returns>
         public static bool IsPanicFreeSpawn(this WorldMap map, Vec2 p)
         {
             if (!map.IsPositionFree(p, 0.45f)) return false;

@@ -15,12 +15,33 @@ namespace Alis.Sample.BeatEmUp
     /// </summary>
     public sealed class BeatInputCollector
     {
+        /// <summary>
+        /// The console key
+        /// </summary>
         private readonly HashSet<ConsoleKey> _held = new HashSet<ConsoleKey>();
+        /// <summary>
+        /// The light
+        /// </summary>
         private bool _light;
+        /// <summary>
+        /// The heavy
+        /// </summary>
         private bool _heavy;
+        /// <summary>
+        /// The dash
+        /// </summary>
         private bool _dash;
+        /// <summary>
+        /// The jump
+        /// </summary>
         private bool _jump;
+        /// <summary>
+        /// The interact
+        /// </summary>
         private bool _interact;
+        /// <summary>
+        /// The previous gamepad
+        /// </summary>
         private GamepadSnapshot _previousGamepad;
 
         /// <summary>Gets whether a key is currently held.</summary>

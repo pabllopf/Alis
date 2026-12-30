@@ -12,22 +12,70 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Propagates and maps air, noise and water pollution across the isometric city grid.</summary>
     public sealed class PollutionSystem
     {
+        /// <summary>
+        /// The air
+        /// </summary>
         private float[] _air = new float[0];
+        /// <summary>
+        /// The noise
+        /// </summary>
         private float[] _noise = new float[0];
+        /// <summary>
+        /// The water
+        /// </summary>
         private float[] _water = new float[0];
+        /// <summary>
+        /// The next air
+        /// </summary>
         private float[] _nextAir = new float[0];
+        /// <summary>
+        /// The next noise
+        /// </summary>
         private float[] _nextNoise = new float[0];
+        /// <summary>
+        /// The next water
+        /// </summary>
         private float[] _nextWater = new float[0];
+        /// <summary>
+        /// The width
+        /// </summary>
         private int _width;
+        /// <summary>
+        /// The height
+        /// </summary>
         private int _height;
 
+        /// <summary>
+        /// Gets or sets the value of the average air
+        /// </summary>
         public float AverageAir { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the average noise
+        /// </summary>
         public float AverageNoise { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the average water
+        /// </summary>
         public float AverageWater { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the max air
+        /// </summary>
         public float MaxAir { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the max noise
+        /// </summary>
         public float MaxNoise { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the max water
+        /// </summary>
         public float MaxWater { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the critical cell count
+        /// </summary>
         public int CriticalCellCount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the critical threshold
+        /// </summary>
         public float CriticalThreshold { get; set; } = 70f;
 
         /// <summary>Initializes pollution grids for a map size and clears values.</summary>
@@ -292,11 +340,19 @@ namespace Alis.Sample.CityBuilder
             ComputeAverages();
         }
 
+        /// <summary>
+        /// Cities the traffic factor using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <returns>The float</returns>
         private float cityTrafficFactor(CityGame game)
         {
             return game.Traffic != null ? 0.65f + game.Traffic.CityCongestion * 0.9f : 1f;
         }
 
+        /// <summary>
+        /// Computes the averages
+        /// </summary>
         private void ComputeAverages()
         {
             float airSum = 0f;
@@ -331,6 +387,13 @@ namespace Alis.Sample.CityBuilder
             CriticalCellCount = critical;
         }
 
+        /// <summary>
+        /// Neighbors the average using the specified grid
+        /// </summary>
+        /// <param name="grid">The grid</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The float</returns>
         private float NeighborAverage(float[] grid, int x, int y)
         {
             float sum = 0f;
@@ -342,6 +405,18 @@ namespace Alis.Sample.CityBuilder
             return count > 0 ? sum / count : 0f;
         }
 
+        /// <summary>
+        /// Adds the area using the specified grid
+        /// </summary>
+        /// <param name="grid">The grid</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="originX">The origin</param>
+        /// <param name="originY">The origin</param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="radius">The radius</param>
+        /// <param name="amount">The amount</param>
         private void AddArea(float[] grid, int width, int height, int originX, int originY, int w, int h, int radius,
             float amount)
         {
@@ -367,6 +442,12 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Indexes the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The int</returns>
         private int Index(int x, int y)
         {
             if (x < 0 || y < 0 || x >= _width || y >= _height)

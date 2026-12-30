@@ -57,9 +57,21 @@ namespace Alis.Sample.Pong
         /// The logo
         /// </summary>
         private Image _logo;
+        /// <summary>
+        /// The ball sprite
+        /// </summary>
         private Image _ballSprite;
+        /// <summary>
+        /// The left paddle sprite
+        /// </summary>
         private Image _leftPaddleSprite;
+        /// <summary>
+        /// The right paddle sprite
+        /// </summary>
         private Image _rightPaddleSprite;
+        /// <summary>
+        /// The court emblem
+        /// </summary>
         private Image _courtEmblem;
         /// <summary>
         /// The left up
@@ -154,17 +166,50 @@ namespace Alis.Sample.Pong
             };
         }
 
+        /// <summary>
+        /// The pong particle class
+        /// </summary>
         private sealed class PongParticle
         {
+            /// <summary>
+            /// Gets or sets the value of the x
+            /// </summary>
             public float X { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the y
+            /// </summary>
             public float Y { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the vx
+            /// </summary>
             public float Vx { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the vy
+            /// </summary>
             public float Vy { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the age
+            /// </summary>
             public float Age { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the duration
+            /// </summary>
             public float Duration { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the size
+            /// </summary>
             public float Size { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the color
+            /// </summary>
             public Color Color { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the ring
+            /// </summary>
             public bool Ring { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the trail
+            /// </summary>
             public bool Trail { get; set; }
         }
 
@@ -646,6 +691,10 @@ namespace Alis.Sample.Pong
             }
         }
 
+        /// <summary>
+        /// Handles the game event using the specified game event
+        /// </summary>
+        /// <param name="gameEvent">The game event</param>
         private void HandleGameEvent(PongEvent gameEvent)
         {
             if (gameEvent == PongEvent.PaddleHit)
@@ -677,6 +726,10 @@ namespace Alis.Sample.Pong
             }
         }
 
+        /// <summary>
+        /// Updates the trail using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateTrail(float deltaTime)
         {
             if (_game.Screen != PongScreen.Playing)
@@ -705,6 +758,14 @@ namespace Alis.Sample.Pong
             });
         }
 
+        /// <summary>
+        /// Spawns the burst using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="count">The count</param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
         private void SpawnBurst(float x, float y, int count, Color color, float scale)
         {
             for (int i = 0; i < count; i++)
@@ -724,6 +785,14 @@ namespace Alis.Sample.Pong
             }
         }
 
+        /// <summary>
+        /// Spawns the ring using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="size">The size</param>
+        /// <param name="duration">The duration</param>
+        /// <param name="color">The color</param>
         private void SpawnRing(float x, float y, float size, float duration, Color color)
         {
             _particles.Add(new PongParticle
@@ -737,6 +806,10 @@ namespace Alis.Sample.Pong
             });
         }
 
+        /// <summary>
+        /// Updates the particles using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateParticles(float deltaTime)
         {
             for (int i = _particles.Count - 1; i >= 0; i--)
@@ -754,6 +827,10 @@ namespace Alis.Sample.Pong
             }
         }
 
+        /// <summary>
+        /// Draws the particles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawParticles(UiBatch ui)
         {
             for (int i = 0; i < _particles.Count; i++)
@@ -779,6 +856,14 @@ namespace Alis.Sample.Pong
             }
         }
 
+        /// <summary>
+        /// Draws the ring using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="color">The color</param>
         private static void DrawRing(UiBatch ui, float centerX, float centerY, float radius, Color color)
         {
             const int segments = 26;
@@ -795,6 +880,10 @@ namespace Alis.Sample.Pong
             }
         }
 
+        /// <summary>
+        /// Nexts the visual
+        /// </summary>
+        /// <returns>The float</returns>
         private float NextVisual()
         {
             _visualRandom = _visualRandom * 1664525u + 1013904223u;

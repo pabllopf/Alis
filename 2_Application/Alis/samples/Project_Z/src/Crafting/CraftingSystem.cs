@@ -9,8 +9,17 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The crafting system class
+    /// </summary>
     public static class CraftingSystem
     {
+        /// <summary>
+        /// Hases the ingredients using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="recipe">The recipe</param>
+        /// <returns>The bool</returns>
         public static bool HasIngredients(CharacterState c, RecipeDefinition recipe)
         {
             if (c == null || recipe == null) return false;
@@ -19,6 +28,12 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Hases the tools using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="recipe">The recipe</param>
+        /// <returns>The bool</returns>
         public static bool HasTools(CharacterState c, RecipeDefinition recipe)
         {
             if (c == null || recipe == null) return false;
@@ -27,13 +42,31 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Meetses the skill using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="recipe">The recipe</param>
+        /// <returns>The bool</returns>
         public static bool MeetsSkill(CharacterState c, RecipeDefinition recipe)
         {
             return c != null && recipe != null && c.Skills.Level(recipe.Skill) >= recipe.MinSkill;
         }
 
+        /// <summary>
+        /// Cans the craft using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="recipe">The recipe</param>
+        /// <returns>The bool</returns>
         public static bool CanCraft(CharacterState c, RecipeDefinition recipe) => HasIngredients(c, recipe) && HasTools(c, recipe) && MeetsSkill(c, recipe);
 
+        /// <summary>
+        /// Missings the requirement using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="recipe">The recipe</param>
+        /// <returns>The string</returns>
         public static string MissingRequirement(CharacterState c, RecipeDefinition recipe)
         {
             if (c == null || recipe == null) return "Unknown recipe.";
@@ -92,6 +125,12 @@ namespace Alis.Sample.ProjectZ
             return any;
         }
 
+        /// <summary>
+        /// Availables the recipes using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="onlyCraftable">The only craftable</param>
+        /// <returns>The result</returns>
         public static List<RecipeDefinition> AvailableRecipes(CharacterState c, bool onlyCraftable = false)
         {
             List<RecipeDefinition> result = new List<RecipeDefinition>();

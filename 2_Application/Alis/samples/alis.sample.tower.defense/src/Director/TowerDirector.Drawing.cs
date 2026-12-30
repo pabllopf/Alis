@@ -16,25 +16,67 @@ using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.TowerDefense
 {
+    /// <summary>
+    /// The tower director class
+    /// </summary>
     public sealed partial class TowerDirector
     {
+        /// <summary>
+        /// The entity draw item
+        /// </summary>
         private struct EntityDrawItem
         {
+            /// <summary>
+            /// The sort
+            /// </summary>
             public float SortY;
+            /// <summary>
+            /// The kind
+            /// </summary>
             public int Kind;
+            /// <summary>
+            /// The index
+            /// </summary>
             public int Index;
         }
 
+        /// <summary>
+        /// The entity draw item
+        /// </summary>
         private readonly List<EntityDrawItem> _drawQueue = new List<EntityDrawItem>();
+        /// <summary>
+        /// The sort
+        /// </summary>
         private readonly Comparison<EntityDrawItem> _drawComparison = (a, b) => a.SortY.CompareTo(b.SortY);
 
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color GoldText = new Color(252, 214, 120, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color DimText = new Color(190, 186, 168, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color GreenOk = new Color(150, 228, 158, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color RedBad = new Color(248, 112, 112, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color BlueMagic = new Color(144, 202, 246, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color TextColor = new Color(244, 238, 218, 255);
 
+        /// <summary>
+        /// The ornate
+        /// </summary>
         private static readonly UiWidgetTheme Theme = new UiWidgetTheme
         {
             PanelFill = new Color(18, 20, 28, 255),
@@ -56,10 +98,23 @@ namespace Alis.Sample.TowerDefense
             Shape = UiWidgetShape.Ornate
         };
 
+        /// <summary>
+        /// The build hud theme
+        /// </summary>
         private static readonly UiWidgetTheme HudTheme = BuildHudTheme();
+        /// <summary>
+        /// The build hover theme
+        /// </summary>
         private static readonly UiWidgetTheme HoverTheme = BuildHoverTheme();
+        /// <summary>
+        /// The build debug theme
+        /// </summary>
         private static readonly UiWidgetTheme DebugTheme = BuildDebugTheme();
 
+        /// <summary>
+        /// Builds the hud theme
+        /// </summary>
+        /// <returns>The theme</returns>
         private static UiWidgetTheme BuildHudTheme()
         {
             UiWidgetTheme theme = Theme.Clone();
@@ -73,6 +128,10 @@ namespace Alis.Sample.TowerDefense
             return theme;
         }
 
+        /// <summary>
+        /// Builds the hover theme
+        /// </summary>
+        /// <returns>The theme</returns>
         private static UiWidgetTheme BuildHoverTheme()
         {
             UiWidgetTheme theme = Theme.Clone();
@@ -81,6 +140,10 @@ namespace Alis.Sample.TowerDefense
             return theme;
         }
 
+        /// <summary>
+        /// Builds the debug theme
+        /// </summary>
+        /// <returns>The theme</returns>
         private static UiWidgetTheme BuildDebugTheme()
         {
             UiWidgetTheme theme = Theme.Clone();
@@ -177,6 +240,10 @@ namespace Alis.Sample.TowerDefense
         // Menus and overlays
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the backdrop using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBackdrop(UiBatch ui)
         {
             Image background = GetImage("UI/bg_title.bmp");
@@ -193,6 +260,10 @@ namespace Alis.Sample.TowerDefense
             ui.Rect(0f, 0f, TowerConfig.DesignWidth, TowerConfig.DesignHeight, new Color(6, 8, 16, 140));
         }
 
+        /// <summary>
+        /// Draws the main menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMainMenu(UiBatch ui)
         {
             Image background = GetImage("UI/bg_title.bmp");
@@ -240,6 +311,10 @@ namespace Alis.Sample.TowerDefense
                 new Color(182, 190, 176, 240), 0.65f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the how to play using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHowToPlay(UiBatch ui)
         {
             DrawBackdrop(ui);
@@ -319,6 +394,10 @@ namespace Alis.Sample.TowerDefense
                 TowerUiLayout.HowToPlayBackButton.Contains(_mouseX, _mouseY), 0.8f);
         }
 
+        /// <summary>
+        /// Draws the options using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawOptions(UiBatch ui)
         {
             DrawBackdrop(ui);
@@ -360,6 +439,11 @@ namespace Alis.Sample.TowerDefense
                 new Color(182, 194, 176, 255), 0.65f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Builds the accent theme using the specified accent
+        /// </summary>
+        /// <param name="accent">The accent</param>
+        /// <returns>The theme</returns>
         private static UiWidgetTheme BuildAccentTheme(Color accent)
         {
             UiWidgetTheme theme = Theme.Clone();
@@ -368,6 +452,10 @@ namespace Alis.Sample.TowerDefense
             return theme;
         }
 
+        /// <summary>
+        /// Draws the pause overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPauseOverlay(UiBatch ui)
         {
             DrawThemedMenu(ui, _game.PauseMenu, 320f, TowerUiLayout.MenuTopY(TowerScreen.Paused), "PAUSED");
@@ -382,6 +470,11 @@ namespace Alis.Sample.TowerDefense
             UiWidgets.Chip(ui, 320f - info2Width * 0.5f, 318f, info2Width, 16f, info2, HudTheme, BlueMagic, 0.65f);
         }
 
+        /// <summary>
+        /// Draws the result overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="victory">The victory</param>
         private void DrawResultOverlay(UiBatch ui, bool victory)
         {
             Color titleColor = victory ? new Color(255, 232, 150, 255) : new Color(255, 108, 116, 255);
@@ -417,6 +510,14 @@ namespace Alis.Sample.TowerDefense
                 victory ? "PLAY AGAIN?" : "TRY AGAIN?");
         }
 
+        /// <summary>
+        /// Draws the result row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="y">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="valueColor">The value color</param>
         private static void DrawResultRow(UiBatch ui, float y, string label, string value, Color valueColor)
         {
             ui.Text(label, 184f, y, DimText, 0.65f);
@@ -427,6 +528,10 @@ namespace Alis.Sample.TowerDefense
         // HUD, build bar and bottom panels
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHud(UiBatch ui)
         {
             ui.Rect(0f, 0f, TowerConfig.DesignWidth, TowerConfig.HudHeight, new Color(10, 12, 18, 255));
@@ -548,11 +653,19 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Accents the soft for chip
+        /// </summary>
+        /// <returns>The color</returns>
         private static Color AccentSoftForChip()
         {
             return new Color(126, 170, 220, 255);
         }
 
+        /// <summary>
+        /// Draws the build bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBuildBar(UiBatch ui)
         {
             ui.Rect(0f, TowerConfig.BuildPanelTop, TowerConfig.DesignWidth, TowerConfig.BuildPanelHeight,
@@ -617,6 +730,11 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Draws the selected tower panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="tower">The tower</param>
         private void DrawSelectedTowerPanel(UiBatch ui, TowerEntity tower)
         {
             TowerDef def = tower.Def;
@@ -654,6 +772,11 @@ namespace Alis.Sample.TowerDefense
                 true, false, TowerUiLayout.TargetButton.Contains(_mouseX, _mouseY), 0.65f);
         }
 
+        /// <summary>
+        /// Draws the placement info panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="kind">The kind</param>
         private void DrawPlacementInfoPanel(UiBatch ui, TowerKind kind)
         {
             TowerDef def = TowerCatalog.Get(kind);
@@ -669,6 +792,10 @@ namespace Alis.Sample.TowerDefense
                 new Color(255, 226, 148, 255), 0.65f);
         }
 
+        /// <summary>
+        /// Draws the help panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHelpPanel(UiBatch ui)
         {
             TowerUiRect panel = TowerUiLayout.TowerPanel;
@@ -682,6 +809,10 @@ namespace Alis.Sample.TowerDefense
             ui.Text("F3 DEBUG   F11 FULLSCREEN", tx, panel.Y + 39f, new Color(166, 178, 200, 255), 0.65f);
         }
 
+        /// <summary>
+        /// Draws the banner and notice using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBannerAndNotice(UiBatch ui)
         {
             if (_game.BannerTimer > 0f && !string.IsNullOrEmpty(_game.BannerText))
@@ -710,6 +841,14 @@ namespace Alis.Sample.TowerDefense
         // Shared themed widgets, ornaments and helpers
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the themed menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="menu">The menu</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="topY">The top</param>
+        /// <param name="title">The title</param>
         private void DrawThemedMenu(UiBatch ui, UiMenu menu, float centerX, float topY, string title)
         {
             if (menu == null)
@@ -743,6 +882,16 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Draws the widget button using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="rect">The rect</param>
+        /// <param name="label">The label</param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="hovered">The hovered</param>
+        /// <param name="scale">The scale</param>
         private void DrawWidgetButton(UiBatch ui, TowerUiRect rect, string label, bool enabled, bool selected,
             bool hovered, float scale)
         {
@@ -750,6 +899,13 @@ namespace Alis.Sample.TowerDefense
                 enabled);
         }
 
+        /// <summary>
+        /// Draws the row panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="rect">The rect</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="hovered">The hovered</param>
         private static void DrawRowPanel(UiBatch ui, TowerUiRect rect, bool selected, bool hovered)
         {
             UiWidgetTheme rowTheme = selected ? Theme : hovered ? HoverTheme : Theme;
@@ -760,6 +916,14 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Draws the diamond using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="color">The color</param>
         private static void DrawDiamond(UiBatch ui, float cx, float cy, float radius, Color color)
         {
             ui.Rect(cx - radius, cy - 1f, radius * 2f, 2f, color);
@@ -767,6 +931,15 @@ namespace Alis.Sample.TowerDefense
             ui.Rect(cx - radius * 0.5f, cy - radius * 0.5f, radius, radius, color);
         }
 
+        /// <summary>
+        /// Draws the shield ornament using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="gold">The gold</param>
+        /// <param name="accent">The accent</param>
         private static void DrawShieldOrnament(UiBatch ui, float cx, float cy, float radius, Color gold, Color accent)
         {
             ui.Line(cx - radius, cy - radius * 0.8f, cx, cy - radius * 1.2f, 1.5f, gold);
@@ -779,6 +952,15 @@ namespace Alis.Sample.TowerDefense
             ui.Rect(cx - radius * 0.35f, cy - radius * 0.15f, radius * 0.7f, 2f, accent);
         }
 
+        /// <summary>
+        /// Draws the battlements using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="color">The color</param>
+        /// <param name="upward">The upward</param>
         private static void DrawBattlements(UiBatch ui, float x, float y, float width, Color color,
             bool upward = false)
         {
@@ -794,11 +976,22 @@ namespace Alis.Sample.TowerDefense
         // Small helpers shared by drawing code
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Adds the alpha using the specified color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color WithAlpha(Color color, int alpha)
         {
             return new Color((int) color.R, (int) color.G, (int) color.B, Math.Max(0, Math.Min(255, alpha)));
         }
 
+        /// <summary>
+        /// Towers the kind key using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The string</returns>
         private static string TowerKindKey(TowerKind kind)
         {
             switch (kind)
@@ -816,6 +1009,11 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Enemies the kind key using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The string</returns>
         private static string EnemyKindKey(EnemyKind kind)
         {
             switch (kind)
@@ -837,6 +1035,12 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Fits the text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="maxChars">The max chars</param>
+        /// <returns>The string</returns>
         private static string Fit(string text, int maxChars)
         {
             if (string.IsNullOrEmpty(text))
@@ -852,12 +1056,22 @@ namespace Alis.Sample.TowerDefense
             return text.Substring(0, Math.Max(0, maxChars - 2)) + "..";
         }
 
+        /// <summary>
+        /// Formats the time using the specified seconds
+        /// </summary>
+        /// <param name="seconds">The seconds</param>
+        /// <returns>The string</returns>
         private static string FormatTime(float seconds)
         {
             int total = Math.Max(0, (int) seconds);
             return (total / 60).ToString("00") + ":" + (total % 60).ToString("00");
         }
 
+        /// <summary>
+        /// Clamps the 01 using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The float</returns>
         private static float Clamp01(float value)
         {
             return Math.Max(0f, Math.Min(1f, value));

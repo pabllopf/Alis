@@ -6,8 +6,16 @@ using Xunit;
 
 namespace Alis.Sample.Tetris.Tests
 {
+    /// <summary>
+    /// The mode and challenge tests class
+    /// </summary>
     public sealed class ModeAndChallengeTests
     {
+        /// <summary>
+        /// Collects the game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <returns>The events</returns>
         private static List<GameEvent> Collect(TetrisGame game)
         {
             List<GameEvent> events = new List<GameEvent>();
@@ -15,6 +23,9 @@ namespace Alis.Sample.Tetris.Tests
             return events;
         }
 
+        /// <summary>
+        /// Tests that mode catalog defines faithful rules for every mode
+        /// </summary>
         [Fact]
         public void ModeCatalog_DefinesFaithfulRulesForEveryMode()
         {
@@ -68,6 +79,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.Equal(10, masterGame.Level);
         }
 
+        /// <summary>
+        /// Tests that ultra ends at time limit and records expired result
+        /// </summary>
         [Fact]
         public void Ultra_EndsAtTimeLimitAndRecordsExpiredResult()
         {
@@ -97,6 +111,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.Equal(elapsed, game.ElapsedTime);
         }
 
+        /// <summary>
+        /// Tests that sprint 40 completes at goal without level progression
+        /// </summary>
         [Fact]
         public void Sprint40_CompletesAtGoalWithoutLevelProgression()
         {
@@ -125,6 +142,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.Contains(Collect(shortGame), e => e.Type == GameEventType.Completed);
         }
 
+        /// <summary>
+        /// Tests that custom applies user rules to the same core engine
+        /// </summary>
         [Fact]
         public void Custom_AppliesUserRulesToTheSameCoreEngine()
         {
@@ -157,6 +177,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.True(game.CreateResult().Completed);
         }
 
+        /// <summary>
+        /// Tests that challenge catalog has six verifiable definitions with real rule options
+        /// </summary>
         [Fact]
         public void ChallengeCatalog_HasSixVerifiableDefinitionsWithRealRuleOptions()
         {
@@ -187,6 +210,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.Equal(10, gauntletOptions.GoalLines);
         }
 
+        /// <summary>
+        /// Tests that challenge no hold fails immediately when hold is used
+        /// </summary>
         [Fact]
         public void Challenge_NoHoldFailsImmediatelyWhenHoldIsUsed()
         {
@@ -208,6 +234,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.Contains(Collect(game), e => e.Type == GameEventType.Completed);
         }
 
+        /// <summary>
+        /// Tests that challenge spin doctor completes after three real t spins
+        /// </summary>
         [Fact]
         public void Challenge_SpinDoctorCompletesAfterThreeRealTSpins()
         {
@@ -237,6 +266,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.Equal(3, result.TSpins);
         }
 
+        /// <summary>
+        /// Tests that challenge efficient sprint completes at forty lines and fails when piece budget is exceeded
+        /// </summary>
         [Fact]
         public void Challenge_EfficientSprintCompletesAtFortyLinesAndFailsWhenPieceBudgetIsExceeded()
         {
@@ -270,6 +302,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.False(loser.CompletedSuccessfully);
         }
 
+        /// <summary>
+        /// Tests that challenge triple tetris requires three consecutive tetrises and resets on other line clears
+        /// </summary>
         [Fact]
         public void Challenge_TripleTetrisRequiresThreeConsecutiveTetrisesAndResetsOnOtherLineClears()
         {
@@ -295,6 +330,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.Equal(21, game.LinesCleared); // 8 lines from the opening Tetrises + 1 single + 12 from the winning streak
         }
 
+        /// <summary>
+        /// Tests that challenge gravity gauntlet runs at fixed level twelve and completes at ten lines
+        /// </summary>
         [Fact]
         public void Challenge_GravityGauntletRunsAtFixedLevelTwelveAndCompletesAtTenLines()
         {
@@ -314,6 +352,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.True(game.ChallengeWon);
         }
 
+        /// <summary>
+        /// Tests that challenge lucky seven uses deterministic seven piece sequence
+        /// </summary>
         [Fact]
         public void Challenge_LuckySevenUsesDeterministicSevenPieceSequence()
         {

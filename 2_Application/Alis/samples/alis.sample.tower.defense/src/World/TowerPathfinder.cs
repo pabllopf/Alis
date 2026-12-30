@@ -16,7 +16,13 @@ namespace Alis.Sample.TowerDefense
     /// </summary>
     public static class TowerPathfinder
     {
+        /// <summary>
+        /// The dx
+        /// </summary>
         private static readonly int[] Dx = { 1, -1, 0, 0 };
+        /// <summary>
+        /// The dy
+        /// </summary>
         private static readonly int[] Dy = { 0, 0, 1, -1 };
 
         /// <summary>Finds the lowest-cost path from start to goal inclusive.</summary>
@@ -178,6 +184,14 @@ namespace Alis.Sample.TowerDefense
             return cost;
         }
 
+        /// <summary>
+        /// Heuristics the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="goalX">The goal</param>
+        /// <param name="goalY">The goal</param>
+        /// <returns>The float</returns>
         private static float Heuristic(int x, int y, int goalX, int goalY)
         {
             return System.Math.Abs(x - goalX) + System.Math.Abs(y - goalY);

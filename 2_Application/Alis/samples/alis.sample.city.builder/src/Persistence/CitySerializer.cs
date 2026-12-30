@@ -14,7 +14,13 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Serializes and restores complete city state without object references.</summary>
     public static class CitySerializer
     {
+        /// <summary>
+        /// The header
+        /// </summary>
         public const string Header = "METROPOLIS_CITY_SAVE_V1";
+        /// <summary>
+        /// The invariant culture
+        /// </summary>
         private static readonly CultureInfo Ci = CultureInfo.InvariantCulture;
 
         /// <summary>Serializes a running city to versioned text.</summary>
@@ -599,50 +605,104 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Escapes the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string Escape(string value)
         {
             return Uri.EscapeDataString(value ?? string.Empty);
         }
 
+        /// <summary>
+        /// Parses the int using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The int</returns>
         private static int ParseInt(string value)
         {
             return int.TryParse(value, NumberStyles.Integer, Ci, out int result) ? result : 0;
         }
 
+        /// <summary>
+        /// Parses the int using the specified scalars
+        /// </summary>
+        /// <param name="scalars">The scalars</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The int</returns>
         private static int ParseInt(Dictionary<string, string> scalars, string key, int fallback)
         {
             return scalars.TryGetValue(key, out string val) && int.TryParse(val, NumberStyles.Integer, Ci,
                 out int result) ? result : fallback;
         }
 
+        /// <summary>
+        /// Parses the u int using the specified scalars
+        /// </summary>
+        /// <param name="scalars">The scalars</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The uint</returns>
         private static uint ParseUInt(Dictionary<string, string> scalars, string key, uint fallback)
         {
             return scalars.TryGetValue(key, out string val) && uint.TryParse(val, NumberStyles.Integer, Ci,
                 out uint result) ? result : fallback;
         }
 
+        /// <summary>
+        /// Parses the float using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The float</returns>
         private static float ParseFloat(string value)
         {
             return float.TryParse(value, NumberStyles.Float, Ci, out float result) ? result : 0f;
         }
 
+        /// <summary>
+        /// Parses the float using the specified scalars
+        /// </summary>
+        /// <param name="scalars">The scalars</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The float</returns>
         private static float ParseFloat(Dictionary<string, string> scalars, string key, float fallback)
         {
             return scalars.TryGetValue(key, out string val) && float.TryParse(val, NumberStyles.Float, Ci,
                 out float result) ? result : fallback;
         }
 
+        /// <summary>
+        /// Parses the double using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The double</returns>
         private static double ParseDouble(string value)
         {
             return double.TryParse(value, NumberStyles.Float, Ci, out double result) ? result : 0.0;
         }
 
+        /// <summary>
+        /// Parses the double using the specified scalars
+        /// </summary>
+        /// <param name="scalars">The scalars</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The double</returns>
         private static double ParseDouble(Dictionary<string, string> scalars, string key, double fallback)
         {
             return scalars.TryGetValue(key, out string val) && double.TryParse(val, NumberStyles.Float, Ci,
                 out double result) ? result : fallback;
         }
 
+        /// <summary>
+        /// Parses the weather using the specified scalars
+        /// </summary>
+        /// <param name="scalars">The scalars</param>
+        /// <param name="key">The key</param>
+        /// <returns>The weather type</returns>
         private static WeatherType ParseWeather(Dictionary<string, string> scalars, string key)
         {
             return scalars.TryGetValue(key, out string val) && Enum.TryParse(val, out WeatherType type)

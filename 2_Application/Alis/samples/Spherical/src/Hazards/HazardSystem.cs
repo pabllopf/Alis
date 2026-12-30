@@ -9,8 +9,17 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.Spherical
 {
+    /// <summary>
+    /// The hazard system class
+    /// </summary>
     public static class HazardSystem
     {
+        /// <summary>
+        /// Updates the dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        /// <param name="rt">The rt</param>
+        /// <returns>The runtime hazard</returns>
         public static RuntimeHazard Update(float dt, LevelRuntime rt)
         {
             if (rt == null || rt.Player?.Body == null) return null;
@@ -101,6 +110,17 @@ namespace Alis.Sample.Spherical
             return null;
         }
 
+        /// <summary>
+        /// Circles the rect using the specified cx
+        /// </summary>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="rx">The rx</param>
+        /// <param name="ry">The ry</param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <returns>The bool</returns>
         public static bool CircleRect(float cx, float cy, float radius, float rx, float ry, float w, float h)
         {
             float minX = rx - w * 0.5f, maxX = rx + w * 0.5f, minY = ry - h * 0.5f, maxY = ry + h * 0.5f;

@@ -122,40 +122,127 @@ namespace Alis.Core.Graphic.Platforms.Mobile
         /// <summary>Maximum number of queued input transitions.</summary>
         private const int MaxPendingInputTransitions = 512;
 
+        /// <summary>
+        /// The gate
+        /// </summary>
         private readonly object _gate = new object();
+        /// <summary>
+        /// The console key
+        /// </summary>
         private readonly Dictionary<ConsoleKey, bool> _keyStates = new Dictionary<ConsoleKey, bool>();
+        /// <summary>
+        /// The console key
+        /// </summary>
         private readonly Queue<ConsoleKey> _keyPressedQueue = new Queue<ConsoleKey>();
+        /// <summary>
+        /// The console key
+        /// </summary>
         private readonly Queue<KeyValuePair<ConsoleKey, bool>> _keyTransitions = new Queue<KeyValuePair<ConsoleKey, bool>>();
+        /// <summary>
+        /// The key value pair
+        /// </summary>
         private readonly Queue<KeyValuePair<int, bool>> _mouseButtonTransitions = new Queue<KeyValuePair<int, bool>>();
+        /// <summary>
+        /// The touch event
+        /// </summary>
         private readonly Queue<TouchEvent> _touchEvents = new Queue<TouchEvent>();
+        /// <summary>
+        /// The touch assignment
+        /// </summary>
         private readonly Dictionary<int, TouchAssignment> _touches = new Dictionary<int, TouchAssignment>();
+        /// <summary>
+        /// The mobile touch button id
+        /// </summary>
         private readonly HashSet<MobileTouchButtonId> _activeButtons = new HashSet<MobileTouchButtonId>();
+        /// <summary>
+        /// The mouse buttons
+        /// </summary>
         private readonly bool[] _mouseButtons = new bool[5];
+        /// <summary>
+        /// The string builder
+        /// </summary>
         private readonly StringBuilder _inputCharacters = new StringBuilder();
 
+        /// <summary>
+        /// The width
+        /// </summary>
         private int _width = 1280;
+        /// <summary>
+        /// The height
+        /// </summary>
         private int _height = 720;
+        /// <summary>
+        /// The mouse
+        /// </summary>
         private int _mouseX;
+        /// <summary>
+        /// The mouse
+        /// </summary>
         private int _mouseY;
+        /// <summary>
+        /// The mouse wheel
+        /// </summary>
         private float _mouseWheel;
+        /// <summary>
+        /// The polled mouse wheel
+        /// </summary>
         private float _polledMouseWheel;
+        /// <summary>
+        /// The visible
+        /// </summary>
         private bool _visible;
+        /// <summary>
+        /// The running
+        /// </summary>
         private bool _running = true;
+        /// <summary>
+        /// The initialized
+        /// </summary>
         private bool _initialized;
+        /// <summary>
+        /// The fullscreen
+        /// </summary>
         private bool _fullscreen = true;
+        /// <summary>
+        /// The direct pointer id
+        /// </summary>
         private int _directPointerId = -1;
 
+        /// <summary>
+        /// The touch event
+        /// </summary>
         private struct TouchEvent
         {
+            /// <summary>
+            /// The id
+            /// </summary>
             public int Id;
+            /// <summary>
+            /// The action
+            /// </summary>
             public int Action;
+            /// <summary>
+            /// The 
+            /// </summary>
             public float X;
+            /// <summary>
+            /// The 
+            /// </summary>
             public float Y;
         }
 
+        /// <summary>
+        /// The touch assignment
+        /// </summary>
         private struct TouchAssignment
         {
+            /// <summary>
+            /// The is pointer
+            /// </summary>
             public bool IsPointer;
+            /// <summary>
+            /// The button
+            /// </summary>
             public MobileTouchButtonId Button;
         }
 
@@ -463,6 +550,10 @@ namespace Alis.Core.Graphic.Platforms.Mobile
             }
         }
 
+        /// <summary>
+        /// Processes the touch event locked using the specified touch
+        /// </summary>
+        /// <param name="touch">The touch</param>
         private void ProcessTouchEventLocked(TouchEvent touch)
         {
             if (touch.Action == 0)
@@ -530,6 +621,12 @@ namespace Alis.Core.Graphic.Platforms.Mobile
             }
         }
 
+        /// <summary>
+        /// Hits the test button locked using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The mobile touch button id</returns>
         private MobileTouchButtonId? HitTestButtonLocked(float x, float y)
         {
             MobileTouchButton[] buttons = MobileTouchControls.CreateLayout(_width, _height, id => _activeButtons.Contains(id));
@@ -544,6 +641,9 @@ namespace Alis.Core.Graphic.Platforms.Mobile
             return null;
         }
 
+        /// <summary>
+        /// Refreshes the touch keys locked
+        /// </summary>
         private void RefreshTouchKeysLocked()
         {
             HashSet<ConsoleKey> desired = new HashSet<ConsoleKey>();
@@ -576,6 +676,12 @@ namespace Alis.Core.Graphic.Platforms.Mobile
             }
         }
 
+        /// <summary>
+        /// Sets the key state locked using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="down">The down</param>
+        /// <param name="recordTransition">The record transition</param>
         private void SetKeyStateLocked(ConsoleKey key, bool down, bool recordTransition)
         {
             _keyStates.TryGetValue(key, out bool wasDown);
@@ -601,6 +707,11 @@ namespace Alis.Core.Graphic.Platforms.Mobile
             }
         }
 
+        /// <summary>
+        /// Enqueues the mouse button transition locked using the specified button
+        /// </summary>
+        /// <param name="button">The button</param>
+        /// <param name="down">The down</param>
         private void EnqueueMouseButtonTransitionLocked(int button, bool down)
         {
             if (_mouseButtonTransitions.Count >= MaxPendingInputTransitions)

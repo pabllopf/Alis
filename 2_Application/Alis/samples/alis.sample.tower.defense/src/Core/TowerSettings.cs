@@ -79,6 +79,11 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Clamps the 01 using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The float</returns>
         private static float Clamp01(float value)
         {
             if (float.IsNaN(value))

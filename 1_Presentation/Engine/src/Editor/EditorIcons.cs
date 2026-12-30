@@ -872,11 +872,27 @@ namespace Alis.App.Engine.Editor
             return triangles;
         }
 
+        /// <summary>
+        /// Crosses the a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="c">The </param>
+        /// <returns>The float</returns>
         private static float Cross(Vector2F a, Vector2F b, Vector2F c)
         {
             return ((b.X - a.X) * (c.Y - a.Y)) - ((b.Y - a.Y) * (c.X - a.X));
         }
 
+        /// <summary>
+        /// Points the in triangle using the specified point
+        /// </summary>
+        /// <param name="point">The point</param>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="c">The </param>
+        /// <param name="orientation">The orientation</param>
+        /// <returns>The bool</returns>
         private static bool PointInTriangle(Vector2F point, Vector2F a, Vector2F b, Vector2F c, float orientation)
         {
             float c1 = Cross(a, b, point) * orientation;

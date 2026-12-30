@@ -10,11 +10,36 @@ using System.Linq;
 
 namespace Alis.Sample.GrandmasterChess
 {
+    /// <summary>
+    /// The rgba
+    /// </summary>
     public struct Rgba
     {
+        /// <summary>
+        /// The 
+        /// </summary>
         public byte R, G, B, A;
+        /// <summary>
+        /// Initializes a new instance of the <see cref="Rgba"/> class
+        /// </summary>
+        /// <param name="r">The </param>
+        /// <param name="g">The </param>
+        /// <param name="b">The </param>
+        /// <param name="a">The </param>
         public Rgba(int r, int g, int b, int a = 255) { R = (byte)r; G = (byte)g; B = (byte)b; A = (byte)a; }
+        /// <summary>
+        /// Adds the alpha using the specified alpha
+        /// </summary>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The rgba</returns>
         public Rgba WithAlpha(int alpha) => new Rgba(R, G, B, alpha);
+        /// <summary>
+        /// Lerps the a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="t">The </param>
+        /// <returns>The rgba</returns>
         public static Rgba Lerp(Rgba a, Rgba b, float t)
         {
             t = Math.Max(0f, Math.Min(1f, t));
@@ -22,16 +47,37 @@ namespace Alis.Sample.GrandmasterChess
         }
     }
 
+    /// <summary>
+    /// The board palette class
+    /// </summary>
     public sealed class BoardPalette
     {
+        /// <summary>
+        /// The theme
+        /// </summary>
         public BotTheme Theme;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string BackgroundImage = string.Empty;
+        /// <summary>
+        /// The muted
+        /// </summary>
         public Rgba Light, Dark, Select, Legal, LastMove, Check, CheckText, Frame, HighlightText, BackgroundTop, BackgroundBottom, Accent, Muted;
     }
 
+    /// <summary>
+    /// The board themes class
+    /// </summary>
     public static class BoardThemes
     {
+        /// <summary>
+        /// The rgba
+        /// </summary>
         private static readonly BoardPalette[] Palettes =
         {
             new BoardPalette { Theme = BotTheme.ClassicWood, Name = "Classic Wood", BackgroundImage = "Backgrounds/bg_wood.bmp",
@@ -60,34 +106,122 @@ namespace Alis.Sample.GrandmasterChess
                 HighlightText = new Rgba(255, 248, 224), BackgroundTop = new Rgba(28, 12, 34), BackgroundBottom = new Rgba(8, 4, 14), Accent = new Rgba(244, 194, 86), Muted = new Rgba(178, 152, 180) }
         };
 
+        /// <summary>
+        /// Gets the value of the all
+        /// </summary>
         public static IReadOnlyList<BoardPalette> All => Palettes;
 
+        /// <summary>
+        /// Gets the theme
+        /// </summary>
+        /// <param name="theme">The theme</param>
+        /// <returns>The board palette</returns>
         public static BoardPalette Get(BotTheme theme)
         {
             for (int i = 0; i < Palettes.Length; i++) if (Palettes[i].Theme == theme) return Palettes[i];
             return Palettes[0];
         }
 
+        /// <summary>
+        /// Nexts the theme
+        /// </summary>
+        /// <param name="theme">The theme</param>
+        /// <returns>The bot theme</returns>
         public static BotTheme Next(BotTheme theme) => (BotTheme)(((int)theme + 1) % Palettes.Length);
+        /// <summary>
+        /// Previouses the theme
+        /// </summary>
+        /// <param name="theme">The theme</param>
+        /// <returns>The bot theme</returns>
         public static BotTheme Previous(BotTheme theme) => (BotTheme)(((int)theme + Palettes.Length - 1) % Palettes.Length);
     }
 
+    /// <summary>
+    /// The chess screen enum
+    /// </summary>
     public enum ChessScreen
     {
-        MainMenu, PlaySetup, Game, Puzzles, Training, Analysis, Openings, Statistics, Options, Editor, SavedGames
+        /// <summary>
+        /// The main menu chess screen
+        /// </summary>
+        MainMenu, /// <summary>
+/// The play setup chess screen
+/// </summary>
+PlaySetup, /// <summary>
+/// The game chess screen
+/// </summary>
+Game, /// <summary>
+/// The puzzles chess screen
+/// </summary>
+Puzzles, /// <summary>
+/// The training chess screen
+/// </summary>
+Training, /// <summary>
+/// The analysis chess screen
+/// </summary>
+Analysis, /// <summary>
+/// The openings chess screen
+/// </summary>
+Openings, /// <summary>
+/// The statistics chess screen
+/// </summary>
+Statistics, /// <summary>
+/// The options chess screen
+/// </summary>
+Options, /// <summary>
+/// The editor chess screen
+/// </summary>
+Editor, /// <summary>
+/// The saved games chess screen
+/// </summary>
+SavedGames
     }
 
-    public enum GameSetupMode { PlayVsAI, LocalTwoPlayers, AnalysisBoard, FreePlay }
+    /// <summary>
+    /// The game setup mode enum
+    /// </summary>
+    public enum GameSetupMode { /// <summary>
+/// The play vs ai game setup mode
+/// </summary>
+PlayVsAI, /// <summary>
+/// The local two players game setup mode
+/// </summary>
+LocalTwoPlayers, /// <summary>
+/// The analysis board game setup mode
+/// </summary>
+AnalysisBoard, /// <summary>
+/// The free play game setup mode
+/// </summary>
+FreePlay }
 
     /// <summary>Application-level coordinator for persistence, settings, saved games and progression.</summary>
     public sealed class GameConfiguration
     {
+        /// <summary>
+        /// The directory
+        /// </summary>
         public readonly string Directory;
+        /// <summary>
+        /// The data
+        /// </summary>
         public ChessSaveData Data;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string LastError = string.Empty;
+        /// <summary>
+        /// The last unlocked count
+        /// </summary>
         public int LastUnlockedCount;
+        /// <summary>
+        /// The list
+        /// </summary>
         public readonly List<string> LastUnlocked = new List<string>();
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="GameConfiguration"/> class
+        /// </summary>
+        /// <param name="directory">The directory</param>
         public GameConfiguration(string directory = null)
         {
             Directory = string.IsNullOrWhiteSpace(directory) ? SaveManager.GetDefaultDirectory() : directory;
@@ -95,10 +229,23 @@ namespace Alis.Sample.GrandmasterChess
             if (!string.IsNullOrEmpty(error) && error != "No save file.") LastError = error;
         }
 
+        /// <summary>
+        /// Gets the value of the settings
+        /// </summary>
         public ChessSettings Settings => Data.Settings;
+        /// <summary>
+        /// Gets the value of the stats
+        /// </summary>
         public PlayerStatistics Stats => Data.Stats;
+        /// <summary>
+        /// Gets the value of the palette
+        /// </summary>
         public BoardPalette Palette => BoardThemes.Get(Settings.Theme);
 
+        /// <summary>
+        /// Saves this instance
+        /// </summary>
+        /// <returns>The ok</returns>
         public bool Save()
         {
             bool ok = SaveManager.Save(Directory, Data, out string error);
@@ -106,12 +253,20 @@ namespace Alis.Sample.GrandmasterChess
             return ok;
         }
 
+        /// <summary>
+        /// Reloads this instance
+        /// </summary>
         public void Reload()
         {
             Data = SaveManager.Load(Directory, out string error);
             LastError = string.IsNullOrEmpty(error) || error == "No save file." ? string.Empty : error;
         }
 
+        /// <summary>
+        /// Records the finished match using the specified match
+        /// </summary>
+        /// <param name="match">The match</param>
+        /// <returns>The ids</returns>
         public List<string> RecordFinishedMatch(ChessMatch match)
         {
             List<string> ids = StatisticsManager.RecordGame(Data, match);
@@ -122,6 +277,13 @@ namespace Alis.Sample.GrandmasterChess
             return ids;
         }
 
+        /// <summary>
+        /// Records the puzzle session using the specified session
+        /// </summary>
+        /// <param name="session">The session</param>
+        /// <param name="lesson">The lesson</param>
+        /// <param name="training">The training</param>
+        /// <returns>The ids</returns>
         public List<string> RecordPuzzleSession(PuzzleSession session, bool lesson = false, TrainingLesson training = null)
         {
             List<string> ids = StatisticsManager.RecordPuzzle(Data, session);
@@ -133,6 +295,12 @@ namespace Alis.Sample.GrandmasterChess
             return ids;
         }
 
+        /// <summary>
+        /// Saves the match using the specified match
+        /// </summary>
+        /// <param name="match">The match</param>
+        /// <param name="name">The name</param>
+        /// <returns>The snapshot</returns>
         public SavedGame SaveMatch(ChessMatch match, string name = null)
         {
             if (match == null || match.IsFinished) return null;
@@ -147,6 +315,12 @@ namespace Alis.Sample.GrandmasterChess
             return snapshot;
         }
 
+        /// <summary>
+        /// Loads the saved using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="match">The match</param>
+        /// <returns>The ok</returns>
         public bool LoadSaved(string id, out ChessMatch match)
         {
             match = null;
@@ -157,12 +331,20 @@ namespace Alis.Sample.GrandmasterChess
             return ok;
         }
 
+        /// <summary>
+        /// Deletes the saved using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
         public void DeleteSaved(string id)
         {
             Data.SavedGames.RemoveAll(g => g.Id == id);
             Save();
         }
 
+        /// <summary>
+        /// Mosts the recent saved
+        /// </summary>
+        /// <returns>The best</returns>
         public SavedGame MostRecentSaved()
         {
             SavedGame best = null;

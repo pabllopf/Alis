@@ -247,6 +247,12 @@ namespace Alis.App.Engine.Menus
                 ImGui.GetColorU32(colorValue));
         }
 
+        /// <summary>
+        /// Shifts the color using the specified color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <param name="delta">The delta</param>
+        /// <returns>The vector</returns>
         private static Vector4F ShiftColor(Vector4F color, float delta)
         {
             return new Vector4F(
@@ -256,6 +262,16 @@ namespace Alis.App.Engine.Menus
                 color.W);
         }
 
+        /// <summary>
+        /// Renders the playback button using the specified label
+        /// </summary>
+        /// <param name="label">The label</param>
+        /// <param name="size">The size</param>
+        /// <param name="background">The background</param>
+        /// <param name="hovered">The hovered</param>
+        /// <param name="pressed">The pressed</param>
+        /// <param name="iconColor">The icon color</param>
+        /// <returns>The clicked</returns>
         private static bool RenderPlaybackButton(string label, Vector2F size, Vector4F background,
             Vector4F hovered, Vector4F pressed, Vector4F iconColor)
         {

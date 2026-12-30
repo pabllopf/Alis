@@ -11,9 +11,18 @@ namespace Alis.Sample.PacMan
     /// <summary>ASCII maze data and documented variant openings. Rendering never hardcodes cell positions.</summary>
     public static class MazeCatalog
     {
+        /// <summary>
+        /// The width
+        /// </summary>
         public const int Width = 28;
+        /// <summary>
+        /// The height
+        /// </summary>
         public const int Height = 30;
 
+        /// <summary>
+        /// The classic rows
+        /// </summary>
         private static readonly string[] ClassicRows =
         {
             "############################",
@@ -48,18 +57,27 @@ namespace Alis.Sample.PacMan
             "############################"
         };
 
+        /// <summary>
+        /// The tile point
+        /// </summary>
         private static readonly TilePoint[] OpenCoreWalls =
         {
             new TilePoint(4, 2), new TilePoint(4, 3), new TilePoint(4, 4),
             new TilePoint(23, 2), new TilePoint(23, 3), new TilePoint(23, 4)
         };
 
+        /// <summary>
+        /// The tile point
+        /// </summary>
         private static readonly TilePoint[] TwinLanesExtraWalls =
         {
             new TilePoint(10, 6), new TilePoint(10, 7),
             new TilePoint(17, 6), new TilePoint(17, 7)
         };
 
+        /// <summary>
+        /// Gets the value of the variants
+        /// </summary>
         public static IReadOnlyList<MazeVariant> Variants { get; } = new[] { MazeVariant.Classic, MazeVariant.OpenCore, MazeVariant.TwinLanes };
 
         /// <summary>Returns the layout rows for a variant. Variants only open walls, so original pellet cells stay connected.</summary>
@@ -72,6 +90,11 @@ namespace Alis.Sample.PacMan
             return rows;
         }
 
+        /// <summary>
+        /// Opens the walls using the specified rows
+        /// </summary>
+        /// <param name="rows">The rows</param>
+        /// <param name="points">The points</param>
         private static void OpenWalls(string[] rows, TilePoint[] points)
         {
             for (int i = 0; i < points.Length; i++)

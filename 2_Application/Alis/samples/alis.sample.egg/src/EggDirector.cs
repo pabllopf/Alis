@@ -1012,6 +1012,10 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Updates the cooking effects using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateCookingEffects(float deltaTime)
         {
             float heat = _game.Heat;
@@ -1038,6 +1042,12 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Updates the pan feedback using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
+        /// <param name="before">The before</param>
+        /// <param name="after">The after</param>
         private void UpdatePanFeedback(float deltaTime, EggScreen before, EggScreen after)
         {
             if (_panSoundCooldown > 0f)
@@ -1075,6 +1085,10 @@ namespace Alis.Sample.Egg
             _lastPanY = _game.PanY;
         }
 
+        /// <summary>
+        /// Updates the sizzle audio using the specified screen
+        /// </summary>
+        /// <param name="screen">The screen</param>
         private void UpdateSizzleAudio(EggScreen screen)
         {
             bool active = screen == EggScreen.Cooking && _game.Heat > 0.08f;
@@ -1100,6 +1114,9 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Spawns the perfect burst
+        /// </summary>
         private void SpawnPerfectBurst()
         {
             for (int i = 0; i < 14; i++)
@@ -1122,6 +1139,12 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Spawns the crumbs using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="count">The count</param>
         private void SpawnCrumbs(float x, float y, int count)
         {
             for (int i = 0; i < count; i++)

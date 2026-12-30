@@ -19,29 +19,95 @@ namespace Alis.Sample.CityBuilder
     /// <summary>ALIS ImmediateModeGame director for METROPOLIS: input, audio, rendering and test hooks.</summary>
     public sealed partial class CityDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The city game
+        /// </summary>
         private readonly CityGame _game = new CityGame();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, Image> _images =
             new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The audio
+        /// </summary>
         private CityAudio _audio;
+        /// <summary>
+        /// The time
+        /// </summary>
         private float _time;
+        /// <summary>
+        /// The last delta
+        /// </summary>
         private float _lastDelta;
+        /// <summary>
+        /// The smoothed fps
+        /// </summary>
         private float _smoothedFps = 60f;
+        /// <summary>
+        /// The mouse
+        /// </summary>
         private float _mouseX;
+        /// <summary>
+        /// The mouse
+        /// </summary>
         private float _mouseY;
+        /// <summary>
+        /// The previous mouse
+        /// </summary>
         private float _previousMouseX;
+        /// <summary>
+        /// The previous mouse
+        /// </summary>
         private float _previousMouseY;
+        /// <summary>
+        /// The mouse valid
+        /// </summary>
         private bool _mouseValid;
+        /// <summary>
+        /// The pan up
+        /// </summary>
         private bool _panUp;
+        /// <summary>
+        /// The pan down
+        /// </summary>
         private bool _panDown;
+        /// <summary>
+        /// The pan left
+        /// </summary>
         private bool _panLeft;
+        /// <summary>
+        /// The pan right
+        /// </summary>
         private bool _panRight;
+        /// <summary>
+        /// The last master
+        /// </summary>
         private float _lastMaster = -1f;
+        /// <summary>
+        /// The last music
+        /// </summary>
         private float _lastMusic = -1f;
+        /// <summary>
+        /// The last sfx
+        /// </summary>
         private float _lastSfx = -1f;
 
+        /// <summary>
+        /// Gets the value of the game
+        /// </summary>
         public CityGame Game => _game;
+        /// <summary>
+        /// Gets the value of the smoothed fps
+        /// </summary>
         public float SmoothedFps => _smoothedFps;
+        /// <summary>
+        /// Gets the value of the design width
+        /// </summary>
         protected override float DesignWidth => CityConfig.DesignWidth;
+        /// <summary>
+        /// Gets the value of the design height
+        /// </summary>
         protected override float DesignHeight => CityConfig.DesignHeight;
 
         /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
@@ -51,6 +117,9 @@ namespace Alis.Sample.CityBuilder
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 
+        /// <summary>
+        /// Ons the game start
+        /// </summary>
         protected override void OnGameStart()
         {
             _audio = new CityAudio();
@@ -59,6 +128,9 @@ namespace Alis.Sample.CityBuilder
             UpdateMusic();
         }
 
+        /// <summary>
+        /// Ons the game exit
+        /// </summary>
         protected override void OnGameExit()
         {
             if (_audio != null)
@@ -68,6 +140,10 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Updates the game using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         protected override void UpdateGame(float deltaTime)
         {
             _time += deltaTime;
@@ -104,6 +180,10 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Updates the pointer using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdatePointer(float deltaTime)
         {
             if (Context?.Pointer == null || !Context.Pointer.HasData)
@@ -141,6 +221,9 @@ namespace Alis.Sample.CityBuilder
             _previousMouseY = _mouseY;
         }
 
+        /// <summary>
+        /// Updates the hover
+        /// </summary>
         private void UpdateHover()
         {
             if (_game.Screen != CityScreen.Playing || _game.Map == null)
@@ -152,6 +235,11 @@ namespace Alis.Sample.CityBuilder
             _game.UpdateHoverCell(cell.X, cell.Y);
         }
 
+        /// <summary>
+        /// Handles the pointer action using the specified left
+        /// </summary>
+        /// <param name="left">The left</param>
+        /// <param name="right">The right</param>
         private void HandlePointerAction(bool left, bool right)
         {
             if (left && right)
@@ -205,6 +293,9 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Handles the options click
+        /// </summary>
         private void HandleOptionsClick()
         {
             for (int row = 0; row < 3; row++)
@@ -237,6 +328,9 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Handles the load click
+        /// </summary>
         private void HandleLoadClick()
         {
             for (int i = 0; i <= CitySaveManager.MaxSlot; i++)
@@ -255,6 +349,11 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Handles the playing click using the specified left
+        /// </summary>
+        /// <param name="left">The left</param>
+        /// <param name="right">The right</param>
         private void HandlePlayingClick(bool left, bool right)
         {
             if (left && _game.ActivePanel != CityPanel.None)
@@ -412,6 +511,10 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Handles the hud button using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
         private void HandleHudButton(int index)
         {
             switch (index)
@@ -426,6 +529,10 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Handles the building action using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
         private void HandleBuildingAction(int index)
         {
             switch (index)
@@ -438,6 +545,10 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Ons the game key pressed using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
 
@@ -482,16 +593,29 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Ons the game key held using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyHeld(ConsoleKey key)
         {
             UpdatePanKey(key, true);
         }
 
+        /// <summary>
+        /// Ons the game key released using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyReleased(ConsoleKey key)
         {
             UpdatePanKey(key, false);
         }
 
+        /// <summary>
+        /// Updates the pan key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="down">The down</param>
         private void UpdatePanKey(ConsoleKey key, bool down)
         {
             if (key == ConsoleKey.W || key == ConsoleKey.UpArrow) _panUp = down;
@@ -500,6 +624,9 @@ namespace Alis.Sample.CityBuilder
             else if (key == ConsoleKey.D || key == ConsoleKey.RightArrow) _panRight = down;
         }
 
+        /// <summary>
+        /// Clears the pan keys
+        /// </summary>
         private void ClearPanKeys()
         {
             _panUp = false;
@@ -508,6 +635,10 @@ namespace Alis.Sample.CityBuilder
             _panRight = false;
         }
 
+        /// <summary>
+        /// Handles the menu key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleMenuKey(ConsoleKey key)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
@@ -534,6 +665,10 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Handles the options key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleOptionsKey(ConsoleKey key)
         {
             int row = _game.OptionsRowIndex;
@@ -545,6 +680,10 @@ namespace Alis.Sample.CityBuilder
             else if (key == ConsoleKey.Escape) _game.CloseOptions();
         }
 
+        /// <summary>
+        /// Handles the load key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleLoadKey(ConsoleKey key)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W) _game.MoveLoadSlot(-1);
@@ -553,6 +692,10 @@ namespace Alis.Sample.CityBuilder
             else if (key == ConsoleKey.Escape) _game.MenuBack();
         }
 
+        /// <summary>
+        /// Handles the playing key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandlePlayingKey(ConsoleKey key)
         {
             if (key == ConsoleKey.Escape)
@@ -594,6 +737,9 @@ namespace Alis.Sample.CityBuilder
             UpdatePanKey(key, true);
         }
 
+        /// <summary>
+        /// Updates the music
+        /// </summary>
         private void UpdateMusic()
         {
             if (_audio == null)
@@ -617,6 +763,9 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Caches the settings
+        /// </summary>
         private void CacheSettings()
         {
             _lastMaster = _game.Settings.MasterVolume;
@@ -624,6 +773,9 @@ namespace Alis.Sample.CityBuilder
             _lastSfx = _game.Settings.SfxVolume;
         }
 
+        /// <summary>
+        /// Syncs the settings
+        /// </summary>
         private void SyncSettings()
         {
             if (_audio == null)
@@ -640,6 +792,9 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Toggles the fullscreen
+        /// </summary>
         private void ToggleFullscreen()
         {
             if (Context?.GraphicManager == null)
@@ -690,6 +845,11 @@ namespace Alis.Sample.CityBuilder
             UpdateGame(deltaTime);
         }
 
+        /// <summary>
+        /// Gets the image using the specified resource
+        /// </summary>
+        /// <param name="resource">The resource</param>
+        /// <returns>The loaded</returns>
         private Image GetImage(string resource)
         {
             if (string.IsNullOrEmpty(resource))

@@ -14,6 +14,12 @@ namespace Alis.Sample.RopePhysics.Test
     /// <summary>Physics Lab tool creation, live parameters, pause/step, deletion and stability tests.</summary>
     public class LabTests
     {
+        /// <summary>
+        /// Steps the game using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="seconds">The seconds</param>
+        /// <param name="dt">The dt</param>
         private static void StepGame(RopeGame game, float seconds, float dt = RopeConfig.FixedDeltaTime)
         {
             int frames = Math.Max(1, (int) Math.Ceiling(seconds / dt));
@@ -23,6 +29,9 @@ namespace Alis.Sample.RopePhysics.Test
             }
         }
 
+        /// <summary>
+        /// Tests that lab should start pause step reset and pause to menu
+        /// </summary>
         [Fact]
         public void Lab_ShouldStartPauseStepResetAndPauseToMenu()
         {
@@ -112,6 +121,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.Equal(RopeConfig.DefaultGravity, game.Lab.Gravity, 2);
         }
 
+        /// <summary>
+        /// Tests that lab should create ropes pendulums boxes weights anchors and pulleys
+        /// </summary>
         [Fact]
         public void Lab_ShouldCreateRopesPendulumsBoxesWeightsAnchorsAndPulleys()
         {
@@ -235,6 +247,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.True(float.IsFinite(pendulum.Angle));
         }
 
+        /// <summary>
+        /// Tests that lab should adjust all parameters clamp and apply live
+        /// </summary>
         [Fact]
         public void Lab_ShouldAdjustAllParametersClampAndApplyLive()
         {
@@ -337,6 +352,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.Equal(LabTool.Box, lab.SelectedTool);
         }
 
+        /// <summary>
+        /// Tests that lab should delete rope anchor body pendulum and pulley objects
+        /// </summary>
         [Fact]
         public void Lab_ShouldDeleteRopeAnchorBodyPendulumAndPulleyObjects()
         {
@@ -411,6 +429,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.False(game.LabClick(10f, 10f));
         }
 
+        /// <summary>
+        /// Tests that lab should clean tracking remove dead pendulums and remain stable under load
+        /// </summary>
         [Fact]
         public void Lab_ShouldCleanTrackingRemoveDeadPendulumsAndRemainStableUnderLoad()
         {

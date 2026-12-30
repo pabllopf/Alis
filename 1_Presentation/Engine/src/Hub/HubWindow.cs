@@ -50,6 +50,9 @@ namespace Alis.App.Engine.Hub
     /// </summary>
     public class HubWindow : AWindow
     {
+        /// <summary>
+        /// The sidebar width
+        /// </summary>
         private const float SidebarWidth = 252f;
 
         /// <summary>Gets the community section.</summary>
@@ -67,6 +70,9 @@ namespace Alis.App.Engine.Hub
         /// <summary>Gets the projects section.</summary>
         public readonly ProjectsSection ProjectsSection;
 
+        /// <summary>
+        /// Gets the value of the menu items
+        /// </summary>
         internal string[] menuItems => new[]
         {
             $"{FontAwesome5.Cube} {Loc.T("Projects")}",
@@ -76,10 +82,25 @@ namespace Alis.App.Engine.Hub
             $"{FontAwesome5.Cog} {Loc.T("Preferences")}"
         };
 
+        /// <summary>
+        /// The selected menu item
+        /// </summary>
         internal int selectedMenuItem;
+        /// <summary>
+        /// The open about requested
+        /// </summary>
         private bool _openAboutRequested;
+        /// <summary>
+        /// The show about modal
+        /// </summary>
         private bool _showAboutModal;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _notification = string.Empty;
+        /// <summary>
+        /// The notification is error
+        /// </summary>
         private bool _notificationIsError;
 
         /// <summary>Gets the currently selected Hub section index (0 Projects, 1 Installs, 2 Learn, 3 Community, 4 Preferences).</summary>
@@ -221,6 +242,9 @@ namespace Alis.App.Engine.Hub
             }
         }
 
+        /// <summary>
+        /// Handles the shortcuts
+        /// </summary>
         private void HandleShortcuts()
         {
             if (ImGui.GetIo().WantTextInput)
@@ -264,6 +288,9 @@ namespace Alis.App.Engine.Hub
             }
         }
 
+        /// <summary>
+        /// Renders the inline menu bar
+        /// </summary>
         private void RenderInlineMenuBar()
         {
             List<AppMenuGroup> groups = EditorMenuCatalog.BuildGroups(AiAgentExtension.IsAvailable(SpaceWork));
@@ -316,6 +343,9 @@ namespace Alis.App.Engine.Hub
             }
         }
 
+        /// <summary>
+        /// Renders the hub modals
+        /// </summary>
         private void RenderHubModals()
         {
             if (_openAboutRequested)
@@ -361,6 +391,11 @@ namespace Alis.App.Engine.Hub
             }
         }
 
+        /// <summary>
+        /// Reports the url open using the specified url
+        /// </summary>
+        /// <param name="url">The url</param>
+        /// <param name="successMessage">The success message</param>
         private void ReportUrlOpen(string url, string successMessage)
         {
             if (HubShellLauncher.TryOpenUrl(url, out string error))
@@ -414,6 +449,10 @@ namespace Alis.App.Engine.Hub
             ImGui.PopStyleColor(2);
         }
 
+        /// <summary>
+        /// Renders the brand using the specified scale
+        /// </summary>
+        /// <param name="scale">The scale</param>
         private void RenderBrand(float scale)
         {
             Vector2F start = ImGui.GetCursorScreenPos();
@@ -466,6 +505,10 @@ namespace Alis.App.Engine.Hub
             ImGui.PopStyleColor();
         }
 
+        /// <summary>
+        /// Renders the main content header using the specified scale
+        /// </summary>
+        /// <param name="scale">The scale</param>
         private void RenderMainContentHeader(float scale)
         {
             string title;

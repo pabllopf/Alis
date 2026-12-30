@@ -10,62 +10,327 @@ using System.Collections.Generic;
 namespace Alis.Sample.PacMan
 {
     /// <summary>Cardinal directions ordered by classic ghost tie-break priority (Up, Left, Down, Right).</summary>
-    public enum Direction { None = -1, Up = 0, Left = 1, Down = 2, Right = 3 }
+    public enum Direction { /// <summary>
+/// The none direction
+/// </summary>
+None = -1, /// <summary>
+/// The up direction
+/// </summary>
+Up = 0, /// <summary>
+/// The left direction
+/// </summary>
+Left = 1, /// <summary>
+/// The down direction
+/// </summary>
+Down = 2, /// <summary>
+/// The right direction
+/// </summary>
+Right = 3 }
 
-    public enum MazeVariant { Classic = 0, OpenCore = 1, TwinLanes = 2 }
+    /// <summary>
+    /// The maze variant enum
+    /// </summary>
+    public enum MazeVariant { /// <summary>
+/// The classic maze variant
+/// </summary>
+Classic = 0, /// <summary>
+/// The open core maze variant
+/// </summary>
+OpenCore = 1, /// <summary>
+/// The twin lanes maze variant
+/// </summary>
+TwinLanes = 2 }
 
-    public enum GameMode { ClassicArcade = 0, Endless = 1, TimeAttack = 2, GhostChallenge = 3, CustomMaze = 4 }
+    /// <summary>
+    /// The game mode enum
+    /// </summary>
+    public enum GameMode { /// <summary>
+/// The classic arcade game mode
+/// </summary>
+ClassicArcade = 0, /// <summary>
+/// The endless game mode
+/// </summary>
+Endless = 1, /// <summary>
+/// The time attack game mode
+/// </summary>
+TimeAttack = 2, /// <summary>
+/// The ghost challenge game mode
+/// </summary>
+GhostChallenge = 3, /// <summary>
+/// The custom maze game mode
+/// </summary>
+CustomMaze = 4 }
 
-    public enum GameState { Ready = 0, Playing = 1, Dying = 2, LevelTransition = 3, GameOver = 4, ChallengeWon = 5 }
+    /// <summary>
+    /// The game state enum
+    /// </summary>
+    public enum GameState { /// <summary>
+/// The ready game state
+/// </summary>
+Ready = 0, /// <summary>
+/// The playing game state
+/// </summary>
+Playing = 1, /// <summary>
+/// The dying game state
+/// </summary>
+Dying = 2, /// <summary>
+/// The level transition game state
+/// </summary>
+LevelTransition = 3, /// <summary>
+/// The game over game state
+/// </summary>
+GameOver = 4, /// <summary>
+/// The challenge won game state
+/// </summary>
+ChallengeWon = 5 }
 
-    public enum GhostId { Blinky = 0, Pinky = 1, Inky = 2, Clyde = 3 }
+    /// <summary>
+    /// The ghost id enum
+    /// </summary>
+    public enum GhostId { /// <summary>
+/// The blinky ghost id
+/// </summary>
+Blinky = 0, /// <summary>
+/// The pinky ghost id
+/// </summary>
+Pinky = 1, /// <summary>
+/// The inky ghost id
+/// </summary>
+Inky = 2, /// <summary>
+/// The clyde ghost id
+/// </summary>
+Clyde = 3 }
 
-    public enum GhostState { Home = 0, Exiting = 1, Scatter = 2, Chase = 3, Frightened = 4, Eaten = 5, Respawning = 6 }
+    /// <summary>
+    /// The ghost state enum
+    /// </summary>
+    public enum GhostState { /// <summary>
+/// The home ghost state
+/// </summary>
+Home = 0, /// <summary>
+/// The exiting ghost state
+/// </summary>
+Exiting = 1, /// <summary>
+/// The scatter ghost state
+/// </summary>
+Scatter = 2, /// <summary>
+/// The chase ghost state
+/// </summary>
+Chase = 3, /// <summary>
+/// The frightened ghost state
+/// </summary>
+Frightened = 4, /// <summary>
+/// The eaten ghost state
+/// </summary>
+Eaten = 5, /// <summary>
+/// The respawning ghost state
+/// </summary>
+Respawning = 6 }
 
-    public enum FruitType { Cherry = 0, Strawberry = 1, Orange = 2, Apple = 3, Melon = 4, Galaxian = 5, Bell = 6, Key = 7 }
+    /// <summary>
+    /// The fruit type enum
+    /// </summary>
+    public enum FruitType { /// <summary>
+/// The cherry fruit type
+/// </summary>
+Cherry = 0, /// <summary>
+/// The strawberry fruit type
+/// </summary>
+Strawberry = 1, /// <summary>
+/// The orange fruit type
+/// </summary>
+Orange = 2, /// <summary>
+/// The apple fruit type
+/// </summary>
+Apple = 3, /// <summary>
+/// The melon fruit type
+/// </summary>
+Melon = 4, /// <summary>
+/// The galaxian fruit type
+/// </summary>
+Galaxian = 5, /// <summary>
+/// The bell fruit type
+/// </summary>
+Bell = 6, /// <summary>
+/// The key fruit type
+/// </summary>
+Key = 7 }
 
-    public enum DifficultyPreset { Easy = 0, Normal = 1, Hard = 2, Expert = 3 }
+    /// <summary>
+    /// The difficulty preset enum
+    /// </summary>
+    public enum DifficultyPreset { /// <summary>
+/// The easy difficulty preset
+/// </summary>
+Easy = 0, /// <summary>
+/// The normal difficulty preset
+/// </summary>
+Normal = 1, /// <summary>
+/// The hard difficulty preset
+/// </summary>
+Hard = 2, /// <summary>
+/// The expert difficulty preset
+/// </summary>
+Expert = 3 }
 
+    /// <summary>
+    /// The game event type enum
+    /// </summary>
     public enum GameEventType
     {
-        PelletEaten, PowerPelletEaten, GhostEaten, FruitSpawned, FruitEaten, FruitExpired,
-        ExtraLife, Death, LevelComplete, LevelStart, GameOver, ChallengeWon, FrightenedEnd, ModeChanged
+        /// <summary>
+        /// The pellet eaten game event type
+        /// </summary>
+        PelletEaten, /// <summary>
+/// The power pellet eaten game event type
+/// </summary>
+PowerPelletEaten, /// <summary>
+/// The ghost eaten game event type
+/// </summary>
+GhostEaten, /// <summary>
+/// The fruit spawned game event type
+/// </summary>
+FruitSpawned, /// <summary>
+/// The fruit eaten game event type
+/// </summary>
+FruitEaten, /// <summary>
+/// The fruit expired game event type
+/// </summary>
+FruitExpired,
+        /// <summary>
+        /// The extra life game event type
+        /// </summary>
+        ExtraLife, /// <summary>
+/// The death game event type
+/// </summary>
+Death, /// <summary>
+/// The level complete game event type
+/// </summary>
+LevelComplete, /// <summary>
+/// The level start game event type
+/// </summary>
+LevelStart, /// <summary>
+/// The game over game event type
+/// </summary>
+GameOver, /// <summary>
+/// The challenge won game event type
+/// </summary>
+ChallengeWon, /// <summary>
+/// The frightened end game event type
+/// </summary>
+FrightenedEnd, /// <summary>
+/// The mode changed game event type
+/// </summary>
+ModeChanged
     }
 
     /// <summary>Event emitted by simulation for audio, floating text and particle effects.</summary>
     public struct GameEvent
     {
+        /// <summary>
+        /// The type
+        /// </summary>
         public GameEventType Type;
+        /// <summary>
+        /// The points
+        /// </summary>
         public int Points;
+        /// <summary>
+        /// The tile
+        /// </summary>
         public float TileX;
+        /// <summary>
+        /// The tile
+        /// </summary>
         public float TileY;
+        /// <summary>
+        /// The ghost index
+        /// </summary>
         public int GhostIndex;
+        /// <summary>
+        /// The fruit
+        /// </summary>
         public FruitType Fruit;
     }
 
     /// <summary>Simple RGBA color used by visual effects and floating score text.</summary>
     public struct Rgba
     {
+        /// <summary>
+        /// The 
+        /// </summary>
         public byte R, G, B, A;
+        /// <summary>
+        /// Initializes a new instance of the <see cref="Rgba"/> class
+        /// </summary>
+        /// <param name="r">The </param>
+        /// <param name="g">The </param>
+        /// <param name="b">The </param>
+        /// <param name="a">The </param>
         public Rgba(int r, int g, int b, int a = 255) { R = (byte)r; G = (byte)g; B = (byte)b; A = (byte)a; }
     }
 
+    /// <summary>
+    /// The tile point
+    /// </summary>
     public struct TilePoint
     {
+        /// <summary>
+        /// The 
+        /// </summary>
         public int X;
+        /// <summary>
+        /// The 
+        /// </summary>
         public int Y;
+        /// <summary>
+        /// Initializes a new instance of the <see cref="TilePoint"/> class
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         public TilePoint(int x, int y) { X = x; Y = y; }
+        /// <summary>
+        /// Returns the string
+        /// </summary>
+        /// <returns>The string</returns>
         public override string ToString() => "(" + X + "," + Y + ")";
     }
 
+    /// <summary>
+    /// The direction util class
+    /// </summary>
     public static class DirectionUtil
     {
+        /// <summary>
+        /// The right
+        /// </summary>
         public static readonly Direction[] TieOrder = { Direction.Up, Direction.Left, Direction.Down, Direction.Right };
+        /// <summary>
+        /// The dx
+        /// </summary>
         private static readonly int[] DX = { 0, -1, 0, 1 };
+        /// <summary>
+        /// The dy
+        /// </summary>
         private static readonly int[] DY = { -1, 0, 1, 0 };
 
+        /// <summary>
+        /// Dxes the of using the specified d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <returns>The int</returns>
         public static int DXOf(Direction d) => d == Direction.None ? 0 : DX[(int)d];
+        /// <summary>
+        /// Dys the of using the specified d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <returns>The int</returns>
         public static int DYOf(Direction d) => d == Direction.None ? 0 : DY[(int)d];
+        /// <summary>
+        /// Opposites the d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <returns>The direction</returns>
         public static Direction Opposite(Direction d)
         {
             switch (d)
@@ -78,6 +343,12 @@ namespace Alis.Sample.PacMan
             }
         }
 
+        /// <summary>
+        /// Creates the delta using the specified dx
+        /// </summary>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
+        /// <returns>The direction</returns>
         public static Direction FromDelta(int dx, int dy)
         {
             if (dx < 0) return Direction.Left;
@@ -87,6 +358,11 @@ namespace Alis.Sample.PacMan
             return Direction.None;
         }
 
+        /// <summary>
+        /// Parses the c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The direction</returns>
         public static Direction Parse(char c)
         {
             switch (char.ToUpperInvariant(c))
@@ -100,8 +376,16 @@ namespace Alis.Sample.PacMan
         }
     }
 
+    /// <summary>
+    /// The fruit catalog class
+    /// </summary>
     public static class FruitCatalog
     {
+        /// <summary>
+        /// Fors the level using the specified level
+        /// </summary>
+        /// <param name="level">The level</param>
+        /// <returns>The fruit type</returns>
         public static FruitType ForLevel(int level)
         {
             if (level <= 1) return FruitType.Cherry;
@@ -114,6 +398,11 @@ namespace Alis.Sample.PacMan
             return FruitType.Key;
         }
 
+        /// <summary>
+        /// Values the type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The int</returns>
         public static int Value(FruitType type)
         {
             switch (type)
@@ -129,6 +418,11 @@ namespace Alis.Sample.PacMan
             }
         }
 
+        /// <summary>
+        /// Names the type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The string</returns>
         public static string Name(FruitType type)
         {
             switch (type)
@@ -144,6 +438,11 @@ namespace Alis.Sample.PacMan
             }
         }
 
+        /// <summary>
+        /// Sprites the name using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The string</returns>
         public static string SpriteName(FruitType type)
         {
             switch (type)
@@ -159,8 +458,18 @@ namespace Alis.Sample.PacMan
             }
         }
 
+        /// <summary>
+        /// Ghosts the eat score using the specified chain index
+        /// </summary>
+        /// <param name="chainIndex">The chain index</param>
+        /// <returns>The int</returns>
         public static int GhostEatScore(int chainIndex) => 200 << Math.Max(0, Math.Min(3, chainIndex));
 
+        /// <summary>
+        /// Modes the name using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <returns>The string</returns>
         public static string ModeName(GameMode mode)
         {
             switch (mode)
@@ -173,6 +482,11 @@ namespace Alis.Sample.PacMan
             }
         }
 
+        /// <summary>
+        /// Modes the description using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <returns>The string</returns>
         public static string ModeDescription(GameMode mode)
         {
             switch (mode)
@@ -185,6 +499,11 @@ namespace Alis.Sample.PacMan
             }
         }
 
+        /// <summary>
+        /// Variants the name using the specified variant
+        /// </summary>
+        /// <param name="variant">The variant</param>
+        /// <returns>The string</returns>
         public static string VariantName(MazeVariant variant)
         {
             switch (variant)

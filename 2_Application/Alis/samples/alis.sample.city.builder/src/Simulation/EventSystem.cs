@@ -12,48 +12,129 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Metadata and activation conditions for one event type.</summary>
     public sealed class CityEventDefinition
     {
+        /// <summary>
+        /// Gets or sets the value of the kind
+        /// </summary>
         public CityEventKind Kind { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the id
+        /// </summary>
         public string Id { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the name
+        /// </summary>
         public string Name { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the is positive
+        /// </summary>
         public bool IsPositive { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the duration minutes
+        /// </summary>
         public float DurationMinutes { get; set; } = 180f;
+        /// <summary>
+        /// Gets or sets the value of the probability weight
+        /// </summary>
         public float ProbabilityWeight { get; set; } = 1f;
+        /// <summary>
+        /// Gets or sets the value of the condition description
+        /// </summary>
         public string ConditionDescription { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the description
+        /// </summary>
         public string Description { get; set; } = string.Empty;
     }
 
     /// <summary>Active event instance with remaining duration.</summary>
     public sealed class CityEventInstance
     {
+        /// <summary>
+        /// Gets or sets the value of the kind
+        /// </summary>
         public CityEventKind Kind { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the id
+        /// </summary>
         public string Id { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the name
+        /// </summary>
         public string Name { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the is positive
+        /// </summary>
         public bool IsPositive { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the duration minutes
+        /// </summary>
         public float DurationMinutes { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the remaining minutes
+        /// </summary>
         public float RemainingMinutes { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the description
+        /// </summary>
         public string Description { get; set; } = string.Empty;
     }
 
     /// <summary>Triggers, resolves and expires city events, exposing modifier properties used by simulation systems.</summary>
     public sealed class EventSystem
     {
+        /// <summary>
+        /// The city event instance
+        /// </summary>
         private readonly List<CityEventInstance> _active = new List<CityEventInstance>();
+        /// <summary>
+        /// The city event definition
+        /// </summary>
         private readonly Dictionary<CityEventKind, CityEventDefinition> _definitions =
             new Dictionary<CityEventKind, CityEventDefinition>();
+        /// <summary>
+        /// The city random
+        /// </summary>
         private CityRandom _random = new CityRandom(9901);
+        /// <summary>
+        /// The roll timer
+        /// </summary>
         private float _rollTimer;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="EventSystem"/> class
+        /// </summary>
         public EventSystem()
         {
             BuildDefinitions();
         }
 
+        /// <summary>
+        /// Gets the value of the active events
+        /// </summary>
         public IReadOnlyList<CityEventInstance> ActiveEvents => _active;
+        /// <summary>
+        /// Gets the value of the definitions
+        /// </summary>
         public IReadOnlyDictionary<CityEventKind, CityEventDefinition> Definitions => _definitions;
+        /// <summary>
+        /// Gets or sets the value of the auto events enabled
+        /// </summary>
         public bool AutoEventsEnabled { get; set; } = true;
+        /// <summary>
+        /// Gets or sets the value of the random state
+        /// </summary>
         public uint RandomState { get => _random.State; set => _random.State = value; }
+        /// <summary>
+        /// Gets or sets the value of the total triggered
+        /// </summary>
         public int TotalTriggered { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last event kind
+        /// </summary>
         public CityEventKind? LastEventKind { get; private set; }
+        /// <summary>
+        /// Gets the value of the roll timer
+        /// </summary>
         public float RollTimer => _rollTimer;
 
         /// <summary>Restores event counters and roll timer loaded from a save.</summary>
@@ -64,20 +145,32 @@ namespace Alis.Sample.CityBuilder
             _rollTimer = Math.Max(0f, rollTimer);
         }
 
+        /// <summary>
+        /// Gets the value of the income multiplier
+        /// </summary>
         public float IncomeMultiplier =>
             IsActive(CityEventKind.EconomicGrowth) ? 1.2f :
             IsActive(CityEventKind.EconomicCrisis) ? 0.75f : 1f;
 
+        /// <summary>
+        /// Gets the value of the commercial income multiplier
+        /// </summary>
         public float CommercialIncomeMultiplier =>
             IsActive(CityEventKind.CommercialFair) ? 1.25f :
             IsActive(CityEventKind.EconomicCrisis) ? 0.8f : 1f;
 
+        /// <summary>
+        /// Gets the value of the tourism multiplier
+        /// </summary>
         public float TourismMultiplier =>
             IsActive(CityEventKind.TourismBoost) ? 1.65f :
             IsActive(CityEventKind.Festival) ? 1.3f :
             IsActive(CityEventKind.EconomicCrisis) ? 0.7f :
             IsActive(CityEventKind.Epidemic) ? 0.5f : 1f;
 
+        /// <summary>
+        /// Gets the value of the attractiveness multiplier
+        /// </summary>
         public float AttractivenessMultiplier
         {
             get
@@ -94,6 +187,9 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Gets the value of the happiness modifier
+        /// </summary>
         public float HappinessModifier
         {
             get
@@ -115,6 +211,9 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Gets the value of the residential demand bonus
+        /// </summary>
         public float ResidentialDemandBonus
         {
             get
@@ -128,6 +227,9 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Gets the value of the commercial demand bonus
+        /// </summary>
         public float CommercialDemandBonus
         {
             get
@@ -141,6 +243,9 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Gets the value of the industrial demand bonus
+        /// </summary>
         public float IndustrialDemandBonus
         {
             get
@@ -300,6 +405,10 @@ namespace Alis.Sample.CityBuilder
             RollRandomEvent(game);
         }
 
+        /// <summary>
+        /// Rolls the random event using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
         private void RollRandomEvent(CityGame game)
         {
             List<KeyValuePair<CityEventKind, float>> candidates = new List<KeyValuePair<CityEventKind, float>>();
@@ -349,6 +458,13 @@ namespace Alis.Sample.CityBuilder
             TriggerEvent(game, chosen);
         }
 
+        /// <summary>
+        /// Adds the list
+        /// </summary>
+        /// <param name="list">The list</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="weight">The weight</param>
+        /// <param name="condition">The condition</param>
         private static void Add(List<KeyValuePair<CityEventKind, float>> list, CityEventKind kind, float weight, bool condition)
         {
             if (condition)
@@ -357,6 +473,11 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Applies the immediate using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="kind">The kind</param>
         private void ApplyImmediate(CityGame game, CityEventKind kind)
         {
             if (game == null)
@@ -387,6 +508,9 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Builds the definitions
+        /// </summary>
         private void BuildDefinitions()
         {
             _definitions.Clear();
@@ -416,6 +540,17 @@ namespace Alis.Sample.CityBuilder
                 "Any day", "Storms cut solar/wind output, slow traffic and raise repairs.");
         }
 
+        /// <summary>
+        /// Adds the def using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="positive">The positive</param>
+        /// <param name="duration">The duration</param>
+        /// <param name="weight">The weight</param>
+        /// <param name="condition">The condition</param>
+        /// <param name="description">The description</param>
         private void AddDef(CityEventKind kind, string id, string name, bool positive, float duration, float weight,
             string condition, string description)
         {

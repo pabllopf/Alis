@@ -22,9 +22,18 @@ namespace Alis.Extension.Graphic.Ui.Test
             Assert.Throws<ArgumentNullException>(() => ImPlot.SetupAxis(ImAxis.X1, (string) null));
         }
 
+        /// <summary>
+        /// The unsafe int class
+        /// </summary>
         private static class UnsafeInt
         {
+            /// <summary>
+            /// The 
+            /// </summary>
             public static int X;
+            /// <summary>
+            /// The 
+            /// </summary>
             public static int Y;
         }
     }

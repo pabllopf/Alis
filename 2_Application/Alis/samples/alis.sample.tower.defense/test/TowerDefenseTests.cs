@@ -25,6 +25,10 @@ namespace Alis.Sample.TowerDefense.Test
     /// </summary>
     public class TowerDefenseTests
     {
+        /// <summary>
+        /// News the sandbox
+        /// </summary>
+        /// <returns>The game</returns>
         private static TowerGame NewSandbox()
         {
             TowerGame game = new TowerGame();
@@ -33,6 +37,12 @@ namespace Alis.Sample.TowerDefense.Test
             return game;
         }
 
+        /// <summary>
+        /// Steps the game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="seconds">The seconds</param>
+        /// <param name="dt">The dt</param>
         private static void Step(TowerGame game, float seconds, float dt = 0.05f)
         {
             int frames = Math.Max(1, (int) Math.Ceiling(seconds / dt));
@@ -46,6 +56,17 @@ namespace Alis.Sample.TowerDefense.Test
             }
         }
 
+        /// <summary>
+        /// Makes the target using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="id">The id</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="health">The health</param>
+        /// <param name="progress">The progress</param>
+        /// <returns>The enemy entity</returns>
         private static EnemyEntity MakeTarget(TowerGame game, EnemyKind kind, int id, float x, float y,
             float health = 100f, float progress = 0f)
         {
@@ -1529,6 +1550,12 @@ namespace Alis.Sample.TowerDefense.Test
             }
         }
 
+        /// <summary>
+        /// Distances the a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The float</returns>
         private static float Distance(EnemyEntity a, EnemyEntity b)
         {
             float dx = a.X - b.X;

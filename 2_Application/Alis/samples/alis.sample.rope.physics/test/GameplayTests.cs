@@ -16,18 +16,34 @@ namespace Alis.Sample.RopePhysics.Test
     /// <summary>Integrated gameplay tests for player states, interactions, death/respawn and menus.</summary>
     public class GameplayTests
     {
+        /// <summary>
+        /// The test save class
+        /// </summary>
+        /// <seealso cref="IDisposable"/>
         private sealed class TestSave : IDisposable
         {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="TestSave"/> class
+            /// </summary>
             public TestSave()
             {
                 Directory = Path.Combine(Path.GetTempPath(), "alis-ropebound-tests", Guid.NewGuid().ToString("N"));
                 FilePath = System.IO.Path.Combine(Directory, "progress.txt");
             }
 
+            /// <summary>
+            /// Gets the value of the directory
+            /// </summary>
             public string Directory { get; }
 
+            /// <summary>
+            /// Gets the value of the file path
+            /// </summary>
             public string FilePath { get; }
 
+            /// <summary>
+            /// Disposes this instance
+            /// </summary>
             public void Dispose()
             {
                 try
@@ -44,6 +60,12 @@ namespace Alis.Sample.RopePhysics.Test
             }
         }
 
+        /// <summary>
+        /// Steps the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="seconds">The seconds</param>
+        /// <param name="dt">The dt</param>
         private static void Step(PhysicsWorld world, float seconds, float dt = RopeConfig.FixedDeltaTime)
         {
             int steps = Math.Max(1, (int) Math.Ceiling(seconds / dt));
@@ -53,6 +75,17 @@ namespace Alis.Sample.RopePhysics.Test
             }
         }
 
+        /// <summary>
+        /// Steps the player using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="player">The player</param>
+        /// <param name="seconds">The seconds</param>
+        /// <param name="moveX">The move</param>
+        /// <param name="moveY">The move</param>
+        /// <param name="run">The run</param>
+        /// <param name="dt">The dt</param>
+        /// <param name="perStep">The per step</param>
         private static void StepPlayer(PhysicsWorld world, PlayerController player, float seconds, float moveX = 0f,
             float moveY = 0f, bool run = false, float dt = RopeConfig.FixedDeltaTime,
             Action<PlayerController> perStep = null)
@@ -67,6 +100,12 @@ namespace Alis.Sample.RopePhysics.Test
             }
         }
 
+        /// <summary>
+        /// Steps the game using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="seconds">The seconds</param>
+        /// <param name="dt">The dt</param>
         private static void StepGame(RopeGame game, float seconds, float dt = RopeConfig.FixedDeltaTime)
         {
             int frames = Math.Max(1, (int) Math.Ceiling(seconds / dt));
@@ -76,6 +115,12 @@ namespace Alis.Sample.RopePhysics.Test
             }
         }
 
+        /// <summary>
+        /// Teleports the player using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private static void TeleportPlayer(RopeGame game, float x, float y)
         {
             PhysicsBody body = game.PlayerBody;
@@ -87,6 +132,9 @@ namespace Alis.Sample.RopePhysics.Test
             game.Player.Grab.Release();
         }
 
+        /// <summary>
+        /// Tests that player controller should cover locomotion jump land push and states
+        /// </summary>
         [Fact]
         public void PlayerController_ShouldCoverLocomotionJumpLandPushAndStates()
         {
@@ -190,6 +238,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.True(player.InvulnerableTimer > 0.9f);
         }
 
+        /// <summary>
+        /// Tests that player controller should grab swing climb release and jump off rope
+        /// </summary>
         [Fact]
         public void PlayerController_ShouldGrabSwingClimbReleaseAndJumpOffRope()
         {
@@ -264,6 +315,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.Equal(PlayerState.Pull, pullPlayer.State);
         }
 
+        /// <summary>
+        /// Tests that game should begin at main menu and navigate menus options and exit
+        /// </summary>
         [Fact]
         public void Game_ShouldBeginAtMainMenuAndNavigateMenusOptionsAndExit()
         {
@@ -325,6 +379,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.True(second.ExitRequested);
         }
 
+        /// <summary>
+        /// Tests that game level one should move jump push grab swing climb release and respawn
+        /// </summary>
         [Fact]
         public void Game_LevelOne_ShouldMoveJumpPushGrabSwingClimbReleaseAndRespawn()
         {
@@ -464,6 +521,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.Contains("checkpoint", game.DrainSoundCues());
         }
 
+        /// <summary>
+        /// Tests that game should pause resume restart and reach goal
+        /// </summary>
         [Fact]
         public void Game_ShouldPauseResumeRestartAndReachGoal()
         {

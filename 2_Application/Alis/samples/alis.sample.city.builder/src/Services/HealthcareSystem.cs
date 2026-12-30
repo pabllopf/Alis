@@ -12,15 +12,42 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Assigns patients, measures healthcare saturation and computes coverage.</summary>
     public sealed class HealthcareSystem
     {
+        /// <summary>
+        /// The building
+        /// </summary>
         private readonly List<Building> _facilities = new List<Building>();
 
+        /// <summary>
+        /// Gets the value of the facilities
+        /// </summary>
         public IReadOnlyList<Building> Facilities => _facilities;
+        /// <summary>
+        /// Gets the value of the active facility count
+        /// </summary>
         public int ActiveFacilityCount => _facilities.Count;
+        /// <summary>
+        /// Gets or sets the value of the total patients
+        /// </summary>
         public int TotalPatients { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the total capacity
+        /// </summary>
         public int TotalCapacity { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the coverage
+        /// </summary>
         public float Coverage { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the average efficiency
+        /// </summary>
         public float AverageEfficiency { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the is saturated
+        /// </summary>
         public bool IsSaturated { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the patient demand
+        /// </summary>
         public int PatientDemand { get; private set; }
 
         /// <summary>Resets diagnostics.</summary>
@@ -129,6 +156,12 @@ namespace Alis.Sample.CityBuilder
             return best;
         }
 
+        /// <summary>
+        /// Populations the coverage using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="facilities">The facilities</param>
+        /// <returns>The float</returns>
         private static float PopulationCoverage(CityGame game, List<Building> facilities)
         {
             float total = 0f;
@@ -165,6 +198,13 @@ namespace Alis.Sample.CityBuilder
             return facilities.Count > 0 ? 0.5f : 0f;
         }
 
+        /// <summary>
+        /// Reachables the residents using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="facility">The facility</param>
+        /// <param name="radius">The radius</param>
+        /// <returns>The residents</returns>
         private static float ReachableResidents(CityGame game, Building facility, int radius)
         {
             float residents = 0f;

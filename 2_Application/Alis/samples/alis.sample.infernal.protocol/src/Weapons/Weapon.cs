@@ -9,54 +9,186 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The weapon definition class
+    /// </summary>
     public sealed class WeaponDefinition
     {
+        /// <summary>
+        /// The id
+        /// </summary>
         public WeaponId Id;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string ShortName = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string SpriteSheet = string.Empty;
+        /// <summary>
+        /// The magazine size
+        /// </summary>
         public int MagazineSize = 8;
+        /// <summary>
+        /// The reload time
+        /// </summary>
         public float ReloadTime = 1.1f;
+        /// <summary>
+        /// The fire interval
+        /// </summary>
         public float FireInterval = 0.25f;
+        /// <summary>
+        /// The damage
+        /// </summary>
         public float Damage = 10f;
+        /// <summary>
+        /// The pellets
+        /// </summary>
         public int Pellets = 1;
+        /// <summary>
+        /// The spread degrees
+        /// </summary>
         public float SpreadDegrees;
+        /// <summary>
+        /// The is hitscan
+        /// </summary>
         public bool IsHitscan = true;
+        /// <summary>
+        /// The plasma
+        /// </summary>
         public ProjectileKind ProjectileKind = ProjectileKind.Plasma;
+        /// <summary>
+        /// The projectile speed
+        /// </summary>
         public float ProjectileSpeed = 20f;
+        /// <summary>
+        /// The explosive radius
+        /// </summary>
         public float ExplosiveRadius;
+        /// <summary>
+        /// The range
+        /// </summary>
         public float Range = 28f;
+        /// <summary>
+        /// The recoil up
+        /// </summary>
         public float RecoilUp = 0.02f;
+        /// <summary>
+        /// The recoil side
+        /// </summary>
         public float RecoilSide = 0.005f;
+        /// <summary>
+        /// The shake
+        /// </summary>
         public float Shake = 0.22f;
+        /// <summary>
+        /// The auto fire
+        /// </summary>
         public bool AutoFire;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Mod0Name = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Mod1Name = string.Empty;
+        /// <summary>
+        /// The fire sound
+        /// </summary>
         public string FireSound = "shotgun";
+        /// <summary>
+        /// The alt sound
+        /// </summary>
         public string AltSound = "plasma";
+        /// <summary>
+        /// The mod damage
+        /// </summary>
         public float Mod0Damage = 1f;
+        /// <summary>
+        /// The mod damage
+        /// </summary>
         public float Mod1Damage = 1f;
     }
 
+    /// <summary>
+    /// The weapon runtime class
+    /// </summary>
     public sealed class WeaponRuntime
     {
+        /// <summary>
+        /// The id
+        /// </summary>
         public WeaponId Id;
+        /// <summary>
+        /// The idle
+        /// </summary>
         public WeaponAnimState State = WeaponAnimState.Idle;
+        /// <summary>
+        /// The state time
+        /// </summary>
         public float StateTime;
+        /// <summary>
+        /// The state duration
+        /// </summary>
         public float StateDuration;
+        /// <summary>
+        /// The fire cooldown
+        /// </summary>
         public float FireCooldown;
+        /// <summary>
+        /// The reload time
+        /// </summary>
         public float ReloadTime;
+        /// <summary>
+        /// The magazine ammo
+        /// </summary>
         public int MagazineAmmo;
+        /// <summary>
+        /// The shield timer
+        /// </summary>
         public float ShieldTimer;
+        /// <summary>
+        /// The shield active
+        /// </summary>
         public bool ShieldActive;
+        /// <summary>
+        /// The spin up
+        /// </summary>
         public float SpinUp;
+        /// <summary>
+        /// The heat
+        /// </summary>
         public float Heat;
+        /// <summary>
+        /// The last fire age
+        /// </summary>
         public float LastFireAge = 99f;
+        /// <summary>
+        /// The shots fired
+        /// </summary>
         public int ShotsFired;
+        /// <summary>
+        /// The reload finished this frame
+        /// </summary>
         public bool ReloadFinishedThisFrame;
+        /// <summary>
+        /// The equip finished this frame
+        /// </summary>
         public bool EquipFinishedThisFrame;
 
+        /// <summary>
+        /// Gets the value of the state progress
+        /// </summary>
         public float StateProgress => StateDuration <= 0.0001f ? 1f : GameConfig.Clamp(StateTime / StateDuration, 0f, 1f);
+        /// <summary>
+        /// Gets the value of the frame index
+        /// </summary>
         public int FrameIndex
         {
             get
@@ -80,18 +212,39 @@ namespace Alis.Sample.InfernalProtocol
         }
     }
 
+    /// <summary>
+    /// The weapon catalog class
+    /// </summary>
     public static class WeaponCatalog
     {
+        /// <summary>
+        /// The build
+        /// </summary>
         private static readonly List<WeaponDefinition> Defs = Build();
 
+        /// <summary>
+        /// Gets the value of the all
+        /// </summary>
         public static IReadOnlyList<WeaponDefinition> All => Defs;
+        /// <summary>
+        /// Gets the value of the count
+        /// </summary>
         public static int Count => Defs.Count;
 
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The weapon definition</returns>
         public static WeaponDefinition Get(WeaponId id)
         {
             return Defs[(int)id];
         }
 
+        /// <summary>
+        /// Builds
+        /// </summary>
+        /// <returns>The list</returns>
         private static List<WeaponDefinition> Build()
         {
             List<WeaponDefinition> list = new List<WeaponDefinition>();
@@ -161,23 +314,73 @@ namespace Alis.Sample.InfernalProtocol
         }
     }
 
+    /// <summary>
+    /// The weapon manager class
+    /// </summary>
     public sealed class WeaponManager
     {
+        /// <summary>
+        /// The weapon count
+        /// </summary>
         private readonly WeaponRuntime[] _runtimes = new WeaponRuntime[GameConfig.WeaponCount];
+        /// <summary>
+        /// Gets or sets the value of the current
+        /// </summary>
         public WeaponId Current { get; private set; } = WeaponId.CombatShotgun;
+        /// <summary>
+        /// Gets or sets the value of the previous
+        /// </summary>
         public WeaponId Previous { get; private set; } = WeaponId.CombatShotgun;
+        /// <summary>
+        /// Gets or sets the value of the reload finished this frame
+        /// </summary>
         public bool ReloadFinishedThisFrame { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the equip finished this frame
+        /// </summary>
         public bool EquipFinishedThisFrame { get; private set; }
+        /// <summary>
+        /// Gets the value of the is switching
+        /// </summary>
         public bool IsSwitching => CurrentRuntime.State == WeaponAnimState.Equipping || CurrentRuntime.State == WeaponAnimState.Unequipping;
+        /// <summary>
+        /// Gets the value of the is reloading
+        /// </summary>
         public bool IsReloading => CurrentRuntime.State == WeaponAnimState.Reloading;
+        /// <summary>
+        /// Gets the value of the shield active
+        /// </summary>
         public bool ShieldActive => CurrentRuntime.ShieldActive && CurrentRuntime.ShieldTimer > 0f;
+        /// <summary>
+        /// Gets the value of the shield timer
+        /// </summary>
         public float ShieldTimer => CurrentRuntime.ShieldTimer;
+        /// <summary>
+        /// Gets the value of the current runtime
+        /// </summary>
         public WeaponRuntime CurrentRuntime => _runtimes[(int)Current];
+        /// <summary>
+        /// Runtimes the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The weapon runtime</returns>
         public WeaponRuntime Runtime(WeaponId id) => _runtimes[(int)id];
+        /// <summary>
+        /// Gets the value of the definition
+        /// </summary>
         public WeaponDefinition Definition => WeaponCatalog.Get(Current);
+        /// <summary>
+        /// Gets the value of the frame index
+        /// </summary>
         public int FrameIndex => CurrentRuntime.FrameIndex;
+        /// <summary>
+        /// Gets the value of the anim state
+        /// </summary>
         public WeaponAnimState AnimState => CurrentRuntime.State;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="WeaponManager"/> class
+        /// </summary>
         public WeaponManager()
         {
             for (int i = 0; i < GameConfig.WeaponCount; i++)
@@ -187,6 +390,10 @@ namespace Alis.Sample.InfernalProtocol
             RefillAllMagazines();
         }
 
+        /// <summary>
+        /// Resets the resources
+        /// </summary>
+        /// <param name="resources">The resources</param>
         public void Reset(PlayerResources resources)
         {
             Current = WeaponId.CombatShotgun;
@@ -216,6 +423,12 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Restores the weapon using the specified resources
+        /// </summary>
+        /// <param name="resources">The resources</param>
+        /// <param name="current">The current</param>
+        /// <param name="previous">The previous</param>
         public void RestoreWeapon(PlayerResources resources, WeaponId current, WeaponId previous)
         {
             if (resources == null || !resources.HasWeapon(current)) current = WeaponId.CombatShotgun;
@@ -232,6 +445,9 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Refills the all magazines
+        /// </summary>
         public void RefillAllMagazines()
         {
             for (int i = 0; i < GameConfig.WeaponCount; i++)
@@ -240,12 +456,24 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Sets the magazine using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="ammo">The ammo</param>
         public void SetMagazine(WeaponId id, int ammo)
         {
             WeaponRuntime r = _runtimes[(int)id];
             r.MagazineAmmo = GameConfig.ClampInt(ammo, 0, WeaponCatalog.Get(id).MagazineSize);
         }
 
+        /// <summary>
+        /// Switches the to using the specified resources
+        /// </summary>
+        /// <param name="resources">The resources</param>
+        /// <param name="id">The id</param>
+        /// <param name="instant">The instant</param>
+        /// <returns>The bool</returns>
         public bool SwitchTo(PlayerResources resources, WeaponId id, bool instant = false)
         {
             if (resources == null || !resources.HasWeapon(id)) return false;
@@ -271,18 +499,34 @@ namespace Alis.Sample.InfernalProtocol
             return true;
         }
 
+        /// <summary>
+        /// Switches the previous using the specified resources
+        /// </summary>
+        /// <param name="resources">The resources</param>
+        /// <returns>The bool</returns>
         public bool SwitchPrevious(PlayerResources resources)
         {
             if (Previous == Current) return false;
             return SwitchTo(resources, Previous);
         }
 
+        /// <summary>
+        /// Selects the slot using the specified resources
+        /// </summary>
+        /// <param name="resources">The resources</param>
+        /// <param name="slot">The slot</param>
+        /// <returns>The bool</returns>
         public bool SelectSlot(PlayerResources resources, int slot)
         {
             if (slot < 0 || slot >= GameConfig.WeaponCount) return false;
             return SwitchTo(resources, (WeaponId)slot);
         }
 
+        /// <summary>
+        /// Begins the reload using the specified resources
+        /// </summary>
+        /// <param name="resources">The resources</param>
+        /// <returns>The bool</returns>
         public bool BeginReload(PlayerResources resources)
         {
             WeaponRuntime runtime = CurrentRuntime;
@@ -299,6 +543,9 @@ namespace Alis.Sample.InfernalProtocol
             return true;
         }
 
+        /// <summary>
+        /// Cancels the reload
+        /// </summary>
         public void CancelReload()
         {
             if (CurrentRuntime.State == WeaponAnimState.Reloading)
@@ -309,6 +556,11 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Begins the fire animation using the specified state
+        /// </summary>
+        /// <param name="state">The state</param>
+        /// <param name="duration">The duration</param>
         public void BeginFireAnimation(WeaponAnimState state, float duration)
         {
             WeaponRuntime r = CurrentRuntime;
@@ -317,11 +569,20 @@ namespace Alis.Sample.InfernalProtocol
             r.StateDuration = duration;
         }
 
+        /// <summary>
+        /// Sets the fire cooldown using the specified seconds
+        /// </summary>
+        /// <param name="seconds">The seconds</param>
         public void SetFireCooldown(float seconds)
         {
             CurrentRuntime.FireCooldown = Math.Max(0f, seconds);
         }
 
+        /// <summary>
+        /// Consumes the magazine using the specified amount
+        /// </summary>
+        /// <param name="amount">The amount</param>
+        /// <returns>The bool</returns>
         public bool ConsumeMagazine(int amount = 1)
         {
             WeaponRuntime r = CurrentRuntime;
@@ -331,12 +592,21 @@ namespace Alis.Sample.InfernalProtocol
             return true;
         }
 
+        /// <summary>
+        /// Sets the shield using the specified seconds
+        /// </summary>
+        /// <param name="seconds">The seconds</param>
         public void SetShield(float seconds)
         {
             CurrentRuntime.ShieldActive = true;
             CurrentRuntime.ShieldTimer = Math.Max(0f, seconds);
         }
 
+        /// <summary>
+        /// Updates the dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        /// <param name="resources">The resources</param>
         public void Update(float dt, PlayerResources resources)
         {
             ReloadFinishedThisFrame = false;
@@ -417,6 +687,10 @@ namespace Alis.Sample.InfernalProtocol
             _ = def;
         }
 
+        /// <summary>
+        /// Finishes the reload using the specified resources
+        /// </summary>
+        /// <param name="resources">The resources</param>
         private void FinishReload(PlayerResources resources)
         {
             WeaponRuntime cur = CurrentRuntime;

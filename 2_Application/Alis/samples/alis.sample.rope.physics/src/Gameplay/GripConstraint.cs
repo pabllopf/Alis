@@ -15,7 +15,13 @@ namespace Alis.Sample.RopePhysics
     /// </summary>
     public sealed class GripConstraint : PhysicsConstraintBase
     {
+        /// <summary>
+        /// The segment index
+        /// </summary>
         private int _segmentIndex;
+        /// <summary>
+        /// The 
+        /// </summary>
         private float _t;
 
         /// <summary>Initializes a rope grip constraint.</summary>

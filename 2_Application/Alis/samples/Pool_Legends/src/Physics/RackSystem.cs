@@ -10,12 +10,29 @@ using System.Linq;
 
 namespace Alis.Sample.PoolLegends
 {
+    /// <summary>
+    /// The rack system class
+    /// </summary>
     public static class RackSystem
     {
+        /// <summary>
+        /// The split mix class
+        /// </summary>
         private sealed class SplitMix
         {
+            /// <summary>
+            /// The state
+            /// </summary>
             private ulong _state;
+            /// <summary>
+            /// Initializes a new instance of the <see cref="SplitMix"/> class
+            /// </summary>
+            /// <param name="seed">The seed</param>
             public SplitMix(int seed) { _state = (ulong)(uint)seed + 0x9E3779B97F4A7C15UL; }
+            /// <summary>
+            /// Nexts this instance
+            /// </summary>
+            /// <returns>The ulong</returns>
             public ulong Next()
             {
                 _state += 0x9E3779B97F4A7C15UL;
@@ -24,10 +41,25 @@ namespace Alis.Sample.PoolLegends
                 z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
                 return z ^ (z >> 31);
             }
+            /// <summary>
+            /// Nexts the double
+            /// </summary>
+            /// <returns>The double</returns>
             public double NextDouble() => (Next() >> 11) * (1.0 / 9007199254740992.0);
+            /// <summary>
+            /// Ranges the min inclusive
+            /// </summary>
+            /// <param name="minInclusive">The min inclusive</param>
+            /// <param name="maxExclusive">The max exclusive</param>
+            /// <returns>The int</returns>
             public int Range(int minInclusive, int maxExclusive) => maxExclusive <= minInclusive ? minInclusive : minInclusive + (int)(Next() % (ulong)(maxExclusive - minInclusive));
         }
 
+        /// <summary>
+        /// Maxes the object ball using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <returns>The int</returns>
         public static int MaxObjectBall(RulesMode mode)
         {
             if (mode == RulesMode.NineBall || mode == RulesMode.QuickNine) return 9;
@@ -35,6 +67,11 @@ namespace Alis.Sample.PoolLegends
             return 15;
         }
 
+        /// <summary>
+        /// Actives the ball ids using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <returns>The ids</returns>
         public static int[] ActiveBallIds(RulesMode mode)
         {
             int max = MaxObjectBall(mode);
@@ -43,8 +80,19 @@ namespace Alis.Sample.PoolLegends
             return ids;
         }
 
+        /// <summary>
+        /// Cues the start using the specified table
+        /// </summary>
+        /// <param name="table">The table</param>
+        /// <returns>The float float</returns>
         public static (float x, float y) CueStart(PoolTable table) => (table.HeadSpotX, table.CenterY);
 
+        /// <summary>
+        /// Triangles the positions using the specified table
+        /// </summary>
+        /// <param name="table">The table</param>
+        /// <param name="rows">The rows</param>
+        /// <returns>The list</returns>
         public static List<(float x, float y)> TrianglePositions(PoolTable table, int rows)
         {
             List<(float x, float y)> list = new List<(float x, float y)>();
@@ -58,6 +106,11 @@ namespace Alis.Sample.PoolLegends
             return list;
         }
 
+        /// <summary>
+        /// Diamonds the 9 positions using the specified table
+        /// </summary>
+        /// <param name="table">The table</param>
+        /// <returns>A list of float x and float y</returns>
         public static List<(float x, float y)> Diamond9Positions(PoolTable table)
         {
             float r = table.BallRadius;
@@ -74,6 +127,12 @@ namespace Alis.Sample.PoolLegends
             };
         }
 
+        /// <summary>
+        /// Racks the mode using the specified phys
+        /// </summary>
+        /// <param name="phys">The phys</param>
+        /// <param name="mode">The mode</param>
+        /// <param name="seed">The seed</param>
         public static void RackMode(PoolPhysics phys, RulesMode mode, int seed = 20260501)
         {
             phys.ClearAll();
@@ -134,6 +193,11 @@ namespace Alis.Sample.PoolLegends
             for (int i = 0; i < 15; i++) phys.ActivateBall(fullOrder[i], tri[i].x, tri[i].y);
         }
 
+        /// <summary>
+        /// Res the rack 14 using the specified phys
+        /// </summary>
+        /// <param name="phys">The phys</param>
+        /// <param name="seed">The seed</param>
         public static void ReRack14(PoolPhysics phys, int seed = 99)
         {
             PoolTable t = phys.Table;
@@ -164,8 +228,22 @@ namespace Alis.Sample.PoolLegends
             if (cue != null && !cue.Active && !cue.Pocketed) phys.ActivateBall(0, t.HeadSpotX, t.CenterY);
         }
 
+        /// <summary>
+        /// Dists the ax
+        /// </summary>
+        /// <param name="ax">The ax</param>
+        /// <param name="ay">The ay</param>
+        /// <param name="bx">The bx</param>
+        /// <param name="by">The by</param>
+        /// <returns>The float</returns>
         private static float Dist(float ax, float ay, float bx, float by) => (float)Math.Sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
 
+        /// <summary>
+        /// Shuffles the source
+        /// </summary>
+        /// <param name="source">The source</param>
+        /// <param name="rng">The rng</param>
+        /// <returns>The </returns>
         private static int[] Shuffle(int[] source, SplitMix rng = null)
         {
             int[] a = source.ToArray();
@@ -178,12 +256,30 @@ namespace Alis.Sample.PoolLegends
             return a;
         }
 
+        /// <summary>
+        /// Ises the inside table using the specified t
+        /// </summary>
+        /// <param name="t">The </param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="radius">The radius</param>
+        /// <returns>The bool</returns>
         public static bool IsInsideTable(PoolTable t, float x, float y, float radius = -1f)
         {
             if (radius <= 0f) radius = t.BallRadius;
             return x >= radius + 0.0005f && x <= t.Width - radius - 0.0005f && y >= radius + 0.0005f && y <= t.Height - radius - 0.0005f;
         }
 
+        /// <summary>
+        /// Ises the position free using the specified phys
+        /// </summary>
+        /// <param name="phys">The phys</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="radius">The radius</param>
+        /// <param name="ignoreBallId">The ignore ball id</param>
+        /// <param name="avoidPockets">The avoid pockets</param>
+        /// <returns>The bool</returns>
         public static bool IsPositionFree(PoolPhysics phys, float x, float y, float radius = -1f, int ignoreBallId = -1, bool avoidPockets = true)
         {
             PoolTable t = phys.Table;
@@ -206,6 +302,17 @@ namespace Alis.Sample.PoolLegends
             return true;
         }
 
+        /// <summary>
+        /// Finds the free spot using the specified t
+        /// </summary>
+        /// <param name="t">The </param>
+        /// <param name="phys">The phys</param>
+        /// <param name="preferredX">The preferred</param>
+        /// <param name="preferredY">The preferred</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="ignoreBallId">The ignore ball id</param>
+        /// <param name="avoidPockets">The avoid pockets</param>
+        /// <returns>The float float</returns>
         public static (float x, float y) FindFreeSpot(PoolTable t, PoolPhysics phys, float preferredX, float preferredY, float radius = -1f, int ignoreBallId = -1, bool avoidPockets = true)
         {
             if (radius <= 0f) radius = t.BallRadius;
@@ -232,6 +339,12 @@ namespace Alis.Sample.PoolLegends
             return (t.CenterY, t.CenterY);
         }
 
+        /// <summary>
+        /// Respots the ball using the specified phys
+        /// </summary>
+        /// <param name="phys">The phys</param>
+        /// <param name="ballId">The ball id</param>
+        /// <returns>The float float</returns>
         public static (float x, float y) RespotBall(PoolPhysics phys, int ballId)
         {
             PoolTable t = phys.Table;
@@ -240,6 +353,14 @@ namespace Alis.Sample.PoolLegends
             return (x, y);
         }
 
+        /// <summary>
+        /// Cans the place cue using the specified phys
+        /// </summary>
+        /// <param name="phys">The phys</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="behindHeadString">The behind head string</param>
+        /// <returns>The bool</returns>
         public static bool CanPlaceCue( PoolPhysics phys, float x, float y, bool behindHeadString = false)
         {
             PoolTable t = phys.Table;
@@ -248,6 +369,14 @@ namespace Alis.Sample.PoolLegends
             return true;
         }
 
+        /// <summary>
+        /// Places the cue ball using the specified phys
+        /// </summary>
+        /// <param name="phys">The phys</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="behindHeadString">The behind head string</param>
+        /// <returns>The bool</returns>
         public static bool PlaceCueBall(PoolPhysics phys, float x, float y, bool behindHeadString = false)
         {
             if (!CanPlaceCue(phys, x, y, behindHeadString)) return false;
@@ -256,6 +385,12 @@ namespace Alis.Sample.PoolLegends
             return true;
         }
 
+        /// <summary>
+        /// Finds the cue ball spot using the specified phys
+        /// </summary>
+        /// <param name="phys">The phys</param>
+        /// <param name="behindHeadString">The behind head string</param>
+        /// <returns>The float float</returns>
         public static (float x, float y) FindCueBallSpot(PoolPhysics phys, bool behindHeadString = false)
         {
             PoolTable t = phys.Table;

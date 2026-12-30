@@ -14,15 +14,39 @@ using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.Survival
 {
+    /// <summary>
+    /// The survival director class
+    /// </summary>
     public sealed partial class SurvivalDirector
     {
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color GoldText = new Color(246, 204, 112, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color DimText = new Color(190, 184, 154, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color GoodGreen = new Color(150, 226, 142, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color BadRed = new Color(244, 112, 104, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color BlueText = new Color(144, 200, 238, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color TextColor = new Color(244, 238, 214, 255);
 
+        /// <summary>
+        /// The beveled
+        /// </summary>
         private static readonly UiWidgetTheme Theme = new UiWidgetTheme
         {
             PanelFill = new Color(18, 20, 14, 255),
@@ -44,17 +68,39 @@ namespace Alis.Sample.Survival
             Shape = UiWidgetShape.Beveled
         };
 
+        /// <summary>
+        /// The build hover theme
+        /// </summary>
         private static readonly UiWidgetTheme HoverTheme = BuildHoverTheme();
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly UiWidgetTheme SlotTheme = BuildSlotTheme(new Color(20, 22, 16, 255),
             new Color(88, 78, 54, 255));
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly UiWidgetTheme HotbarSlotTheme = BuildSlotTheme(new Color(26, 28, 20, 255),
             new Color(120, 104, 68, 255));
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly UiWidgetTheme HoverSlotTheme = BuildSlotTheme(new Color(44, 48, 32, 255),
             new Color(196, 176, 118, 255));
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly UiWidgetTheme SelectedSlotTheme = BuildSlotTheme(new Color(64, 62, 38, 255),
             new Color(255, 236, 170, 255));
+        /// <summary>
+        /// The build debug theme
+        /// </summary>
         private static readonly UiWidgetTheme DebugTheme = BuildDebugTheme();
 
+        /// <summary>
+        /// Builds the hover theme
+        /// </summary>
+        /// <returns>The theme</returns>
         private static UiWidgetTheme BuildHoverTheme()
         {
             UiWidgetTheme theme = Theme.Clone();
@@ -63,6 +109,12 @@ namespace Alis.Sample.Survival
             return theme;
         }
 
+        /// <summary>
+        /// Builds the slot theme using the specified fill
+        /// </summary>
+        /// <param name="fill">The fill</param>
+        /// <param name="border">The border</param>
+        /// <returns>The theme</returns>
         private static UiWidgetTheme BuildSlotTheme(Color fill, Color border)
         {
             UiWidgetTheme theme = Theme.Clone();
@@ -72,6 +124,10 @@ namespace Alis.Sample.Survival
             return theme;
         }
 
+        /// <summary>
+        /// Builds the debug theme
+        /// </summary>
+        /// <returns>The theme</returns>
         private static UiWidgetTheme BuildDebugTheme()
         {
             UiWidgetTheme theme = Theme.Clone();
@@ -148,6 +204,11 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the backdrop image using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="alphaOverride">The alpha override</param>
         private void DrawBackdropImage(UiBatch ui, float alphaOverride = 255)
         {
             Image background = GetImage("UI/bg_title.bmp");
@@ -164,6 +225,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the main menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMainMenu(UiBatch ui)
         {
             Image background = GetImage("UI/bg_title.bmp");
@@ -219,6 +284,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the options screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawOptionsScreen(UiBatch ui)
         {
             DrawBackdropImage(ui, 90);
@@ -271,6 +340,11 @@ namespace Alis.Sample.Survival
                 new Color(184, 196, 172, 255), 0.65f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Builds the accent theme using the specified accent
+        /// </summary>
+        /// <param name="accent">The accent</param>
+        /// <returns>The theme</returns>
         private static UiWidgetTheme BuildAccentTheme(Color accent)
         {
             UiWidgetTheme theme = Theme.Clone();
@@ -279,6 +353,10 @@ namespace Alis.Sample.Survival
             return theme;
         }
 
+        /// <summary>
+        /// Draws the pause overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPauseOverlay(UiBatch ui)
         {
             DrawThemedMenu(ui, _game.PauseMenu, SurvivalUiLayout.MenuCenterX(SurvivalScreen.Paused),
@@ -297,6 +375,10 @@ namespace Alis.Sample.Survival
                 new Color(150, 190, 120, 255), 0.65f);
         }
 
+        /// <summary>
+        /// Draws the death overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawDeathOverlay(UiBatch ui)
         {
             ui.Text("YOU DIED", 320f, 16f, new Color(255, 104, 108, 255), 2.15f, UiTextAlign.Center);
@@ -324,12 +406,24 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the stat row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="y">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="valueColor">The value color</param>
         private static void DrawStatRow(UiBatch ui, float y, string label, string value, Color valueColor)
         {
             ui.Text(label, 164f, y, DimText, 0.65f);
             ui.Text(value, 476f, y, valueColor, 0.65f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Draws the hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHud(UiBatch ui)
         {
             SurvivalPlayer p = _game.Player;
@@ -390,6 +484,16 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the vital row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="y">The </param>
+        /// <param name="iconResource">The icon resource</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="max">The max</param>
+        /// <param name="fillColor">The fill color</param>
         private void DrawVitalRow(UiBatch ui, float y, string iconResource, string label, float value, float max,
             Color fillColor)
         {
@@ -406,6 +510,10 @@ namespace Alis.Sample.Survival
                 new Color(244, 240, 222, 255), 0.65f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Draws the hotbar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHotbar(UiBatch ui)
         {
             SurvivalPlayer p = _game.Player;
@@ -464,6 +572,10 @@ namespace Alis.Sample.Survival
             ui.Text("I INV  C CRAFT  B BUILD  M MAP", 462f, 336f, new Color(200, 210, 190, 255), 0.65f);
         }
 
+        /// <summary>
+        /// Draws the mini map using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMiniMap(UiBatch ui)
         {
             UiWidgets.Panel(ui, 524f, 4f, 112f, 112f, Theme, false, false);
@@ -518,6 +630,12 @@ namespace Alis.Sample.Survival
             ui.Outline(mapX, mapY, size, size, 1f, new Color(190, 214, 240, 180));
         }
 
+        /// <summary>
+        /// Minimaps the tile color using the specified tile
+        /// </summary>
+        /// <param name="tile">The tile</param>
+        /// <param name="biome">The biome</param>
+        /// <returns>The color</returns>
         private static Color MinimapTileColor(TileType tile, BiomeType biome)
         {
             switch (tile)
@@ -543,6 +661,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the banner and notice using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBannerAndNotice(UiBatch ui)
         {
             if (_game.BannerTimer > 0f && !string.IsNullOrEmpty(_game.BannerText))
@@ -566,6 +688,10 @@ namespace Alis.Sample.Survival
         // Panels
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPanel(UiBatch ui)
         {
             switch (_game.Panel)
@@ -592,6 +718,12 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the panel frame using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="rect">The rect</param>
+        /// <param name="title">The title</param>
         private void DrawPanelFrame(UiBatch ui, SurvivalUiRect rect, string title)
         {
             UiWidgets.Panel(ui, rect.X, rect.Y, rect.Width, rect.Height, Theme, false, true);
@@ -603,6 +735,12 @@ namespace Alis.Sample.Survival
             DrawWildernessCorner(ui, rect.Right - 10f, rect.Bottom - 10f, GoldText);
         }
 
+        /// <summary>
+        /// Draws the panel divider using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="rect">The rect</param>
+        /// <param name="y">The </param>
         private static void DrawPanelDivider(UiBatch ui, SurvivalUiRect rect, float y)
         {
             ui.Line(rect.X + 16f, y, rect.CenterX - 58f, y, 1.1f, new Color(160, 140, 92, 160));
@@ -610,6 +748,10 @@ namespace Alis.Sample.Survival
             DrawDiamond(ui, rect.CenterX, y, 3.5f, GoldText);
         }
 
+        /// <summary>
+        /// Draws the inventory panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawInventoryPanel(UiBatch ui)
         {
             SurvivalUiRect panel = SurvivalUiLayout.InventoryPanel;
@@ -703,6 +845,16 @@ namespace Alis.Sample.Survival
             UiWidgets.Chip(ui, 548f - slotsWidth, 314f, slotsWidth, 17f, slotsText, Theme, GoldText, 0.65f);
         }
 
+        /// <summary>
+        /// Draws the slot using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="rect">The rect</param>
+        /// <param name="slot">The slot</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="hotbarSlot">The hotbar slot</param>
+        /// <param name="hovered">The hovered</param>
+        /// <param name="iconSize">The icon size</param>
         private void DrawSlot(UiBatch ui, SurvivalUiRect rect, InventorySlot slot, bool selected, bool hotbarSlot,
             bool hovered, float iconSize)
         {
@@ -770,6 +922,11 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Gets the category color using the specified category
+        /// </summary>
+        /// <param name="category">The category</param>
+        /// <returns>The color</returns>
         private static Color GetCategoryColor(ItemCategory category)
         {
             switch (category)
@@ -791,6 +948,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the crafting panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawCraftingPanel(UiBatch ui)
         {
             SurvivalUiRect panel = SurvivalUiLayout.CraftingPanel;
@@ -903,6 +1064,10 @@ namespace Alis.Sample.Survival
                 new Color(176, 188, 168, 255), 0.65f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the build panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBuildPanel(UiBatch ui)
         {
             SurvivalUiRect panel = SurvivalUiLayout.BuildPanel;
@@ -975,6 +1140,10 @@ namespace Alis.Sample.Survival
                 UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the map panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMapPanel(UiBatch ui)
         {
             SurvivalUiRect panel = SurvivalUiLayout.MapPanel;
@@ -1069,6 +1238,10 @@ namespace Alis.Sample.Survival
             ui.Text("M / ESC CLOSE", 320f, 334f, new Color(176, 188, 168, 255), 0.65f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the storage panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawStoragePanel(UiBatch ui)
         {
             StructureEntity chest = _game.OpenStructure;
@@ -1106,6 +1279,10 @@ namespace Alis.Sample.Survival
             UiWidgets.Chip(ui, 82f, 294f, closeWidth, 16f, closeHint, Theme, GoldText, 0.65f);
         }
 
+        /// <summary>
+        /// Draws the station panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawStationPanel(UiBatch ui)
         {
             StructureEntity station = _game.OpenStructure;
@@ -1192,6 +1369,14 @@ namespace Alis.Sample.Survival
         // Shared themed widgets and ornaments
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the themed menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="menu">The menu</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="topY">The top</param>
+        /// <param name="title">The title</param>
         private void DrawThemedMenu(UiBatch ui, UiMenu menu, float centerX, float topY, string title)
         {
             if (menu == null)
@@ -1225,6 +1410,16 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the widget button using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="rect">The rect</param>
+        /// <param name="label">The label</param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="hovered">The hovered</param>
+        /// <param name="scale">The scale</param>
         private void DrawWidgetButton(UiBatch ui, SurvivalUiRect rect, string label, bool enabled, bool selected,
             bool hovered, float scale)
         {
@@ -1232,6 +1427,13 @@ namespace Alis.Sample.Survival
                 enabled);
         }
 
+        /// <summary>
+        /// Draws the row panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="rect">The rect</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="hovered">The hovered</param>
         private static void DrawRowPanel(UiBatch ui, SurvivalUiRect rect, bool selected, bool hovered)
         {
             UiWidgetTheme rowTheme = selected ? Theme : hovered ? HoverTheme : Theme;
@@ -1242,6 +1444,14 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the diamond using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="color">The color</param>
         private static void DrawDiamond(UiBatch ui, float cx, float cy, float radius, Color color)
         {
             ui.Rect(cx - radius, cy - 1f, radius * 2f, 2f, color);
@@ -1249,12 +1459,28 @@ namespace Alis.Sample.Survival
             ui.Rect(cx - radius * 0.5f, cy - radius * 0.5f, radius, radius, color);
         }
 
+        /// <summary>
+        /// Draws the wilderness corner using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="color">The color</param>
         private static void DrawWildernessCorner(UiBatch ui, float x, float y, Color color)
         {
             ui.Line(x - 4f, y, x + 4f, y, 1f, color);
             ui.Line(x, y - 4f, x, y + 4f, 1f, color);
         }
 
+        /// <summary>
+        /// Draws the wilderness emblem using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="gold">The gold</param>
+        /// <param name="leaf">The leaf</param>
         private static void DrawWildernessEmblem(UiBatch ui, float cx, float cy, float radius, Color gold,
             Color leaf)
         {
@@ -1266,6 +1492,11 @@ namespace Alis.Sample.Survival
             ui.Rect(cx - 1f, cy - 1f, 2f, 2f, new Color(255, 255, 255, 230));
         }
 
+        /// <summary>
+        /// Statuses the color using the specified status
+        /// </summary>
+        /// <param name="status">The status</param>
+        /// <returns>The color</returns>
         private static Color StatusColor(PlayerStatus status)
         {
             switch (status)
@@ -1287,6 +1518,12 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Fits the text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="maxChars">The max chars</param>
+        /// <returns>The string</returns>
         private static string Fit(string text, int maxChars)
         {
             if (string.IsNullOrEmpty(text))

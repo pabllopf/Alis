@@ -9,151 +9,495 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.Spherical
 {
+    /// <summary>
+    /// The physics body class
+    /// </summary>
     public sealed class PhysicsBody
     {
+        /// <summary>
+        /// The id
+        /// </summary>
         public int Id;
+        /// <summary>
+        /// The circle
+        /// </summary>
         public BodyShape Shape = BodyShape.Circle;
+        /// <summary>
+        /// The stone
+        /// </summary>
         public MaterialType Material = MaterialType.Stone;
+        /// <summary>
+        /// The is static
+        /// </summary>
         public bool IsStatic;
+        /// <summary>
+        /// The is kinematic
+        /// </summary>
         public bool IsKinematic;
+        /// <summary>
+        /// The is dynamic
+        /// </summary>
         public bool IsDynamic;
+        /// <summary>
+        /// The is player
+        /// </summary>
         public bool IsPlayer;
+        /// <summary>
+        /// The enabled
+        /// </summary>
         public bool Enabled = true;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Tag = string.Empty;
+        /// <summary>
+        /// The user data
+        /// </summary>
         public object UserData;
+        /// <summary>
+        /// The 
+        /// </summary>
         public float X, Y;
+        /// <summary>
+        /// The prev
+        /// </summary>
         public float PrevX, PrevY;
+        /// <summary>
+        /// The vy
+        /// </summary>
         public float VX, VY;
+        /// <summary>
+        /// The ay
+        /// </summary>
         public float AX, AY;
+        /// <summary>
+        /// The radius
+        /// </summary>
         public float Radius = 16f;
+        /// <summary>
+        /// The half width
+        /// </summary>
         public float HalfWidth = 16f;
+        /// <summary>
+        /// The half height
+        /// </summary>
         public float HalfHeight = 16f;
+        /// <summary>
+        /// The mass
+        /// </summary>
         public float Mass = 1f;
+        /// <summary>
+        /// The inv mass
+        /// </summary>
         public float InvMass = 1f;
+        /// <summary>
+        /// The rotation
+        /// </summary>
         public float Rotation;
+        /// <summary>
+        /// The friction
+        /// </summary>
         public float Friction = 0.6f;
+        /// <summary>
+        /// The friction scale
+        /// </summary>
         public float FrictionScale = 1f;
+        /// <summary>
+        /// The restitution
+        /// </summary>
         public float Restitution = 0.15f;
+        /// <summary>
+        /// The rolling scale
+        /// </summary>
         public float RollingScale = 1f;
+        /// <summary>
+        /// The linear damping
+        /// </summary>
         public float LinearDamping = 0.01f;
+        /// <summary>
+        /// The gravity scale
+        /// </summary>
         public float GravityScale = 1f;
+        /// <summary>
+        /// The affected by gravity
+        /// </summary>
         public bool AffectedByGravity = true;
+        /// <summary>
+        /// The magnetic
+        /// </summary>
         public bool Magnetic;
+        /// <summary>
+        /// The collides
+        /// </summary>
         public bool Collides = true;
+        /// <summary>
+        /// The can be broken
+        /// </summary>
         public bool CanBeBroken;
+        /// <summary>
+        /// The break health
+        /// </summary>
         public float BreakHealth = 1f;
+        /// <summary>
+        /// The grounded
+        /// </summary>
         public bool Grounded;
+        /// <summary>
+        /// The ignore body
+        /// </summary>
         public PhysicsBody IgnoreBody;
+        /// <summary>
+        /// The ground ny
+        /// </summary>
         public float GroundNX, GroundNY = -1f;
+        /// <summary>
+        /// The support body
+        /// </summary>
         public PhysicsBody SupportBody;
+        /// <summary>
+        /// The stone
+        /// </summary>
         public MaterialType GroundMaterial = MaterialType.Stone;
+        /// <summary>
+        /// The kinematic delta
+        /// </summary>
         public float KinematicDeltaX, KinematicDeltaY;
+        /// <summary>
+        /// The kinematic vy
+        /// </summary>
         public float KinematicVX, KinematicVY;
+        /// <summary>
+        /// The collision radius
+        /// </summary>
         public float CollisionRadius;
+        /// <summary>
+        /// The area
+        /// </summary>
         public float Area;
 
+        /// <summary>
+        /// Gets the value of the min x
+        /// </summary>
         public float MinX => Shape == BodyShape.Circle ? X - Radius : X - HalfWidth;
+        /// <summary>
+        /// Gets the value of the max x
+        /// </summary>
         public float MaxX => Shape == BodyShape.Circle ? X + Radius : X + HalfWidth;
+        /// <summary>
+        /// Gets the value of the min y
+        /// </summary>
         public float MinY => Shape == BodyShape.Circle ? Y - Radius : Y - HalfHeight;
+        /// <summary>
+        /// Gets the value of the max y
+        /// </summary>
         public float MaxY => Shape == BodyShape.Circle ? Y + Radius : Y + HalfHeight;
 
+        /// <summary>
+        /// Sets the mass using the specified mass
+        /// </summary>
+        /// <param name="mass">The mass</param>
         public void SetMass(float mass)
         {
             Mass = Math.Max(0.05f, mass);
             InvMass = IsDynamic ? 1f / Mass : 0f;
         }
 
+        /// <summary>
+        /// Sets the kinematic delta using the specified delta
+        /// </summary>
+        /// <param name="delta">The delta</param>
         public void SetKinematicDelta(WorldVec delta)
         {
             KinematicDeltaX = delta.X; KinematicDeltaY = delta.Y;
         }
     }
 
+    /// <summary>
+    /// The world vec
+    /// </summary>
     public struct WorldVec
     {
+        /// <summary>
+        /// The 
+        /// </summary>
         public float X, Y;
+        /// <summary>
+        /// Initializes a new instance of the <see cref="WorldVec"/> class
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         public WorldVec(float x, float y) { X = x; Y = y; }
+        /// <summary>
+        /// The world vec
+        /// </summary>
         public static readonly WorldVec Zero = new WorldVec(0f, 0f);
     }
 
+    /// <summary>
+    /// The gravity zone class
+    /// </summary>
     public sealed class GravityZone
     {
+        /// <summary>
+        /// The id
+        /// </summary>
         public int Id;
+        /// <summary>
+        /// The height
+        /// </summary>
         public float X, Y, Width, Height;
+        /// <summary>
+        /// The normal
+        /// </summary>
         public GravityZoneMode Mode = GravityZoneMode.Normal;
+        /// <summary>
+        /// The custom
+        /// </summary>
         public float CustomX, CustomY;
+        /// <summary>
+        /// The strength
+        /// </summary>
         public float Strength = 1f;
+        /// <summary>
+        /// The priority
+        /// </summary>
         public int Priority;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Tag = string.Empty;
 
+        /// <summary>
+        /// Containses the px
+        /// </summary>
+        /// <param name="px">The px</param>
+        /// <param name="py">The py</param>
+        /// <returns>The bool</returns>
         public bool Contains(float px, float py)
         {
             return px >= X && px <= X + Width && py >= Y && py <= Y + Height;
         }
     }
 
+    /// <summary>
+    /// The rope link class
+    /// </summary>
     public sealed class RopeLink
     {
+        /// <summary>
+        /// The body
+        /// </summary>
         public PhysicsBody BodyA;
+        /// <summary>
+        /// The body
+        /// </summary>
         public PhysicsBody BodyB;
+        /// <summary>
+        /// The anchor ay
+        /// </summary>
         public float AnchorAX, AnchorAY;
+        /// <summary>
+        /// The anchor by
+        /// </summary>
         public float AnchorBX, AnchorBY;
+        /// <summary>
+        /// The has anchor
+        /// </summary>
         public bool HasAnchorA, HasAnchorB;
+        /// <summary>
+        /// The max length
+        /// </summary>
         public float MaxLength = 180f;
+        /// <summary>
+        /// The stiffness
+        /// </summary>
         public float Stiffness = 0.65f;
+        /// <summary>
+        /// The damping
+        /// </summary>
         public float Damping = 0.16f;
+        /// <summary>
+        /// The thickness
+        /// </summary>
         public float Thickness = 3f;
+        /// <summary>
+        /// The color rgb
+        /// </summary>
         public int ColorRgb = 0xC8B48C;
     }
 
+    /// <summary>
+    /// The impact event class
+    /// </summary>
     public sealed class ImpactEvent
     {
+        /// <summary>
+        /// The body
+        /// </summary>
         public PhysicsBody BodyA;
+        /// <summary>
+        /// The body
+        /// </summary>
         public PhysicsBody BodyB;
+        /// <summary>
+        /// The 
+        /// </summary>
         public float X, Y;
+        /// <summary>
+        /// The normal
+        /// </summary>
         public float NormalX, NormalY;
+        /// <summary>
+        /// The speed
+        /// </summary>
         public float Speed;
+        /// <summary>
+        /// The impulse
+        /// </summary>
         public float Impulse;
+        /// <summary>
+        /// The material
+        /// </summary>
         public MaterialType MaterialA;
+        /// <summary>
+        /// The material
+        /// </summary>
         public MaterialType MaterialB;
+        /// <summary>
+        /// The is bounce
+        /// </summary>
         public bool IsBounce;
+        /// <summary>
+        /// The is landing
+        /// </summary>
         public bool IsLanding;
     }
 
+    /// <summary>
+    /// The physics world class
+    /// </summary>
     public sealed class PhysicsWorld
     {
+        /// <summary>
+        /// The slop
+        /// </summary>
         private const float Slop = 0.02f;
+        /// <summary>
+        /// The correction percent
+        /// </summary>
         private const float CorrectionPercent = 0.86f;
+        /// <summary>
+        /// The solver iterations
+        /// </summary>
         private const int SolverIterations = 3;
+        /// <summary>
+        /// The bounce threshold
+        /// </summary>
         private const float BounceThreshold = 58f;
+        /// <summary>
+        /// The max speed
+        /// </summary>
         private const float MaxSpeed = 1650f;
 
+        /// <summary>
+        /// The manifold
+        /// </summary>
         private struct Manifold
         {
+            /// <summary>
+            /// The 
+            /// </summary>
             public PhysicsBody A, B;
+            /// <summary>
+            /// The penetration
+            /// </summary>
             public float NX, NY, Penetration;
         }
 
+        /// <summary>
+        /// The physics body
+        /// </summary>
         private readonly List<PhysicsBody> _bodies = new List<PhysicsBody>();
+        /// <summary>
+        /// The manifold
+        /// </summary>
         private readonly List<Manifold> _manifolds = new List<Manifold>();
+        /// <summary>
+        /// The gravity zone
+        /// </summary>
         private readonly List<GravityZone> _zones = new List<GravityZone>();
+        /// <summary>
+        /// The rope link
+        /// </summary>
         private readonly List<RopeLink> _ropes = new List<RopeLink>();
+        /// <summary>
+        /// The impact event
+        /// </summary>
         private readonly List<ImpactEvent> _impacts = new List<ImpactEvent>();
+        /// <summary>
+        /// The next id
+        /// </summary>
         private int _nextId = 1;
+        /// <summary>
+        /// The next zone id
+        /// </summary>
         private int _nextZoneId = 1;
+        /// <summary>
+        /// The break requested
+        /// </summary>
         private bool _breakRequested;
 
+        /// <summary>
+        /// The default gravity
+        /// </summary>
         public float GravityX, GravityY = SphericalConstants.DefaultGravity;
+        /// <summary>
+        /// The sub steps
+        /// </summary>
         public int SubSteps = 2;
+        /// <summary>
+        /// Gets the value of the bodies
+        /// </summary>
         public IReadOnlyList<PhysicsBody> Bodies => _bodies;
+        /// <summary>
+        /// Gets the value of the zones
+        /// </summary>
         public IReadOnlyList<GravityZone> Zones => _zones;
+        /// <summary>
+        /// Gets the value of the ropes
+        /// </summary>
         public IReadOnlyList<RopeLink> Ropes => _ropes;
+        /// <summary>
+        /// Gets the value of the impacts
+        /// </summary>
         public IReadOnlyList<ImpactEvent> Impacts => _impacts;
+        /// <summary>
+        /// Gets or sets the value of the last contact count
+        /// </summary>
         public int LastContactCount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the step count
+        /// </summary>
         public int StepCount { get; private set; }
+        /// <summary>
+        /// Gets the value of the break requested
+        /// </summary>
         public bool BreakRequested => _breakRequested;
+        /// <summary>
+        /// Gets or sets the value of the player body
+        /// </summary>
         public PhysicsBody PlayerBody { get; private set; }
 
+        /// <summary>
+        /// Adds the circle using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="radius">The radius</param>
+        /// <param name="material">The material</param>
+        /// <param name="isDynamic">The is dynamic</param>
+        /// <param name="player">The player</param>
+        /// <returns>The </returns>
         public PhysicsBody AddCircle(float x, float y, float radius, MaterialType material, bool isDynamic = false, bool player = false)
         {
             PhysicsBody b = new PhysicsBody
@@ -170,6 +514,18 @@ namespace Alis.Sample.Spherical
             return b;
         }
 
+        /// <summary>
+        /// Adds the box using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="halfWidth">The half width</param>
+        /// <param name="halfHeight">The half height</param>
+        /// <param name="material">The material</param>
+        /// <param name="isDynamic">The is dynamic</param>
+        /// <param name="rotation">The rotation</param>
+        /// <param name="mass">The mass</param>
+        /// <returns>The </returns>
         public PhysicsBody AddBox(float x, float y, float halfWidth, float halfHeight, MaterialType material, bool isDynamic = false, float rotation = 0f, float? mass = null)
         {
             PhysicsBody b = new PhysicsBody
@@ -186,6 +542,10 @@ namespace Alis.Sample.Spherical
             return b;
         }
 
+        /// <summary>
+        /// Removes the body using the specified body
+        /// </summary>
+        /// <param name="body">The body</param>
         public void RemoveBody(PhysicsBody body)
         {
             if (body == null) return;
@@ -194,6 +554,9 @@ namespace Alis.Sample.Spherical
             if (PlayerBody == body) PlayerBody = null;
         }
 
+        /// <summary>
+        /// Clears this instance
+        /// </summary>
         public void Clear()
         {
             _bodies.Clear(); _zones.Clear(); _ropes.Clear(); _impacts.Clear(); _manifolds.Clear();
@@ -201,6 +564,19 @@ namespace Alis.Sample.Spherical
             GravityX = 0f; GravityY = SphericalConstants.DefaultGravity; SubSteps = 2;
         }
 
+        /// <summary>
+        /// Adds the gravity zone using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="mode">The mode</param>
+        /// <param name="customX">The custom</param>
+        /// <param name="customY">The custom</param>
+        /// <param name="strength">The strength</param>
+        /// <param name="priority">The priority</param>
+        /// <returns>The </returns>
         public GravityZone AddGravityZone(float x, float y, float width, float height, GravityZoneMode mode, float customX = 0f, float customY = 0f, float strength = 1f, int priority = 0)
         {
             GravityZone z = new GravityZone { Id = _nextZoneId++, X = x, Y = y, Width = width, Height = height, Mode = mode, CustomX = customX, CustomY = customY, Strength = strength, Priority = priority };
@@ -208,6 +584,19 @@ namespace Alis.Sample.Spherical
             return z;
         }
 
+        /// <summary>
+        /// Adds the rope using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="maxLength">The max length</param>
+        /// <param name="hasAnchorA">The has anchor</param>
+        /// <param name="ax">The ax</param>
+        /// <param name="ay">The ay</param>
+        /// <param name="hasAnchorB">The has anchor</param>
+        /// <param name="bx">The bx</param>
+        /// <param name="by">The by</param>
+        /// <returns>The rope</returns>
         public RopeLink AddRope(PhysicsBody a, PhysicsBody b, float maxLength, bool hasAnchorA = false, float ax = 0f, float ay = 0f, bool hasAnchorB = false, float bx = 0f, float by = 0f)
         {
             RopeLink rope = new RopeLink { BodyA = a, BodyB = b, MaxLength = maxLength, HasAnchorA = hasAnchorA, HasAnchorB = hasAnchorB, AnchorAX = ax, AnchorAY = ay, AnchorBX = bx, AnchorBY = by };
@@ -215,6 +604,13 @@ namespace Alis.Sample.Spherical
             return rope;
         }
 
+        /// <summary>
+        /// Gravities the for using the specified body
+        /// </summary>
+        /// <param name="body">The body</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The world vec</returns>
         public WorldVec GravityFor(PhysicsBody body, float x, float y)
         {
             GravityZone best = null;
@@ -245,6 +641,10 @@ namespace Alis.Sample.Spherical
             return new WorldVec(gx * gs, gy * gs);
         }
 
+        /// <summary>
+        /// Steps the dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         public void Step(float dt)
         {
             if (dt <= 0f) return;
@@ -260,6 +660,11 @@ namespace Alis.Sample.Spherical
             StepCount++;
         }
 
+        /// <summary>
+        /// Subs the step using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        /// <param name="firstSubStep">The first sub step</param>
         private void SubStep(float dt, bool firstSubStep)
         {
             int n = _bodies.Count;
@@ -322,6 +727,9 @@ namespace Alis.Sample.Spherical
             LastContactCount = _manifolds.Count;
         }
 
+        /// <summary>
+        /// Builds the manifolds
+        /// </summary>
         private void BuildManifolds()
         {
             _manifolds.Clear();
@@ -360,6 +768,13 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Circles the circle using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="m">The </param>
+        /// <returns>The bool</returns>
         private static bool CircleCircle(PhysicsBody a, PhysicsBody b, out Manifold m)
         {
             m = default;
@@ -374,6 +789,13 @@ namespace Alis.Sample.Spherical
             return true;
         }
 
+        /// <summary>
+        /// Circles the box using the specified circle
+        /// </summary>
+        /// <param name="circle">The circle</param>
+        /// <param name="box">The box</param>
+        /// <param name="m">The </param>
+        /// <returns>The bool</returns>
         private static bool CircleBox(PhysicsBody circle, PhysicsBody box, out Manifold m)
         {
             m = default;
@@ -416,6 +838,13 @@ namespace Alis.Sample.Spherical
             return true;
         }
 
+        /// <summary>
+        /// Boxes the box using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="m">The </param>
+        /// <returns>The bool</returns>
         private static bool BoxBox(PhysicsBody a, PhysicsBody b, out Manifold m)
         {
             m = default;
@@ -443,6 +872,11 @@ namespace Alis.Sample.Spherical
             return true;
         }
 
+        /// <summary>
+        /// Resolves the manifold using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="iteration">The iteration</param>
         private void ResolveManifold(Manifold m, int iteration)
         {
             PhysicsBody a = m.A, b = m.B;
@@ -519,6 +953,13 @@ namespace Alis.Sample.Spherical
             if (a.IsDynamic && m.Penetration > 0.2f && MaterialCatalog.Get(a.Material).Breakable && a.CanBeBroken && Math.Abs(vn) > 420f) _breakRequested = true;
         }
 
+        /// <summary>
+        /// Marks the grounded using the specified body
+        /// </summary>
+        /// <param name="body">The body</param>
+        /// <param name="support">The support</param>
+        /// <param name="nx">The nx</param>
+        /// <param name="ny">The ny</param>
         private static void MarkGrounded(PhysicsBody body, PhysicsBody support, float nx, float ny)
         {
             if (body.Grounded) return;
@@ -528,6 +969,12 @@ namespace Alis.Sample.Spherical
             if (support.IsKinematic) body.SupportBody = support;
         }
 
+        /// <summary>
+        /// Combineds the friction using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The float</returns>
         private static float CombinedFriction(PhysicsBody a, PhysicsBody b)
         {
             float fa = a.IsPlayer ? MaterialCatalog.Get(b.Material).Friction * a.FrictionScale : a.Friction;
@@ -535,8 +982,15 @@ namespace Alis.Sample.Spherical
             return (float)Math.Sqrt(Math.Max(0.001f, fa) * Math.Max(0.001f, fb));
         }
 
+        /// <summary>
+        /// Clears the break flag
+        /// </summary>
         public void ClearBreakFlag() => _breakRequested = false;
 
+        /// <summary>
+        /// Applies the ropes using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void ApplyRopes(float dt)
         {
             for (int i = 0; i < _ropes.Count; i++)
@@ -571,6 +1025,14 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Overlaps the circle using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="radius">The radius</param>
+        /// <param name="body">The body</param>
+        /// <returns>The bool</returns>
         public bool OverlapCircle(float x, float y, float radius, PhysicsBody body)
         {
             if (body == null || !body.Enabled) return false;

@@ -39,8 +39,17 @@ namespace Alis.App.Engine.Demos
     /// <seealso cref="IDemo" />
     public class ImPlotDemo : IDemoWindow
     {
+        /// <summary>
+        /// The im plot window open
+        /// </summary>
         private bool _imPlotWindowOpen;
+        /// <summary>
+        /// The simple plot open
+        /// </summary>
         private bool _simplePlotOpen;
+        /// <summary>
+        /// The focus requested
+        /// </summary>
         private bool _focusRequested;
 
         /// <summary>Gets whether either ImPlot demo window is currently open.</summary>

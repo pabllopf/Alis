@@ -12,8 +12,16 @@ using Xunit;
 
 namespace Alis.Sample.MechanicEmpire.Tests
 {
+    /// <summary>
+    /// The mechanic empire tests class
+    /// </summary>
     public sealed class MechanicEmpireTests
     {
+        /// <summary>
+        /// Runs the until idle using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="maxFrames">The max frames</param>
         private static void RunUntilIdle(MechanicGame game, int maxFrames = 400)
         {
             int frames = 0;
@@ -24,6 +32,15 @@ namespace Alis.Sample.MechanicEmpire.Tests
             Assert.Null(game.ActiveInteraction);
         }
 
+        /// <summary>
+        /// Executes the action using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="component">The component</param>
+        /// <param name="action">The action</param>
+        /// <param name="toolId">The tool id</param>
+        /// <returns>The result</returns>
         private static ServiceResult ExecuteAction(MechanicGame game, VehicleRecord vehicle, VehicleComponent component, string action, string toolId)
         {
             ServiceResult result = DisassemblySystem.StartAction(game, vehicle.Id, component.TemplateId, action, toolId);
@@ -32,6 +49,12 @@ namespace Alis.Sample.MechanicEmpire.Tests
             return result;
         }
 
+        /// <summary>
+        /// Executes the next using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="component">The component</param>
         private static void ExecuteNext(MechanicGame game, VehicleRecord vehicle, VehicleComponent component)
         {
             List<string> next = DisassemblySystem.NextActions(game, vehicle, component);
@@ -41,6 +64,14 @@ namespace Alis.Sample.MechanicEmpire.Tests
             ExecuteAction(game, vehicle, component, action, tool);
         }
 
+        /// <summary>
+        /// Completes the repair using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <param name="templateId">The template id</param>
+        /// <param name="repairId">The repair id</param>
+        /// <param name="toolId">The tool id</param>
         private static void CompleteRepair(MechanicGame game, string vehicleId, string templateId, string repairId, string toolId)
         {
             ServiceResult result = DisassemblySystem.StartRepair(game, vehicleId, templateId, repairId, toolId);
@@ -48,6 +79,10 @@ namespace Alis.Sample.MechanicEmpire.Tests
             RunUntilIdle(game);
         }
 
+        /// <summary>
+        /// Freshes the game
+        /// </summary>
+        /// <returns>The game</returns>
         private static MechanicGame FreshGame()
         {
             MechanicGame game = new MechanicGame();
@@ -55,6 +90,9 @@ namespace Alis.Sample.MechanicEmpire.Tests
             return game;
         }
 
+        /// <summary>
+        /// Tests that full prototype flow should diagnose repair test deliver and pay
+        /// </summary>
         [Fact]
         public void FullPrototypeFlow_ShouldDiagnoseRepairTestDeliverAndPay()
         {
@@ -151,6 +189,9 @@ namespace Alis.Sample.MechanicEmpire.Tests
             Assert.True(vehicle.AllFaultsResolved());
         }
 
+        /// <summary>
+        /// Tests that vehicle catalog should provide twelve models across eight categories
+        /// </summary>
         [Fact]
         public void VehicleCatalog_ShouldProvideTwelveModelsAcrossEightCategories()
         {
@@ -180,6 +221,9 @@ namespace Alis.Sample.MechanicEmpire.Tests
             Assert.Contains(ComponentDatabase.All.Values, t => t.NeedsLift);
         }
 
+        /// <summary>
+        /// Tests that battery disassembly should enforce terminal order and reassemble properly
+        /// </summary>
         [Fact]
         public void BatteryDisassembly_ShouldEnforceTerminalOrderAndReassembleProperly()
         {
@@ -218,6 +262,9 @@ namespace Alis.Sample.MechanicEmpire.Tests
             Assert.True(TestTrackSystem.CanStartEngine(vehicle, out _));
         }
 
+        /// <summary>
+        /// Tests that disassembly dependencies should block until prerequisites are removed
+        /// </summary>
         [Fact]
         public void DisassemblyDependencies_ShouldBlockUntilPrerequisitesAreRemoved()
         {
@@ -255,6 +302,9 @@ namespace Alis.Sample.MechanicEmpire.Tests
             Assert.False(timingBelt.Installed);
         }
 
+        /// <summary>
+        /// Tests that repairs and tools should respect repairability ownership and misinstallation
+        /// </summary>
         [Fact]
         public void RepairsAndTools_ShouldRespectRepairabilityOwnershipAndMisinstallation()
         {
@@ -290,6 +340,9 @@ namespace Alis.Sample.MechanicEmpire.Tests
             Assert.True(repairService.Success);
         }
 
+        /// <summary>
+        /// Tests that diagnostics should only reveal matching hidden faults and reject low budget quotes
+        /// </summary>
         [Fact]
         public void Diagnostics_ShouldOnlyRevealMatchingHiddenFaultsAndRejectLowBudgetQuotes()
         {
@@ -317,6 +370,9 @@ namespace Alis.Sample.MechanicEmpire.Tests
             Assert.False(DiagnosticSystem.ConfirmFault(game, vehicle.Id, "missing").Success);
         }
 
+        /// <summary>
+        /// Tests that warehouse suppliers and orders should track stock and waiting for parts
+        /// </summary>
         [Fact]
         public void WarehouseSuppliersAndOrders_ShouldTrackStockAndWaitingForParts()
         {
@@ -352,6 +408,9 @@ namespace Alis.Sample.MechanicEmpire.Tests
             Assert.True(budgetSpent < pacificSpent);
         }
 
+        /// <summary>
+        /// Tests that fluids tires and driving physics should respond to condition and setup
+        /// </summary>
         [Fact]
         public void FluidsTiresAndDrivingPhysics_ShouldRespondToConditionAndSetup()
         {
@@ -438,6 +497,9 @@ namespace Alis.Sample.MechanicEmpire.Tests
             Assert.True(driveGame.Track.BrakingDistance > 0f);
         }
 
+        /// <summary>
+        /// Tests that employees upgrades mods restoration and events should work end to end
+        /// </summary>
         [Fact]
         public void EmployeesUpgradesModsRestorationAndEvents_ShouldWorkEndToEnd()
         {
@@ -524,6 +586,9 @@ namespace Alis.Sample.MechanicEmpire.Tests
             Assert.Contains(classicGame.Vehicles, v => v.OwnedByPlayer && v.ModelId == "regent_54");
         }
 
+        /// <summary>
+        /// Tests that event timer should trigger events during update
+        /// </summary>
         [Fact]
         public void EventTimer_ShouldTriggerEventsDuringUpdate()
         {
@@ -534,6 +599,9 @@ namespace Alis.Sample.MechanicEmpire.Tests
             Assert.Contains(game.Events, e => !string.IsNullOrEmpty(e.Title));
         }
 
+        /// <summary>
+        /// Tests that save and load should round trip full state without duplicating seeded data
+        /// </summary>
         [Fact]
         public void SaveAndLoad_ShouldRoundTripFullStateWithoutDuplicatingSeededData()
         {

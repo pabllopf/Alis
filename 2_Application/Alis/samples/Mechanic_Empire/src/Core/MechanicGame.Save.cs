@@ -12,10 +12,20 @@ using System.Text;
 
 namespace Alis.Sample.MechanicEmpire
 {
+    /// <summary>
+    /// The mechanic game class
+    /// </summary>
     public sealed partial class MechanicGame
     {
+        /// <summary>
+        /// The save header
+        /// </summary>
         public const string SaveHeader = "MECHANIC_EMPIRE_SAVE_V1";
 
+        /// <summary>
+        /// Resolves the save directory
+        /// </summary>
+        /// <returns>The string</returns>
         public string ResolveSaveDirectory()
         {
             if (!string.IsNullOrWhiteSpace(SaveDirectory)) return SaveDirectory;
@@ -24,22 +34,44 @@ namespace Alis.Sample.MechanicEmpire
             return Path.Combine(root, "MechanicEmpire", "Saves");
         }
 
+        /// <summary>
+        /// Saves the path using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <returns>The string</returns>
         public string SavePath(int slot)
         {
             return Path.Combine(ResolveSaveDirectory(), "slot" + Math.Max(1, slot).ToString(CultureInfo.InvariantCulture) + ".sav");
         }
 
+        /// <summary>
+        /// Hases the save using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <returns>The bool</returns>
         public bool HasSave(int slot)
         {
             return File.Exists(SavePath(slot));
         }
 
+        /// <summary>
+        /// Saves the to slot using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <param name="message">The message</param>
+        /// <returns>The bool</returns>
         public bool SaveToSlot(int slot, out string message)
         {
             SaveSlot = Math.Max(1, slot);
             return SaveToFile(SavePath(slot), out message);
         }
 
+        /// <summary>
+        /// Loads the slot using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <param name="message">The message</param>
+        /// <returns>The ok</returns>
         public bool LoadSlot(int slot, out string message)
         {
             bool ok = LoadFromFile(SavePath(slot), out message);
@@ -47,6 +79,12 @@ namespace Alis.Sample.MechanicEmpire
             return ok;
         }
 
+        /// <summary>
+        /// Saves the to file using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <param name="message">The message</param>
+        /// <returns>The bool</returns>
         public bool SaveToFile(string path, out string message)
         {
             try
@@ -153,6 +191,12 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Loads the from file using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <param name="message">The message</param>
+        /// <returns>The bool</returns>
         public bool LoadFromFile(string path, out string message)
         {
             try
@@ -329,11 +373,21 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Escapes the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string Escape(string value)
         {
             return (value ?? string.Empty).Replace("|", "/").Replace("\r", " ").Replace("\n", " ");
         }
 
+        /// <summary>
+        /// Unescapes the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string Unescape(string value)
         {
             return value ?? string.Empty;

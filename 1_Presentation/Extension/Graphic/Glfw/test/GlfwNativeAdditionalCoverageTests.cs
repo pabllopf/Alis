@@ -11,6 +11,9 @@ namespace Alis.Extension.Graphic.Glfw.Test
     /// </summary>
     public class GlfwNativeAdditionalCoverageTests
     {
+        /// <summary>
+        /// The invalid device id
+        /// </summary>
         private const int InvalidDeviceId = 999;
 
         /// <summary>Verifies the span axes overload leaves the destination intact and reports zero axes for a missing device.</summary>

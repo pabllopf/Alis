@@ -73,25 +73,85 @@ namespace Alis.Sample.SplitCamera
         /// <summary>Cosmetic star target shown in the HUD.</summary>
         public const int TargetScore = 12;
 
+        /// <summary>
+        /// The split star
+        /// </summary>
         private readonly List<SplitStar> _stars = new List<SplitStar>();
+        /// <summary>
+        /// The split heart
+        /// </summary>
         private readonly List<SplitHeart> _hearts = new List<SplitHeart>();
+        /// <summary>
+        /// The split enemy
+        /// </summary>
         private readonly List<SplitEnemy> _enemies = new List<SplitEnemy>();
+        /// <summary>
+        /// The split projectile
+        /// </summary>
         private readonly List<SplitProjectile> _projectiles = new List<SplitProjectile>();
+        /// <summary>
+        /// The split particle
+        /// </summary>
         private readonly List<SplitParticle> _particles = new List<SplitParticle>();
+        /// <summary>
+        /// The split floating text
+        /// </summary>
         private readonly List<SplitFloatingText> _floatingTexts = new List<SplitFloatingText>();
+        /// <summary>
+        /// The split prop
+        /// </summary>
         private readonly List<SplitProp> _props = new List<SplitProp>();
+        /// <summary>
+        /// The split event
+        /// </summary>
         private readonly List<SplitEvent> _events = new List<SplitEvent>();
+        /// <summary>
+        /// The random state
+        /// </summary>
         private uint _randomState = 0x5F117C26u;
+        /// <summary>
+        /// The next enemy id
+        /// </summary>
         private int _nextEnemyId = 1;
+        /// <summary>
+        /// The wave
+        /// </summary>
         private int _wave = 1;
+        /// <summary>
+        /// The wave active
+        /// </summary>
         private bool _waveActive;
+        /// <summary>
+        /// The wave clear timer
+        /// </summary>
         private float _waveClearTimer;
+        /// <summary>
+        /// The banner timer
+        /// </summary>
         private float _bannerTimer;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _bannerText = string.Empty;
+        /// <summary>
+        /// The shake magnitude
+        /// </summary>
         private float _shakeMagnitude;
+        /// <summary>
+        /// The shake time
+        /// </summary>
         private float _shakeTime;
+        /// <summary>
+        /// The shake duration
+        /// </summary>
         private float _shakeDuration;
+        /// <summary>
+        /// The boss defeated
+        /// </summary>
         private bool _bossDefeated;
+        /// <summary>
+        /// The waves frozen
+        /// </summary>
         private bool _wavesFrozen;
 
         /// <summary>Initializes the menu and shared arena baseline.</summary>
@@ -553,6 +613,12 @@ namespace Alis.Sample.SplitCamera
             return DamageEnemy(enemy, damage, 0f, playerIndex, false);
         }
 
+        /// <summary>
+        /// Resets the player using the specified player
+        /// </summary>
+        /// <param name="player">The player</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private void ResetPlayer(SplitPlayer player, float x, float y)
         {
             player.X = x;
@@ -585,6 +651,9 @@ namespace Alis.Sample.SplitCamera
             player.RespawnTimer = 0f;
         }
 
+        /// <summary>
+        /// Builds the props
+        /// </summary>
         private void BuildProps()
         {
             _props.Clear();
@@ -621,6 +690,16 @@ namespace Alis.Sample.SplitCamera
             AddProp(SplitPropKind.Flower, 900f, 780f, 0f, 26f, "flower-005.bmp", 0f);
         }
 
+        /// <summary>
+        /// Adds the prop using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="radius">The radius</param>
+        /// <param name="drawSize">The draw size</param>
+        /// <param name="sprite">The sprite</param>
+        /// <param name="offsetY">The offset</param>
         private void AddProp(SplitPropKind kind, float x, float y, float radius, float drawSize,
             string sprite, float offsetY)
         {
@@ -636,6 +715,9 @@ namespace Alis.Sample.SplitCamera
             });
         }
 
+        /// <summary>
+        /// Spawns the dummy menu pickups
+        /// </summary>
         private void SpawnDummyMenuPickups()
         {
             _stars.Clear();
@@ -644,6 +726,10 @@ namespace Alis.Sample.SplitCamera
             _stars.Add(new SplitStar { X = 1080f, Y = 470f, Phase = 2.8f });
         }
 
+        /// <summary>
+        /// Starts the wave using the specified wave
+        /// </summary>
+        /// <param name="wave">The wave</param>
         private void StartWave(int wave)
         {
             _wavesFrozen = false;
@@ -696,12 +782,23 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Spawns the wave enemy using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
         private void SpawnWaveEnemy(SplitEnemyKind kind)
         {
             FindSpawnPoint(out float x, out float y);
             SpawnEnemy(kind, x, y);
         }
 
+        /// <summary>
+        /// Spawns the enemy using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The enemy</returns>
         private SplitEnemy SpawnEnemy(SplitEnemyKind kind, float x, float y)
         {
             SplitEnemy enemy = new SplitEnemy
@@ -755,6 +852,11 @@ namespace Alis.Sample.SplitCamera
             return enemy;
         }
 
+        /// <summary>
+        /// Finds the spawn point using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private void FindSpawnPoint(out float x, out float y)
         {
             for (int attempt = 0; attempt < 40; attempt++)
@@ -775,6 +877,13 @@ namespace Alis.Sample.SplitCamera
             y = 380f;
         }
 
+        /// <summary>
+        /// Ises the spawn point free using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="minPlayerDistance">The min player distance</param>
+        /// <returns>The bool</returns>
         private bool IsSpawnPointFree(float x, float y, float minPlayerDistance)
         {
             float limit = minPlayerDistance * minPlayerDistance;
@@ -790,6 +899,13 @@ namespace Alis.Sample.SplitCamera
             return dx * dx + dy * dy >= limit;
         }
 
+        /// <summary>
+        /// Overlapses the blocking prop using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="radius">The radius</param>
+        /// <returns>The bool</returns>
         private bool OverlapsBlockingProp(float x, float y, float radius)
         {
             for (int i = 0; i < _props.Count; i++)
@@ -812,6 +928,13 @@ namespace Alis.Sample.SplitCamera
             return false;
         }
 
+        /// <summary>
+        /// Updates the player using the specified player
+        /// </summary>
+        /// <param name="player">The player</param>
+        /// <param name="inputX">The input</param>
+        /// <param name="inputY">The input</param>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdatePlayer(SplitPlayer player, float inputX, float inputY, float deltaTime)
         {
             player.AnimationTime += deltaTime;
@@ -911,6 +1034,10 @@ namespace Alis.Sample.SplitCamera
             player.Y = py;
         }
 
+        /// <summary>
+        /// Revives the player using the specified player
+        /// </summary>
+        /// <param name="player">The player</param>
         private void RevivePlayer(SplitPlayer player)
         {
             player.IsDowned = false;
@@ -927,6 +1054,15 @@ namespace Alis.Sample.SplitCamera
             QueueEvent(SplitEvent.Revive);
         }
 
+        /// <summary>
+        /// Moves the circle using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="deltaTime">The delta time</param>
         private void MoveCircle(ref float x, ref float y, float dx, float dy, float radius, float deltaTime)
         {
             x = Clamp(x + dx * deltaTime, radius, WorldWidth - radius);
@@ -937,6 +1073,12 @@ namespace Alis.Sample.SplitCamera
             y = Clamp(y, radius, WorldHeight - radius);
         }
 
+        /// <summary>
+        /// Resolves the props using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="radius">The radius</param>
         private void ResolveProps(ref float x, ref float y, float radius)
         {
             for (int i = 0; i < _props.Count; i++)
@@ -969,6 +1111,11 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Resolves the melee attack using the specified player
+        /// </summary>
+        /// <param name="player">The player</param>
+        /// <param name="heavy">The heavy</param>
         private void ResolveMeleeAttack(SplitPlayer player, bool heavy)
         {
             float halfArc = player.AttackArc * 0.5f;
@@ -1029,6 +1176,10 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Updates the enemies using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateEnemies(float deltaTime)
         {
             for (int i = 0; i < _enemies.Count; i++)
@@ -1092,6 +1243,15 @@ namespace Alis.Sample.SplitCamera
             SeparateEnemies();
         }
 
+        /// <summary>
+        /// Updates the slime using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="target">The target</param>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
+        /// <param name="distance">The distance</param>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateSlime(SplitEnemy enemy, SplitPlayer target, float dx, float dy, float distance,
             float deltaTime)
         {
@@ -1159,6 +1319,15 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Updates the bat using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="target">The target</param>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
+        /// <param name="distance">The distance</param>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateBat(SplitEnemy enemy, SplitPlayer target, float dx, float dy, float distance,
             float deltaTime)
         {
@@ -1229,6 +1398,15 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Updates the eye using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="target">The target</param>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
+        /// <param name="distance">The distance</param>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateEye(SplitEnemy enemy, SplitPlayer target, float dx, float dy, float distance,
             float deltaTime)
         {
@@ -1285,6 +1463,15 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Updates the boss using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="target">The target</param>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
+        /// <param name="distance">The distance</param>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateBoss(SplitEnemy enemy, SplitPlayer target, float dx, float dy, float distance,
             float deltaTime)
         {
@@ -1407,6 +1594,12 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Slimes the spawn at using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private void SlimeSpawnAt(SplitEnemyKind kind, float x, float y)
         {
             if (OverlapsBlockingProp(x, y, 16f))
@@ -1421,6 +1614,10 @@ namespace Alis.Sample.SplitCamera
             add.AttackCooldown = 0.8f;
         }
 
+        /// <summary>
+        /// Counts the non boss enemies
+        /// </summary>
+        /// <returns>The count</returns>
         private int CountNonBossEnemies()
         {
             int count = 0;
@@ -1435,6 +1632,9 @@ namespace Alis.Sample.SplitCamera
             return count;
         }
 
+        /// <summary>
+        /// Separates the enemies
+        /// </summary>
         private void SeparateEnemies()
         {
             for (int i = 0; i < _enemies.Count; i++)
@@ -1479,6 +1679,15 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Finds the nearest living player using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
+        /// <param name="distance">The distance</param>
+        /// <returns>The best</returns>
         private SplitPlayer FindNearestLivingPlayer(float x, float y, out float dx, out float dy, out float distance)
         {
             SplitPlayer best = null;
@@ -1510,6 +1719,9 @@ namespace Alis.Sample.SplitCamera
             return best;
         }
 
+        /// <summary>
+        /// Resolves the enemy player contact
+        /// </summary>
         private void ResolveEnemyPlayerContact()
         {
             for (int i = 0; i < _enemies.Count; i++)
@@ -1525,6 +1737,11 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Checks the enemy contact using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="player">The player</param>
         private void CheckEnemyContact(SplitEnemy enemy, SplitPlayer player)
         {
             if (!player.IsAlive || player.Invulnerable > 0f || player.DashTime > 0f)
@@ -1543,6 +1760,9 @@ namespace Alis.Sample.SplitCamera
             DamagePlayer(player, enemy.ContactDamage, enemy.X, enemy.Y);
         }
 
+        /// <summary>
+        /// Prunes the dead enemies
+        /// </summary>
         private void PruneDeadEnemies()
         {
             for (int i = _enemies.Count - 1; i >= 0; i--)
@@ -1554,6 +1774,10 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Updates the projectiles using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateProjectiles(float deltaTime)
         {
             for (int i = _projectiles.Count - 1; i >= 0; i--)
@@ -1596,6 +1820,12 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Tries the hit player using the specified player
+        /// </summary>
+        /// <param name="player">The player</param>
+        /// <param name="projectile">The projectile</param>
+        /// <returns>The bool</returns>
         private bool TryHitPlayer(SplitPlayer player, SplitProjectile projectile)
         {
             if (!player.IsAlive)
@@ -1618,6 +1848,11 @@ namespace Alis.Sample.SplitCamera
             return true;
         }
 
+        /// <summary>
+        /// Tries the hit enemy with projectile using the specified projectile
+        /// </summary>
+        /// <param name="projectile">The projectile</param>
+        /// <returns>The bool</returns>
         private bool TryHitEnemyWithProjectile(SplitProjectile projectile)
         {
             float angle = (float) (Math.Atan2(projectile.Vy, projectile.Vx) * 180.0 / Math.PI);
@@ -1651,6 +1886,15 @@ namespace Alis.Sample.SplitCamera
             return false;
         }
 
+        /// <summary>
+        /// Damages the enemy using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="damage">The damage</param>
+        /// <param name="angleDegrees">The angle degrees</param>
+        /// <param name="playerIndex">The player index</param>
+        /// <param name="heavy">The heavy</param>
+        /// <returns>The bool</returns>
         private bool DamageEnemy(SplitEnemy enemy, int damage, float angleDegrees, int playerIndex, bool heavy)
         {
             if (enemy == null || !enemy.IsAlive || damage <= 0)
@@ -1677,6 +1921,11 @@ namespace Alis.Sample.SplitCamera
             return true;
         }
 
+        /// <summary>
+        /// Kills the enemy using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="playerIndex">The player index</param>
         private void KillEnemy(SplitEnemy enemy, int playerIndex)
         {
             enemy.Health = 0;
@@ -1723,6 +1972,13 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Damages the player using the specified player
+        /// </summary>
+        /// <param name="player">The player</param>
+        /// <param name="damage">The damage</param>
+        /// <param name="sourceX">The source</param>
+        /// <param name="sourceY">The source</param>
         private void DamagePlayer(SplitPlayer player, int damage, float sourceX, float sourceY)
         {
             if (Screen != SplitCameraScreen.Playing || player == null || !player.IsAlive ||
@@ -1768,6 +2024,15 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Fires the hostile projectile using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="damage">The damage</param>
         private void FireHostileProjectile(float x, float y, float dx, float dy, float speed, int damage)
         {
             float length = (float) Math.Sqrt(dx * dx + dy * dy);
@@ -1795,6 +2060,10 @@ namespace Alis.Sample.SplitCamera
             SpawnBurst(x + dx * 18f, y + dy * 18f, new Color(255, 110, 140, 220), 4, 50f, 0.2f);
         }
 
+        /// <summary>
+        /// Updates the pickups using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdatePickups(float deltaTime)
         {
             for (int i = _stars.Count - 1; i >= 0; i--)
@@ -1834,6 +2103,12 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Tries the collect star using the specified player
+        /// </summary>
+        /// <param name="player">The player</param>
+        /// <param name="star">The star</param>
+        /// <returns>The bool</returns>
         private bool TryCollectStar(SplitPlayer player, SplitStar star)
         {
             if (!player.IsAlive)
@@ -1855,6 +2130,12 @@ namespace Alis.Sample.SplitCamera
             return true;
         }
 
+        /// <summary>
+        /// Tries the collect heart using the specified player
+        /// </summary>
+        /// <param name="player">The player</param>
+        /// <param name="heart">The heart</param>
+        /// <returns>The bool</returns>
         private bool TryCollectHeart(SplitPlayer player, SplitHeart heart)
         {
             if (!player.IsAlive || player.Health >= PlayerMaxHealth)
@@ -1876,6 +2157,9 @@ namespace Alis.Sample.SplitCamera
             return true;
         }
 
+        /// <summary>
+        /// Spawns the star
+        /// </summary>
         private void SpawnStar()
         {
             for (int attempt = 0; attempt < 30; attempt++)
@@ -1894,6 +2178,10 @@ namespace Alis.Sample.SplitCamera
             _stars.Add(new SplitStar { X = WorldWidth * 0.5f, Y = WorldHeight * 0.5f });
         }
 
+        /// <summary>
+        /// Updates the wave flow using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateWaveFlow(float deltaTime)
         {
             if (_wavesFrozen)
@@ -1936,6 +2224,11 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Ends the game using the specified victory
+        /// </summary>
+        /// <param name="victory">The victory</param>
+        /// <param name="message">The message</param>
         private void EndGame(bool victory, string message)
         {
             if (Screen != SplitCameraScreen.Playing)
@@ -1950,6 +2243,10 @@ namespace Alis.Sample.SplitCamera
             QueueEvent(victory ? SplitEvent.Victory : SplitEvent.Defeat);
         }
 
+        /// <summary>
+        /// Updates the banner and shake using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateBannerAndShake(float deltaTime)
         {
             if (_bannerTimer > 0f)
@@ -1978,6 +2275,11 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Shakes the magnitude
+        /// </summary>
+        /// <param name="magnitude">The magnitude</param>
+        /// <param name="duration">The duration</param>
         private void Shake(float magnitude, float duration)
         {
             if (magnitude <= 0f || duration <= 0f)
@@ -1993,6 +2295,10 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Updates the effects using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateEffects(float deltaTime)
         {
             for (int i = _particles.Count - 1; i >= 0; i--)
@@ -2024,6 +2330,16 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Spawns the particle using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="vx">The vx</param>
+        /// <param name="vy">The vy</param>
+        /// <param name="color">The color</param>
+        /// <param name="size">The size</param>
+        /// <param name="life">The life</param>
         private void SpawnParticle(float x, float y, float vx, float vy, Color color, float size, float life)
         {
             _particles.Add(new SplitParticle
@@ -2041,6 +2357,15 @@ namespace Alis.Sample.SplitCamera
             });
         }
 
+        /// <summary>
+        /// Spawns the burst using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="color">The color</param>
+        /// <param name="count">The count</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="life">The life</param>
         private void SpawnBurst(float x, float y, Color color, int count, float speed, float life)
         {
             for (int i = 0; i < count; i++)
@@ -2052,6 +2377,13 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Spawns the hit spark using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="angleDegrees">The angle degrees</param>
+        /// <param name="color">The color</param>
         private void SpawnHitSpark(float x, float y, float angleDegrees, Color color)
         {
             float radians = angleDegrees * (float) Math.PI / 180f;
@@ -2064,6 +2396,11 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Spawns the slash particles using the specified player
+        /// </summary>
+        /// <param name="player">The player</param>
+        /// <param name="heavy">The heavy</param>
         private void SpawnSlashParticles(SplitPlayer player, bool heavy)
         {
             float halfArc = player.AttackArc * 0.5f;
@@ -2083,6 +2420,15 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Floatings the text using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="text">The text</param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="life">The life</param>
         private void FloatingText(float x, float y, string text, Color color, float scale, float life)
         {
             _floatingTexts.Add(new SplitFloatingText
@@ -2097,6 +2443,10 @@ namespace Alis.Sample.SplitCamera
             });
         }
 
+        /// <summary>
+        /// Queues the event using the specified ev
+        /// </summary>
+        /// <param name="ev">The ev</param>
         private void QueueEvent(SplitEvent ev)
         {
             if (ev != SplitEvent.None)
@@ -2105,6 +2455,9 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Updates the cameras
+        /// </summary>
         private void UpdateCameras()
         {
             PlayerOne.CameraX = Clamp(PlayerOne.X - ViewWidth * 0.5f, 0f, WorldWidth - ViewWidth);
@@ -2113,6 +2466,11 @@ namespace Alis.Sample.SplitCamera
             PlayerTwo.CameraY = Clamp(PlayerTwo.Y - DesignHeight * 0.5f, 0f, WorldHeight - DesignHeight);
         }
 
+        /// <summary>
+        /// Gets the enemy color using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The color</returns>
         private static Color GetEnemyColor(SplitEnemyKind kind)
         {
             switch (kind)
@@ -2128,6 +2486,11 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Directions the vector using the specified direction
+        /// </summary>
+        /// <param name="direction">The direction</param>
+        /// <returns>The float float</returns>
         private static (float X, float Y) DirectionVector(SplitDirection direction)
         {
             switch (direction)
@@ -2143,6 +2506,11 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Directions the angle using the specified direction
+        /// </summary>
+        /// <param name="direction">The direction</param>
+        /// <returns>The float</returns>
         private static float DirectionAngle(SplitDirection direction)
         {
             switch (direction)
@@ -2158,23 +2526,44 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Angles the delta using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The delta</returns>
         private static float AngleDelta(float a, float b)
         {
             float delta = (a - b + 540f) % 360f - 180f;
             return delta;
         }
 
+        /// <summary>
+        /// Nexts the float
+        /// </summary>
+        /// <returns>The float</returns>
         private float NextFloat()
         {
             return (NextRandom() >> 8) / 16777215f;
         }
 
+        /// <summary>
+        /// Nexts the random
+        /// </summary>
+        /// <returns>The random state</returns>
         private uint NextRandom()
         {
             _randomState = _randomState * 1664525u + 1013904223u;
             return _randomState;
         }
 
+        /// <summary>
+        /// Clamps the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The float</returns>
         private static float Clamp(float value, float min, float max)
         {
             if (value < min)

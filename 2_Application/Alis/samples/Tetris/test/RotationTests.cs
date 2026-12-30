@@ -6,8 +6,18 @@ using Xunit;
 
 namespace Alis.Sample.Tetris.Tests
 {
+    /// <summary>
+    /// The rotation tests class
+    /// </summary>
     public sealed class RotationTests
     {
+        /// <summary>
+        /// Asserts the kicks using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <param name="from">The from</param>
+        /// <param name="to">The to</param>
+        /// <param name="expected">The expected</param>
         private static void AssertKicks(TetrominoType type, RotationState from, RotationState to, params int[][] expected)
         {
             int[][] actual = RotationSystem.GetKickTests(type, from, to);
@@ -19,8 +29,16 @@ namespace Alis.Sample.Tetris.Tests
             }
         }
 
+        /// <summary>
+        /// Ks the values
+        /// </summary>
+        /// <param name="values">The values</param>
+        /// <returns>The int array array</returns>
         private static int[][] K(params int[][] values) => values;
 
+        /// <summary>
+        /// Tests that srs jlstz kick tables match official displacements
+        /// </summary>
         [Fact]
         public void Srs_JlstzKickTablesMatchOfficialDisplacements()
         {
@@ -39,6 +57,9 @@ namespace Alis.Sample.Tetris.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that srs i kick tables and o behaviour match official displacements
+        /// </summary>
         [Fact]
         public void Srs_IKickTablesAndOBehaviourMatchOfficialDisplacements()
         {
@@ -57,6 +78,9 @@ namespace Alis.Sample.Tetris.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that srs i wall kick works against left and right walls
+        /// </summary>
         [Fact]
         public void Srs_IWallKickWorksAgainstLeftAndRightWalls()
         {
@@ -95,6 +119,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.False(simpleResult.Success);
         }
 
+        /// <summary>
+        /// Tests that rotation blocked by walls and blocks is cancelled without changing piece
+        /// </summary>
         [Fact]
         public void Rotation_BlockedByWallsAndBlocksIsCancelledWithoutChangingPiece()
         {
@@ -135,6 +162,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.Equal(5, oResult.FinalY);
         }
 
+        /// <summary>
+        /// Tests that rotation engine cancels invalid rotation and keeps state
+        /// </summary>
         [Fact]
         public void Rotation_EngineCancelsInvalidRotationAndKeepsState()
         {
@@ -154,6 +184,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.DoesNotContain(events, e => e.Type == GameEventType.PieceRotated);
         }
 
+        /// <summary>
+        /// Tests that rotation near wall bottom and between blocks only succeeds when result is valid
+        /// </summary>
         [Fact]
         public void Rotation_NearWallBottomAndBetweenBlocksOnlySucceedsWhenResultIsValid()
         {

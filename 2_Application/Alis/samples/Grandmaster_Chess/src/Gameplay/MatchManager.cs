@@ -12,36 +12,132 @@ namespace Alis.Sample.GrandmasterChess
     /// <summary>Owns a single chess match from setup to result, independent from rendering.</summary>
     public sealed class ChessMatch
     {
+        /// <summary>
+        /// The vs ai
+        /// </summary>
         public GameMode Mode = GameMode.VsAI;
+        /// <summary>
+        /// The normal
+        /// </summary>
         public DifficultyLevel Difficulty = DifficultyLevel.Normal;
+        /// <summary>
+        /// The white
+        /// </summary>
         public PieceColor HumanColor = PieceColor.White;
+        /// <summary>
+        /// The white name
+        /// </summary>
         public string WhiteName = "White";
+        /// <summary>
+        /// The black name
+        /// </summary>
         public string BlackName = "Black";
+        /// <summary>
+        /// The event name
+        /// </summary>
         public string EventName = "Grandmaster Chess";
+        /// <summary>
+        /// The start fen
+        /// </summary>
         public string InitialFen = FENManager.StartFen;
+        /// <summary>
+        /// The none
+        /// </summary>
         public TimeControl TimeControlConfig = TimeControl.None();
+        /// <summary>
+        /// The clock manager
+        /// </summary>
         public ClockManager Clocks = new ClockManager();
+        /// <summary>
+        /// The start position
+        /// </summary>
         public ChessPosition Position = ChessPosition.StartPosition();
+        /// <summary>
+        /// The history manager
+        /// </summary>
         public readonly HistoryManager History = new HistoryManager();
+        /// <summary>
+        /// The captured set
+        /// </summary>
         public readonly CapturedSet CapturedByWhite = new CapturedSet();
+        /// <summary>
+        /// The captured set
+        /// </summary>
         public readonly CapturedSet CapturedByBlack = new CapturedSet();
+        /// <summary>
+        /// The outcome
+        /// </summary>
         public GameOutcome Outcome;
+        /// <summary>
+        /// The utc now
+        /// </summary>
         public DateTime StartedUtc = DateTime.UtcNow;
+        /// <summary>
+        /// The elapsed seconds
+        /// </summary>
         public double ElapsedSeconds;
+        /// <summary>
+        /// The moves played total
+        /// </summary>
         public int MovesPlayedTotal;
+        /// <summary>
+        /// The stats recorded
+        /// </summary>
         public bool StatsRecorded;
+        /// <summary>
+        /// The stored outcome
+        /// </summary>
         private GameOutcome _storedOutcome;
 
+        /// <summary>
+        /// Gets the value of the is finished
+        /// </summary>
         public bool IsFinished => Outcome != null;
+        /// <summary>
+        /// Gets the value of the is ongoing
+        /// </summary>
         public bool IsOngoing => Outcome == null;
+        /// <summary>
+        /// Gets the value of the side to move
+        /// </summary>
         public PieceColor SideToMove => Position.SideToMove;
+        /// <summary>
+        /// Gets the value of the is ai turn
+        /// </summary>
         public bool IsAiTurn => Mode == GameMode.VsAI && !IsFinished && Position.SideToMove != HumanColor;
+        /// <summary>
+        /// Gets the value of the is human turn
+        /// </summary>
         public bool IsHumanTurn => Mode != GameMode.VsAI || Position.SideToMove == HumanColor;
+        /// <summary>
+        /// Gets the value of the viewing live position
+        /// </summary>
         public bool ViewingLivePosition => History.CurrentPly == History.TotalPlies;
+        /// <summary>
+        /// Gets the value of the fen
+        /// </summary>
         public string Fen => FENManager.ToFen(Position);
+        /// <summary>
+        /// Gets the value of the current status
+        /// </summary>
         public GameStatus CurrentStatus => ChessRules.Evaluate(Position);
+        /// <summary>
+        /// Gets the value of the allow undo
+        /// </summary>
         public bool AllowUndo => Mode != GameMode.Puzzle && Mode != GameMode.Training && History.Records.Count > 0;
 
+        /// <summary>
+        /// Creates the mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <param name="humanColor">The human color</param>
+        /// <param name="difficulty">The difficulty</param>
+        /// <param name="timeControl">The time control</param>
+        /// <param name="whiteName">The white name</param>
+        /// <param name="blackName">The black name</param>
+        /// <param name="fen">The fen</param>
+        /// <param name="eventName">The event name</param>
+        /// <returns>The match</returns>
         public static ChessMatch Create(GameMode mode, PieceColor humanColor, DifficultyLevel difficulty, TimeControl timeControl,
             string whiteName, string blackName, string fen = null, string eventName = "Grandmaster Chess")
         {
@@ -68,7 +164,16 @@ namespace Alis.Sample.GrandmasterChess
             return match;
         }
 
+        /// <summary>
+        /// Legals the moves
+        /// </summary>
+        /// <returns>A list of chess move</returns>
         public List<ChessMove> LegalMoves() => MoveGenerator.GenerateLegalMoves(Position);
+        /// <summary>
+        /// Legals the moves from using the specified square
+        /// </summary>
+        /// <param name="square">The square</param>
+        /// <returns>The result</returns>
         public List<ChessMove> LegalMovesFrom(int square)
         {
             List<ChessMove> all = LegalMoves();
@@ -77,6 +182,11 @@ namespace Alis.Sample.GrandmasterChess
             return result;
         }
 
+        /// <summary>
+        /// Ises the legal using the specified move
+        /// </summary>
+        /// <param name="move">The move</param>
+        /// <returns>The bool</returns>
         public bool IsLegal(ChessMove move) => LegalMoveGenerator.IsLegal(Position, move);
 
         /// <summary>Applies a move after full legality validation. AI moves must be flagged as fromAi.</summary>
@@ -139,6 +249,10 @@ namespace Alis.Sample.GrandmasterChess
             if (flagged != PieceColor.None) FinishTimeout(flagged);
         }
 
+        /// <summary>
+        /// Finishes the timeout using the specified flagged
+        /// </summary>
+        /// <param name="flagged">The flagged</param>
         private void FinishTimeout(PieceColor flagged)
         {
             PieceColor winner = flagged == PieceColor.White ? PieceColor.Black : PieceColor.White;
@@ -152,6 +266,11 @@ namespace Alis.Sample.GrandmasterChess
             Finish(result, TerminationReason.Timeout, (winner == PieceColor.White ? WhiteName : BlackName) + " wins on time.");
         }
 
+        /// <summary>
+        /// Hases the mating material using the specified color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <returns>The bool</returns>
         private bool HasMatingMaterial(PieceColor color)
         {
             int minors = 0;
@@ -167,6 +286,10 @@ namespace Alis.Sample.GrandmasterChess
             return minors >= 2 && (bishop || knight);
         }
 
+        /// <summary>
+        /// Claims the draw
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool ClaimDraw()
         {
             if (IsFinished) return false;
@@ -176,6 +299,10 @@ namespace Alis.Sample.GrandmasterChess
             return true;
         }
 
+        /// <summary>
+        /// Resigns the color
+        /// </summary>
+        /// <param name="color">The color</param>
         public void Resign(PieceColor color)
         {
             if (IsFinished) return;
@@ -184,18 +311,28 @@ namespace Alis.Sample.GrandmasterChess
                 TerminationReason.Resignation, (color == PieceColor.White ? WhiteName : BlackName) + " resigned.");
         }
 
+        /// <summary>
+        /// Agrees the draw
+        /// </summary>
         public void AgreeDraw()
         {
             if (IsFinished) return;
             Finish(GameResultKind.Draw, TerminationReason.Agreement, "Draw by agreement.");
         }
 
+        /// <summary>
+        /// Abandons this instance
+        /// </summary>
         public void Abandon()
         {
             if (IsFinished) return;
             Finish(GameResultKind.Draw, TerminationReason.Abandoned, "Game abandoned before completion.");
         }
 
+        /// <summary>
+        /// Finishes the from status using the specified status
+        /// </summary>
+        /// <param name="status">The status</param>
         private void FinishFromStatus(GameStatus status)
         {
             string summary;
@@ -205,6 +342,12 @@ namespace Alis.Sample.GrandmasterChess
             Finish(status.Result, status.Reason, summary);
         }
 
+        /// <summary>
+        /// Finishes the result
+        /// </summary>
+        /// <param name="result">The result</param>
+        /// <param name="reason">The reason</param>
+        /// <param name="summary">The summary</param>
         public void Finish(GameResultKind result, TerminationReason reason, string summary)
         {
             if (Outcome != null) return;
@@ -268,6 +411,10 @@ namespace Alis.Sample.GrandmasterChess
             return true;
         }
 
+        /// <summary>
+        /// Undoes the last
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool UndoLast()
         {
             if (IsFinished && Mode != GameMode.Analysis) return false;
@@ -275,18 +422,38 @@ namespace Alis.Sample.GrandmasterChess
             return JumpToPly(History.CurrentPly - 1);
         }
 
+        /// <summary>
+        /// Redoes the next
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool RedoNext()
         {
             if (History.CurrentPly >= History.TotalPlies) return false;
             return JumpToPly(History.CurrentPly + 1);
         }
 
+        /// <summary>
+        /// Currents the fen for save
+        /// </summary>
+        /// <returns>The string</returns>
         public string CurrentFenForSave() => FENManager.ToFen(Position);
+        /// <summary>
+        /// Exports the pgn
+        /// </summary>
+        /// <returns>The string</returns>
         public string ExportPgn() => PGNManager.ExportPgn(EventName, WhiteName, BlackName, Outcome != null ? Outcome.Result.ResultText() : "*", InitialFen, History.SanMoves());
     }
 
+    /// <summary>
+    /// The game result extensions class
+    /// </summary>
     public static class GameResultExtensions
     {
+        /// <summary>
+        /// Results the text using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
+        /// <returns>The string</returns>
         public static string ResultText(this GameResultKind result)
         {
             switch (result)

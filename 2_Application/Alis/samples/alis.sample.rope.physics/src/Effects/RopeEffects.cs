@@ -40,12 +40,33 @@ namespace Alis.Sample.RopePhysics
     /// <summary>Particle/floating-text facade over ALIS ParticleSystem for RopeBound.</summary>
     public sealed class RopeEffects
     {
+        /// <summary>
+        /// The rope floating text
+        /// </summary>
         private readonly List<RopeFloatingText> _texts = new List<RopeFloatingText>();
+        /// <summary>
+        /// The dust
+        /// </summary>
         private readonly ParticleEmitter _dust;
+        /// <summary>
+        /// The debris
+        /// </summary>
         private readonly ParticleEmitter _debris;
+        /// <summary>
+        /// The sparks
+        /// </summary>
         private readonly ParticleEmitter _sparks;
+        /// <summary>
+        /// The motes
+        /// </summary>
         private readonly ParticleEmitter _motes;
+        /// <summary>
+        /// The confetti
+        /// </summary>
         private readonly ParticleEmitter _confetti;
+        /// <summary>
+        /// The ring
+        /// </summary>
         private readonly ParticleEmitter _ring;
 
         /// <summary>Initializes effects system.</summary>

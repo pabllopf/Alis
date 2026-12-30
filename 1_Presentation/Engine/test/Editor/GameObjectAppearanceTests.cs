@@ -236,6 +236,10 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        /// <summary>
+        /// Creates the temp project root
+        /// </summary>
+        /// <returns>The root</returns>
         private static string CreateTempProjectRoot()
         {
             string root = Path.Combine(Path.GetTempPath(), "AlisGameObjectAppearanceTests", Guid.NewGuid().ToString("N"));
@@ -243,6 +247,10 @@ namespace Alis.App.Engine.Test
             return root;
         }
 
+        /// <summary>
+        /// Deletes the temp project using the specified root
+        /// </summary>
+        /// <param name="root">The root</param>
         private static void DeleteTempProject(string root)
         {
             try

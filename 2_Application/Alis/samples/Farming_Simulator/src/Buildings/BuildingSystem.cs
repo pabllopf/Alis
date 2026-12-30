@@ -10,8 +10,21 @@ using System.Linq;
 
 namespace Alis.Sample.FarmingSimulator
 {
+    /// <summary>
+    /// The building system class
+    /// </summary>
     public static class BuildingSystem
     {
+        /// <summary>
+        /// Adds the existing building using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="type">The type</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="completed">The completed</param>
+        /// <param name="level">The level</param>
+        /// <returns>The </returns>
         public static BuildingInstance AddExistingBuilding(FarmWorld w, BuildingType type, float x, float y, bool completed = true, int level = 1)
         {
             BuildingDef def = BuildingCatalog.Get(type);
@@ -25,6 +38,15 @@ namespace Alis.Sample.FarmingSimulator
             return b;
         }
 
+        /// <summary>
+        /// Validates the placement using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="type">The type</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="reason">The reason</param>
+        /// <returns>The bool</returns>
         public static bool ValidatePlacement(FarmWorld w, BuildingType type, float x, float y, out string reason)
         {
             reason = string.Empty;
@@ -49,6 +71,16 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Starts the construction using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="type">The type</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="building">The building</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool StartConstruction(FarmWorld w, BuildingType type, float x, float y, out BuildingInstance building, out string msg)
         {
             building = null; msg = string.Empty;
@@ -63,6 +95,11 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Updates the hourly using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="hours">The hours</param>
         public static void UpdateHourly(FarmWorld w, double hours)
         {
             if (hours <= 0) return;
@@ -80,6 +117,13 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Demolishes the w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="b">The </param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool Demolish(FarmWorld w, BuildingInstance b, out string msg)
         {
             msg = string.Empty;
@@ -105,14 +149,39 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Rotates the building using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="buildingId">The building id</param>
+        /// <param name="deltaDeg">The delta deg</param>
+        /// <returns>The bool</returns>
         public static bool RotateBuilding(FarmWorld w, int buildingId, float deltaDeg)
         {
             BuildingInstance b = w.GetBuilding(buildingId); if (b == null) return false;
             b.Rotation += deltaDeg * (float)Math.PI / 180f; return true;
         }
 
+        /// <summary>
+        /// Finds the nearest using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="type">The type</param>
+        /// <returns>The building instance</returns>
         public static BuildingInstance FindNearest(FarmWorld w, BuildingType type) => w.Buildings.FirstOrDefault(b => b.Type == type && b.Completed);
+        /// <summary>
+        /// Buildings the count using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="type">The type</param>
+        /// <returns>The int</returns>
         public static int BuildingCount(FarmWorld w, BuildingType type) => w.Buildings.Count(b => b.Type == type);
+        /// <summary>
+        /// Gets the storage using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="type">The type</param>
+        /// <returns>The storage</returns>
         public static Storage GetStorage(FarmWorld w, BuildingType type) => w.Buildings.FirstOrDefault(b => b.Type == type && b.Completed && b.Storage != null)?.Storage;
     }
 }

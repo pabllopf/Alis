@@ -9,14 +9,24 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The event system class
+    /// </summary>
     public static class EventSystem
     {
+        /// <summary>
+        /// The hostile camp
+        /// </summary>
         public static readonly EventKind[] AllKinds =
         {
             EventKind.BuildingAlarm, EventKind.Fire, EventKind.WanderingHorde, EventKind.SurvivorGroup, EventKind.AbandonedVehicle,
             EventKind.PowerCut, EventKind.HeavyRain, EventKind.RadioSignal, EventKind.PlaneFlyover, EventKind.ContaminatedZone, EventKind.HostileCamp
         };
 
+        /// <summary>
+        /// Initializes the world
+        /// </summary>
+        /// <param name="world">The world</param>
         public static void Initialize(WorldState world)
         {
             if (world == null) return;
@@ -25,6 +35,18 @@ namespace Alis.Sample.ProjectZ
             world.NextRandomEventHours = (float)world.Time.TotalHours + 3.5f + world.Rng.NextFloat() * 3.5f;
         }
 
+        /// <summary>
+        /// Adds the event using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="name">The name</param>
+        /// <param name="description">The description</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="radiusTiles">The radius tiles</param>
+        /// <param name="durationHours">The duration hours</param>
+        /// <returns>The ev</returns>
         public static WorldEvent AddEvent(WorldState world, EventKind kind, string name, string description, float x, float y, float radiusTiles, float durationHours)
         {
             float now = (float)world.Time.TotalHours;
@@ -37,6 +59,13 @@ namespace Alis.Sample.ProjectZ
             return ev;
         }
 
+        /// <summary>
+        /// Updates the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="gameHours">The game hours</param>
+        /// <param name="deltaSeconds">The delta seconds</param>
+        /// <param name="events">The events</param>
         public static void Update(WorldState world, float gameHours, float deltaSeconds, List<GameEvent> events = null)
         {
             if (world == null || deltaSeconds <= 0f) return;
@@ -95,6 +124,11 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Stops the alarm using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="ev">The ev</param>
         private static void StopAlarm(WorldState world, WorldEvent ev)
         {
             ev.Active = false; ev.Resolved = true;
@@ -106,6 +140,14 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Disarms the alarm at using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="building">The building</param>
+        /// <param name="c">The </param>
+        /// <param name="events">The events</param>
+        /// <returns>The bool</returns>
         public static bool DisarmAlarmAt(WorldState world, Building building, CharacterState c, List<GameEvent> events = null)
         {
             if (world == null || building == null || c == null || !building.AlarmActive) return false;
@@ -117,6 +159,13 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Damages the actors in zone using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="ev">The ev</param>
+        /// <param name="dt">The dt</param>
+        /// <param name="fire">The fire</param>
         private static void DamageActorsInZone(WorldState world, WorldEvent ev, float dt, bool fire)
         {
             float ts = ProjectZConstants.TileSize;
@@ -164,6 +213,13 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Triggers the building alarm using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="building">The building</param>
+        /// <param name="events">The events</param>
+        /// <returns>The ev</returns>
         public static WorldEvent TriggerBuildingAlarm(WorldState world, Building building, List<GameEvent> events = null)
         {
             if (world == null || building == null) return null;
@@ -182,6 +238,16 @@ namespace Alis.Sample.ProjectZ
             return ev;
         }
 
+        /// <summary>
+        /// Triggers the fire using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="radiusTiles">The radius tiles</param>
+        /// <param name="durationHours">The duration hours</param>
+        /// <param name="events">The events</param>
+        /// <returns>The ev</returns>
         public static WorldEvent TriggerFire(WorldState world, float x, float y, float radiusTiles, float durationHours, List<GameEvent> events = null)
         {
             if (world == null) return null;
@@ -193,6 +259,16 @@ namespace Alis.Sample.ProjectZ
             return ev;
         }
 
+        /// <summary>
+        /// Triggers the contaminated zone using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="radiusTiles">The radius tiles</param>
+        /// <param name="durationHours">The duration hours</param>
+        /// <param name="events">The events</param>
+        /// <returns>The ev</returns>
         public static WorldEvent TriggerContaminatedZone(WorldState world, float x, float y, float radiusTiles, float durationHours, List<GameEvent> events = null)
         {
             if (world == null) return null;
@@ -204,6 +280,15 @@ namespace Alis.Sample.ProjectZ
             return ev;
         }
 
+        /// <summary>
+        /// Triggers the wandering horde using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="count">The count</param>
+        /// <param name="events">The events</param>
+        /// <returns>The ev</returns>
         public static WorldEvent TriggerWanderingHorde(WorldState world, float x, float y, int count, List<GameEvent> events = null)
         {
             if (world == null) return null;
@@ -229,6 +314,11 @@ namespace Alis.Sample.ProjectZ
             return ev;
         }
 
+        /// <summary>
+        /// Picks the horde type using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <returns>The zombie type</returns>
         private static ZombieType PickHordeType(WorldState world)
         {
             double r = world.Rng.NextDouble();
@@ -240,6 +330,15 @@ namespace Alis.Sample.ProjectZ
             return ZombieType.Brute;
         }
 
+        /// <summary>
+        /// Triggers the survivor group using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="count">The count</param>
+        /// <param name="events">The events</param>
+        /// <returns>The ev</returns>
         public static WorldEvent TriggerSurvivorGroup(WorldState world, float x, float y, int count, List<GameEvent> events = null)
         {
             if (world == null) return null;
@@ -260,6 +359,15 @@ namespace Alis.Sample.ProjectZ
             return ev;
         }
 
+        /// <summary>
+        /// Triggers the hostile camp using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="count">The count</param>
+        /// <param name="events">The events</param>
+        /// <returns>The ev</returns>
         public static WorldEvent TriggerHostileCamp(WorldState world, float x, float y, int count, List<GameEvent> events = null)
         {
             if (world == null) return null;
@@ -281,6 +389,14 @@ namespace Alis.Sample.ProjectZ
             return ev;
         }
 
+        /// <summary>
+        /// Triggers the abandoned vehicle using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="events">The events</param>
+        /// <returns>The ev</returns>
         public static WorldEvent TriggerAbandonedVehicle(WorldState world, float x, float y, List<GameEvent> events = null)
         {
             if (world == null) return null;
@@ -299,6 +415,13 @@ namespace Alis.Sample.ProjectZ
             return ev;
         }
 
+        /// <summary>
+        /// Triggers the power cut using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="hours">The hours</param>
+        /// <param name="events">The events</param>
+        /// <returns>The ev</returns>
         public static WorldEvent TriggerPowerCut(WorldState world, float hours, List<GameEvent> events = null)
         {
             if (world == null) return null;
@@ -308,6 +431,13 @@ namespace Alis.Sample.ProjectZ
             return ev;
         }
 
+        /// <summary>
+        /// Triggers the heavy rain using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="hours">The hours</param>
+        /// <param name="events">The events</param>
+        /// <returns>The ev</returns>
         public static WorldEvent TriggerHeavyRain(WorldState world, float hours, List<GameEvent> events = null)
         {
             if (world == null) return null;
@@ -326,6 +456,13 @@ namespace Alis.Sample.ProjectZ
             return ev;
         }
 
+        /// <summary>
+        /// Triggers the radio signal using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="revealBuilding">The reveal building</param>
+        /// <param name="events">The events</param>
+        /// <returns>The ev</returns>
         public static WorldEvent TriggerRadioSignal(WorldState world, Building revealBuilding, List<GameEvent> events = null)
         {
             if (world == null) return null;
@@ -348,6 +485,14 @@ namespace Alis.Sample.ProjectZ
             return ev;
         }
 
+        /// <summary>
+        /// Triggers the plane flyover using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="dropX">The drop</param>
+        /// <param name="dropY">The drop</param>
+        /// <param name="events">The events</param>
+        /// <returns>The ev</returns>
         public static WorldEvent TriggerPlaneFlyover(WorldState world, float dropX, float dropY, List<GameEvent> events = null)
         {
             if (world == null) return null;
@@ -373,6 +518,12 @@ namespace Alis.Sample.ProjectZ
             return ev;
         }
 
+        /// <summary>
+        /// Triggers the random using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="events">The events</param>
+        /// <returns>The world event</returns>
         public static WorldEvent TriggerRandom(WorldState world, List<GameEvent> events = null)
         {
             if (world == null) return null;
@@ -442,6 +593,14 @@ namespace Alis.Sample.ProjectZ
             return null;
         }
 
+        /// <summary>
+        /// Finds the nearby building using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="minTiles">The min tiles</param>
+        /// <param name="maxTiles">The max tiles</param>
+        /// <param name="requireAlarm">The require alarm</param>
+        /// <returns>The best</returns>
         private static Building FindNearbyBuilding(WorldState world, float minTiles, float maxTiles, bool requireAlarm)
         {
             float ts = ProjectZConstants.TileSize;
@@ -460,6 +619,11 @@ namespace Alis.Sample.ProjectZ
             return best;
         }
 
+        /// <summary>
+        /// Finds the undiscovered reveal target using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <returns>The best</returns>
         private static Building FindUndiscoveredRevealTarget(WorldState world)
         {
             Building best = null; float bestDist = float.MaxValue;
@@ -475,6 +639,15 @@ namespace Alis.Sample.ProjectZ
             return best;
         }
 
+        /// <summary>
+        /// Finds the spot near using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="px">The px</param>
+        /// <param name="py">The py</param>
+        /// <param name="minTiles">The min tiles</param>
+        /// <param name="maxTiles">The max tiles</param>
+        /// <returns>The tile point</returns>
         private static TilePoint FindSpotNear(WorldState world, float px, float py, float minTiles, float maxTiles)
         {
             float ts = ProjectZConstants.TileSize;
@@ -490,6 +663,15 @@ namespace Alis.Sample.ProjectZ
             return new TilePoint(Math.Max(1, Math.Min(world.Width - 2, ptx)), Math.Max(1, Math.Min(world.Height - 2, pty)));
         }
 
+        /// <summary>
+        /// Finds the nearby road using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="px">The px</param>
+        /// <param name="py">The py</param>
+        /// <param name="minTiles">The min tiles</param>
+        /// <param name="maxTiles">The max tiles</param>
+        /// <returns>The best</returns>
         private static TilePoint FindNearbyRoad(WorldState world, float px, float py, int minTiles, int maxTiles)
         {
             float ts = ProjectZConstants.TileSize;
@@ -509,6 +691,11 @@ namespace Alis.Sample.ProjectZ
             return best;
         }
 
+        /// <summary>
+        /// Actives the event count using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <returns>The count</returns>
         public static int ActiveEventCount(WorldState world)
         {
             int count = 0;

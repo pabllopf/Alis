@@ -10,23 +10,65 @@ using System.Linq;
 
 namespace Alis.Sample.PoolLegends
 {
+    /// <summary>
+    /// The pocket def class
+    /// </summary>
     public sealed class PocketDef
     {
+        /// <summary>
+        /// The index
+        /// </summary>
         public int Index;
+        /// <summary>
+        /// The 
+        /// </summary>
         public float X, Y;
+        /// <summary>
+        /// The capture radius
+        /// </summary>
         public float CaptureRadius;
+        /// <summary>
+        /// The mouth radius
+        /// </summary>
         public float MouthRadius;
+        /// <summary>
+        /// The is corner
+        /// </summary>
         public bool IsCorner;
+        /// <summary>
+        /// The is side
+        /// </summary>
         public bool IsSide;
     }
 
+    /// <summary>
+    /// The pool table class
+    /// </summary>
     public sealed class PoolTable
     {
+        /// <summary>
+        /// The table width
+        /// </summary>
         public float Width = PoolConstants.TableWidth;
+        /// <summary>
+        /// The table height
+        /// </summary>
         public float Height = PoolConstants.TableHeight;
+        /// <summary>
+        /// The ball radius
+        /// </summary>
         public float BallRadius = PoolConstants.BallRadius;
+        /// <summary>
+        /// The pockets
+        /// </summary>
         public PocketDef[] Pockets;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PoolTable"/> class
+        /// </summary>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="ballRadius">The ball radius</param>
         public PoolTable(float width = PoolConstants.TableWidth, float height = PoolConstants.TableHeight, float ballRadius = PoolConstants.BallRadius)
         {
             Width = Math.Max(1.0f, width);
@@ -47,53 +89,172 @@ namespace Alis.Sample.PoolLegends
             };
         }
 
+        /// <summary>
+        /// Gets the value of the foot spot x
+        /// </summary>
         public float FootSpotX => Width * 0.75f;
+        /// <summary>
+        /// Gets the value of the head spot x
+        /// </summary>
         public float HeadSpotX => Width * 0.25f;
+        /// <summary>
+        /// Gets the value of the center y
+        /// </summary>
         public float CenterY => Height * 0.5f;
+        /// <summary>
+        /// Gets the value of the play area
+        /// </summary>
         public float PlayArea => Width * Height;
     }
 
+    /// <summary>
+    /// The pool ball class
+    /// </summary>
     public sealed class PoolBall
     {
+        /// <summary>
+        /// The id
+        /// </summary>
         public int Id;
+        /// <summary>
+        /// The kind
+        /// </summary>
         public BallKind Kind;
+        /// <summary>
+        /// The active
+        /// </summary>
         public bool Active;
+        /// <summary>
+        /// The pocketed
+        /// </summary>
         public bool Pocketed;
+        /// <summary>
+        /// The 
+        /// </summary>
         public float X, Y;
+        /// <summary>
+        /// The vy
+        /// </summary>
         public float VX, VY;
+        /// <summary>
+        /// The ball radius
+        /// </summary>
         public float Radius = PoolConstants.BallRadius;
+        /// <summary>
+        /// The ball mass
+        /// </summary>
         public float Mass = PoolConstants.BallMass;
+        /// <summary>
+        /// The ball restitution
+        /// </summary>
         public float Restitution = PoolConstants.BallRestitution;
+        /// <summary>
+        /// The rolling friction
+        /// </summary>
         public float Friction = PoolConstants.RollingFriction;
+        /// <summary>
+        /// The stationary
+        /// </summary>
         public BallMotionState State = BallMotionState.Stationary;
+        /// <summary>
+        /// The side spin
+        /// </summary>
         public float SideSpin;
+        /// <summary>
+        /// The top spin
+        /// </summary>
         public float TopSpin;
+        /// <summary>
+        /// The spin time
+        /// </summary>
         public float SpinTime;
+        /// <summary>
+        /// The masse
+        /// </summary>
         public float Masse;
+        /// <summary>
+        /// The rotation
+        /// </summary>
         public float Rotation;
+        /// <summary>
+        /// The angular velocity
+        /// </summary>
         public float AngularVelocity;
+        /// <summary>
+        /// The capture progress
+        /// </summary>
         public float CaptureProgress;
+        /// <summary>
+        /// The pocket
+        /// </summary>
         public float PocketX, PocketY;
+        /// <summary>
+        /// The pocket from
+        /// </summary>
         public float PocketFromX, PocketFromY;
+        /// <summary>
+        /// The pocket index
+        /// </summary>
         public int PocketIndex = -1;
+        /// <summary>
+        /// The last impact speed
+        /// </summary>
         public float LastImpactSpeed;
 
+        /// <summary>
+        /// Gets the value of the is moving
+        /// </summary>
         public bool IsMoving => Active && (State == BallMotionState.Sliding || State == BallMotionState.Rolling) && (Math.Abs(VX) > 0.0001f || Math.Abs(VY) > 0.0001f);
+        /// <summary>
+        /// Gets the value of the speed
+        /// </summary>
         public float Speed => (float)Math.Sqrt(VX * VX + VY * VY);
+        /// <summary>
+        /// Gets the value of the spin magnitude
+        /// </summary>
         public float SpinMagnitude => Math.Abs(SideSpin) + Math.Abs(TopSpin) + Math.Abs(Masse) * 0.45f;
 
+        /// <summary>
+        /// Clones this instance
+        /// </summary>
+        /// <returns>The pool ball</returns>
         public PoolBall Clone() => (PoolBall)MemberwiseClone();
     }
 
+    /// <summary>
+    /// The pool physics class
+    /// </summary>
     public sealed class PoolPhysics
     {
+        /// <summary>
+        /// The table
+        /// </summary>
         public PoolTable Table;
+        /// <summary>
+        /// The pool ball
+        /// </summary>
         public List<PoolBall> Balls = new List<PoolBall>();
+        /// <summary>
+        /// The pool event
+        /// </summary>
         public List<PoolEvent> Events = new List<PoolEvent>();
+        /// <summary>
+        /// The sub steps
+        /// </summary>
         public int SubSteps = 4;
+        /// <summary>
+        /// Gets or sets the value of the last step collision count
+        /// </summary>
         public int LastStepCollisionCount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the total simulated time
+        /// </summary>
         public float TotalSimulatedTime { get; private set; }
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PoolPhysics"/> class
+        /// </summary>
+        /// <param name="table">The table</param>
         public PoolPhysics(PoolTable table = null)
         {
             Table = table ?? new PoolTable();
@@ -104,6 +265,11 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Kinds the for id using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The ball kind</returns>
         public static BallKind KindForId(int id)
         {
             if (id == 0) return BallKind.Cue;
@@ -113,14 +279,25 @@ namespace Alis.Sample.PoolLegends
             return BallKind.Special;
         }
 
+        /// <summary>
+        /// Gets the ball using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The pool ball</returns>
         public PoolBall GetBall(int id)
         {
             for (int i = 0; i < Balls.Count; i++) if (Balls[i].Id == id) return Balls[i];
             return null;
         }
 
+        /// <summary>
+        /// Gets the value of the cue ball
+        /// </summary>
         public PoolBall CueBall => GetBall(0);
 
+        /// <summary>
+        /// Clears the all
+        /// </summary>
         public void ClearAll()
         {
             for (int i = 0; i < Balls.Count; i++)
@@ -132,6 +309,12 @@ namespace Alis.Sample.PoolLegends
             Events.Clear();
         }
 
+        /// <summary>
+        /// Activates the ball using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         public void ActivateBall(int id, float x, float y)
         {
             PoolBall b = GetBall(id);
@@ -140,6 +323,10 @@ namespace Alis.Sample.PoolLegends
             b.SideSpin = b.TopSpin = b.Masse = 0f; b.SpinTime = 0f; b.AngularVelocity = 0f; b.CaptureProgress = 0f; b.PocketIndex = -1;
         }
 
+        /// <summary>
+        /// Removes the permanently using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
         public void RemovePermanently(int id)
         {
             PoolBall b = GetBall(id);
@@ -147,11 +334,21 @@ namespace Alis.Sample.PoolLegends
             b.Active = false; b.Pocketed = false; b.State = BallMotionState.Stationary; b.VX = b.VY = 0f; b.CaptureProgress = 0f; b.PocketIndex = -1;
         }
 
+        /// <summary>
+        /// Respots the ball using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         public void RespotBall(int id, float x, float y)
         {
             ActivateBall(id, x, y);
         }
 
+        /// <summary>
+        /// Alls the stopped
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool AllStopped()
         {
             for (int i = 0; i < Balls.Count; i++)
@@ -163,6 +360,10 @@ namespace Alis.Sample.PoolLegends
             return true;
         }
 
+        /// <summary>
+        /// Drains the events
+        /// </summary>
+        /// <returns>The copy</returns>
         public List<PoolEvent> DrainEvents()
         {
             List<PoolEvent> copy = new List<PoolEvent>(Events);
@@ -170,6 +371,15 @@ namespace Alis.Sample.PoolLegends
             return copy;
         }
 
+        /// <summary>
+        /// Strikes the cue using the specified angle radians
+        /// </summary>
+        /// <param name="angleRadians">The angle radians</param>
+        /// <param name="power01">The power 01</param>
+        /// <param name="sideSpin">The side spin</param>
+        /// <param name="topSpin">The top spin</param>
+        /// <param name="masse">The masse</param>
+        /// <returns>The bool</returns>
         public bool StrikeCue(float angleRadians, float power01, float sideSpin = 0f, float topSpin = 0f, float masse = 0f)
         {
             PoolBall cue = CueBall;
@@ -196,6 +406,10 @@ namespace Alis.Sample.PoolLegends
             return true;
         }
 
+        /// <summary>
+        /// Steps the dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         public void Step(float dt)
         {
             if (dt <= 0f) return;
@@ -212,6 +426,12 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Steps the until settled using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        /// <param name="maxSeconds">The max seconds</param>
+        /// <param name="maxSteps">The max steps</param>
         public void StepUntilSettled(float dt = 1f / 120f, float maxSeconds = 20f, int maxSteps = 4000)
         {
             int steps = 0;
@@ -222,6 +442,10 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Steps the sub using the specified h
+        /// </summary>
+        /// <param name="h">The </param>
         private void StepSub(float h)
         {
             // 1. Integrate motion, spin and friction.
@@ -323,12 +547,22 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Stops the ball using the specified b
+        /// </summary>
+        /// <param name="b">The </param>
         private static void StopBall(PoolBall b)
         {
             b.VX = 0f; b.VY = 0f; b.State = BallMotionState.Stationary; b.AngularVelocity = 0f;
             b.SideSpin = 0f; b.TopSpin = 0f; b.Masse = 0f; b.SpinTime = 0f;
         }
 
+        /// <summary>
+        /// Resolves the ball pair using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="emitEvent">The emit event</param>
         private void ResolveBallPair(PoolBall a, PoolBall b, bool emitEvent)
         {
             float dx = b.X - a.X, dy = b.Y - a.Y;
@@ -383,6 +617,13 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Applies the vertical spin kick using the specified b
+        /// </summary>
+        /// <param name="b">The </param>
+        /// <param name="nx">The nx</param>
+        /// <param name="ny">The ny</param>
+        /// <param name="impactSpeed">The impact speed</param>
         private static void ApplyVerticalSpinKick(PoolBall b, float nx, float ny, float impactSpeed)
         {
             if (b.SpinTime <= 0f || Math.Abs(b.TopSpin) <= 0.01f) return;
@@ -395,6 +636,10 @@ namespace Alis.Sample.PoolLegends
             CapSpeed(b);
         }
 
+        /// <summary>
+        /// Caps the speed using the specified b
+        /// </summary>
+        /// <param name="b">The </param>
         private static void CapSpeed(PoolBall b)
         {
             float max = PoolConstants.MaxShotSpeed * 1.22f;
@@ -402,6 +647,13 @@ namespace Alis.Sample.PoolLegends
             if (s > max) { float k = max / s; b.VX *= k; b.VY *= k; }
         }
 
+        /// <summary>
+        /// Ises the near pocket mouth for ball using the specified b
+        /// </summary>
+        /// <param name="b">The </param>
+        /// <param name="rail">The rail</param>
+        /// <param name="horizontalRail">The horizontal rail</param>
+        /// <returns>The bool</returns>
         private bool IsNearPocketMouthForBall(PoolBall b, float rail, bool horizontalRail)
         {
             for (int i = 0; i < Table.Pockets.Length; i++)
@@ -421,6 +673,13 @@ namespace Alis.Sample.PoolLegends
             return false;
         }
 
+        /// <summary>
+        /// Adds the cushion event using the specified b
+        /// </summary>
+        /// <param name="b">The </param>
+        /// <param name="before">The before</param>
+        /// <param name="sideSign">The side sign</param>
+        /// <param name="horizontal">The horizontal</param>
         private void AddCushionEvent(PoolBall b, float before, float sideSign, bool horizontal)
         {
             if (before <= 0.08f) return;
@@ -432,6 +691,11 @@ namespace Alis.Sample.PoolLegends
             Events.Add(new PoolEvent { Type = PoolEventType.Cushion, Text = "Cushion", X = b.X, Y = b.Y, Value = before, BallA = b.Id });
         }
 
+        /// <summary>
+        /// Checks the pockets using the specified b
+        /// </summary>
+        /// <param name="b">The </param>
+        /// <returns>The bool</returns>
         private bool CheckPockets(PoolBall b)
         {
             for (int i = 0; i < Table.Pockets.Length; i++)
@@ -456,6 +720,11 @@ namespace Alis.Sample.PoolLegends
             return false;
         }
 
+        /// <summary>
+        /// Captures the ball using the specified b
+        /// </summary>
+        /// <param name="b">The </param>
+        /// <param name="p">The </param>
         private void CaptureBall(PoolBall b, PocketDef p)
         {
             b.PocketFromX = b.X; b.PocketFromY = b.Y;
@@ -467,6 +736,10 @@ namespace Alis.Sample.PoolLegends
         }
 
         // The actual cushion resolver must query the ball's own Y for vertical rails.
+        /// <summary>
+        /// Resolves the cushions fixed using the specified b
+        /// </summary>
+        /// <param name="b">The </param>
         private void ResolveCushionsFixed(PoolBall b)
         {
             float r = b.Radius;
@@ -490,6 +763,10 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Clones this instance
+        /// </summary>
+        /// <returns>The clone</returns>
         public PoolPhysics Clone()
         {
             PoolTable table = new PoolTable(Table.Width, Table.Height, Table.BallRadius);
@@ -498,6 +775,11 @@ namespace Alis.Sample.PoolLegends
             return clone;
         }
 
+        /// <summary>
+        /// Balls the travel distance estimate using the specified ball id
+        /// </summary>
+        /// <param name="ballId">The ball id</param>
+        /// <returns>The float</returns>
         public float BallTravelDistanceEstimate(int ballId)
         {
             PoolBall b = GetBall(ballId);

@@ -162,19 +162,58 @@ namespace Alis.Sample.Inefable
         /// <summary>Whether the pointer has reported data.</summary>
         private bool _hasPointer;
 
+        /// <summary>
+        /// The inefable particle class
+        /// </summary>
         private sealed class InefableParticle
         {
+            /// <summary>
+            /// Gets or sets the value of the x
+            /// </summary>
             public float X { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the y
+            /// </summary>
             public float Y { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the vx
+            /// </summary>
             public float Vx { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the vy
+            /// </summary>
             public float Vy { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the age
+            /// </summary>
             public float Age { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the duration
+            /// </summary>
             public float Duration { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the size
+            /// </summary>
             public float Size { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the rotation
+            /// </summary>
             public float Rotation { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the rotation speed
+            /// </summary>
             public float RotationSpeed { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the color
+            /// </summary>
             public Color Color { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the ring
+            /// </summary>
             public bool Ring { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the ambient
+            /// </summary>
             public bool Ambient { get; set; }
         }
 
@@ -666,7 +705,13 @@ namespace Alis.Sample.Inefable
             PlayEvent(gameEvent);
         }
 
+        /// <summary>
+        /// The design width
+        /// </summary>
         private const float InofableCenterX = InefableGame.DesignWidth * 0.5f;
+        /// <summary>
+        /// The design height
+        /// </summary>
         private const float InofableCenterY = InefableGame.DesignHeight * 0.5f;
 
         /// <summary>
@@ -718,6 +763,9 @@ namespace Alis.Sample.Inefable
             }
         }
 
+        /// <summary>
+        /// Spawns the muzzle
+        /// </summary>
         private void SpawnMuzzle()
         {
             float angle = (float) Math.Atan2(_game.FacingY, _game.FacingX);
@@ -738,6 +786,14 @@ namespace Alis.Sample.Inefable
             }
         }
 
+        /// <summary>
+        /// Spawns the burst using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="count">The count</param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
         private void SpawnBurst(float x, float y, int count, Color color, float scale)
         {
             for (int i = 0; i < count; i++)
@@ -759,6 +815,14 @@ namespace Alis.Sample.Inefable
             }
         }
 
+        /// <summary>
+        /// Spawns the ring using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="size">The size</param>
+        /// <param name="duration">The duration</param>
+        /// <param name="color">The color</param>
         private void SpawnRing(float x, float y, float size, float duration, Color color)
         {
             _particles.Add(new InefableParticle
@@ -772,6 +836,10 @@ namespace Alis.Sample.Inefable
             });
         }
 
+        /// <summary>
+        /// Updates the ambient particles using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateAmbientParticles(float deltaTime)
         {
             if (_game.Screen != InefableScreen.Playing)
@@ -800,6 +868,10 @@ namespace Alis.Sample.Inefable
             }
         }
 
+        /// <summary>
+        /// Updates the particles using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateParticles(float deltaTime)
         {
             for (int i = _particles.Count - 1; i >= 0; i--)
@@ -818,6 +890,10 @@ namespace Alis.Sample.Inefable
             }
         }
 
+        /// <summary>
+        /// Draws the particles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawParticles(UiBatch ui)
         {
             for (int i = 0; i < _particles.Count; i++)
@@ -851,6 +927,15 @@ namespace Alis.Sample.Inefable
             }
         }
 
+        /// <summary>
+        /// Draws the ring using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="color">The color</param>
+        /// <param name="thickness">The thickness</param>
         private static void DrawRing(UiBatch ui, float centerX, float centerY, float radius, Color color, float thickness)
         {
             const int segments = 30;
@@ -867,6 +952,10 @@ namespace Alis.Sample.Inefable
             }
         }
 
+        /// <summary>
+        /// Nexts the visual
+        /// </summary>
+        /// <returns>The float</returns>
         private float NextVisual()
         {
             _visualRandom = _visualRandom * 1664525u + 1013904223u;

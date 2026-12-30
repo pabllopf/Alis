@@ -9,17 +9,44 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The grid navigation class
+    /// </summary>
     public static class GridNavigation
     {
+        /// <summary>
+        /// The max expansions
+        /// </summary>
         public const int MaxExpansions = 4500;
+        /// <summary>
+        /// The dx
+        /// </summary>
         private static readonly int[] Dx = { 0, -1, 0, 1 };
+        /// <summary>
+        /// The dy
+        /// </summary>
         private static readonly int[] Dy = { -1, 0, 1, 0 };
 
+        /// <summary>
+        /// Ins the bounds using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         public static bool InBounds(WorldState world, int x, int y)
         {
             return world != null && x >= 0 && y >= 0 && x < world.Width && y < world.Height;
         }
 
+        /// <summary>
+        /// Ises the passable for player using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="ignoreVehicles">The ignore vehicles</param>
+        /// <returns>The bool</returns>
         public static bool IsPassableForPlayer(WorldState world, int x, int y, bool ignoreVehicles = false)
         {
             if (!InBounds(world, x, y)) return false;
@@ -29,6 +56,13 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Ises the vehicle blocking tile using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <returns>The bool</returns>
         public static bool IsVehicleBlockingTile(WorldState world, int tileX, int tileY)
         {
             if (world == null || world.Vehicles == null) return false;
@@ -79,17 +113,42 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Ises the passable for zombie using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="allowBreakables">The allow breakables</param>
+        /// <returns>The bool</returns>
         public static bool IsPassableForZombie(WorldState world, int x, int y, bool allowBreakables = true)
         {
             return ZombieTileCost(world, x, y, allowBreakables) >= 0f;
         }
 
+        /// <summary>
+        /// Distances the tiles using the specified x 0
+        /// </summary>
+        /// <param name="x0">The </param>
+        /// <param name="y0">The </param>
+        /// <param name="x1">The </param>
+        /// <param name="y1">The </param>
+        /// <returns>The float</returns>
         public static float DistanceTiles(float x0, float y0, float x1, float y1)
         {
             float dx = x1 - x0, dy = y1 - y0;
             return (float)Math.Sqrt(dx * dx + dy * dy);
         }
 
+        /// <summary>
+        /// Distances the tiles using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="x0">The </param>
+        /// <param name="y0">The </param>
+        /// <param name="x1">The </param>
+        /// <param name="y1">The </param>
+        /// <returns>The float</returns>
         public static float DistanceTiles(WorldState world, int x0, int y0, int x1, int y1)
         {
             float dx = x1 - x0, dy = y1 - y0;
@@ -173,11 +232,28 @@ namespace Alis.Sample.ProjectZ
             return path;
         }
 
+        /// <summary>
+        /// Heuristics the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="gx">The gx</param>
+        /// <param name="gy">The gy</param>
+        /// <returns>The float</returns>
         private static float Heuristic(int x, int y, int gx, int gy)
         {
             return Math.Abs(x - gx) + Math.Abs(y - gy);
         }
 
+        /// <summary>
+        /// Hases the line of sight using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="px0">The px</param>
+        /// <param name="py0">The py</param>
+        /// <param name="px1">The px</param>
+        /// <param name="py1">The py</param>
+        /// <returns>The bool</returns>
         public static bool HasLineOfSight(WorldState world, float px0, float py0, float px1, float py1)
         {
             if (world == null) return false;
@@ -204,6 +280,15 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Finds the nearest walkable using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="maxRadius">The max radius</param>
+        /// <param name="forPlayer">The for player</param>
+        /// <returns>The tile point</returns>
         public static TilePoint FindNearestWalkable(WorldState world, int x, int y, int maxRadius, bool forPlayer = false)
         {
             if (world == null) return new TilePoint(x, y);

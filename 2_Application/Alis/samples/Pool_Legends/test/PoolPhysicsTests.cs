@@ -6,8 +6,16 @@ using Xunit;
 
 namespace Alis.Sample.PoolLegends.Tests
 {
+    /// <summary>
+    /// The pool physics tests class
+    /// </summary>
     public sealed class PoolPhysicsTests
     {
+        /// <summary>
+        /// News the world using the specified balls
+        /// </summary>
+        /// <param name="balls">The balls</param>
+        /// <returns>The </returns>
         private static PoolPhysics NewWorld(params (int id, float x, float y)[] balls)
         {
             PoolPhysics p = new PoolPhysics();
@@ -16,12 +24,21 @@ namespace Alis.Sample.PoolLegends.Tests
             return p;
         }
 
+        /// <summary>
+        /// Runs the p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <param name="seconds">The seconds</param>
+        /// <param name="dt">The dt</param>
         private static void Run(PoolPhysics p, float seconds = 15f, float dt = 1f / 120f)
         {
             int steps = (int)(seconds / dt);
             for (int i = 0; i < steps && !p.AllStopped(); i++) p.Step(dt);
         }
 
+        /// <summary>
+        /// Tests that stationary ball remains still with zero velocity
+        /// </summary>
         [Fact]
         public void StationaryBall_RemainsStillWithZeroVelocity()
         {
@@ -35,6 +52,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.True(p.AllStopped());
         }
 
+        /// <summary>
+        /// Tests that straight line motion decelerates by friction and stops
+        /// </summary>
         [Fact]
         public void StraightLineMotion_DeceleratesByFrictionAndStops()
         {
@@ -64,6 +84,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.True(Math.Abs(cue.Y - 0.56f) < 0.002f);
         }
 
+        /// <summary>
+        /// Tests that friction parameter and sliding transition affect deceleration
+        /// </summary>
         [Fact]
         public void FrictionParameterAndSlidingTransition_AffectDeceleration()
         {
@@ -86,6 +109,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.True(sawRolling, "Sliding ball should transition to rolling");
         }
 
+        /// <summary>
+        /// Tests that head on collision transfers momentum and separates balls
+        /// </summary>
         [Fact]
         public void HeadOnCollision_TransfersMomentumAndSeparatesBalls()
         {
@@ -111,6 +137,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.True(pxRightAfter >= 0f);
         }
 
+        /// <summary>
+        /// Tests that oblique collision deflects both balls with reasonable momentum
+        /// </summary>
         [Fact]
         public void ObliqueCollision_DeflectsBothBallsWithReasonableMomentum()
         {
@@ -134,6 +163,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.InRange(pyAfter, -Math.Abs(pxBefore) * 0.25f, Math.Abs(pxBefore) * 0.25f);
         }
 
+        /// <summary>
+        /// Tests that multiple consecutive balls chain collision moves every ball
+        /// </summary>
         [Fact]
         public void MultipleConsecutiveBalls_ChainCollisionMovesEveryBall()
         {
@@ -155,6 +187,9 @@ namespace Alis.Sample.PoolLegends.Tests
                 }
         }
 
+        /// <summary>
+        /// Tests that high speed shot does not tunnel through balls
+        /// </summary>
         [Fact]
         public void HighSpeedShot_DoesNotTunnelThroughBalls()
         {
@@ -168,6 +203,9 @@ namespace Alis.Sample.PoolLegends.Tests
             foreach (PoolBall b in p.Balls) if (b.Active) Assert.True(b.X >= p.Table.BallRadius - 0.003f && b.X <= p.Table.Width - p.Table.BallRadius + 0.003f);
         }
 
+        /// <summary>
+        /// Tests that cushion rebound reflects velocity with energy loss
+        /// </summary>
         [Fact]
         public void CushionRebound_ReflectsVelocityWithEnergyLoss()
         {
@@ -187,6 +225,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.True(cue.Y >= p.Table.BallRadius - 0.002f);
         }
 
+        /// <summary>
+        /// Tests that pocket capture marks ball captured with drop animation and event
+        /// </summary>
         [Fact]
         public void PocketCapture_MarksBallCapturedWithDropAnimationAndEvent()
         {
@@ -214,6 +255,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.Equal(1f, cue.CaptureProgress, 2);
         }
 
+        /// <summary>
+        /// Tests that collision near pocket object ball captured and cue stays on table
+        /// </summary>
         [Fact]
         public void CollisionNearPocket_ObjectBallCapturedAndCueStaysOnTable()
         {
@@ -234,6 +278,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.True(cue.Y >= p.Table.BallRadius - 0.002f && cue.Y <= p.Table.Height - p.Table.BallRadius + 0.002f);
         }
 
+        /// <summary>
+        /// Tests that backspin topspin and side spin alter cue ball behaviour
+        /// </summary>
         [Fact]
         public void BackspinTopspinAndSideSpin_AlterCueBallBehaviour()
         {
@@ -271,6 +318,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.True(Math.Abs(right - left) > 0.015f, "Side spin should alter cushion rebound angle");
         }
 
+        /// <summary>
+        /// Tests that masse curve changes cue ball path laterally without 3 d
+        /// </summary>
         [Fact]
         public void MasseCurve_ChangesCueBallPathLaterallyWithout3D()
         {
@@ -284,6 +334,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.True(curved.CueBall.X > 0.45f);
         }
 
+        /// <summary>
+        /// Tests that clone and prediction do not mutate real physics
+        /// </summary>
         [Fact]
         public void CloneAndPrediction_DoNotMutateRealPhysics()
         {
@@ -304,6 +357,9 @@ namespace Alis.Sample.PoolLegends.Tests
             for (int i = 0; i < p.Balls.Count; i++) { Assert.Equal(xs[i], p.Balls[i].X, 4); Assert.Equal(ys[i], p.Balls[i].Y, 4); }
         }
 
+        /// <summary>
+        /// Tests that first collision and bank prediction return useful geometry
+        /// </summary>
         [Fact]
         public void FirstCollisionAndBankPrediction_ReturnUsefulGeometry()
         {
@@ -325,6 +381,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.True(pred.CuePath.Count > 0);
         }
 
+        /// <summary>
+        /// Tests that custom table proportions are respected by physics and pockets
+        /// </summary>
         [Fact]
         public void CustomTableProportions_AreRespectedByPhysicsAndPockets()
         {

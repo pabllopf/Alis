@@ -8,20 +8,59 @@ using System;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The chainsaw system class
+    /// </summary>
     public sealed class ChainsawSystem
     {
+        /// <summary>
+        /// Gets or sets the value of the equipped
+        /// </summary>
         public bool Equipped { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the active
+        /// </summary>
         public bool Active { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the target
+        /// </summary>
         public Enemy Target { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the timer
+        /// </summary>
         public float Timer { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the duration
+        /// </summary>
         public float Duration { get; private set; } = GameConfig.ChainsawKillTime;
+        /// <summary>
+        /// Gets or sets the value of the consumed
+        /// </summary>
         public bool Consumed { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the damage applied
+        /// </summary>
         public bool DamageApplied { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the total executions
+        /// </summary>
         public int TotalExecutions { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the ammo restored
+        /// </summary>
         public float AmmoRestored { get; private set; }
+        /// <summary>
+        /// Gets the value of the player invulnerable
+        /// </summary>
         public bool PlayerInvulnerable => Active;
+        /// <summary>
+        /// Gets the value of the progress
+        /// </summary>
         public float Progress => Active ? GameConfig.Clamp(Timer / Math.Max(0.01f, Duration), 0f, 1f) : 0f;
 
+        /// <summary>
+        /// Resets this instance
+        /// </summary>
         public void Reset()
         {
             Equipped = false;
@@ -32,6 +71,11 @@ namespace Alis.Sample.InfernalProtocol
             DamageApplied = false;
         }
 
+        /// <summary>
+        /// Finds the target using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <returns>The best</returns>
         public Enemy FindTarget(InfernalGame game)
         {
             if (game == null || game.Player == null) return null;
@@ -57,6 +101,11 @@ namespace Alis.Sample.InfernalProtocol
             return best;
         }
 
+        /// <summary>
+        /// Tries the activate using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <returns>The bool</returns>
         public bool TryActivate(InfernalGame game)
         {
             if (Active || game == null || game.Player == null || game.Player.IsDead) return false;
@@ -97,6 +146,11 @@ namespace Alis.Sample.InfernalProtocol
             return true;
         }
 
+        /// <summary>
+        /// Updates the game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="dt">The dt</param>
         public void Update(InfernalGame game, float dt)
         {
             if (!Active || game == null) return;

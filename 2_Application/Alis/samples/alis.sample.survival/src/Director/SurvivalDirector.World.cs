@@ -15,34 +15,74 @@ using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.Survival
 {
+    /// <summary>
+    /// The survival director class
+    /// </summary>
     public sealed partial class SurvivalDirector
     {
+        /// <summary>
+        /// The world draw item
+        /// </summary>
         private struct WorldDrawItem
         {
+            /// <summary>
+            /// The sort
+            /// </summary>
             public float SortY;
+            /// <summary>
+            /// The kind
+            /// </summary>
             public int Kind;
+            /// <summary>
+            /// The index
+            /// </summary>
             public int Index;
         }
 
+        /// <summary>
+        /// The world draw item
+        /// </summary>
         private readonly List<WorldDrawItem> _worldDrawItems = new List<WorldDrawItem>();
+        /// <summary>
+        /// The sort
+        /// </summary>
         private readonly Comparison<WorldDrawItem> _worldComparison =
             (a, b) => a.SortY == b.SortY ? a.Kind.CompareTo(b.Kind) : a.SortY.CompareTo(b.SortY);
 
+        /// <summary>
+        /// Worlds the screen x using the specified world x
+        /// </summary>
+        /// <param name="worldX">The world</param>
+        /// <returns>The float</returns>
         private float WorldScreenX(float worldX)
         {
             return (float) Math.Round(worldX - _game.CameraX + SurvivalConfig.DesignWidth * 0.5f + _game.ShakeX);
         }
 
+        /// <summary>
+        /// Worlds the screen y using the specified world y
+        /// </summary>
+        /// <param name="worldY">The world</param>
+        /// <returns>The float</returns>
         private float WorldScreenY(float worldY)
         {
             return (float) Math.Round(worldY - _game.CameraY + SurvivalConfig.DesignHeight * 0.5f + _game.ShakeY);
         }
 
+        /// <summary>
+        /// Snaps the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The float</returns>
         private static float Snap(float value)
         {
             return (float) Math.Round(value);
         }
 
+        /// <summary>
+        /// Draws the world world using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawWorldWorld(UiBatch ui)
         {
             DrawGroundTiles(ui);
@@ -58,6 +98,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the ground tiles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawGroundTiles(UiBatch ui)
         {
             SurvivalWorldMap map = _game.Map;
@@ -119,6 +163,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the ground structures using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawGroundStructures(UiBatch ui)
         {
             IReadOnlyList<StructureEntity> structures = _game.Structures;
@@ -141,6 +189,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the world entities using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawWorldEntities(UiBatch ui)
         {
             _worldDrawItems.Clear();
@@ -210,6 +262,11 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the structure using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="structure">The structure</param>
         private void DrawStructure(UiBatch ui, StructureEntity structure)
         {
             float sx = WorldScreenX(structure.X);
@@ -232,6 +289,14 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the structure sprite using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="structure">The structure</param>
+        /// <param name="sx">The sx</param>
+        /// <param name="sy">The sy</param>
+        /// <param name="groundLayer">The ground layer</param>
         private void DrawStructureSprite(UiBatch ui, StructureEntity structure, float sx, float sy, bool groundLayer)
         {
             StructureDef def = structure.Def;
@@ -304,6 +369,11 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the resource using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="node">The node</param>
         private void DrawResource(UiBatch ui, ResourceNode node)
         {
             ResourceDef def = node.Def;
@@ -366,6 +436,11 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the animal using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="animal">The animal</param>
         private void DrawAnimal(UiBatch ui, AnimalEntity animal)
         {
             AnimalDef def = animal.Def;
@@ -424,6 +499,11 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Animals the frame using the specified animal
+        /// </summary>
+        /// <param name="animal">The animal</param>
+        /// <returns>The int</returns>
         private static int AnimalFrame(AnimalEntity animal)
         {
             switch (animal.State)
@@ -446,6 +526,11 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the enemy using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="enemy">The enemy</param>
         private void DrawEnemy(UiBatch ui, EnemyEntity enemy)
         {
             EnemyDef def = enemy.Def;
@@ -530,6 +615,11 @@ namespace Alis.Sample.Survival
                 enemy.Kind == EnemyKind.CaveMonster ? new Color(236, 150, 72, 255) : new Color(234, 82, 100, 255));
         }
 
+        /// <summary>
+        /// Enemies the frame using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <returns>The int</returns>
         private static int EnemyFrame(EnemyEntity enemy)
         {
             switch (enemy.State)
@@ -555,6 +645,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the player using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPlayer(UiBatch ui)
         {
             SurvivalPlayer p = _game.Player;
@@ -698,6 +792,17 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the alex sheet using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="key">The key</param>
+        /// <param name="sx">The sx</param>
+        /// <param name="sy">The sy</param>
+        /// <param name="col">The col</param>
+        /// <param name="alpha">The alpha</param>
+        /// <param name="rotationDegrees">The rotation degrees</param>
+        /// <param name="tint">The tint</param>
         private void DrawAlexSheet(UiBatch ui, string key, float sx, float sy, int col, int alpha = 255,
             float rotationDegrees = 0f, Color? tint = null)
         {
@@ -724,6 +829,11 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the drop using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="drop">The drop</param>
         private void DrawDrop(UiBatch ui, SurvivalDrop drop)
         {
             float sx = WorldScreenX(drop.X);
@@ -762,6 +872,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the world particles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawWorldParticles(UiBatch ui)
         {
             IReadOnlyList<Particle> particles = _game.Effects.Particles.Particles;
@@ -829,6 +943,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the weather and lighting using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawWeatherAndLighting(UiBatch ui)
         {
             float darkness = Math.Max(0f, Math.Min(0.86f,
@@ -896,6 +1014,15 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the light using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="color">The color</param>
+        /// <param name="strength">The strength</param>
         private static void DrawLight(UiBatch ui, float cx, float cy, float radius, Color color, float strength)
         {
             if (radius <= 1f)
@@ -922,6 +1049,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the floating texts world using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawFloatingTextsWorld(UiBatch ui)
         {
             IReadOnlyList<SurvivalFloatingText> texts = _game.Effects.FloatingTexts;
@@ -936,6 +1067,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the world markers using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawWorldMarkers(UiBatch ui)
         {
             if (_game.Screen != SurvivalScreen.Playing || _game.Panel != SurvivalPanel.None)
@@ -1004,6 +1139,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the world debug using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawWorldDebug(UiBatch ui)
         {
             SurvivalWorldMap map = _game.Map;
@@ -1172,6 +1311,15 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the circle outline using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="color">The color</param>
+        /// <param name="thickness">The thickness</param>
         private static void DrawCircleOutline(UiBatch ui, float cx, float cy, float radius, Color color,
             float thickness)
         {
@@ -1194,6 +1342,17 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Draws the image using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="resource">The resource</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="tint">The tint</param>
+        /// <param name="rotation">The rotation</param>
         private void DrawImage(UiBatch ui, string resource, float x, float y, float width, float height, Color? tint,
             float rotation = 0f)
         {

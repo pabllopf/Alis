@@ -15,8 +15,14 @@ namespace Alis.Sample.RopePhysics
     /// </summary>
     public sealed class AnchorPoint
     {
+        /// <summary>
+        /// The static position
+        /// </summary>
         private Vector2F _staticPosition;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="AnchorPoint"/> class
+        /// </summary>
         private AnchorPoint()
         {
             Endpoint = PhysicsEndpoint.ForStatic(Vec.Zero, "anchor");

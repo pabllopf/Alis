@@ -9,29 +9,80 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The profession definition class
+    /// </summary>
     public sealed class ProfessionDefinition
     {
+        /// <summary>
+        /// The type
+        /// </summary>
         public ProfessionType Type;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Description = string.Empty;
+        /// <summary>
+        /// The skill type
+        /// </summary>
         public Dictionary<SkillType, int> SkillBonuses = new Dictionary<SkillType, int>();
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         public Dictionary<string, int> StartingItems = new Dictionary<string, int>(StringComparer.Ordinal);
+        /// <summary>
+        /// The starts with large backpack
+        /// </summary>
         public bool StartsWithLargeBackpack;
     }
 
+    /// <summary>
+    /// The trait definition class
+    /// </summary>
     public sealed class TraitDefinition
     {
+        /// <summary>
+        /// The type
+        /// </summary>
         public TraitType Type;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Description = string.Empty;
+        /// <summary>
+        /// The positive
+        /// </summary>
         public bool Positive;
+        /// <summary>
+        /// The negative
+        /// </summary>
         public bool Negative;
     }
 
+    /// <summary>
+    /// The profession database class
+    /// </summary>
     public static class ProfessionDatabase
     {
+        /// <summary>
+        /// The build
+        /// </summary>
         private static readonly Dictionary<ProfessionType, ProfessionDefinition> Map = Build();
+        /// <summary>
+        /// Gets the value of the all
+        /// </summary>
         public static IReadOnlyDictionary<ProfessionType, ProfessionDefinition> All => Map;
+        /// <summary>
+        /// The warehouse worker
+        /// </summary>
         public static readonly ProfessionType[] SelectableProfessions =
         {
             ProfessionType.Unemployed, ProfessionType.Firefighter, ProfessionType.PoliceOfficer, ProfessionType.Doctor,
@@ -39,13 +90,28 @@ namespace Alis.Sample.ProjectZ
             ProfessionType.Farmer, ProfessionType.SecurityGuard, ProfessionType.Teacher, ProfessionType.WarehouseWorker
         };
 
+        /// <summary>
+        /// Gets the type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The profession definition</returns>
         public static ProfessionDefinition Get(ProfessionType type)
         {
             return Map.TryGetValue(type, out ProfessionDefinition def) ? def : Map[ProfessionType.Unemployed];
         }
 
+        /// <summary>
+        /// Adds the map
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <param name="def">The def</param>
         private static void Add(Dictionary<ProfessionType, ProfessionDefinition> map, ProfessionDefinition def) { map[def.Type] = def; }
 
+        /// <summary>
+        /// Skillses the pairs
+        /// </summary>
+        /// <param name="pairs">The pairs</param>
+        /// <returns>The </returns>
         private static Dictionary<SkillType, int> Skills(params object[] pairs)
         {
             Dictionary<SkillType, int> d = new Dictionary<SkillType, int>();
@@ -53,6 +119,11 @@ namespace Alis.Sample.ProjectZ
             return d;
         }
 
+        /// <summary>
+        /// Itemses the pairs
+        /// </summary>
+        /// <param name="pairs">The pairs</param>
+        /// <returns>The </returns>
         private static Dictionary<string, int> Items(params object[] pairs)
         {
             Dictionary<string, int> d = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -60,6 +131,10 @@ namespace Alis.Sample.ProjectZ
             return d;
         }
 
+        /// <summary>
+        /// Builds
+        /// </summary>
+        /// <returns>The </returns>
         private static Dictionary<ProfessionType, ProfessionDefinition> Build()
         {
             Dictionary<ProfessionType, ProfessionDefinition> m = new Dictionary<ProfessionType, ProfessionDefinition>();
@@ -79,18 +154,39 @@ namespace Alis.Sample.ProjectZ
         }
     }
 
+    /// <summary>
+    /// The trait database class
+    /// </summary>
     public static class TraitDatabase
     {
+        /// <summary>
+        /// The build
+        /// </summary>
         private static readonly Dictionary<TraitType, TraitDefinition> Map = Build();
+        /// <summary>
+        /// Gets the value of the all
+        /// </summary>
         public static IReadOnlyDictionary<TraitType, TraitDefinition> All => Map;
+        /// <summary>
+        /// The weak
+        /// </summary>
         public static readonly TraitType[] AllTraits =
         {
             TraitType.Strong, TraitType.Agile, TraitType.Resilient, TraitType.Organized, TraitType.GoodMemory,
             TraitType.Insomniac, TraitType.Smoker, TraitType.Clumsy, TraitType.Anxious, TraitType.Weak
         };
 
+        /// <summary>
+        /// Gets the trait
+        /// </summary>
+        /// <param name="trait">The trait</param>
+        /// <returns>The trait definition</returns>
         public static TraitDefinition Get(TraitType trait) => Map[trait];
 
+        /// <summary>
+        /// Builds
+        /// </summary>
+        /// <returns>A dictionary of trait type and trait definition</returns>
         private static Dictionary<TraitType, TraitDefinition> Build()
         {
             return new Dictionary<TraitType, TraitDefinition>

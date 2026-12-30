@@ -10,8 +10,17 @@ using System.Linq;
 
 namespace Alis.Sample.FarmingSimulator
 {
+    /// <summary>
+    /// The production system class
+    /// </summary>
     public static class ProductionSystem
     {
+        /// <summary>
+        /// Farms the amount using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="productId">The product id</param>
+        /// <returns>The total</returns>
         private static double FarmAmount(FarmWorld w, string productId)
         {
             double total = w.FarmStorage.Amount(productId);
@@ -19,6 +28,11 @@ namespace Alis.Sample.FarmingSimulator
             return total;
         }
 
+        /// <summary>
+        /// Frees the storage kg using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <returns>The free</returns>
         public static double FreeStorageKg(FarmWorld w)
         {
             double free = w.FarmStorage.FreeKg;
@@ -26,6 +40,11 @@ namespace Alis.Sample.FarmingSimulator
             return free;
         }
 
+        /// <summary>
+        /// Outputses the weight using the specified r
+        /// </summary>
+        /// <param name="r">The </param>
+        /// <returns>The kg</returns>
         public static double OutputsWeight(RecipeDef r)
         {
             double kg = 0;
@@ -33,6 +52,12 @@ namespace Alis.Sample.FarmingSimulator
             return kg;
         }
 
+        /// <summary>
+        /// Hases the ingredients using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="recipe">The recipe</param>
+        /// <returns>The bool</returns>
         public static bool HasIngredients(FarmWorld w, RecipeDef recipe)
         {
             if (recipe == null) return false;
@@ -40,6 +65,14 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Cans the start using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="b">The </param>
+        /// <param name="recipe">The recipe</param>
+        /// <param name="reason">The reason</param>
+        /// <returns>The bool</returns>
         public static bool CanStart(FarmWorld w, BuildingInstance b, RecipeDef recipe, out string reason)
         {
             reason = string.Empty;
@@ -54,6 +87,12 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Missings the ingredient using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="recipe">The recipe</param>
+        /// <returns>The string</returns>
         public static string MissingIngredient(FarmWorld w, RecipeDef recipe)
         {
             foreach (KeyValuePair<string, double> kv in recipe.Inputs)
@@ -62,6 +101,14 @@ namespace Alis.Sample.FarmingSimulator
             return string.Empty;
         }
 
+        /// <summary>
+        /// Starts the production using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="buildingId">The building id</param>
+        /// <param name="recipeId">The recipe id</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool StartProduction(FarmWorld w, int buildingId, string recipeId, out string msg)
         {
             msg = string.Empty;
@@ -80,6 +127,14 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Sets the recipe using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="b">The </param>
+        /// <param name="recipeId">The recipe id</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool SetRecipe(FarmWorld w, BuildingInstance b, string recipeId, out string msg)
         {
             msg = string.Empty;
@@ -91,6 +146,12 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Cancels the production using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="b">The </param>
+        /// <param name="msg">The msg</param>
         public static void CancelProduction(FarmWorld w, BuildingInstance b, out string msg)
         {
             msg = string.Empty;
@@ -99,6 +160,11 @@ namespace Alis.Sample.FarmingSimulator
             b.ActiveRecipeId = string.Empty; b.ProductionProgressHours = 0f; b.AutoProduce = false;
         }
 
+        /// <summary>
+        /// Updates the hourly using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="hours">The hours</param>
         public static void UpdateHourly(FarmWorld w, double hours)
         {
             if (hours <= 0) return;
@@ -147,6 +213,13 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Upgrades the building using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="b">The </param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool UpgradeBuilding(FarmWorld w, BuildingInstance b, out string msg)
         {
             msg = string.Empty;
@@ -162,6 +235,12 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Productions the progress using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The float</returns>
         public static float ProductionProgress(FarmWorld w, BuildingInstance b)
         {
             RecipeDef recipe = RecipeCatalog.Get(b?.ActiveRecipeId);

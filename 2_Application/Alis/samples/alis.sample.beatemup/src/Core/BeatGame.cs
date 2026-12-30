@@ -46,21 +46,69 @@ namespace Alis.Sample.BeatEmUp
     /// </summary>
     public sealed partial class BeatGame
     {
+        /// <summary>
+        /// The enemy
+        /// </summary>
         private readonly List<Enemy> _enemies = new List<Enemy>();
+        /// <summary>
+        /// The prop
+        /// </summary>
         private readonly List<Prop> _props = new List<Prop>();
+        /// <summary>
+        /// The pickup
+        /// </summary>
         private readonly List<Pickup> _pickups = new List<Pickup>();
+        /// <summary>
+        /// The pending spawn
+        /// </summary>
         private readonly List<PendingSpawn> _pendingSpawns = new List<PendingSpawn>();
+        /// <summary>
+        /// The sound cue
+        /// </summary>
         private readonly List<SoundCue> _pendingSounds = new List<SoundCue>();
+        /// <summary>
+        /// The banner timer
+        /// </summary>
         private float _bannerTimer;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _bannerText = string.Empty;
+        /// <summary>
+        /// The go prompt timer
+        /// </summary>
         private float _goPromptTimer;
+        /// <summary>
+        /// The wave delay timer
+        /// </summary>
         private float _waveDelayTimer;
+        /// <summary>
+        /// The ambient timer
+        /// </summary>
         private float _ambientTimer;
+        /// <summary>
+        /// The ambient index
+        /// </summary>
         private int _ambientIndex;
+        /// <summary>
+        /// The ai rng
+        /// </summary>
         private uint _aiRng = 0xA1B2C3D4u;
+        /// <summary>
+        /// The pending game over
+        /// </summary>
         private bool _pendingGameOver;
+        /// <summary>
+        /// The game over delay
+        /// </summary>
         private float _gameOverDelay;
+        /// <summary>
+        /// The boss intro active
+        /// </summary>
         private bool _bossIntroActive;
+        /// <summary>
+        /// The victory triggered
+        /// </summary>
         private bool _victoryTriggered;
 
         /// <summary>Initializes menus, preferences, effects and the first zone preview.</summary>
@@ -387,6 +435,11 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Loads the level using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <param name="newRun">The new run</param>
         private void LoadLevel(int index, bool newRun)
         {
             CurrentLevelIndex = Math.Max(0, Math.Min(LevelCatalog.All.Count - 1, index));
@@ -437,6 +490,9 @@ namespace Alis.Sample.BeatEmUp
             Effects.Clear();
         }
 
+        /// <summary>
+        /// Spawns the props
+        /// </summary>
         private void SpawnProps()
         {
             for (int i = 0; i < CurrentLevel.Props.Count; i++)
@@ -451,6 +507,11 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Updates the playing using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
+        /// <param name="input">The input</param>
         private void UpdatePlaying(float deltaTime, PlayerInput input)
         {
             RunTime += deltaTime;
@@ -511,6 +572,10 @@ namespace Alis.Sample.BeatEmUp
             Camera.Update(deltaTime, Player.X, Player.Y);
         }
 
+        /// <summary>
+        /// Updates the banner timers using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateBannerTimers(float deltaTime)
         {
             if (_bannerTimer > 0f)
@@ -524,6 +589,10 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Updates the ambient using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateAmbient(float deltaTime)
         {
             _ambientTimer -= deltaTime;
@@ -545,6 +614,10 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Updates the pending game over using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdatePendingGameOver(float deltaTime)
         {
             _gameOverDelay -= deltaTime;
@@ -561,6 +634,9 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Handles the player death
+        /// </summary>
         private void HandlePlayerDeath()
         {
             Player.Lives = Math.Max(0, Player.Lives - 1);
@@ -578,6 +654,10 @@ namespace Alis.Sample.BeatEmUp
             _gameOverDelay = 1.5f;
         }
 
+        /// <summary>
+        /// Updates the respawn using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateRespawn(float deltaTime)
         {
             Player.RespawnTimer -= deltaTime;
@@ -598,6 +678,9 @@ namespace Alis.Sample.BeatEmUp
             _bannerTimer = 1.4f;
         }
 
+        /// <summary>
+        /// Clears the transient state
+        /// </summary>
         private void ClearTransientState()
         {
             _pendingGameOver = false;

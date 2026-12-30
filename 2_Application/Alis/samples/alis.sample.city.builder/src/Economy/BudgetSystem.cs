@@ -11,18 +11,57 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Hourly budget report with detailed revenue and expense categories.</summary>
     public sealed class BudgetReport
     {
+        /// <summary>
+        /// Gets or sets the value of the residential tax revenue
+        /// </summary>
         public float ResidentialTaxRevenue { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the commercial tax revenue
+        /// </summary>
         public float CommercialTaxRevenue { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the industrial tax revenue
+        /// </summary>
         public float IndustrialTaxRevenue { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the other income
+        /// </summary>
         public float OtherIncome { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the total income
+        /// </summary>
         public float TotalIncome { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the maintenance costs
+        /// </summary>
         public float MaintenanceCosts { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the service costs
+        /// </summary>
         public float ServiceCosts { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the salary costs
+        /// </summary>
         public float SalaryCosts { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the infrastructure costs
+        /// </summary>
         public float InfrastructureCosts { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the repair costs
+        /// </summary>
         public float RepairCosts { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the transport costs
+        /// </summary>
         public float TransportCosts { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the total expenses
+        /// </summary>
         public float TotalExpenses { get; set; }
+        /// <summary>
+        /// Gets the value of the balance
+        /// </summary>
         public float Balance => TotalIncome - TotalExpenses;
     }
 

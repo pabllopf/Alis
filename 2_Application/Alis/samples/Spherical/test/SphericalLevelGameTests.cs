@@ -7,8 +7,14 @@ using Xunit;
 
 namespace Alis.Sample.Spherical.Tests
 {
+    /// <summary>
+    /// The spherical level game tests class
+    /// </summary>
     public sealed class SphericalLevelGameTests
     {
+        /// <summary>
+        /// Tests that levels campaign has fifty hand authored validated levels across five distinct worlds
+        /// </summary>
         [Fact]
         public void Levels_CampaignHasFiftyHandAuthoredValidatedLevelsAcrossFiveDistinctWorlds()
         {
@@ -83,6 +89,14 @@ namespace Alis.Sample.Spherical.Tests
             Assert.Equal(7, sandbox.AllowedSpheres.Count);
         }
 
+        /// <summary>
+        /// Overlapses the solid using the specified l
+        /// </summary>
+        /// <param name="l">The </param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="radius">The radius</param>
+        /// <returns>The bool</returns>
         private static bool OverlapsSolid(SphericalLevelDef l, float x, float y, float radius)
         {
             foreach (PlatformDef p in l.Platforms)
@@ -93,6 +107,9 @@ namespace Alis.Sample.Spherical.Tests
             return false;
         }
 
+        /// <summary>
+        /// Tests that game goal completes with keys produces stars score and progress
+        /// </summary>
         [Fact]
         public void Game_GoalCompletesWithKeysProducesStarsScoreAndProgress()
         {
@@ -164,6 +181,9 @@ namespace Alis.Sample.Spherical.Tests
             finally { try { Directory.Delete(dir, true); } catch (Exception) { } }
         }
 
+        /// <summary>
+        /// Tests that game hazards respawn at checkpoints and full restart cleans state
+        /// </summary>
         [Fact]
         public void Game_HazardsRespawnAtCheckpointsAndFullRestartCleansState()
         {
@@ -252,6 +272,9 @@ namespace Alis.Sample.Spherical.Tests
             Assert.Equal(PlayState.Failed, lg.State);
         }
 
+        /// <summary>
+        /// Tests that game crystal breaks and meltable ice blocks feed door channels
+        /// </summary>
         [Fact]
         public void Game_CrystalBreaksAndMeltableIceBlocksFeedDoorChannels()
         {

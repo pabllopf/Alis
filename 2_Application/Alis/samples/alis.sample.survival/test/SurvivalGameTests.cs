@@ -22,6 +22,11 @@ namespace Alis.Sample.Survival.Test
     /// </summary>
     public class SurvivalGameTests
     {
+        /// <summary>
+        /// News the game using the specified seed
+        /// </summary>
+        /// <param name="seed">The seed</param>
+        /// <returns>The game</returns>
         private static SurvivalGame NewGame(int seed = SurvivalConfig.DefaultSeed)
         {
             SurvivalGame game = new SurvivalGame();
@@ -30,6 +35,12 @@ namespace Alis.Sample.Survival.Test
             return game;
         }
 
+        /// <summary>
+        /// Steps the game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="seconds">The seconds</param>
+        /// <param name="dt">The dt</param>
         private static void Step(SurvivalGame game, float seconds, float dt = 0.05f)
         {
             int frames = Math.Max(1, (int) Math.Ceiling(seconds / dt));
@@ -43,11 +54,21 @@ namespace Alis.Sample.Survival.Test
             }
         }
 
+        /// <summary>
+        /// Gives the game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="itemId">The item id</param>
+        /// <param name="count">The count</param>
         private static void Give(SurvivalGame game, string itemId, int count)
         {
             Assert.True(game.TryAddItem(itemId, count), "Could not add " + itemId + " x" + count);
         }
 
+        /// <summary>
+        /// Unlocks the basic using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
         private static void UnlockBasic(SurvivalGame game)
         {
             Give(game, ItemIds.Wood, 8);
@@ -58,6 +79,10 @@ namespace Alis.Sample.Survival.Test
             Assert.Equal(ProgressionTier.Basic, game.Progression.Tier);
         }
 
+        /// <summary>
+        /// Unlocks the advanced using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
         private static void UnlockAdvanced(SurvivalGame game)
         {
             UnlockBasic(game);
@@ -65,6 +90,13 @@ namespace Alis.Sample.Survival.Test
             Assert.Equal(ProgressionTier.Advanced, game.Progression.Tier);
         }
 
+        /// <summary>
+        /// Finds the build position using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="minRadiusTiles">The min radius tiles</param>
+        /// <returns>The vector</returns>
         private static Vector2F FindBuildPosition(SurvivalGame game, StructureKind kind, float minRadiusTiles = 3f)
         {
             SurvivalWorldMap map = game.Map;
@@ -102,6 +134,13 @@ namespace Alis.Sample.Survival.Test
             return new Vector2F();
         }
 
+        /// <summary>
+        /// Places the game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="minRadius">The min radius</param>
+        /// <returns>The entity</returns>
         private static StructureEntity Place(SurvivalGame game, StructureKind kind, float minRadius = 3f)
         {
             Vector2F pos = FindBuildPosition(game, kind, minRadius);
@@ -111,6 +150,12 @@ namespace Alis.Sample.Survival.Test
             return entity;
         }
 
+        /// <summary>
+        /// Finds the active resource using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="predicate">The predicate</param>
+        /// <returns>The resource node</returns>
         private static ResourceNode FindActiveResource(SurvivalGame game, Func<ResourceDef, bool> predicate)
         {
             return game.Resources.FirstOrDefault(n => n.Active && n.IsAvailable && predicate(n.Def));
@@ -123,6 +168,14 @@ namespace Alis.Sample.Survival.Test
             game.Player.Y = y;
         }
 
+        /// <summary>
+        /// Distances the x 1
+        /// </summary>
+        /// <param name="x1">The </param>
+        /// <param name="y1">The </param>
+        /// <param name="x2">The </param>
+        /// <param name="y2">The </param>
+        /// <returns>The float</returns>
         private static float Distance(float x1, float y1, float x2, float y2)
         {
             float dx = x1 - x2;
@@ -134,6 +187,9 @@ namespace Alis.Sample.Survival.Test
         // Catalogs and configuration
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Tests that catalogs should expose complete content
+        /// </summary>
         [Fact]
         public void Catalogs_ShouldExposeCompleteContent()
         {
@@ -269,6 +325,9 @@ namespace Alis.Sample.Survival.Test
         // World generation and chunks
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Tests that world map should be deterministic and contain all five biomes
+        /// </summary>
         [Fact]
         public void WorldMap_ShouldBeDeterministicAndContainAllFiveBiomes()
         {
@@ -342,6 +401,9 @@ namespace Alis.Sample.Survival.Test
             Assert.Equal(12, ty);
         }
 
+        /// <summary>
+        /// Tests that chunks should stream deterministically and persist state
+        /// </summary>
         [Fact]
         public void Chunks_ShouldStreamDeterministicallyAndPersistState()
         {
@@ -435,6 +497,9 @@ namespace Alis.Sample.Survival.Test
         // New game, movement, vitals and actions
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Tests that new game should initialize player world and inventory
+        /// </summary>
         [Fact]
         public void NewGame_ShouldInitializePlayerWorldAndInventory()
         {
@@ -475,6 +540,9 @@ namespace Alis.Sample.Survival.Test
             Assert.Equal(1337, game.SelectedSeed);
         }
 
+        /// <summary>
+        /// Tests that movement should walk run dodge and respect collision
+        /// </summary>
         [Fact]
         public void Movement_ShouldWalkRunDodgeAndRespectCollision()
         {
@@ -569,6 +637,9 @@ namespace Alis.Sample.Survival.Test
             Assert.Equal(PlayerStatus.Exhausted, p.Status);
         }
 
+        /// <summary>
+        /// Tests that vitals should drain damage regenerate and handle statuses
+        /// </summary>
         [Fact]
         public void Vitals_ShouldDrainDamageRegenerateAndHandleStatuses()
         {
@@ -660,6 +731,12 @@ namespace Alis.Sample.Survival.Test
             Assert.True(Enum.IsDefined(typeof(PlayerStatus), p.Status));
         }
 
+        /// <summary>
+        /// Inventories the age using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="slotIndex">The slot index</param>
+        /// <param name="age">The age</param>
         private static void inventoryAge(SurvivalGame game, int slotIndex, float age)
         {
             InventorySlot slot = game.Player.Inventory.GetSlot(slotIndex);
@@ -671,6 +748,9 @@ namespace Alis.Sample.Survival.Test
         // Inventory, hotbar, armor, repair and consumption
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Tests that inventory should stack swap split drop hotbar and handle water and armor
+        /// </summary>
         [Fact]
         public void Inventory_ShouldStackSwapSplitDropHotbarAndHandleWaterAndArmor()
         {
@@ -792,6 +872,10 @@ namespace Alis.Sample.Survival.Test
             Assert.Contains("cannot use", game.NoticeText.ToLowerInvariant());
         }
 
+        /// <summary>
+        /// Waters the container test using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
         private static void WaterContainerTest(SurvivalGame game)
         {
             int wx = -1;
@@ -827,6 +911,9 @@ namespace Alis.Sample.Survival.Test
         // Harvesting, fishing and resources
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Tests that harvesting should require tools grant loot wear durability and respawn
+        /// </summary>
         [Fact]
         public void Harvesting_ShouldRequireToolsGrantLootWearDurabilityAndRespawn()
         {
@@ -896,6 +983,13 @@ namespace Alis.Sample.Survival.Test
             Assert.True(p.Inventory.GetSlot(0).Durability < 60f || p.Inventory.GetSlot(0).IsEmpty);
         }
 
+        /// <summary>
+        /// Ises the open ocean using the specified map
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <param name="tx">The tx</param>
+        /// <param name="ty">The ty</param>
+        /// <returns>The bool</returns>
         private static bool IsOpenOcean(SurvivalWorldMap map, int tx, int ty)
         {
             for (int oy = -2; oy <= 2; oy++)
@@ -912,6 +1006,9 @@ namespace Alis.Sample.Survival.Test
             return true;
         }
 
+        /// <summary>
+        /// Tests that fishing and water should work at water edges and contaminate swamp
+        /// </summary>
         [Fact]
         public void FishingAndWater_ShouldWorkAtWaterEdgesAndContaminateSwamp()
         {
@@ -998,6 +1095,9 @@ namespace Alis.Sample.Survival.Test
         // Crafting, progression and stations
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Tests that crafting should craft items use workbench and advance tiers
+        /// </summary>
         [Fact]
         public void Crafting_ShouldCraftItemsUseWorkbenchAndAdvanceTiers()
         {
@@ -1096,6 +1196,9 @@ namespace Alis.Sample.Survival.Test
             Assert.Equal(SurvivalPanel.None, game.Panel);
         }
 
+        /// <summary>
+        /// Tests that stations should cook food smelt ingots and require lit campfire
+        /// </summary>
         [Fact]
         public void Stations_ShouldCookFoodSmeltIngotsAndRequireLitCampfire()
         {
@@ -1177,6 +1280,9 @@ namespace Alis.Sample.Survival.Test
         // Building, storage, doors, beds and traps
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Tests that building should place all ten structures validate and handle special blocks
+        /// </summary>
         [Fact]
         public void Building_ShouldPlaceAllTenStructuresValidateAndHandleSpecialBlocks()
         {
@@ -1317,6 +1423,9 @@ namespace Alis.Sample.Survival.Test
             }
         }
 
+        /// <summary>
+        /// Tests that bed and respawn should sleep at night set respawn and recover
+        /// </summary>
         [Fact]
         public void BedAndRespawn_ShouldSleepAtNightSetRespawnAndRecover()
         {
@@ -1384,6 +1493,9 @@ namespace Alis.Sample.Survival.Test
         // Combat, wildlife and hostile AI
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Tests that combat should hit arc use armor drops loot and trigger traps
+        /// </summary>
         [Fact]
         public void Combat_ShouldHitArcUseArmorDropsLootAndTriggerTraps()
         {
@@ -1454,6 +1566,9 @@ namespace Alis.Sample.Survival.Test
             Assert.True(Enum.GetValues(typeof(EnemyKind)).Length == 5);
         }
 
+        /// <summary>
+        /// Tests that enemies should detect chase attack retreat and burn at dawn
+        /// </summary>
         [Fact]
         public void Enemies_ShouldDetectChaseAttackRetreatAndBurnAtDawn()
         {
@@ -1521,8 +1636,14 @@ namespace Alis.Sample.Survival.Test
             Assert.DoesNotContain(slime, game.Enemies);
         }
 
+        /// <summary>
+        /// The pi
+        /// </summary>
         private const float MathfPiOver4 = (float) (Math.PI / 4.0);
 
+        /// <summary>
+        /// Tests that wildlife should flee chase attack hurt and drop loot
+        /// </summary>
         [Fact]
         public void Wildlife_ShouldFleeChaseAttackHurtAndDropLoot()
         {
@@ -1584,6 +1705,11 @@ namespace Alis.Sample.Survival.Test
             }
         }
 
+        /// <summary>
+        /// Animals the round using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="rabbit">The rabbit</param>
         private static void animalRound(SurvivalGame game, AnimalEntity rabbit)
         {
             game.ApplyDamageToAnimal(rabbit, 1f, 1f, 0f);
@@ -1594,6 +1720,11 @@ namespace Alis.Sample.Survival.Test
                         rabbit.State == AnimalState.Wander);
         }
 
+        /// <summary>
+        /// Finds the fish and activate using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <returns>The animal entity</returns>
         private static AnimalEntity FindFishAndActivate(SurvivalGame game)
         {
             for (int cy = 0; cy < game.Chunks.ChunkCount; cy++)
@@ -1621,6 +1752,9 @@ namespace Alis.Sample.Survival.Test
             return null;
         }
 
+        /// <summary>
+        /// Tests that navigation should respect line of sight and path around obstacles
+        /// </summary>
         [Fact]
         public void Navigation_ShouldRespectLineOfSightAndPathAroundObstacles()
         {
@@ -1681,6 +1815,9 @@ namespace Alis.Sample.Survival.Test
         // Day/night, weather and lighting
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Tests that clock and weather should cycle phases extinguish campfires and support lightning
+        /// </summary>
         [Fact]
         public void ClockAndWeather_ShouldCyclePhasesExtinguishCampfiresAndSupportLightning()
         {
@@ -1780,6 +1917,9 @@ namespace Alis.Sample.Survival.Test
         // Persistence
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Tests that save and load should restore complete run and handle autosave and corruption
+        /// </summary>
         [Fact]
         public void SaveAndLoad_ShouldRestoreCompleteRunAndHandleAutosaveAndCorruption()
         {
@@ -1997,6 +2137,9 @@ namespace Alis.Sample.Survival.Test
         // Menus and game flow
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Tests that menus should navigate options pause death and audio settings
+        /// </summary>
         [Fact]
         public void Menus_ShouldNavigateOptionsPauseDeathAndAudioSettings()
         {
@@ -2153,6 +2296,9 @@ namespace Alis.Sample.Survival.Test
             }
         }
 
+        /// <summary>
+        /// Tests that ui layout should provide hit targets and rects
+        /// </summary>
         [Fact]
         public void UiLayout_ShouldProvideHitTargetsAndRects()
         {

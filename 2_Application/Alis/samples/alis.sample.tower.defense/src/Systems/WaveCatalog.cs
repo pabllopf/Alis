@@ -88,6 +88,9 @@ namespace Alis.Sample.TowerDefense
     /// <summary>Catalog of ten progressive waves mixing all seven enemy archetypes.</summary>
     public static class WaveCatalog
     {
+        /// <summary>
+        /// The interval
+        /// </summary>
         private static readonly WaveDef[] Waves =
         {
             new WaveDef

@@ -23,27 +23,78 @@ namespace Alis.Benchmark.Performance
     /// </summary>
     public class AlisPerformanceBenchmarks
     {
+        /// <summary>
+        /// The entity count
+        /// </summary>
         private const int EntityCount = 2048;
+        /// <summary>
+        /// The add remove count
+        /// </summary>
         private const int AddRemoveCount = 1024;
 
+        /// <summary>
+        /// The query scene
+        /// </summary>
         private Scene _queryScene;
+        /// <summary>
+        /// The query one
+        /// </summary>
         private Query _queryOne;
+        /// <summary>
+        /// The query two
+        /// </summary>
         private Query _queryTwo;
+        /// <summary>
+        /// The touch two
+        /// </summary>
         private QueryDelegates.Query<Component1, Component2> _touchTwo;
 
+        /// <summary>
+        /// The add remove scene
+        /// </summary>
         private Scene _addRemoveScene;
+        /// <summary>
+        /// The add remove entities
+        /// </summary>
         private GameObject[] _addRemoveEntities;
 
+        /// <summary>
+        /// The vertex batch
+        /// </summary>
         private UiBatch _vertexBatch;
+        /// <summary>
+        /// The queue batch
+        /// </summary>
         private UiBatch _queueBatch;
+        /// <summary>
+        /// The text sample
+        /// </summary>
         private string _textSample;
 
+        /// <summary>
+        /// The emit system
+        /// </summary>
         private ParticleSystem _emitSystem;
+        /// <summary>
+        /// The update system
+        /// </summary>
         private ParticleSystem _updateSystem;
+        /// <summary>
+        /// The frame system
+        /// </summary>
         private ParticleSystem _frameSystem;
+        /// <summary>
+        /// The emit template
+        /// </summary>
         private ParticleEmitter _emitTemplate;
+        /// <summary>
+        /// The update template
+        /// </summary>
         private ParticleEmitter _updateTemplate;
 
+        /// <summary>
+        /// Setup this instance
+        /// </summary>
         [GlobalSetup]
         public void Setup()
         {
@@ -121,6 +172,9 @@ namespace Alis.Benchmark.Performance
             _frameSystem = new ParticleSystem(4096, 0x51A7C0E0u);
         }
 
+        /// <summary>
+        /// Cleanups this instance
+        /// </summary>
         [GlobalCleanup]
         public void Cleanup()
         {
@@ -128,19 +182,35 @@ namespace Alis.Benchmark.Performance
             _addRemoveScene?.Dispose();
         }
 
+        /// <summary>
+        /// Touches the two components using the specified first
+        /// </summary>
+        /// <param name="first">The first</param>
+        /// <param name="second">The second</param>
         private static void TouchTwoComponents(ref Component1 first, ref Component2 second)
         {
             first.Value += second.Value;
         }
 
+        /// <summary>
+        /// The increment component
+        /// </summary>
         private struct IncrementComponent1 : IAction<Component1>
         {
+            /// <summary>
+            /// Runs the component
+            /// </summary>
+            /// <param name="component">The component</param>
             public void Run(ref Component1 component)
             {
                 component.Value++;
             }
         }
 
+        /// <summary>
+        /// Ecses the query inline one component
+        /// </summary>
+        /// <returns>The entity count</returns>
         [Benchmark]
         [BenchmarkCategory("ECS")]
         public int Ecs_Query_Inline_OneComponent()
@@ -149,6 +219,10 @@ namespace Alis.Benchmark.Performance
             return EntityCount;
         }
 
+        /// <summary>
+        /// Ecses the query delegate two components
+        /// </summary>
+        /// <returns>The entity count</returns>
         [Benchmark]
         [BenchmarkCategory("ECS")]
         public int Ecs_Query_Delegate_TwoComponents()
@@ -157,6 +231,10 @@ namespace Alis.Benchmark.Performance
             return EntityCount;
         }
 
+        /// <summary>
+        /// Ecses the add remove one component
+        /// </summary>
+        /// <returns>The add remove count</returns>
         [Benchmark]
         [BenchmarkCategory("ECS")]
         public int Ecs_AddRemove_OneComponent()
@@ -171,6 +249,10 @@ namespace Alis.Benchmark.Performance
             return AddRemoveCount;
         }
 
+        /// <summary>
+        /// Ecses the add remove four components
+        /// </summary>
+        /// <returns>The add remove count</returns>
         [Benchmark]
         [BenchmarkCategory("ECS")]
         public int Ecs_AddRemove_FourComponents()
@@ -185,6 +267,10 @@ namespace Alis.Benchmark.Performance
             return AddRemoveCount;
         }
 
+        /// <summary>
+        /// Ecses the create and dispose scene 2048
+        /// </summary>
+        /// <returns>The count</returns>
         [Benchmark]
         [BenchmarkCategory("ECS")]
         public int Ecs_CreateAndDisposeScene_2048()
@@ -201,6 +287,10 @@ namespace Alis.Benchmark.Performance
             return count;
         }
 
+        /// <summary>
+        /// Uis the build vertex data text heavy
+        /// </summary>
+        /// <exception cref="InvalidOperationException">UI vertex build produced no geometry.</exception>
         [Benchmark]
         [BenchmarkCategory("UI")]
         public void Ui_BuildVertexData_TextHeavy()
@@ -212,6 +302,9 @@ namespace Alis.Benchmark.Performance
             }
         }
 
+        /// <summary>
+        /// Uis the batch queue and transform
+        /// </summary>
         [Benchmark]
         [BenchmarkCategory("UI")]
         public void Ui_Batch_QueueAndTransform()
@@ -227,6 +320,10 @@ namespace Alis.Benchmark.Performance
             _queueBatch.Clear();
         }
 
+        /// <summary>
+        /// Bitmaps the font measure width
+        /// </summary>
+        /// <returns>The width</returns>
         [Benchmark]
         [BenchmarkCategory("UI")]
         public float BitmapFont_MeasureWidth()
@@ -240,6 +337,10 @@ namespace Alis.Benchmark.Performance
             return width;
         }
 
+        /// <summary>
+        /// Particles the emit 1024
+        /// </summary>
+        /// <returns>The int</returns>
         [Benchmark]
         [BenchmarkCategory("Particles")]
         public int Particle_Emit_1024()
@@ -249,6 +350,10 @@ namespace Alis.Benchmark.Performance
             return _emitSystem.Count;
         }
 
+        /// <summary>
+        /// Particles the update 2048
+        /// </summary>
+        /// <returns>The int</returns>
         [Benchmark]
         [BenchmarkCategory("Particles")]
         public int Particle_Update_2048()
@@ -261,6 +366,10 @@ namespace Alis.Benchmark.Performance
             return _updateSystem.Count;
         }
 
+        /// <summary>
+        /// Particles the emit and update frame
+        /// </summary>
+        /// <returns>The int</returns>
         [Benchmark]
         [BenchmarkCategory("Particles")]
         public int Particle_EmitAndUpdate_Frame()

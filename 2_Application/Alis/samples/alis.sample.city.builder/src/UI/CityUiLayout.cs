@@ -12,6 +12,13 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Logical UI rectangle with containment helpers.</summary>
     public readonly struct CityUiRect
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CityUiRect"/> class
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
         public CityUiRect(float x, float y, float width, float height)
         {
             X = x;
@@ -20,56 +27,156 @@ namespace Alis.Sample.CityBuilder
             Height = height;
         }
 
+        /// <summary>
+        /// Gets the value of the x
+        /// </summary>
         public float X { get; }
+        /// <summary>
+        /// Gets the value of the y
+        /// </summary>
         public float Y { get; }
+        /// <summary>
+        /// Gets the value of the width
+        /// </summary>
         public float Width { get; }
+        /// <summary>
+        /// Gets the value of the height
+        /// </summary>
         public float Height { get; }
+        /// <summary>
+        /// Gets the value of the right
+        /// </summary>
         public float Right => X + Width;
+        /// <summary>
+        /// Gets the value of the bottom
+        /// </summary>
         public float Bottom => Y + Height;
+        /// <summary>
+        /// Gets the value of the center x
+        /// </summary>
         public float CenterX => X + Width * 0.5f;
+        /// <summary>
+        /// Gets the value of the center y
+        /// </summary>
         public float CenterY => Y + Height * 0.5f;
+        /// <summary>
+        /// Containses the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         public bool Contains(float x, float y) => x >= X && x <= Right && y >= Y && y <= Bottom;
     }
 
     /// <summary>Shared rects and hit testing for HUD, build bar, panels, menus, options and debug overlay.</summary>
     public static class CityUiLayout
     {
+        /// <summary>
+        /// The category count
+        /// </summary>
         public const int CategoryCount = 6;
+        /// <summary>
+        /// The hud button count
+        /// </summary>
         public const int HudButtonCount = 7;
+        /// <summary>
+        /// The build item columns
+        /// </summary>
         public const int BuildItemColumns = 13;
+        /// <summary>
+        /// The build item rows
+        /// </summary>
         public const int BuildItemRows = 2;
+        /// <summary>
+        /// The build item rows
+        /// </summary>
         public const int VisibleBuildItems = BuildItemColumns * BuildItemRows;
 
+        /// <summary>
+        /// The city ui rect
+        /// </summary>
         public static readonly CityUiRect HudBar = new CityUiRect(0f, 0f, 960f, 46f);
+        /// <summary>
+        /// The city ui rect
+        /// </summary>
         public static readonly CityUiRect BuildBar = new CityUiRect(0f, 404f, 960f, 136f);
+        /// <summary>
+        /// The city ui rect
+        /// </summary>
         public static readonly CityUiRect ModalPanel = new CityUiRect(140f, 44f, 680f, 372f);
+        /// <summary>
+        /// The city ui rect
+        /// </summary>
         public static readonly CityUiRect ModalCloseButton = new CityUiRect(780f, 52f, 32f, 28f);
+        /// <summary>
+        /// The city ui rect
+        /// </summary>
         public static readonly CityUiRect BuildingPanel = new CityUiRect(706f, 60f, 250f, 332f);
+        /// <summary>
+        /// The city ui rect
+        /// </summary>
         public static readonly CityUiRect OptionsPanel = new CityUiRect(220f, 110f, 520f, 300f);
+        /// <summary>
+        /// The city ui rect
+        /// </summary>
         public static readonly CityUiRect OptionsBackButton = new CityUiRect(370f, 330f, 220f, 34f);
+        /// <summary>
+        /// The city ui rect
+        /// </summary>
         public static readonly CityUiRect LoadPanel = new CityUiRect(230f, 84f, 500f, 384f);
+        /// <summary>
+        /// The city ui rect
+        /// </summary>
         public static readonly CityUiRect LoadBackButton = new CityUiRect(380f, 408f, 200f, 32f);
+        /// <summary>
+        /// The city ui rect
+        /// </summary>
         public static readonly CityUiRect DebugPanel = new CityUiRect(6f, 74f, 260f, 326f);
+        /// <summary>
+        /// The city ui rect
+        /// </summary>
         public static readonly CityUiRect BrushMinusButton = new CityUiRect(642f, 507f, 26f, 26f);
+        /// <summary>
+        /// The city ui rect
+        /// </summary>
         public static readonly CityUiRect BrushPlusButton = new CityUiRect(704f, 507f, 26f, 26f);
 
+        /// <summary>
+        /// The category labels
+        /// </summary>
         private static readonly string[] CategoryLabels =
         {
             "ROADS", "RESIDENTIAL", "COMMERCIAL", "INDUSTRIAL", "SERVICES", "DECORATION"
         };
 
+        /// <summary>
+        /// The hud button labels
+        /// </summary>
         private static readonly string[] HudButtonLabels =
         {
             "ECONOMY", "POP", "STATS", "GOALS", "LAYERS", "SPEED", "MENU"
         };
 
+        /// <summary>
+        /// The hud button widths
+        /// </summary>
         private static readonly float[] HudButtonWidths = { 58f, 46f, 68f, 58f, 52f, 62f, 52f };
 
+        /// <summary>
+        /// Categories the label using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The string</returns>
         public static string CategoryLabel(int index)
         {
             return index >= 0 && index < CategoryLabels.Length ? CategoryLabels[index] : string.Empty;
         }
 
+        /// <summary>
+        /// Huds the button label using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The string</returns>
         public static string HudButtonLabel(int index)
         {
             return index >= 0 && index < HudButtonLabels.Length ? HudButtonLabels[index] : string.Empty;
@@ -166,18 +273,54 @@ namespace Alis.Sample.CityBuilder
         }
 
         // Menu constants (used both for drawing and click hit testing).
+        /// <summary>
+        /// The main menu center
+        /// </summary>
         public const float MainMenuCenterX = 740f;
+        /// <summary>
+        /// The main menu top
+        /// </summary>
         public const float MainMenuTopY = 160f;
+        /// <summary>
+        /// The main menu width
+        /// </summary>
         public const float MainMenuWidth = 300f;
+        /// <summary>
+        /// The main menu item height
+        /// </summary>
         public const float MainMenuItemHeight = 40f;
+        /// <summary>
+        /// The main menu spacing
+        /// </summary>
         public const float MainMenuSpacing = 8f;
+        /// <summary>
+        /// The main menu title height
+        /// </summary>
         public const float MainMenuTitleHeight = 44f;
 
+        /// <summary>
+        /// The pause menu center
+        /// </summary>
         public const float PauseMenuCenterX = 480f;
+        /// <summary>
+        /// The pause menu top
+        /// </summary>
         public const float PauseMenuTopY = 150f;
+        /// <summary>
+        /// The pause menu width
+        /// </summary>
         public const float PauseMenuWidth = 320f;
+        /// <summary>
+        /// The pause menu item height
+        /// </summary>
         public const float PauseMenuItemHeight = 38f;
+        /// <summary>
+        /// The pause menu spacing
+        /// </summary>
         public const float PauseMenuSpacing = 8f;
+        /// <summary>
+        /// The pause menu title height
+        /// </summary>
         public const float PauseMenuTitleHeight = 44f;
 
         /// <summary>Hit-tests main or pause menu.</summary>

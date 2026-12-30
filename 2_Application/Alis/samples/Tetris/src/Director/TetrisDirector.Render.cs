@@ -14,10 +14,27 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.Tetris
 {
+    /// <summary>
+    /// The tetris director class
+    /// </summary>
     public sealed partial class TetrisDirector
     {
+        /// <summary>
+        /// The invariant culture
+        /// </summary>
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
+        /// <summary>
+        /// Draws the wrapped using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="maxWidth">The max width</param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="maxLines">The max lines</param>
         private void DrawWrapped(UiBatch ui, string text, float x, float y, float maxWidth, Color color, float scale, int maxLines)
         {
             string[] words = (text ?? string.Empty).Split(new[] { ' ', '\n' }, StringSplitOptions.RemoveEmptyEntries);
@@ -39,11 +56,33 @@ namespace Alis.Sample.Tetris
             if (current.Length > 0 && lines < maxLines) ui.Text(current, x, y + lines * lineHeight, color, scale);
         }
 
+        /// <summary>
+        /// Hovers the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <returns>The bool</returns>
         private bool Hover(float x, float y, float w, float h)
         {
             return _mouseValid && _mouseX >= x && _mouseX <= x + w && _mouseY >= y && _mouseY <= y + h;
         }
 
+        /// <summary>
+        /// Buttons the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="force">The force</param>
+        /// <returns>The bool</returns>
         private bool Button(UiBatch ui, float x, float y, float w, float h, string label, bool selected = false, bool enabled = true,
             float scale = 0.74f, bool force = false)
         {
@@ -59,6 +98,19 @@ namespace Alis.Sample.Tetris
             return false;
         }
 
+        /// <summary>
+        /// Toggles the row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="on">The on</param>
+        /// <param name="toggle">The toggle</param>
+        /// <param name="force">The force</param>
+        /// <returns>The bool</returns>
         private bool ToggleRow(UiBatch ui, float x, float y, float w, float h, string label, bool on, Action toggle, bool force = false)
         {
             bool clickable = force || !_blockUiInput;
@@ -74,6 +126,20 @@ namespace Alis.Sample.Tetris
             return false;
         }
 
+        /// <summary>
+        /// Steps the row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="minus">The minus</param>
+        /// <param name="plus">The plus</param>
+        /// <param name="force">The force</param>
+        /// <returns>The changed</returns>
         private bool StepRow(UiBatch ui, float x, float y, float w, float h, string label, string value, Action minus, Action plus, bool force = false)
         {
             ui.Text(label, x + 4f, y + 8f, Col(Palette.Text), 0.7f);
@@ -87,6 +153,20 @@ namespace Alis.Sample.Tetris
             return changed;
         }
 
+        /// <summary>
+        /// Draws the slider using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="id">The id</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <param name="valueText">The value text</param>
+        /// <param name="force">The force</param>
         private void DrawSlider(UiBatch ui, int id, float x, float y, float w, string label, double value, double min, double max, string valueText, bool force = false)
         {
             ui.Text(label, x, y, Col(Palette.Text), 0.69f);
@@ -114,6 +194,11 @@ namespace Alis.Sample.Tetris
             }
         }
 
+        /// <summary>
+        /// Formats the time using the specified seconds
+        /// </summary>
+        /// <param name="seconds">The seconds</param>
+        /// <returns>The string</returns>
         private static string FormatTime(double seconds)
         {
             if (double.IsNaN(seconds) || double.IsInfinity(seconds) || seconds < 0.0) seconds = 0.0;
@@ -121,6 +206,11 @@ namespace Alis.Sample.Tetris
             return (total / 60).ToString("00", Inv) + ":" + (total % 60).ToString("00", Inv);
         }
 
+        /// <summary>
+        /// Modes the tab name using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <returns>The string</returns>
         private static string ModeTabName(GameMode mode)
         {
             switch (mode)
@@ -135,6 +225,11 @@ namespace Alis.Sample.Tetris
             }
         }
 
+        /// <summary>
+        /// Modes the short name using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <returns>The string</returns>
         private static string ModeShortName(GameMode mode)
         {
             switch (mode)
@@ -149,6 +244,11 @@ namespace Alis.Sample.Tetris
             }
         }
 
+        /// <summary>
+        /// Draws the game using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="viewport">The viewport</param>
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
             bool overlay = _screen == TetrisScreen.Game && _game != null && (_paused || (_game.GameEnded && _resultDelay <= 0f));
@@ -184,6 +284,10 @@ namespace Alis.Sample.Tetris
             if (_toastTimer > 0f && !string.IsNullOrEmpty(_toastText)) DrawToast(ui);
         }
 
+        /// <summary>
+        /// Draws the toast using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawToast(UiBatch ui)
         {
             float w = Math.Min(860f, 78f + BitmapFont.MeasureWidth(_toastText, 0.68f));
@@ -192,6 +296,14 @@ namespace Alis.Sample.Tetris
             ui.Text(_toastText, DesignW * 0.5f, 690f, Col(Palette.SelectedText), 0.68f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the arcade title using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="scale">The scale</param>
         private void DrawArcadeTitle(UiBatch ui, string text, float x, float y, float scale)
         {
             ui.Text(text, x + 2f, y + 3f, new Color(0, 0, 20, 210), scale, UiTextAlign.Left, false);
@@ -199,6 +311,12 @@ namespace Alis.Sample.Tetris
             ui.Text(text, x, y, Col(Palette.Accent), scale, UiTextAlign.Left, false);
         }
 
+        /// <summary>
+        /// Draws the menu header using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="title">The title</param>
+        /// <param name="subtitle">The subtitle</param>
         private void DrawMenuHeader(UiBatch ui, string title, string subtitle)
         {
             Image logo = GetImage("app.bmp");
@@ -209,6 +327,10 @@ namespace Alis.Sample.Tetris
             ui.Text("HI-SCORE  " + _config.Overall.HighScore.ToString("N0", Inv), 1248f, 24f, Col(Palette.Accent), 0.78f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Draws the main menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMainMenu(UiBatch ui)
         {
             Image logo = GetImage("app.bmp");
@@ -280,6 +402,10 @@ namespace Alis.Sample.Tetris
             if (_toastTimer <= 0f) ui.Text("F11 FULLSCREEN  •  ESC BACK", 642f, 692f, Col(Palette.MutedText), 0.64f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the game modes using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawGameModes(UiBatch ui)
         {
             DrawMenuHeader(ui, "GAME MODES", "Every mode runs on the same deterministic engine. Pick a ruleset and chase a new record.");
@@ -326,6 +452,10 @@ namespace Alis.Sample.Tetris
             if (_toastTimer <= 0f) ui.Text("ESC  BACK", 640f, 692f, Col(Palette.MutedText), 0.64f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the challenges using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawChallenges(UiBatch ui)
         {
             DrawMenuHeader(ui, "CHALLENGES", "Each challenge is a real run with a verifiable objective, saved progress and its own record entry.");
@@ -348,6 +478,10 @@ namespace Alis.Sample.Tetris
             if (_toastTimer <= 0f) ui.Text("ESC  BACK", 640f, 696f, Col(Palette.MutedText), 0.64f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the custom setup using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawCustomSetup(UiBatch ui)
         {
             DrawMenuHeader(ui, "CUSTOM MODE", "Build your own ruleset. Every custom run still uses the same 7-bag, collision and rotation engine.");
@@ -404,6 +538,10 @@ namespace Alis.Sample.Tetris
             if (_toastTimer <= 0f) ui.Text("ESC  BACK", 640f, 696f, Col(Palette.MutedText), 0.64f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the high scores using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHighScores(UiBatch ui)
         {
             DrawMenuHeader(ui, "HIGH SCORES", "Local records, top ten per mode. New ties are ordered by the most recent run.");
@@ -453,12 +591,26 @@ namespace Alis.Sample.Tetris
             if (_toastTimer <= 0f) ui.Text("ESC  BACK", 640f, 696f, Col(Palette.MutedText), 0.64f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the stats metric using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="accent">The accent</param>
         private void DrawStatsMetric(UiBatch ui, string label, string value, float x, float y, float width, bool accent = false)
         {
             ui.Text(label, x, y, Col(Palette.MutedText), 0.63f);
             ui.Text(value, x + width, y, Col(accent ? Palette.Accent : Palette.Text), 0.72f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Draws the statistics using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawStatistics(UiBatch ui)
         {
             DrawMenuHeader(ui, "STATISTICS", "Lifetime totals stored per mode, including pieces used and how each piece contributes to cleared lines.");
@@ -533,6 +685,10 @@ namespace Alis.Sample.Tetris
             if (_toastTimer <= 0f) ui.Text("ESC  BACK", 640f, 696f, Col(Palette.MutedText), 0.64f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the achievements using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawAchievements(UiBatch ui)
         {
             int unlocked = _config.Data.UnlockedAchievements.Count;
@@ -562,6 +718,10 @@ namespace Alis.Sample.Tetris
             if (_toastTimer <= 0f) ui.Text("ESC  BACK", 640f, 696f, Col(Palette.MutedText), 0.64f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the settings using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawSettings(UiBatch ui)
         {
             DrawMenuHeader(ui, "SETTINGS", "Tune handling, visuals, audio and controls. Changes apply to the next run; keys and sliders save automatically.");
@@ -589,6 +749,10 @@ namespace Alis.Sample.Tetris
             if (_toastTimer <= 0f) ui.Text("ESC  SAVE & BACK", 640f, 696f, Col(Palette.MutedText), 0.62f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the settings gameplay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawSettingsGameplay(UiBatch ui)
         {
             TetrisSettings s = _config.Settings;
@@ -623,6 +787,10 @@ namespace Alis.Sample.Tetris
             DrawStatsMetric(ui, "Soft drop", (GravityTable.GetSoftDropSeconds(GravityTable.GetBaseSeconds(1)) * 1000.0).ToString("0", Inv) + " ms at level 1", rx + 296f, 574f, 240f, false);
         }
 
+        /// <summary>
+        /// Draws the settings visuals using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawSettingsVisuals(UiBatch ui)
         {
             TetrisSettings s = _config.Settings;
@@ -680,6 +848,10 @@ namespace Alis.Sample.Tetris
             DrawWrapped(ui, "Preview updates instantly: theme " + TetrominoInfo.ThemeName(s.Theme) + ", " + s.BlockStyle + " blocks and " + bgNames[Math.Max(0, Math.Min(2, s.BackgroundStyle))] + " background.", rx + 18f, 552f, rw - 36f, Col(Palette.MutedText), 0.66f, 3);
         }
 
+        /// <summary>
+        /// Cycles the theme value using the specified delta
+        /// </summary>
+        /// <param name="delta">The delta</param>
         private void CycleThemeValue(int delta)
         {
             TetrisSettings s = _config.Settings;
@@ -687,6 +859,10 @@ namespace Alis.Sample.Tetris
             _config.Save();
         }
 
+        /// <summary>
+        /// Draws the settings audio using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawSettingsAudio(UiBatch ui)
         {
             TetrisSettings s = _config.Settings;
@@ -717,6 +893,10 @@ namespace Alis.Sample.Tetris
             DrawWrapped(ui, "Every clip is generated by docs/scripts/macos/generate_tetris_assets.py from simple oscillators and filtered noise. No commercial Tetris music or copyrighted recordings are used.", rx + 4f, 488f, rw - 8f, Col(Palette.MutedText), 0.64f, 4);
         }
 
+        /// <summary>
+        /// Draws the settings controls using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawSettingsControls(UiBatch ui)
         {
             TetrisSettings s = _config.Settings;

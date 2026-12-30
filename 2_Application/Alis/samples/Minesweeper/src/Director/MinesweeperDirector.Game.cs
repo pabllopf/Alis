@@ -14,8 +14,15 @@ using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.Minesweeper
 {
+    /// <summary>
+    /// The minesweeper director class
+    /// </summary>
     public sealed partial class MinesweeperDirector
     {
+        /// <summary>
+        /// Draws the game screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawGameScreen(UiBatch ui)
         {
             if (_session == null) { GoToScreen(AppScreen.MainMenu); return; }
@@ -24,6 +31,10 @@ namespace Alis.Sample.Minesweeper
             DrawSidePanel(ui);
         }
 
+        /// <summary>
+        /// Draws the top bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawTopBar(UiBatch ui)
         {
             MinesweeperPalette pal = Pal;
@@ -62,6 +73,13 @@ namespace Alis.Sample.Minesweeper
             }
         }
 
+        /// <summary>
+        /// Cells the state for using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <param name="isNumber">The is number</param>
+        /// <param name="number">The number</param>
+        /// <returns>The string</returns>
         private string CellStateFor(int index, out bool isNumber, out int number)
         {
             isNumber = false;
@@ -88,6 +106,16 @@ namespace Alis.Sample.Minesweeper
             return "hidden";
         }
 
+        /// <summary>
+        /// Draws the cell sprite using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="state">The state</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="cell">The cell</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="alpha">The alpha</param>
         private void DrawCellSprite(UiBatch ui, string state, float x, float y, float cell, float scale, int alpha)
         {
             MinesweeperPalette pal = Pal;
@@ -113,6 +141,10 @@ namespace Alis.Sample.Minesweeper
             else if (state == "mine" || state == "exploded") ui.Text("*", ox + size * 0.3f, oy + size * 0.2f, ToColor(pal.Mine, alpha), Math.Max(0.62f, size / 36f), UiTextAlign.Left, false);
         }
 
+        /// <summary>
+        /// Draws the board using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBoard(UiBatch ui)
         {
             MinesweeperPalette pal = Pal;
@@ -198,12 +230,21 @@ namespace Alis.Sample.Minesweeper
             }
         }
 
+        /// <summary>
+        /// Boards the palette background using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="pal">The pal</param>
         private void BoardPaletteBackground(UiBatch ui, MinesweeperPalette pal)
         {
             ui.Rect(AreaX - 4f, AreaY - 4f, AreaW + 8f, AreaH + 8f, ToColor(pal.Panel, 150));
             ui.Outline(AreaX - 4f, AreaY - 4f, AreaW + 8f, AreaH + 8f, 1.5f, ToColor(pal.Border, 130));
         }
 
+        /// <summary>
+        /// Draws the side panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawSidePanel(UiBatch ui)
         {
             MinesweeperPalette pal = Pal;
@@ -281,6 +322,10 @@ namespace Alis.Sample.Minesweeper
             DrawWrapped(ui, "Arrows select • Enter reveal • F flag • Q question • H hint • R restart • Esc pause • +/- zoom • WASD pan", x, infoY + 58f, PanelW - 32f, ToColor(pal.MutedText), 0.57f, 4, false);
         }
 
+        /// <summary>
+        /// Draws the pause overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPauseOverlay(UiBatch ui)
         {
             MinesweeperPalette pal = Pal;
@@ -301,6 +346,10 @@ namespace Alis.Sample.Minesweeper
             Label(ui, "Esc resume  •  R restart  •  S save & exit", x + 28f, y + 360f, ToColor(pal.MutedText), 0.6f, UiTextAlign.Left, false);
         }
 
+        /// <summary>
+        /// Draws the restart confirm overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawRestartConfirmOverlay(UiBatch ui)
         {
             MinesweeperPalette pal = Pal;
@@ -314,6 +363,10 @@ namespace Alis.Sample.Minesweeper
             if (Button(ui, x + 28f, y + 222f, w - 56f, 36f, "CANCEL", false, true, 0.74f, true)) CancelRestart();
         }
 
+        /// <summary>
+        /// Draws the result overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawResultOverlay(UiBatch ui)
         {
             MinesweeperPalette pal = Pal;
@@ -373,6 +426,15 @@ namespace Alis.Sample.Minesweeper
             }
         }
 
+        /// <summary>
+        /// Draws the result line using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
         private void DrawResultLine(UiBatch ui, string label, string value, float x, float y, float width)
         {
             MinesweeperPalette pal = Pal;

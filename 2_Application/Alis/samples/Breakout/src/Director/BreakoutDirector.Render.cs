@@ -14,10 +14,23 @@ using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.Breakout
 {
+    /// <summary>
+    /// The breakout director class
+    /// </summary>
     public sealed partial class BreakoutDirector
     {
+        /// <summary>
+        /// Ts the text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <returns>The string</returns>
         private string T(string text) => SampleLocalization.Translate(text);
 
+        /// <summary>
+        /// Draws the game using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="viewport">The viewport</param>
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
             ui.Rect(0f, 0f, 1280f, 720f, new Color(4, 5, 14, 255));
@@ -38,6 +51,19 @@ namespace Alis.Sample.Breakout
             if (_toastTimer > 0f && !string.IsNullOrEmpty(_toastText)) DrawToast(ui);
         }
 
+        /// <summary>
+        /// Buttons the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="scale">The scale</param>
+        /// <returns>The bool</returns>
         private bool Button(UiBatch ui, float x, float y, float w, float h, string label, bool selected = false,
             bool enabled = true, float scale = 0.72f)
         {
@@ -52,6 +78,19 @@ namespace Alis.Sample.Breakout
             return false;
         }
 
+        /// <summary>
+        /// Raws the button using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="scale">The scale</param>
+        /// <returns>The bool</returns>
         private bool RawButton(UiBatch ui, float x, float y, float w, float h, string label, bool selected = false,
             bool enabled = true, float scale = 0.68f)
         {
@@ -66,6 +105,16 @@ namespace Alis.Sample.Breakout
             return false;
         }
 
+        /// <summary>
+        /// Cards the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="selected">The selected</param>
+        /// <returns>The bool</returns>
         private bool Card(UiBatch ui, float x, float y, float w, float h, bool selected)
         {
             bool hover = !_blockUiInput && Hover(x, y, w, h);
@@ -79,12 +128,29 @@ namespace Alis.Sample.Breakout
             return false;
         }
 
+        /// <summary>
+        /// Labels the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="align">The align</param>
+        /// <param name="translate">The translate</param>
         private void Label(UiBatch ui, string text, float x, float y, Color color, float scale = 0.72f,
             UiTextAlign align = UiTextAlign.Left, bool translate = true)
         {
             ui.Text(translate ? T(text) : text, x, y, color, Math.Max(0.62f, scale), align);
         }
 
+        /// <summary>
+        /// Draws the backdrop using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="imageName">The image name</param>
+        /// <param name="dim">The dim</param>
         private void DrawBackdrop(UiBatch ui, string imageName, int dim = 108)
         {
             Image bg = GetImage(imageName);
@@ -93,6 +159,10 @@ namespace Alis.Sample.Breakout
             if (dim > 0) UiWidgets.ModalScrim(ui, 1280f, 720f, dim, new Color(3, 4, 14, 255));
         }
 
+        /// <summary>
+        /// Draws the toast using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawToast(UiBatch ui)
         {
             float w = Math.Min(760f, 60f + BitmapFont.MeasureWidth(T(_toastText), 0.72f));
@@ -101,6 +171,11 @@ namespace Alis.Sample.Breakout
             Label(ui, _toastText, 640f, y + 9f, Theme.SelectedText, 0.72f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the decorative playfield using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="alphaScale">The alpha scale</param>
         private void DrawDecorativePlayfield(UiBatch ui, float alphaScale = 1f)
         {
             // Decorative bricks, ball and paddle on menu screens.
@@ -131,6 +206,10 @@ namespace Alis.Sample.Breakout
             else ui.Rect(bx - 8f, by - 8f, 16f, 16f, new Color(255, 246, 210, 255));
         }
 
+        /// <summary>
+        /// Draws the main menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMainMenu(UiBatch ui)
         {
             DrawBackdrop(ui, "Backgrounds/bg_neon.bmp", 80);
@@ -178,6 +257,11 @@ namespace Alis.Sample.Breakout
             Label(ui, "HIGH SCORE  " + _game.Records.HighScore.ToString("N0", CultureInfo.InvariantCulture), 1240f, 32f, Theme.AccentSoft, 0.8f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Modes the description using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <returns>The string</returns>
         private static string ModeDescription(BreakoutMode mode)
         {
             switch (mode)
@@ -191,6 +275,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Draws the mode select using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawModeSelect(UiBatch ui)
         {
             DrawBackdrop(ui, "Backgrounds/bg_void.bmp", 95);
@@ -229,6 +317,10 @@ namespace Alis.Sample.Breakout
             Label(ui, "ARROWS/WASD select   ENTER start   ESC back", 640f, 690f, Theme.MutedText, 0.7f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the level select using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawLevelSelect(UiBatch ui)
         {
             DrawBackdrop(ui, "Backgrounds/bg_ocean.bmp", 105);
@@ -255,6 +347,10 @@ namespace Alis.Sample.Breakout
             if (Button(ui, 1080f, 28f, 164f, 34f, "BACK")) EnterScreen(BreakoutScreen.MainMenu);
         }
 
+        /// <summary>
+        /// Draws the challenge select using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawChallengeSelect(UiBatch ui)
         {
             DrawBackdrop(ui, "Backgrounds/bg_sunset.bmp", 100);
@@ -293,6 +389,10 @@ namespace Alis.Sample.Breakout
             Label(ui, "UP/DOWN select   ENTER start   ESC back", 640f, 690f, Theme.MutedText, 0.7f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the records using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawRecords(UiBatch ui)
         {
             DrawBackdrop(ui, "Backgrounds/bg_forest.bmp", 105);
@@ -337,6 +437,9 @@ namespace Alis.Sample.Breakout
             if (Button(ui, 1048f, 662f, 176f, 38f, "RESET RECORDS")) { ResetRecords(); Toast("Records cleared."); }
         }
 
+        /// <summary>
+        /// Resets the records
+        /// </summary>
         private void ResetRecords()
         {
             _game.Records.HighScore = 0;
@@ -353,6 +456,10 @@ namespace Alis.Sample.Breakout
             _game.SaveProgress();
         }
 
+        /// <summary>
+        /// Draws the options using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawOptions(UiBatch ui)
         {
             DrawBackdrop(ui, "Backgrounds/bg_sunset.bmp", 112);
@@ -397,6 +504,16 @@ namespace Alis.Sample.Breakout
             if (Button(ui, x + w - 260f, y + h - 52f, 220f, 36f, "BACK")) SaveOptionsAndReturn();
         }
 
+        /// <summary>
+        /// Volumes the row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="x">The </param>
+        /// <param name="row">The row</param>
+        /// <param name="minus">The minus</param>
+        /// <param name="plus">The plus</param>
         private void VolumeRow(UiBatch ui, string label, string value, float x, ref float row, Action minus, Action plus)
         {
             Label(ui, label, x, row, Theme.Text, 0.8f, UiTextAlign.Left, false);
@@ -406,6 +523,15 @@ namespace Alis.Sample.Breakout
             row += 40f;
         }
 
+        /// <summary>
+        /// Toggles the row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="x">The </param>
+        /// <param name="row">The row</param>
+        /// <param name="buttonLabel">The button label</param>
         private void ToggleRow(UiBatch ui, string label, ref bool value, float x, ref float row, string buttonLabel)
         {
             Label(ui, label + ": " + (value ? T("ON") : T("OFF")), x, row, Theme.Text, 0.8f, UiTextAlign.Left, false);
@@ -413,6 +539,10 @@ namespace Alis.Sample.Breakout
             row += 40f;
         }
 
+        /// <summary>
+        /// Draws the pause overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPauseOverlay(UiBatch ui)
         {
             _blockUiInput = false;
@@ -433,6 +563,10 @@ namespace Alis.Sample.Breakout
             Label(ui, "ESC resume  •  F5 save", 640f, y + h - 44f, Theme.MutedText, 0.66f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the victory overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawVictoryOverlay(UiBatch ui)
         {
             _blockUiInput = false;
@@ -453,6 +587,10 @@ namespace Alis.Sample.Breakout
                 _game.NextLevelAfterVictory();
         }
 
+        /// <summary>
+        /// Draws the game over overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawGameOverOverlay(UiBatch ui)
         {
             _blockUiInput = false;

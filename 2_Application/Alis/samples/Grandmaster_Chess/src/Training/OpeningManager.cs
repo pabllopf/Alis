@@ -9,29 +9,74 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.GrandmasterChess
 {
+    /// <summary>
+    /// The opening definition class
+    /// </summary>
     public sealed class OpeningDefinition
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Eco = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Description = string.Empty;
+        /// <summary>
+        /// The list
+        /// </summary>
         public List<string> MovesSan = new List<string>();
+        /// <summary>
+        /// The list
+        /// </summary>
         public List<string> Variations = new List<string>();
+        /// <summary>
+        /// The start fen
+        /// </summary>
         public string ResultingFen = FENManager.StartFen;
     }
 
     /// <summary>Known opening library. Entries are SAN sequences replayed through the rules engine.</summary>
     public static class OpeningManager
     {
+        /// <summary>
+        /// The build
+        /// </summary>
         private static readonly List<OpeningDefinition> Openings = Build();
+        /// <summary>
+        /// Gets the value of the all
+        /// </summary>
         public static IReadOnlyList<OpeningDefinition> All => Openings;
 
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The opening definition</returns>
         public static OpeningDefinition Get(string id)
         {
             for (int i = 0; i < Openings.Count; i++) if (Openings[i].Id == id) return Openings[i];
             return Openings[0];
         }
 
+        /// <summary>
+        /// Makes the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="eco">The eco</param>
+        /// <param name="description">The description</param>
+        /// <param name="moves">The moves</param>
+        /// <param name="variations">The variations</param>
+        /// <returns>The </returns>
         private static OpeningDefinition Make(string id, string name, string eco, string description, string[] moves, params string[] variations)
         {
             OpeningDefinition o = new OpeningDefinition
@@ -43,6 +88,11 @@ namespace Alis.Sample.GrandmasterChess
             return o;
         }
 
+        /// <summary>
+        /// Fens the pos
+        /// </summary>
+        /// <param name="pos">The pos</param>
+        /// <returns>The string</returns>
         private static string Fen(this ChessPosition pos) => FENManager.ToFen(pos);
 
         /// <summary>Creates a position by replaying SAN moves; returns the start position and reports the first failure.</summary>
@@ -63,6 +113,10 @@ namespace Alis.Sample.GrandmasterChess
             return pos;
         }
 
+        /// <summary>
+        /// Builds
+        /// </summary>
+        /// <returns>A list of opening definition</returns>
         private static List<OpeningDefinition> Build()
         {
             return new List<OpeningDefinition>

@@ -17,12 +17,33 @@ namespace Alis.Sample.RopePhysics
     /// </summary>
     public sealed class PhysicsLab
     {
+        /// <summary>
+        /// The anchor point
+        /// </summary>
         private readonly List<AnchorPoint> _anchors = new List<AnchorPoint>();
+        /// <summary>
+        /// The pendulum
+        /// </summary>
         private readonly List<Pendulum> _pendulums = new List<Pendulum>();
+        /// <summary>
+        /// The pulley
+        /// </summary>
         private readonly List<Pulley> _pulleys = new List<Pulley>();
+        /// <summary>
+        /// The physics body
+        /// </summary>
         private readonly List<PhysicsBody> _labBodies = new List<PhysicsBody>();
+        /// <summary>
+        /// The next id
+        /// </summary>
         private int _nextId = 1;
+        /// <summary>
+        /// The has pending rope start
+        /// </summary>
         private bool _hasPendingRopeStart;
+        /// <summary>
+        /// The pending rope start
+        /// </summary>
         private Vector2F _pendingRopeStart;
 
         /// <summary>Initializes the lab.</summary>
@@ -589,6 +610,11 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Clamps the 01 using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The float</returns>
         private static float Clamp01(float value)
         {
             if (float.IsNaN(value) || float.IsInfinity(value))
@@ -614,6 +640,10 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Deletes the body using the specified body
+        /// </summary>
+        /// <param name="body">The body</param>
         private void DeleteBody(PhysicsBody body)
         {
             // Remove whole pendulum if body belongs to one.

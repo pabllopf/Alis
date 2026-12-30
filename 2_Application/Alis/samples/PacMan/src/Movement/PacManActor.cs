@@ -11,18 +11,52 @@ namespace Alis.Sample.PacMan
     /// <summary>Pac-Man movement independent from rendering and frame rate.</summary>
     public sealed class PacManActor
     {
+        /// <summary>
+        /// The 
+        /// </summary>
         public float X;
+        /// <summary>
+        /// The 
+        /// </summary>
         public float Y;
+        /// <summary>
+        /// The none
+        /// </summary>
         public Direction CurrentDir = Direction.None;
+        /// <summary>
+        /// The none
+        /// </summary>
         public Direction DesiredDir = Direction.None;
+        /// <summary>
+        /// The animation distance
+        /// </summary>
         public float AnimationDistance;
+        /// <summary>
+        /// The last distance moved
+        /// </summary>
         public float LastDistanceMoved;
 
+        /// <summary>
+        /// Gets the value of the tile x
+        /// </summary>
         public int TileX => MazeMath.TileX(X);
+        /// <summary>
+        /// Gets the value of the tile y
+        /// </summary>
         public int TileY => MazeMath.TileY(Y, MazeGrid.Height);
+        /// <summary>
+        /// Gets the value of the is moving
+        /// </summary>
         public bool IsMoving => CurrentDir != Direction.None;
+        /// <summary>
+        /// Gets the value of the at tile center
+        /// </summary>
         public bool AtTileCenter => MazeMath.AtCenter(X, Y);
 
+        /// <summary>
+        /// Resets the start
+        /// </summary>
+        /// <param name="start">The start</param>
         public void Reset(TilePoint start)
         {
             X = start.X;
@@ -32,6 +66,10 @@ namespace Alis.Sample.PacMan
             LastDistanceMoved = 0f;
         }
 
+        /// <summary>
+        /// Resets the for respawn using the specified start
+        /// </summary>
+        /// <param name="start">The start</param>
         public void ResetForRespawn(TilePoint start)
         {
             X = start.X;
@@ -41,6 +79,10 @@ namespace Alis.Sample.PacMan
             LastDistanceMoved = 0f;
         }
 
+        /// <summary>
+        /// Requests the direction using the specified direction
+        /// </summary>
+        /// <param name="direction">The direction</param>
         public void RequestDirection(Direction direction)
         {
             if (direction != Direction.None) DesiredDir = direction;
@@ -99,6 +141,10 @@ namespace Alis.Sample.PacMan
             }
         }
 
+        /// <summary>
+        /// Chooses the direction at center using the specified maze
+        /// </summary>
+        /// <param name="maze">The maze</param>
         private void ChooseDirectionAtCenter(MazeGrid maze)
         {
             int tx = TileX, ty = TileY;

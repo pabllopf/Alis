@@ -79,6 +79,11 @@ namespace Alis.Sample.RopePhysics
             JustChanged = false;
         }
 
+        /// <summary>
+        /// Overlapses the plate using the specified bounds
+        /// </summary>
+        /// <param name="bounds">The bounds</param>
+        /// <returns>The bool</returns>
         private bool OverlapsPlate(Aabb bounds)
         {
             // Body must overlap the plate volume and be roughly above/resting on it.
@@ -95,6 +100,9 @@ namespace Alis.Sample.RopePhysics
     /// <summary>Triggered sliding gate/door backed by a moving static collider.</summary>
     public sealed class Gate
     {
+        /// <summary>
+        /// The was powered
+        /// </summary>
         private bool _wasPowered;
 
         /// <summary>Initializes a gate around a world collider.</summary>

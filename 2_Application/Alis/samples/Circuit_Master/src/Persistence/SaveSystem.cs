@@ -12,54 +12,161 @@ using System.Text;
 
 namespace Alis.Sample.CircuitMaster
 {
+    /// <summary>
+    /// The project slot info class
+    /// </summary>
     public sealed class ProjectSlotInfo
     {
+        /// <summary>
+        /// The slot
+        /// </summary>
         public int Slot;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Description = string.Empty;
+        /// <summary>
+        /// The component count
+        /// </summary>
         public int ComponentCount;
+        /// <summary>
+        /// The wire count
+        /// </summary>
         public int WireCount;
+        /// <summary>
+        /// The subcircuit count
+        /// </summary>
         public int SubcircuitCount;
+        /// <summary>
+        /// The modified
+        /// </summary>
         public DateTime Modified;
+        /// <summary>
+        /// The valid
+        /// </summary>
         public bool Valid;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Error = string.Empty;
     }
 
+    /// <summary>
+    /// The circuit user settings class
+    /// </summary>
     public sealed class CircuitUserSettings
     {
+        /// <summary>
+        /// The master volume
+        /// </summary>
         public float MasterVolume = 55f;
+        /// <summary>
+        /// The sound enabled
+        /// </summary>
         public bool SoundEnabled = true;
+        /// <summary>
+        /// The simulation speed
+        /// </summary>
         public float SimulationSpeed = 1f;
+        /// <summary>
+        /// The grid size
+        /// </summary>
         public int GridSize = 24;
+        /// <summary>
+        /// The show grid
+        /// </summary>
         public bool ShowGrid = true;
+        /// <summary>
+        /// The show signals
+        /// </summary>
         public bool ShowSignals = true;
+        /// <summary>
+        /// The show labels
+        /// </summary>
         public bool ShowLabels = true;
+        /// <summary>
+        /// The show diagnostics
+        /// </summary>
         public bool ShowDiagnostics = true;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string LastProject = string.Empty;
     }
 
+    /// <summary>
+    /// The circuit progress data class
+    /// </summary>
     public sealed class CircuitProgressData
     {
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         public Dictionary<string, int> ChallengeScores = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         public HashSet<string> CompletedTutorials = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         public HashSet<string> UnlockedComponents = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The circuit user settings
+        /// </summary>
         public CircuitUserSettings Settings = new CircuitUserSettings();
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CircuitProgressData"/> class
+        /// </summary>
         public CircuitProgressData()
         {
             foreach (ComponentCatalogEntry entry in ComponentCatalog.All) UnlockedComponents.Add(entry.Key);
         }
 
+        /// <summary>
+        /// Ises the challenge completed using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The bool</returns>
         public bool IsChallengeCompleted(string id) => ChallengeScores.ContainsKey(id ?? string.Empty);
+        /// <summary>
+        /// Ises the tutorial completed using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The bool</returns>
         public bool IsTutorialCompleted(string id) => CompletedTutorials.Contains(id ?? string.Empty);
+        /// <summary>
+        /// Gets the challenge score using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The int</returns>
         public int GetChallengeScore(string id) => ChallengeScores.TryGetValue(id ?? string.Empty, out int score) ? score : 0;
     }
 
+    /// <summary>
+    /// The project serializer class
+    /// </summary>
     public static class ProjectSerializer
     {
+        /// <summary>
+        /// The header
+        /// </summary>
         public const string Header = "CIRCUIT_MASTER_PROJECT_V1";
+        /// <summary>
+        /// The invariant culture
+        /// </summary>
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
+        /// <summary>
+        /// Serializes the project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <returns>The string</returns>
         public static string Serialize(CircuitProject project)
         {
             if (project == null) return string.Empty;
@@ -85,6 +192,13 @@ namespace Alis.Sample.CircuitMaster
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Writes the components using the specified sb
+        /// </summary>
+        /// <param name="sb">The sb</param>
+        /// <param name="tag">The tag</param>
+        /// <param name="subId">The sub id</param>
+        /// <param name="components">The components</param>
         private static void WriteComponents(StringBuilder sb, string tag, string subId, List<CircuitComponent> components)
         {
             foreach (CircuitComponent c in components)
@@ -105,6 +219,13 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Writes the wires using the specified sb
+        /// </summary>
+        /// <param name="sb">The sb</param>
+        /// <param name="tag">The tag</param>
+        /// <param name="subId">The sub id</param>
+        /// <param name="wires">The wires</param>
         private static void WriteWires(StringBuilder sb, string tag, string subId, List<CircuitWire> wires)
         {
             foreach (CircuitWire w in wires)
@@ -121,6 +242,30 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Deserializes the text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="error">The error</param>
+        /// <exception cref="InvalidDataException"></exception>
+        /// <exception cref="InvalidDataException"></exception>
+        /// <exception cref="InvalidDataException"></exception>
+        /// <exception cref="InvalidDataException"></exception>
+        /// <exception cref="InvalidDataException">Component references unknown subcircuit.</exception>
+        /// <exception cref="InvalidDataException">Invalid port direction.</exception>
+        /// <exception cref="InvalidDataException">Invalid port width.</exception>
+        /// <exception cref="InvalidDataException">Invalid subcircuit wire.</exception>
+        /// <exception cref="InvalidDataException">Malformed COMP line.</exception>
+        /// <exception cref="InvalidDataException">Malformed PROJ line.</exception>
+        /// <exception cref="InvalidDataException">Malformed SUB line.</exception>
+        /// <exception cref="InvalidDataException">Malformed SUBCOMP line.</exception>
+        /// <exception cref="InvalidDataException">Malformed SUBPORT line.</exception>
+        /// <exception cref="InvalidDataException">Malformed SUBWIRE line.</exception>
+        /// <exception cref="InvalidDataException">Malformed WIRE line.</exception>
+        /// <exception cref="InvalidDataException">Port references unknown subcircuit.</exception>
+        /// <exception cref="InvalidDataException">Project file is truncated (missing END).</exception>
+        /// <exception cref="InvalidDataException">Wire references unknown subcircuit.</exception>
+        /// <returns>The circuit project</returns>
         public static CircuitProject Deserialize(string text, out string error)
         {
             error = string.Empty;
@@ -240,6 +385,15 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Parses the component using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <param name="offset">The offset</param>
+        /// <exception cref="InvalidDataException"></exception>
+        /// <exception cref="InvalidDataException">Invalid component position.</exception>
+        /// <exception cref="InvalidDataException">Invalid component size.</exception>
+        /// <returns>The </returns>
         private static CircuitComponent ParseComponent(string[] p, int offset)
         {
             string id = Unesc(p[offset]);
@@ -272,6 +426,14 @@ namespace Alis.Sample.CircuitMaster
             return c;
         }
 
+        /// <summary>
+        /// Parses the wire using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <param name="offset">The offset</param>
+        /// <exception cref="InvalidDataException">Invalid wire waypoint.</exception>
+        /// <exception cref="InvalidDataException">Malformed wire waypoint.</exception>
+        /// <returns>The </returns>
         private static CircuitWire ParseWire(string[] p, int offset)
         {
             CircuitWire w = new CircuitWire
@@ -295,6 +457,12 @@ namespace Alis.Sample.CircuitMaster
             return w;
         }
 
+        /// <summary>
+        /// Validates the ids using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <exception cref="InvalidDataException"></exception>
+        /// <exception cref="InvalidDataException"></exception>
         private static void ValidateIds(CircuitProject project)
         {
             HashSet<string> ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -309,6 +477,11 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Escs the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string Esc(string value)
         {
             if (string.IsNullOrEmpty(value)) return string.Empty;
@@ -316,6 +489,11 @@ namespace Alis.Sample.CircuitMaster
                 .Replace("\r", "\\r").Replace("\n", "\\n");
         }
 
+        /// <summary>
+        /// Unescs the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string Unesc(string value)
         {
             if (string.IsNullOrEmpty(value) || value.IndexOf('\\') < 0) return value ?? string.Empty;
@@ -343,8 +521,15 @@ namespace Alis.Sample.CircuitMaster
         }
     }
 
+    /// <summary>
+    /// The save manager class
+    /// </summary>
     public static class SaveManager
     {
+        /// <summary>
+        /// Gets the default directory
+        /// </summary>
+        /// <returns>The string</returns>
         public static string GetDefaultDirectory()
         {
             string root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -352,12 +537,26 @@ namespace Alis.Sample.CircuitMaster
             return Path.Combine(root, "CircuitMaster", "Projects");
         }
 
+        /// <summary>
+        /// Projects the path using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="slot">The slot</param>
+        /// <returns>The string</returns>
         public static string ProjectPath(string directory, int slot)
         {
             if (string.IsNullOrWhiteSpace(directory)) directory = GetDefaultDirectory();
             return Path.Combine(directory, "project_slot" + Math.Max(1, slot) + ".cmp");
         }
 
+        /// <summary>
+        /// Saves the project using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="slot">The slot</param>
+        /// <param name="project">The project</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         public static bool SaveProject(string directory, int slot, CircuitProject project, out string error)
         {
             error = string.Empty;
@@ -377,6 +576,13 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Loads the project using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="slot">The slot</param>
+        /// <param name="error">The error</param>
+        /// <returns>The circuit project</returns>
         public static CircuitProject LoadProject(string directory, int slot, out string error)
         {
             error = string.Empty;
@@ -397,8 +603,20 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Hases the project using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="slot">The slot</param>
+        /// <returns>The bool</returns>
         public static bool HasProject(string directory, int slot) => File.Exists(ProjectPath(directory, slot));
 
+        /// <summary>
+        /// Lists the slots using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="count">The count</param>
+        /// <returns>The list</returns>
         public static List<ProjectSlotInfo> ListSlots(string directory, int count = 3)
         {
             List<ProjectSlotInfo> list = new List<ProjectSlotInfo>();
@@ -427,12 +645,24 @@ namespace Alis.Sample.CircuitMaster
             return list;
         }
 
+        /// <summary>
+        /// Progresses the path using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <returns>The string</returns>
         public static string ProgressPath(string directory)
         {
             if (string.IsNullOrWhiteSpace(directory)) directory = GetDefaultDirectory();
             return Path.Combine(directory, "progress.sav");
         }
 
+        /// <summary>
+        /// Saves the progress using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="progress">The progress</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         public static bool SaveProgress(string directory, CircuitProgressData progress, out string error)
         {
             error = string.Empty;
@@ -466,6 +696,12 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Loads the progress using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="error">The error</param>
+        /// <returns>The circuit progress data</returns>
         public static CircuitProgressData LoadProgress(string directory, out string error)
         {
             error = string.Empty;

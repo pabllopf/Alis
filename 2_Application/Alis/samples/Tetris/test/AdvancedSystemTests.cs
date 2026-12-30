@@ -6,8 +6,16 @@ using Xunit;
 
 namespace Alis.Sample.Tetris.Tests
 {
+    /// <summary>
+    /// The advanced system tests class
+    /// </summary>
     public sealed class AdvancedSystemTests
     {
+        /// <summary>
+        /// Collects the game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <returns>The events</returns>
         private static List<GameEvent> Collect(TetrisGame game)
         {
             List<GameEvent> events = new List<GameEvent>();
@@ -15,6 +23,9 @@ namespace Alis.Sample.Tetris.Tests
             return events;
         }
 
+        /// <summary>
+        /// Tests that t spin full double is detected after real rotation and scores correctly
+        /// </summary>
         [Fact]
         public void TSpin_FullDoubleIsDetectedAfterRealRotationAndScoresCorrectly()
         {
@@ -54,6 +65,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.True(game.CreateResult().UsedTSpin);
         }
 
+        /// <summary>
+        /// Tests that t spin mini no line and mini single are detected and scored
+        /// </summary>
         [Fact]
         public void TSpin_MiniNoLineAndMiniSingleAreDetectedAndScored()
         {
@@ -92,6 +106,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.Contains(singleEvents, e => e.Type == GameEventType.TSpin && e.TSpin == TSpinKind.Mini && e.Lines == 1);
         }
 
+        /// <summary>
+        /// Tests that t spin full without line and without rotation are handled correctly
+        /// </summary>
         [Fact]
         public void TSpin_FullWithoutLineAndWithoutRotationAreHandledCorrectly()
         {
@@ -114,6 +131,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.DoesNotContain(Collect(noRotation), e => e.Type == GameEventType.TSpin);
         }
 
+        /// <summary>
+        /// Tests that combos increment on consecutive clears apply bonus and reset on no line lock
+        /// </summary>
         [Fact]
         public void Combos_IncrementOnConsecutiveClearsApplyBonusAndResetOnNoLineLock()
         {
@@ -163,6 +183,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.Equal(200, Collect(triple).Last(e => e.Type == GameEventType.LineClear).Points);
         }
 
+        /// <summary>
+        /// Tests that back to back tetrises get bonus persist across no line locks and reset on single
+        /// </summary>
         [Fact]
         public void BackToBack_TetrisesGetBonusPersistAcrossNoLineLocksAndResetOnSingle()
         {
@@ -213,6 +236,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.Equal(2150 + 900, game.Score);
         }
 
+        /// <summary>
+        /// Tests that perfect clear is detected when clear empties the board
+        /// </summary>
         [Fact]
         public void PerfectClear_IsDetectedWhenClearEmptiesTheBoard()
         {
@@ -235,6 +261,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.True(game.CreateResult().HadPerfectClear);
         }
 
+        /// <summary>
+        /// Tests that scoring classic style keeps base table and disables modern combo and back to back bonuses
+        /// </summary>
         [Fact]
         public void Scoring_ClassicStyleKeepsBaseTableAndDisablesModernComboAndBackToBackBonuses()
         {

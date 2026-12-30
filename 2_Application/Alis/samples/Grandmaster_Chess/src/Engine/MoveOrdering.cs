@@ -8,8 +8,21 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.GrandmasterChess
 {
+    /// <summary>
+    /// The move ordering class
+    /// </summary>
     public static class MoveOrdering
     {
+        /// <summary>
+        /// Scores the pos
+        /// </summary>
+        /// <param name="pos">The pos</param>
+        /// <param name="move">The move</param>
+        /// <param name="ttMove">The tt move</param>
+        /// <param name="killers">The killers</param>
+        /// <param name="history">The history</param>
+        /// <param name="ply">The ply</param>
+        /// <returns>The score</returns>
         public static int Score(ChessPosition pos, ChessMove move, ChessMove ttMove, ChessMove[,] killers, int[,] history, int ply)
         {
             if (move.Equals(ttMove)) return 2_000_000;
@@ -39,6 +52,15 @@ namespace Alis.Sample.GrandmasterChess
             return score;
         }
 
+        /// <summary>
+        /// Orders the pos
+        /// </summary>
+        /// <param name="pos">The pos</param>
+        /// <param name="moves">The moves</param>
+        /// <param name="ttMove">The tt move</param>
+        /// <param name="killers">The killers</param>
+        /// <param name="history">The history</param>
+        /// <param name="ply">The ply</param>
         public static void Order(ChessPosition pos, List<ChessMove> moves, ChessMove ttMove, ChessMove[,] killers, int[,] history, int ply)
         {
             if (moves.Count < 2) return;

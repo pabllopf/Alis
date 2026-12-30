@@ -6,8 +6,15 @@
 
 namespace Alis.Sample.Spherical
 {
+    /// <summary>
+    /// The level catalog class
+    /// </summary>
     public static partial class LevelCatalog
     {
+        /// <summary>
+        /// Builds the world 2 using the specified list
+        /// </summary>
+        /// <param name="list">The list</param>
         private static void BuildWorld2(System.Collections.Generic.List<SphericalLevelDef> list)
         {
             SphericalLevelDef l;

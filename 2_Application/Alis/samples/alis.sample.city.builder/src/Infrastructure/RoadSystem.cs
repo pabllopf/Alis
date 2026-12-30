@@ -13,13 +13,37 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Road definition used for costs, capacity and maintenance.</summary>
     public sealed class RoadDefinition
     {
+        /// <summary>
+        /// Gets or sets the value of the type
+        /// </summary>
         public RoadType Type { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the id
+        /// </summary>
         public string Id { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the name
+        /// </summary>
         public string Name { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the cost
+        /// </summary>
         public int Cost { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the maintenance
+        /// </summary>
         public float Maintenance { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the capacity
+        /// </summary>
         public int Capacity { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the speed factor
+        /// </summary>
         public float SpeedFactor { get; set; } = 1f;
+        /// <summary>
+        /// Gets or sets the value of the description
+        /// </summary>
         public string Description { get; set; } = string.Empty;
 
         /// <summary>Gets sprite resource for an exact neighbour mask (0..15).</summary>
@@ -32,6 +56,9 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Static road catalog with the four road classes.</summary>
     public static class RoadCatalog
     {
+        /// <summary>
+        /// The description
+        /// </summary>
         private static readonly RoadDefinition[] Definitions =
         {
             new RoadDefinition { Type = RoadType.DirtRoad, Id = "DirtRoad", Name = "Dirt Road", Cost = 12, Maintenance = 0.2f, Capacity = 2, SpeedFactor = 0.85f, Description = "Cheap unpaved road for starter neighbourhoods." },
@@ -80,10 +107,24 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Places, removes, connects and paths through the road network.</summary>
     public sealed class RoadSystem
     {
+        /// <summary>
+        /// The map
+        /// </summary>
         private readonly CityMap _map;
+        /// <summary>
+        /// The dx
+        /// </summary>
         private static readonly int[] Dx = { 0, 1, 0, -1 };
+        /// <summary>
+        /// The dy
+        /// </summary>
         private static readonly int[] Dy = { -1, 0, 1, 0 };
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="RoadSystem"/> class
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <exception cref="ArgumentNullException"></exception>
         public RoadSystem(CityMap map)
         {
             _map = map ?? throw new ArgumentNullException(nameof(map));
@@ -504,6 +545,11 @@ namespace Alis.Sample.CityBuilder
             return best;
         }
 
+        /// <summary>
+        /// Updates the cell connection using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private void UpdateCellConnection(int x, int y)
         {
             CityCell cell = _map.GetCellOrNull(x, y);
@@ -513,6 +559,11 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Refreshes the connections around using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private void RefreshConnectionsAround(int x, int y)
         {
             UpdateCellConnection(x, y);
@@ -522,6 +573,11 @@ namespace Alis.Sample.CityBuilder
             UpdateCellConnection(x - 1, y);
         }
 
+        /// <summary>
+        /// Paints the sidewalk border using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private void PaintSidewalkBorder(int x, int y)
         {
             for (int d = 0; d < 4; d++)

@@ -183,6 +183,12 @@ namespace Alis.Extension.Ai.Agent
             return Uri.TryCreate(trimmed, UriKind.Absolute, out Uri parsed) ? parsed : null;
         }
 
+        /// <summary>
+        /// Normalizes the base url using the specified base url
+        /// </summary>
+        /// <param name="baseUrl">The base url</param>
+        /// <param name="provider">The provider</param>
+        /// <returns>The uri</returns>
         private static Uri NormalizeBaseUrl(Uri baseUrl, string provider)
         {
             if (baseUrl == null || string.IsNullOrWhiteSpace(baseUrl.OriginalString))

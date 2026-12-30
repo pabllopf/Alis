@@ -11,6 +11,9 @@ namespace Alis.Sample.Tetris
     /// <summary>Configurable, numerically safe falling-speed curve. Values are seconds per row.</summary>
     public static class GravityTable
     {
+        /// <summary>
+        /// The minimum gravity seconds
+        /// </summary>
         public const double MinimumGravitySeconds = 0.0005;
 
         /// <summary>Classic guideline-style curve: 1.0 s at level 1, steadily accelerating to sub-millisecond speeds.</summary>
@@ -32,12 +35,23 @@ namespace Alis.Sample.Tetris
             return Math.Max(MinimumGravitySeconds, Math.Min(1e6, seconds));
         }
 
+        /// <summary>
+        /// Gets the seconds using the specified level
+        /// </summary>
+        /// <param name="level">The level</param>
+        /// <param name="gravityScale">The gravity scale</param>
+        /// <returns>The double</returns>
         public static double GetSeconds(int level, double gravityScale)
         {
             double scale = double.IsNaN(gravityScale) || double.IsInfinity(gravityScale) ? 1.0 : Math.Max(0.05, Math.Min(20.0, gravityScale));
             return Math.Max(MinimumGravitySeconds, GetBaseSeconds(level) * scale);
         }
 
+        /// <summary>
+        /// Gets the soft drop seconds using the specified gravity seconds
+        /// </summary>
+        /// <param name="gravitySeconds">The gravity seconds</param>
+        /// <returns>The double</returns>
         public static double GetSoftDropSeconds(double gravitySeconds)
         {
             return Math.Max(0.004, gravitySeconds / 20.0);
@@ -47,11 +61,20 @@ namespace Alis.Sample.Tetris
     /// <summary>Mode presets. Every mode still runs through the same deterministic <see cref="TetrisGame"/> engine.</summary>
     public static class TetrisModeCatalog
     {
+        /// <summary>
+        /// The challenge
+        /// </summary>
         public static readonly GameMode[] SelectableModes =
         {
             GameMode.Marathon, GameMode.Sprint40, GameMode.Ultra, GameMode.Survival, GameMode.Master, GameMode.Custom, GameMode.Challenge
         };
 
+        /// <summary>
+        /// Creates the options using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <param name="marathonStartLevel">The marathon start level</param>
+        /// <returns>The </returns>
         public static TetrisGameOptions CreateOptions(GameMode mode, int marathonStartLevel = 1)
         {
             int startLevel = Math.Max(1, Math.Min(15, marathonStartLevel));

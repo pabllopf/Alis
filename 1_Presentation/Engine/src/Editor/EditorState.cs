@@ -2900,6 +2900,11 @@ namespace Alis.App.Engine.Editor
         }
 
 
+        /// <summary>
+        /// Hases the selected ancestor using the specified scene object
+        /// </summary>
+        /// <param name="sceneObject">The scene object</param>
+        /// <returns>The bool</returns>
         private bool HasSelectedAncestor(SceneObject sceneObject)
         {
             if (sceneObject == null || sceneObject.ParentId <= 0)

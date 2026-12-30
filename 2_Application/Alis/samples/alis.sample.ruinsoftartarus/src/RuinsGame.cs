@@ -73,32 +73,113 @@ namespace Alis.Sample.RuinsOfTartarus
         /// <summary>Player collision radius.</summary>
         public const float PlayerRadius = 16f;
 
+        /// <summary>
+        /// The ruins enemy
+        /// </summary>
         private readonly List<RuinsEnemy> _enemies = new List<RuinsEnemy>();
+        /// <summary>
+        /// The ruins shot
+        /// </summary>
         private readonly List<RuinsShot> _shots = new List<RuinsShot>();
+        /// <summary>
+        /// The ruins pickup
+        /// </summary>
         private readonly List<RuinsPickup> _pickups = new List<RuinsPickup>();
+        /// <summary>
+        /// The ruins pending spawn
+        /// </summary>
         private readonly List<RuinsPendingSpawn> _pendingSpawns = new List<RuinsPendingSpawn>();
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<string> _soundEvents = new List<string>();
+        /// <summary>
+        /// The ruins effects
+        /// </summary>
         private readonly RuinsEffects _effects = new RuinsEffects();
+        /// <summary>
+        /// The map
+        /// </summary>
         private RuinsDungeonMap _map;
+        /// <summary>
+        /// The dungeon def
+        /// </summary>
         private RuinsDungeonDef _dungeonDef;
+        /// <summary>
+        /// The random
+        /// </summary>
         private RuinsRandom _random;
+        /// <summary>
+        /// The dungeon index
+        /// </summary>
         private int _dungeonIndex;
+        /// <summary>
+        /// The next enemy id
+        /// </summary>
         private int _nextEnemyId = 1;
+        /// <summary>
+        /// The cleared rounds
+        /// </summary>
         private int _clearedRounds;
+        /// <summary>
+        /// The round active
+        /// </summary>
         private bool _roundActive;
+        /// <summary>
+        /// The active room
+        /// </summary>
         private RuinsRoom _activeRoom;
+        /// <summary>
+        /// The exit open
+        /// </summary>
         private bool _exitOpen;
+        /// <summary>
+        /// The exit notice timer
+        /// </summary>
         private float _exitNoticeTimer;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _bannerText = string.Empty;
+        /// <summary>
+        /// The banner timer
+        /// </summary>
         private float _bannerTimer;
+        /// <summary>
+        /// The hitstop
+        /// </summary>
         private float _hitstop;
+        /// <summary>
+        /// The shake intensity
+        /// </summary>
         private float _shakeIntensity;
+        /// <summary>
+        /// The shake time
+        /// </summary>
         private float _shakeTime;
+        /// <summary>
+        /// The shake duration
+        /// </summary>
         private float _shakeDuration;
+        /// <summary>
+        /// The shake
+        /// </summary>
         private float _shakeX;
+        /// <summary>
+        /// The shake
+        /// </summary>
         private float _shakeY;
+        /// <summary>
+        /// The ambient timer
+        /// </summary>
         private float _ambientTimer;
+        /// <summary>
+        /// The shake state
+        /// </summary>
         private uint _shakeState = 0x13579BDFu;
+        /// <summary>
+        /// The last clear bonus
+        /// </summary>
         private int _lastClearBonus;
 
         /// <summary>Initializes menus and a preview dungeon map.</summary>
@@ -475,6 +556,11 @@ namespace Alis.Sample.RuinsOfTartarus
             _pickups.Clear();
         }
 
+        /// <summary>
+        /// Starts the dungeon using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <param name="newRun">The new run</param>
         private void StartDungeon(int index, bool newRun)
         {
             _dungeonIndex = Math.Max(0, Math.Min(RuinsDungeonCatalog.Count - 1, index));
@@ -522,6 +608,10 @@ namespace Alis.Sample.RuinsOfTartarus
             QueueSound("Portal-001");
         }
 
+        /// <summary>
+        /// Updates the ui timers using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateUiTimers(float deltaTime)
         {
             if (_bannerTimer > 0f)
@@ -559,6 +649,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Updates the ambient using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateAmbient(float deltaTime)
         {
             _ambientTimer -= deltaTime;
@@ -581,6 +675,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Updates the round flow using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateRoundFlow(float deltaTime)
         {
             if (_roundActive)
@@ -626,6 +724,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Counts the alive enemies
+        /// </summary>
+        /// <returns>The count</returns>
         private int CountAliveEnemies()
         {
             int count = 0;
@@ -640,6 +742,9 @@ namespace Alis.Sample.RuinsOfTartarus
             return count;
         }
 
+        /// <summary>
+        /// Completes the dungeon
+        /// </summary>
         private void CompleteDungeon()
         {
             int bonus = 150 + _dungeonDef.Number * 60;
@@ -665,6 +770,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Queues the sound using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
         private void QueueSound(string name)
         {
             if (!string.IsNullOrEmpty(name))
@@ -673,17 +782,29 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Nexts the random float
+        /// </summary>
+        /// <returns>The float</returns>
         private float NextRandomFloat()
         {
             _random = new RuinsRandom(_random.Next() ^ 0x9E3779B9u);
             return (_random.Next() & 0x00FFFFFFu) / 16777215f;
         }
 
+        /// <summary>
+        /// Nexts the random u int
+        /// </summary>
+        /// <returns>The uint</returns>
         private uint NextRandomUInt()
         {
             return _random.Next();
         }
 
+        /// <summary>
+        /// Adds the score using the specified amount
+        /// </summary>
+        /// <param name="amount">The amount</param>
         private void AddScore(int amount)
         {
             if (amount <= 0)
@@ -698,6 +819,11 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Shakes the intensity
+        /// </summary>
+        /// <param name="intensity">The intensity</param>
+        /// <param name="duration">The duration</param>
         private void Shake(float intensity, float duration)
         {
             if (intensity <= 0f || duration <= 0f)
@@ -713,6 +839,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Triggers the hitstop using the specified duration
+        /// </summary>
+        /// <param name="duration">The duration</param>
         private void TriggerHitstop(float duration)
         {
             if (duration > _hitstop)
@@ -812,6 +942,17 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Circles the intersects rect using the specified cx
+        /// </summary>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="rx">The rx</param>
+        /// <param name="ry">The ry</param>
+        /// <param name="rw">The rw</param>
+        /// <param name="rh">The rh</param>
+        /// <returns>The bool</returns>
         private static bool CircleIntersectsRect(float cx, float cy, float radius, float rx, float ry, float rw, float rh)
         {
             float nearestX = Math.Max(rx, Math.Min(cx, rx + rw));
@@ -821,6 +962,13 @@ namespace Alis.Sample.RuinsOfTartarus
             return dx * dx + dy * dy < radius * radius;
         }
 
+        /// <summary>
+        /// Beats the clamp using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The float</returns>
         private static float BeatClamp(float value, float min, float max)
         {
             if (value < min)

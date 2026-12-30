@@ -9,6 +9,10 @@ namespace Alis.Extension.Media.FFmpeg.Test.Video
     /// <summary>Additional constructor-validation and property coverage for AudioVideoWriter.</summary>
     public class AudioVideoWriterAdditionalCoverageTests
     {
+        /// <summary>
+        /// Optionses
+        /// </summary>
+        /// <returns>The encoder options</returns>
         private static EncoderOptions Options() => new EncoderOptions();
 
         /// <summary>Verifies the stream constructor validates all numeric arguments and null stream.</summary>

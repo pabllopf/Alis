@@ -11,6 +11,13 @@ namespace Alis.Sample.InfernalProtocol
     /// <summary>Maps the relative angle between an enemy facing and the viewer into eight sprite orientations.</summary>
     public static class EnemyOrientationSystem
     {
+        /// <summary>
+        /// Relatives the degrees using the specified enemy facing yaw
+        /// </summary>
+        /// <param name="enemyFacingYaw">The enemy facing yaw</param>
+        /// <param name="enemyPosition">The enemy position</param>
+        /// <param name="viewerPosition">The viewer position</param>
+        /// <returns>The float</returns>
         public static float RelativeDegrees(float enemyFacingYaw, Vec2 enemyPosition, Vec2 viewerPosition)
         {
             Vec2 toViewer = viewerPosition - enemyPosition;
@@ -21,6 +28,13 @@ namespace Alis.Sample.InfernalProtocol
             return rel * 180f / (float)Math.PI;
         }
 
+        /// <summary>
+        /// Computes the enemy facing yaw
+        /// </summary>
+        /// <param name="enemyFacingYaw">The enemy facing yaw</param>
+        /// <param name="enemyPosition">The enemy position</param>
+        /// <param name="viewerPosition">The viewer position</param>
+        /// <returns>The enemy orientation</returns>
         public static EnemyOrientation Compute(float enemyFacingYaw, Vec2 enemyPosition, Vec2 viewerPosition)
         {
             float degrees = RelativeDegrees(enemyFacingYaw, enemyPosition, viewerPosition);
@@ -34,8 +48,19 @@ namespace Alis.Sample.InfernalProtocol
             return EnemyOrientation.Back;
         }
 
+        /// <summary>
+        /// Columns the orientation
+        /// </summary>
+        /// <param name="orientation">The orientation</param>
+        /// <returns>The int</returns>
         public static int Column(EnemyOrientation orientation) => (int)orientation;
 
+        /// <summary>
+        /// Yaws the for orientation using the specified orientation
+        /// </summary>
+        /// <param name="orientation">The orientation</param>
+        /// <param name="enemyFacingYaw">The enemy facing yaw</param>
+        /// <returns>The float</returns>
         public static float YawForOrientation(EnemyOrientation orientation, float enemyFacingYaw)
         {
             switch (orientation)

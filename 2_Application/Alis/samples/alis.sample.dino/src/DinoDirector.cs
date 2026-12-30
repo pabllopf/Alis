@@ -206,18 +206,54 @@ namespace Alis.Sample.Dino
             };
         }
 
+        /// <summary>
+        /// The dino particle class
+        /// </summary>
         private sealed class DinoParticle
         {
+            /// <summary>
+            /// Gets or sets the value of the x
+            /// </summary>
             public float X { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the y
+            /// </summary>
             public float Y { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the vx
+            /// </summary>
             public float Vx { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the vy
+            /// </summary>
             public float Vy { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the age
+            /// </summary>
             public float Age { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the duration
+            /// </summary>
             public float Duration { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the size
+            /// </summary>
             public float Size { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the rotation
+            /// </summary>
             public float Rotation { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the rotation speed
+            /// </summary>
             public float RotationSpeed { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the color
+            /// </summary>
             public Color Color { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the feather
+            /// </summary>
             public bool Feather { get; set; }
         }
 
@@ -708,6 +744,10 @@ namespace Alis.Sample.Dino
             UiWidgets.Chip(ui, 642f, y, 216f, 38f, "BEST " + _game.BestScore, Theme, Theme.AccentSoft, 1.15f);
         }
 
+        /// <summary>
+        /// Handles the game event using the specified game event
+        /// </summary>
+        /// <param name="gameEvent">The game event</param>
         private void HandleGameEvent(DinoEvent gameEvent)
         {
             if (gameEvent == DinoEvent.Land)
@@ -732,6 +772,13 @@ namespace Alis.Sample.Dino
             }
         }
 
+        /// <summary>
+        /// Spawns the sand burst using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="count">The count</param>
+        /// <param name="scale">The scale</param>
         private void SpawnSandBurst(float x, float y, int count, float scale)
         {
             for (int i = 0; i < count; i++)
@@ -750,6 +797,14 @@ namespace Alis.Sample.Dino
             }
         }
 
+        /// <summary>
+        /// Spawns the spark burst using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="count">The count</param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
         private void SpawnSparkBurst(float x, float y, int count, Color color, float scale)
         {
             for (int i = 0; i < count; i++)
@@ -771,6 +826,12 @@ namespace Alis.Sample.Dino
             }
         }
 
+        /// <summary>
+        /// Spawns the feather burst using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="count">The count</param>
         private void SpawnFeatherBurst(float x, float y, int count)
         {
             for (int i = 0; i < count; i++)
@@ -791,6 +852,10 @@ namespace Alis.Sample.Dino
             }
         }
 
+        /// <summary>
+        /// Updates the particles using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateParticles(float deltaTime)
         {
             for (int i = _particles.Count - 1; i >= 0; i--)
@@ -809,6 +874,10 @@ namespace Alis.Sample.Dino
             }
         }
 
+        /// <summary>
+        /// Draws the particles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawParticles(UiBatch ui)
         {
             for (int i = 0; i < _particles.Count; i++)

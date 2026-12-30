@@ -19,6 +19,9 @@ namespace Alis.Core.Sample.Validators
     /// </summary>
     internal static class PhysicValidator
     {
+        /// <summary>
+        /// The fixed delta time
+        /// </summary>
         private const float FixedDeltaTime = 1f / 60f;
 
         /// <summary>Creates the Physic validation module.</summary>
@@ -50,6 +53,11 @@ namespace Alis.Core.Sample.Validators
                     ValidateJointsQueriesCloneAndPaths));
         }
 
+        /// <summary>
+        /// Steps the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="steps">The steps</param>
         private static void Step(WorldPhysic world, int steps)
         {
             for (int i = 0; i < steps; i++)
@@ -58,6 +66,9 @@ namespace Alis.Core.Sample.Validators
             }
         }
 
+        /// <summary>
+        /// Validates the world and bodies
+        /// </summary>
         private static void ValidateWorldAndBodies()
         {
             WorldPhysic world = new WorldPhysic();
@@ -123,6 +134,12 @@ namespace Alis.Core.Sample.Validators
             _ = chain;
         }
 
+        /// <summary>
+        /// Counts the fixtures using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="region">The region</param>
+        /// <returns>The count</returns>
         private static int CountFixtures(WorldPhysic world, Aabb region)
         {
             int count = 0;
@@ -134,6 +151,9 @@ namespace Alis.Core.Sample.Validators
             return count;
         }
 
+        /// <summary>
+        /// Validates the geometry and shapes
+        /// </summary>
         private static void ValidateGeometryAndShapes()
         {
             Aabb box = new Aabb(new Vector2F(0f, 0f), 10f, 4f);
@@ -293,6 +313,9 @@ namespace Alis.Core.Sample.Validators
             tree.Validate();
         }
 
+        /// <summary>
+        /// Validates the callbacks and filters
+        /// </summary>
         private static void ValidateCallbacksAndFilters()
         {
             WorldPhysic collisionWorld = new WorldPhysic(Vector2F.Zero);
@@ -360,6 +383,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.True(filteredLeft.Position.X > 0f, "Filtered bodies must pass through each other.");
         }
 
+        /// <summary>
+        /// Validates the forces and controllers
+        /// </summary>
         private static void ValidateForcesAndControllers()
         {
             WorldPhysic forceWorld = new WorldPhysic(Vector2F.Zero);
@@ -414,6 +440,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.True(Math.Abs(floatingBox.LinearVelocity.Y) < 3f, "Floating box vertical velocity must settle.");
         }
 
+        /// <summary>
+        /// Validates the joints queries clone and paths
+        /// </summary>
         private static void ValidateJointsQueriesCloneAndPaths()
         {
             WorldPhysic jointWorld = new WorldPhysic(new Vector2F(0f, -9.81f));

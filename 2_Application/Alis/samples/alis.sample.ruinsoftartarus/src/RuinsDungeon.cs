@@ -17,6 +17,9 @@ namespace Alis.Sample.RuinsOfTartarus
     /// <summary>Small deterministic LCG used by dungeon generation.</summary>
     internal struct RuinsRandom
     {
+        /// <summary>
+        /// The state
+        /// </summary>
         private uint _state;
 
         /// <summary>Initializes the generator.</summary>
@@ -52,6 +55,9 @@ namespace Alis.Sample.RuinsOfTartarus
     /// <summary>Catalog of the five playable dungeons.</summary>
     public static class RuinsDungeonCatalog
     {
+        /// <summary>
+        /// The seed
+        /// </summary>
         private static readonly RuinsDungeonDef[] Dungeons =
         {
             new RuinsDungeonDef
@@ -297,6 +303,9 @@ namespace Alis.Sample.RuinsOfTartarus
     /// <summary>Deterministic xorshift random source consumed by the ALIS dungeon extension.</summary>
     internal sealed class RuinsDungeonRandom : IRandomNumberGenerator
     {
+        /// <summary>
+        /// The state
+        /// </summary>
         private uint _state;
 
         /// <summary>Initializes the deterministic generator.</summary>
@@ -354,7 +363,13 @@ namespace Alis.Sample.RuinsOfTartarus
     /// </summary>
     public static class RuinsDungeonGenerator
     {
+        /// <summary>
+        /// The room count
+        /// </summary>
         private const int RoomCount = 5;
+        /// <summary>
+        /// The max attempts
+        /// </summary>
         private const int MaxAttempts = 2048;
 
         /// <summary>Generates the complete map for a dungeon using the ALIS dungeon extension.</summary>
@@ -410,6 +425,13 @@ namespace Alis.Sample.RuinsOfTartarus
             return BuildFallbackMap(def, lastData, gridWidth, gridHeight, tileSize, boardX, boardY);
         }
 
+        /// <summary>
+        /// Creates the configuration using the specified def
+        /// </summary>
+        /// <param name="def">The def</param>
+        /// <param name="gridWidth">The grid width</param>
+        /// <param name="gridHeight">The grid height</param>
+        /// <returns>The dungeon configuration</returns>
         private static DungeonConfiguration CreateConfiguration(RuinsDungeonDef def, int gridWidth, int gridHeight)
         {
             int maxRoomWidth = Math.Max(2, gridWidth - 4);
@@ -450,6 +472,17 @@ namespace Alis.Sample.RuinsOfTartarus
                 corridorWidth, corridorHeight);
         }
 
+        /// <summary>
+        /// Tries the build map using the specified def
+        /// </summary>
+        /// <param name="def">The def</param>
+        /// <param name="data">The data</param>
+        /// <param name="gridWidth">The grid width</param>
+        /// <param name="gridHeight">The grid height</param>
+        /// <param name="tileSize">The tile size</param>
+        /// <param name="boardX">The board</param>
+        /// <param name="boardY">The board</param>
+        /// <returns>The ruins dungeon map</returns>
         private static RuinsDungeonMap TryBuildMap(RuinsDungeonDef def, DungeonData data, int gridWidth,
             int gridHeight, float tileSize, float boardX, float boardY)
         {
@@ -484,6 +517,17 @@ namespace Alis.Sample.RuinsOfTartarus
             return CreateMap(def, data, rooms, floor, gridWidth, gridHeight, tileSize, boardX, boardY);
         }
 
+        /// <summary>
+        /// Builds the fallback map using the specified def
+        /// </summary>
+        /// <param name="def">The def</param>
+        /// <param name="data">The data</param>
+        /// <param name="gridWidth">The grid width</param>
+        /// <param name="gridHeight">The grid height</param>
+        /// <param name="tileSize">The tile size</param>
+        /// <param name="boardX">The board</param>
+        /// <param name="boardY">The board</param>
+        /// <returns>The ruins dungeon map</returns>
         private static RuinsDungeonMap BuildFallbackMap(RuinsDungeonDef def, DungeonData data, int gridWidth,
             int gridHeight, float tileSize, float boardX, float boardY)
         {
@@ -497,6 +541,13 @@ namespace Alis.Sample.RuinsOfTartarus
             return CreateMap(def, data, rooms, floor, gridWidth, gridHeight, tileSize, boardX, boardY);
         }
 
+        /// <summary>
+        /// Builds the floor mask using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="gridWidth">The grid width</param>
+        /// <param name="gridHeight">The grid height</param>
+        /// <returns>The floor</returns>
         private static bool[,] BuildFloorMask(DungeonData data, int gridWidth, int gridHeight)
         {
             bool[,] floor = new bool[gridWidth, gridHeight];
@@ -513,6 +564,16 @@ namespace Alis.Sample.RuinsOfTartarus
             return floor;
         }
 
+        /// <summary>
+        /// Converts the rooms using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="gridWidth">The grid width</param>
+        /// <param name="gridHeight">The grid height</param>
+        /// <param name="tileSize">The tile size</param>
+        /// <param name="boardX">The board</param>
+        /// <param name="boardY">The board</param>
+        /// <returns>The rooms</returns>
         private static List<RuinsRoom> ConvertRooms(DungeonData data, int gridWidth, int gridHeight, float tileSize,
             float boardX, float boardY)
         {
@@ -556,6 +617,14 @@ namespace Alis.Sample.RuinsOfTartarus
             return rooms;
         }
 
+        /// <summary>
+        /// Ises the connected floor using the specified floor
+        /// </summary>
+        /// <param name="floor">The floor</param>
+        /// <param name="rooms">The rooms</param>
+        /// <param name="gridWidth">The grid width</param>
+        /// <param name="gridHeight">The grid height</param>
+        /// <returns>The bool</returns>
         private static bool IsConnectedFloor(bool[,] floor, List<RuinsRoom> rooms, int gridWidth, int gridHeight)
         {
             if (rooms.Count == 0 || !floor[rooms[0].CenterX, rooms[0].CenterY])
@@ -634,6 +703,19 @@ namespace Alis.Sample.RuinsOfTartarus
             return true;
         }
 
+        /// <summary>
+        /// Creates the map using the specified def
+        /// </summary>
+        /// <param name="def">The def</param>
+        /// <param name="data">The data</param>
+        /// <param name="rooms">The rooms</param>
+        /// <param name="floor">The floor</param>
+        /// <param name="gridWidth">The grid width</param>
+        /// <param name="gridHeight">The grid height</param>
+        /// <param name="tileSize">The tile size</param>
+        /// <param name="boardX">The board</param>
+        /// <param name="boardY">The board</param>
+        /// <returns>The map</returns>
         private static RuinsDungeonMap CreateMap(RuinsDungeonDef def, DungeonData data, List<RuinsRoom> rooms,
             bool[,] floor, int gridWidth, int gridHeight, float tileSize, float boardX, float boardY)
         {
@@ -685,6 +767,10 @@ namespace Alis.Sample.RuinsOfTartarus
             return map;
         }
 
+        /// <summary>
+        /// Builds the obstacles using the specified map
+        /// </summary>
+        /// <param name="map">The map</param>
         private static void BuildObstacles(RuinsDungeonMap map)
         {
             for (int i = 0; i < map.Rooms.Count && i < 5; i++)
@@ -704,6 +790,12 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Builds the decorations using the specified map
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <param name="def">The def</param>
+        /// <param name="random">The random</param>
         private static void BuildDecorations(RuinsDungeonMap map, RuinsDungeonDef def, RuinsRandom random)
         {
             HashSet<int> usedCells = new HashSet<int>();
@@ -754,6 +846,12 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Builds the breakables using the specified map
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <param name="def">The def</param>
+        /// <param name="random">The random</param>
         private static void BuildBreakables(RuinsDungeonMap map, RuinsDungeonDef def, RuinsRandom random)
         {
             int[] roomIndexes = { 1, 2, 3 };
@@ -782,6 +880,12 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Circles the mark room center using the specified used
+        /// </summary>
+        /// <param name="used">The used</param>
+        /// <param name="map">The map</param>
+        /// <param name="room">The room</param>
         private static void CircleMarkRoomCenter(HashSet<int> used, RuinsDungeonMap map, RuinsRoom room)
         {
             if (room == null)
@@ -803,6 +907,13 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Worlds the cell key using the specified map
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <param name="worldX">The world</param>
+        /// <param name="worldY">The world</param>
+        /// <returns>The int</returns>
         private static int WorldCellKey(RuinsDungeonMap map, float worldX, float worldY)
         {
             int cx = (int) Math.Floor((worldX - map.BoardX) / map.TileSize);

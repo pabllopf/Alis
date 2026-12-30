@@ -14,8 +14,15 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.MechanicEmpire
 {
+    /// <summary>
+    /// The mechanic director class
+    /// </summary>
     public sealed partial class MechanicDirector
     {
+        /// <summary>
+        /// Draws the engine screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawEngineScreen(UiBatch ui)
         {
             DrawTopBar(ui);
@@ -209,6 +216,10 @@ namespace Alis.Sample.MechanicEmpire
             DrawInteractionBar(ui);
         }
 
+        /// <summary>
+        /// Draws the diagnostics screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawDiagnosticsScreen(UiBatch ui)
         {
             DrawTopBar(ui);
@@ -311,6 +322,10 @@ namespace Alis.Sample.MechanicEmpire
             Label(ui, "1-7 select tool  •  ENTER run test  •  C confirm  •  Q quote  •  ESC back", 640f, 660f, Theme.MutedText, 0.72f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the inventory screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawInventoryScreen(UiBatch ui)
         {
             DrawTopBar(ui);
@@ -366,6 +381,10 @@ namespace Alis.Sample.MechanicEmpire
             if (Button(ui, 1070f, 594f, 170f, 32f, "BACK")) _game.Screen = GameScreen.Workshop;
         }
 
+        /// <summary>
+        /// Draws the work orders screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawWorkOrdersScreen(UiBatch ui)
         {
             DrawTopBar(ui);
@@ -429,12 +448,22 @@ namespace Alis.Sample.MechanicEmpire
             Label(ui, "UP/DOWN select order  •  ENTER open vehicle  •  ESC back", 404f, 660f, Theme.MutedText, 0.72f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Employees the name using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The string</returns>
         private string EmployeeName(string id)
         {
             foreach (Employee e in _game.Employees) if (e.Id == id) return e.Name;
             return "-";
         }
 
+        /// <summary>
+        /// Counts the active faults using the specified v
+        /// </summary>
+        /// <param name="v">The </param>
+        /// <returns>The </returns>
         private int CountActiveFaults(VehicleRecord v)
         {
             int n = 0;
@@ -442,6 +471,10 @@ namespace Alis.Sample.MechanicEmpire
             return n;
         }
 
+        /// <summary>
+        /// Assigns the next employee using the specified order
+        /// </summary>
+        /// <param name="order">The order</param>
         private void AssignNextEmployee(WorkOrder order)
         {
             List<Employee> hired = new List<Employee>();
@@ -452,6 +485,10 @@ namespace Alis.Sample.MechanicEmpire
             ApplyResult(_game.AssignEmployee(order.Id, chosen.Id));
         }
 
+        /// <summary>
+        /// Draws the economy screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawEconomyScreen(UiBatch ui)
         {
             DrawTopBar(ui);
@@ -498,6 +535,10 @@ namespace Alis.Sample.MechanicEmpire
             Label(ui, activeEventText, 504f, 608f, Theme.AccentSoft, 0.66f);
         }
 
+        /// <summary>
+        /// Draws the employees screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawEmployeesScreen(UiBatch ui)
         {
             DrawTopBar(ui);
@@ -538,6 +579,10 @@ namespace Alis.Sample.MechanicEmpire
             if (Button(ui, 500f, 652f, 280f, 38f, "BACK")) _game.Screen = GameScreen.Workshop;
         }
 
+        /// <summary>
+        /// Draws the upgrades screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawUpgradesScreen(UiBatch ui)
         {
             DrawTopBar(ui);
@@ -560,6 +605,10 @@ namespace Alis.Sample.MechanicEmpire
             if (Button(ui, 500f, 652f, 280f, 38f, "BACK")) _game.Screen = GameScreen.Workshop;
         }
 
+        /// <summary>
+        /// Draws the customization screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawCustomizationScreen(UiBatch ui)
         {
             DrawTopBar(ui);
@@ -644,6 +693,11 @@ namespace Alis.Sample.MechanicEmpire
             Label(ui, T("OWNER") + ": " + (v.OwnedByPlayer ? T("WORKSHOP STOCK") : T("CUSTOMER VEHICLE")), 654f, 632f, Theme.MutedText, 0.72f, UiTextAlign.Left, false);
         }
 
+        /// <summary>
+        /// Parses the color using the specified hex
+        /// </summary>
+        /// <param name="hex">The hex</param>
+        /// <returns>The color</returns>
         private static Color ParseColor(string hex)
         {
             try
@@ -657,6 +711,10 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Draws the test track screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawTestTrackScreen(UiBatch ui)
         {
             Image bg = GetImage("test_track.bmp");

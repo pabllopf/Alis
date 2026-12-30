@@ -14,11 +14,26 @@ using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.GrandmasterChess
 {
+    /// <summary>
+    /// The grandmaster director class
+    /// </summary>
     public sealed partial class GrandmasterDirector
     {
+        /// <summary>
+        /// The bottom
+        /// </summary>
         private const float BottomY = 670f;
+        /// <summary>
+        /// The bottom
+        /// </summary>
         private const float BottomH = 44f;
 
+        /// <summary>
+        /// Squares the xy using the specified square
+        /// </summary>
+        /// <param name="square">The square</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private void SquareXY(int square, out float x, out float y)
         {
             int file = square & 7;
@@ -28,6 +43,16 @@ namespace Alis.Sample.GrandmasterChess
             y = BoardY + rank * Cell;
         }
 
+        /// <summary>
+        /// Draws the piece using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="piece">The piece</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="size">The size</param>
+        /// <param name="alpha">The alpha</param>
+        /// <param name="scale">The scale</param>
         private void DrawPiece(UiBatch ui, Piece piece, float x, float y, float size, int alpha = 255, float scale = 1f)
         {
             if (piece.IsNone) return;
@@ -46,6 +71,11 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Hiddens the by animation using the specified square
+        /// </summary>
+        /// <param name="square">The square</param>
+        /// <returns>The bool</returns>
         private bool HiddenByAnimation(int square)
         {
             for (int i = 0; i < _animations.Count; i++)
@@ -58,6 +88,12 @@ namespace Alis.Sample.GrandmasterChess
             return false;
         }
 
+        /// <summary>
+        /// Draws the board using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="editor">The editor</param>
+        /// <param name="showEvalBar">The show eval bar</param>
         private void DrawBoard(UiBatch ui, bool editor, bool showEvalBar)
         {
             BoardPalette pal = _config.Palette;
@@ -197,23 +233,45 @@ namespace Alis.Sample.GrandmasterChess
             if (showEvalBar && _match != null) DrawEvaluationBar(ui);
         }
 
+        /// <summary>
+        /// Squares the col using the specified square
+        /// </summary>
+        /// <param name="square">The square</param>
+        /// <returns>The int</returns>
         private int SquareCol(int square)
         {
             int file = square & 7;
             return _flipBoard ? 7 - file : file;
         }
 
+        /// <summary>
+        /// Squares the row using the specified square
+        /// </summary>
+        /// <param name="square">The square</param>
+        /// <returns>The int</returns>
         private int SquareRow(int square)
         {
             int rank = square >> 3;
             return _flipBoard ? 7 - rank : rank;
         }
 
+        /// <summary>
+        /// Draws the square tint using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="square">The square</param>
+        /// <param name="color">The color</param>
         private void DrawSquareTint(UiBatch ui, int square, Color color)
         {
             ui.Rect(BoardX + SquareCol(square) * Cell, BoardY + SquareRow(square) * Cell, Cell, Cell, color);
         }
 
+        /// <summary>
+        /// Currents the white evaluation using the specified mate
+        /// </summary>
+        /// <param name="mate">The mate</param>
+        /// <param name="mateIn">The mate in</param>
+        /// <returns>The int</returns>
         private int CurrentWhiteEvaluation(out bool mate, out int mateIn)
         {
             mate = false;
@@ -233,6 +291,10 @@ namespace Alis.Sample.GrandmasterChess
             return Evaluation.EvaluateWhite(_match.Position);
         }
 
+        /// <summary>
+        /// Draws the evaluation bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawEvaluationBar(UiBatch ui)
         {
             BoardPalette pal = _config.Palette;
@@ -248,6 +310,13 @@ namespace Alis.Sample.GrandmasterChess
             if (mate) ui.Text("M" + Math.Abs(mateIn), x + w * 0.5f, y - 14f, AccentGold, 0.55f, UiTextAlign.Center, false);
         }
 
+        /// <summary>
+        /// Draws the top bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="title">The title</param>
+        /// <param name="subtitle">The subtitle</param>
+        /// <param name="showPause">The show pause</param>
         private void DrawTopBar(UiBatch ui, string title, string subtitle, bool showPause)
         {
             UiWidgets.Panel(ui, 0f, 0f, 1280f, 58f, Theme, false, false);
@@ -261,6 +330,10 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Draws the game screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawGameScreen(UiBatch ui)
         {
             if (_match == null) { GoToScreen(ChessScreen.MainMenu); return; }
@@ -272,6 +345,11 @@ namespace Alis.Sample.GrandmasterChess
             DrawBottomBar(ui, analysis);
         }
 
+        /// <summary>
+        /// Modes the header using the specified match
+        /// </summary>
+        /// <param name="match">The match</param>
+        /// <returns>The string</returns>
         private static string ModeHeader(ChessMatch match)
         {
             if (match == null) return string.Empty;
@@ -282,6 +360,11 @@ namespace Alis.Sample.GrandmasterChess
             return match.Mode.ToString();
         }
 
+        /// <summary>
+        /// Draws the game side panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="analysis">The analysis</param>
         private void DrawGameSidePanel(UiBatch ui, bool analysis)
         {
             BoardPalette pal = _config.Palette;
@@ -330,6 +413,16 @@ namespace Alis.Sample.GrandmasterChess
             DrawEvaluationPanel(ui, cardX, PanelY + 494f, cardW, 86f, analysis, pal);
         }
 
+        /// <summary>
+        /// Draws the player card using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="color">The color</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="pal">The pal</param>
         private void DrawPlayerCard(UiBatch ui, PieceColor color, float x, float y, float w, float h, BoardPalette pal)
         {
             bool active = _match.SideToMove == color && !_match.IsFinished && _match.ViewingLivePosition;
@@ -373,6 +466,16 @@ namespace Alis.Sample.GrandmasterChess
             if (captured.Pieces.Count == 0) Label(ui, "No captures", x + 116f, y + 44f, TextMuted, 0.56f, UiTextAlign.Left, false);
         }
 
+        /// <summary>
+        /// Draws the history panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="analysis">The analysis</param>
+        /// <param name="pal">The pal</param>
         private void DrawHistoryPanel(UiBatch ui, float x, float y, float w, float h, bool analysis, BoardPalette pal)
         {
             UiWidgets.Panel(ui, x, y, w, h, Theme, false, false);
@@ -425,6 +528,11 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Qualities the color using the specified quality
+        /// </summary>
+        /// <param name="quality">The quality</param>
+        /// <returns>The color</returns>
         private static Color QualityColor(MoveQuality quality)
         {
             switch (quality)
@@ -437,6 +545,16 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Draws the evaluation panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="analysis">The analysis</param>
+        /// <param name="pal">The pal</param>
         private void DrawEvaluationPanel(UiBatch ui, float x, float y, float w, float h, bool analysis, BoardPalette pal)
         {
             UiWidgets.Panel(ui, x, y, w, h, Theme, false, false);
@@ -476,6 +594,11 @@ namespace Alis.Sample.GrandmasterChess
                 Label(ui, "History and captured pieces appear here as the game progresses.", x + 14f, y + 66f, TextMuted, 0.56f, UiTextAlign.Left, false);
         }
 
+        /// <summary>
+        /// Draws the bottom bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="analysis">The analysis</param>
         private void DrawBottomBar(UiBatch ui, bool analysis)
         {
             if (_match == null) return;
@@ -530,6 +653,10 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Draws the pause overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPauseOverlay(UiBatch ui)
         {
             UiWidgets.ModalScrim(ui, 1280f, 720f, 175, new Color(4, 5, 10, 255));
@@ -550,6 +677,10 @@ namespace Alis.Sample.GrandmasterChess
             if (Button(ui, x + 28f, by, w - 56f, 38f, "MAIN MENU", false, true, 0.78f, true)) { _paused = false; GoToScreen(ChessScreen.MainMenu); }
         }
 
+        /// <summary>
+        /// Draws the promotion overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPromotionOverlay(UiBatch ui)
         {
             UiWidgets.ModalScrim(ui, 1280f, 720f, 165, new Color(4, 5, 10, 255));
@@ -576,6 +707,10 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Draws the result overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawResultOverlay(UiBatch ui)
         {
             if (_match == null || _match.Outcome == null) return;
@@ -621,6 +756,15 @@ namespace Alis.Sample.GrandmasterChess
             if (Button(ui, x + 24f, by, w - 48f, 34f, "MAIN MENU", false, true, 0.72f, true)) GoToScreen(ChessScreen.MainMenu);
         }
 
+        /// <summary>
+        /// Draws the result line using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
         private void DrawResultLine(UiBatch ui, string label, string value, float x, float y, float width)
         {
             Label(ui, label, x, y, TextMuted, 0.65f, UiTextAlign.Left, false);

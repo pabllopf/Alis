@@ -18,55 +18,168 @@ using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.Breakout
 {
+    /// <summary>
+    /// The breakout director class
+    /// </summary>
+    /// <seealso cref="ImmediateModeGame"/>
     public sealed partial class BreakoutDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The play
+        /// </summary>
         public const float PlayX = 20f;
+        /// <summary>
+        /// The play
+        /// </summary>
         public const float PlayY = 64f;
+        /// <summary>
+        /// The field width
+        /// </summary>
         public const float PlayW = BreakoutGame.FieldWidth;
+        /// <summary>
+        /// The field height
+        /// </summary>
         public const float PlayH = BreakoutGame.FieldHeight;
+        /// <summary>
+        /// The side
+        /// </summary>
         public const float SideX = 992f;
+        /// <summary>
+        /// The side
+        /// </summary>
         public const float SideY = 64f;
+        /// <summary>
+        /// The side
+        /// </summary>
         public const float SideW = 272f;
+        /// <summary>
+        /// The side
+        /// </summary>
         public const float SideH = 640f;
 
+        /// <summary>
+        /// The breakout game
+        /// </summary>
         private readonly BreakoutGame _game = new BreakoutGame();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, Image> _images = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The music started
+        /// </summary>
         private bool _musicStarted;
+        /// <summary>
+        /// The last music volume
+        /// </summary>
         private float _lastMusicVolume = -1f;
+        /// <summary>
+        /// The time
+        /// </summary>
         private float _time;
+        /// <summary>
+        /// The mouse
+        /// </summary>
         private float _mouseX, _mouseY;
+        /// <summary>
+        /// The mouse valid
+        /// </summary>
         private bool _mouseValid;
+        /// <summary>
+        /// The right pressed
+        /// </summary>
         private bool _leftPressed, _leftReleased, _rightPressed;
+        /// <summary>
+        /// The mouse active timer
+        /// </summary>
         private float _mouseActiveTimer;
+        /// <summary>
+        /// The last pointer
+        /// </summary>
         private float _lastPointerX, _lastPointerY;
+        /// <summary>
+        /// The right held
+        /// </summary>
         private bool _leftHeld, _rightHeld;
+        /// <summary>
+        /// The right key down
+        /// </summary>
         private bool _leftKeyDown, _rightKeyDown;
+        /// <summary>
+        /// The block ui input
+        /// </summary>
         private bool _blockUiInput;
+        /// <summary>
+        /// The menu index
+        /// </summary>
         private int _menuIndex;
+        /// <summary>
+        /// The selected mode index
+        /// </summary>
         private int _selectedModeIndex;
+        /// <summary>
+        /// The selected level index
+        /// </summary>
         private int _selectedLevelIndex = 1;
+        /// <summary>
+        /// The selected challenge index
+        /// </summary>
         private int _selectedChallengeIndex;
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private BreakoutScreen _optionsReturn = BreakoutScreen.MainMenu;
+        /// <summary>
+        /// The toast timer
+        /// </summary>
         private float _toastTimer;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _toastText = string.Empty;
 
+        /// <summary>
+        /// The create theme
+        /// </summary>
         private static readonly UiWidgetTheme Theme = CreateTheme();
+        /// <summary>
+        /// The menu items
+        /// </summary>
         private static readonly string[] MenuItems =
         {
             "PLAY", "CONTINUE", "GAME MODES", "LEVEL SELECT", "CHALLENGES", "RECORDS", "OPTIONS", "EXIT"
         };
 
+        /// <summary>
+        /// Gets the value of the game
+        /// </summary>
         public BreakoutGame Game => _game;
+        /// <summary>
+        /// Gets the value of the design width
+        /// </summary>
         protected override float DesignWidth => 1280f;
+        /// <summary>
+        /// Gets the value of the design height
+        /// </summary>
         protected override float DesignHeight => 720f;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="BreakoutDirector"/> class
+        /// </summary>
         static BreakoutDirector()
         {
             SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 
+        /// <summary>
+        /// Creates the theme
+        /// </summary>
+        /// <returns>The ui widget theme</returns>
         private static UiWidgetTheme CreateTheme()
         {
             return new UiWidgetTheme
@@ -91,6 +204,9 @@ namespace Alis.Sample.Breakout
             };
         }
 
+        /// <summary>
+        /// Ons the game start
+        /// </summary>
         protected override void OnGameStart()
         {
             try
@@ -103,12 +219,20 @@ namespace Alis.Sample.Breakout
             catch (Exception) { }
         }
 
+        /// <summary>
+        /// Ons the game exit
+        /// </summary>
         protected override void OnGameExit()
         {
             try { if (_musicStarted) _music.Stop(); }
             catch (Exception) { }
         }
 
+        /// <summary>
+        /// Gets the image using the specified file name
+        /// </summary>
+        /// <param name="fileName">The file name</param>
+        /// <returns>The loaded</returns>
         private Image GetImage(string fileName)
         {
             if (string.IsNullOrWhiteSpace(fileName)) return null;
@@ -118,6 +242,11 @@ namespace Alis.Sample.Breakout
             return loaded;
         }
 
+        /// <summary>
+        /// Sfxes the file
+        /// </summary>
+        /// <param name="file">The file</param>
+        /// <param name="scale">The scale</param>
         private void Sfx(string file, float scale = 1f)
         {
             if (string.IsNullOrEmpty(file) || _game.Settings.SfxVolume <= 0) return;
@@ -125,6 +254,9 @@ namespace Alis.Sample.Breakout
             catch (Exception) { }
         }
 
+        /// <summary>
+        /// Updates the music volume
+        /// </summary>
         private void UpdateMusicVolume()
         {
             try
@@ -142,12 +274,20 @@ namespace Alis.Sample.Breakout
             catch (Exception) { }
         }
 
+        /// <summary>
+        /// Toasts the message
+        /// </summary>
+        /// <param name="message">The message</param>
         private void Toast(string message)
         {
             _toastText = message ?? string.Empty;
             _toastTimer = 2.4f;
         }
 
+        /// <summary>
+        /// Enters the screen using the specified screen
+        /// </summary>
+        /// <param name="screen">The screen</param>
         private void EnterScreen(BreakoutScreen screen)
         {
             _game.Screen = screen;
@@ -156,12 +296,19 @@ namespace Alis.Sample.Breakout
             _leftPressed = false;
         }
 
+        /// <summary>
+        /// Saves the options and return
+        /// </summary>
         private void SaveOptionsAndReturn()
         {
             _game.SaveProgress();
             EnterScreen(_optionsReturn);
         }
 
+        /// <summary>
+        /// Updates the game using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         protected override void UpdateGame(float deltaTime)
         {
             _time += deltaTime;
@@ -199,16 +346,34 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Ins the playfield using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         private static bool InPlayfield(float x, float y)
         {
             return x >= PlayX && x <= PlayX + PlayW && y >= PlayY && y <= PlayY + PlayH;
         }
 
+        /// <summary>
+        /// Hovers the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <returns>The bool</returns>
         private bool Hover(float x, float y, float w, float h)
         {
             return _mouseValid && _mouseX >= x && _mouseX <= x + w && _mouseY >= y && _mouseY <= y + h;
         }
 
+        /// <summary>
+        /// Ons the game key pressed using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
             if (key == ConsoleKey.F8) { SampleLocalization.Toggle(); return; }
@@ -289,6 +454,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Ons the game key held using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyHeld(ConsoleKey key)
         {
             if (_game.Screen != BreakoutScreen.Playing) return;
@@ -296,12 +465,20 @@ namespace Alis.Sample.Breakout
             if (key == ConsoleKey.RightArrow || key == ConsoleKey.D) _rightHeld = true;
         }
 
+        /// <summary>
+        /// Ons the game key released using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyReleased(ConsoleKey key)
         {
             if (key == ConsoleKey.LeftArrow || key == ConsoleKey.A) { _leftHeld = false; _leftKeyDown = false; }
             if (key == ConsoleKey.RightArrow || key == ConsoleKey.D) { _rightHeld = false; _rightKeyDown = false; }
         }
 
+        /// <summary>
+        /// Activates the menu item using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
         private void ActivateMenuItem(int index)
         {
             Sfx("sfx_toggle.wav", 0.7f);
@@ -320,6 +497,9 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Starts the selected mode
+        /// </summary>
         private void StartSelectedMode()
         {
             BreakoutMode mode = (BreakoutMode)Math.Max(0, Math.Min(5, _selectedModeIndex));
@@ -327,12 +507,18 @@ namespace Alis.Sample.Breakout
             _game.StartMode(mode);
         }
 
+        /// <summary>
+        /// Starts the selected level
+        /// </summary>
         private void StartSelectedLevel()
         {
             if (_selectedLevelIndex < 1 || _selectedLevelIndex > LevelDefinitions.All.Count) return;
             _game.StartLevel(_selectedLevelIndex);
         }
 
+        /// <summary>
+        /// Starts the selected challenge
+        /// </summary>
         private void StartSelectedChallenge()
         {
             IReadOnlyList<ChallengeDefinition> list = ChallengeDefinitions.All;

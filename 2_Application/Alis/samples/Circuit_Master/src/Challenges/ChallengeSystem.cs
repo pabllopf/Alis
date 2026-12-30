@@ -10,60 +10,227 @@ using System.Linq;
 
 namespace Alis.Sample.CircuitMaster
 {
+    /// <summary>
+    /// The truth function enum
+    /// </summary>
     public enum TruthFunction
     {
-        PassA, And, Or, Not, Xor, CombineAndOr, Comparator3, HalfAdder, FullAdder, Decoder4
+        /// <summary>
+        /// The pass truth function
+        /// </summary>
+        PassA, /// <summary>
+/// The and truth function
+/// </summary>
+And, /// <summary>
+/// The or truth function
+/// </summary>
+Or, /// <summary>
+/// The not truth function
+/// </summary>
+Not, /// <summary>
+/// The xor truth function
+/// </summary>
+Xor, /// <summary>
+/// The combine and or truth function
+/// </summary>
+CombineAndOr, /// <summary>
+/// The comparator truth function
+/// </summary>
+Comparator3, /// <summary>
+/// The half adder truth function
+/// </summary>
+HalfAdder, /// <summary>
+/// The full adder truth function
+/// </summary>
+FullAdder, /// <summary>
+/// The decoder truth function
+/// </summary>
+Decoder4
     }
 
+    /// <summary>
+    /// The challenge definition class
+    /// </summary>
     public sealed class ChallengeDefinition
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Title = string.Empty;
+        /// <summary>
+        /// The level
+        /// </summary>
         public ChallengeLevel Level;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Description = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Objective = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Explanation = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Hint = string.Empty;
+        /// <summary>
+        /// The component kind
+        /// </summary>
         public HashSet<ComponentKind> AllowedKinds = new HashSet<ComponentKind>();
+        /// <summary>
+        /// The max components
+        /// </summary>
         public int MaxComponents = 40;
+        /// <summary>
+        /// The ideal components
+        /// </summary>
         public int IdealComponents = 5;
+        /// <summary>
+        /// The is truth table
+        /// </summary>
         public bool IsTruthTable;
+        /// <summary>
+        /// The function
+        /// </summary>
         public TruthFunction Function;
+        /// <summary>
+        /// The is seven segment display
+        /// </summary>
         public bool IsSevenSegmentDisplay;
+        /// <summary>
+        /// The input count
+        /// </summary>
         public int InputCount;
+        /// <summary>
+        /// The output count
+        /// </summary>
         public int OutputCount;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string[] InputLabels = Array.Empty<string>();
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string[] OutputLabels = Array.Empty<string>();
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string[] ExtraHighLabels = Array.Empty<string>();
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Scenario = string.Empty;
     }
 
+    /// <summary>
+    /// The challenge evaluation class
+    /// </summary>
     public sealed class ChallengeEvaluation
     {
+        /// <summary>
+        /// The passed
+        /// </summary>
         public bool Passed;
+        /// <summary>
+        /// The score
+        /// </summary>
         public int Score;
+        /// <summary>
+        /// The checks passed
+        /// </summary>
         public int ChecksPassed;
+        /// <summary>
+        /// The checks total
+        /// </summary>
         public int ChecksTotal;
+        /// <summary>
+        /// The components used
+        /// </summary>
         public int ComponentsUsed;
+        /// <summary>
+        /// The errors
+        /// </summary>
         public int Errors;
+        /// <summary>
+        /// The warnings
+        /// </summary>
         public int Warnings;
+        /// <summary>
+        /// The time seconds
+        /// </summary>
         public float TimeSeconds;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Feedback = string.Empty;
+        /// <summary>
+        /// The circuit diagnostic
+        /// </summary>
         public List<CircuitDiagnostic> Diagnostics = new List<CircuitDiagnostic>();
     }
 
+    /// <summary>
+    /// The challenge system class
+    /// </summary>
     public static class ChallengeSystem
     {
+        /// <summary>
+        /// The build definitions
+        /// </summary>
         private static readonly List<ChallengeDefinition> Definitions = BuildDefinitions();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private static readonly Dictionary<string, ChallengeDefinition> ById =
             Definitions.ToDictionary(d => d.Id, StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>
+        /// Gets the value of the all
+        /// </summary>
         public static IReadOnlyList<ChallengeDefinition> All => Definitions;
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The challenge definition</returns>
         public static ChallengeDefinition Get(string id) => ById.TryGetValue(id ?? string.Empty, out ChallengeDefinition def) ? def : null;
+        /// <summary>
+        /// Fors the level using the specified level
+        /// </summary>
+        /// <param name="level">The level</param>
+        /// <returns>A read only list of challenge definition</returns>
         public static IReadOnlyList<ChallengeDefinition> ForLevel(ChallengeLevel level) => Definitions.Where(d => d.Level == level).ToList();
 
+        /// <summary>
+        /// Kindses the kinds
+        /// </summary>
+        /// <param name="kinds">The kinds</param>
+        /// <returns>A hash set of component kind</returns>
         private static HashSet<ComponentKind> Kinds(params ComponentKind[] kinds) => new HashSet<ComponentKind>(kinds);
 
+        /// <summary>
+        /// Adds the list
+        /// </summary>
+        /// <param name="list">The list</param>
+        /// <param name="id">The id</param>
+        /// <param name="title">The title</param>
+        /// <param name="level">The level</param>
+        /// <param name="description">The description</param>
+        /// <param name="objective">The objective</param>
+        /// <param name="hint">The hint</param>
+        /// <param name="explanation">The explanation</param>
+        /// <param name="maxComponents">The max components</param>
+        /// <param name="ideal">The ideal</param>
+        /// <param name="allowed">The allowed</param>
         private static void Add(List<ChallengeDefinition> list, string id, string title, ChallengeLevel level,
             string description, string objective, string hint, string explanation, int maxComponents, int ideal,
             HashSet<ComponentKind> allowed)
@@ -76,6 +243,10 @@ namespace Alis.Sample.CircuitMaster
             });
         }
 
+        /// <summary>
+        /// Builds the definitions
+        /// </summary>
+        /// <returns>The list</returns>
         private static List<ChallengeDefinition> BuildDefinitions()
         {
             List<ChallengeDefinition> list = new List<ChallengeDefinition>();
@@ -273,6 +444,21 @@ namespace Alis.Sample.CircuitMaster
             return list;
         }
 
+        /// <summary>
+        /// Defs the list
+        /// </summary>
+        /// <param name="list">The list</param>
+        /// <param name="id">The id</param>
+        /// <param name="title">The title</param>
+        /// <param name="level">The level</param>
+        /// <param name="description">The description</param>
+        /// <param name="objective">The objective</param>
+        /// <param name="hint">The hint</param>
+        /// <param name="explanation">The explanation</param>
+        /// <param name="max">The max</param>
+        /// <param name="ideal">The ideal</param>
+        /// <param name="allowed">The allowed</param>
+        /// <returns>The </returns>
         private static ChallengeDefinition Def(List<ChallengeDefinition> list, string id, string title, ChallengeLevel level,
             string description, string objective, string hint, string explanation, int max, int ideal, HashSet<ComponentKind> allowed)
         {
@@ -285,6 +471,13 @@ namespace Alis.Sample.CircuitMaster
             return d;
         }
 
+        /// <summary>
+        /// Evaluates the def
+        /// </summary>
+        /// <param name="def">The def</param>
+        /// <param name="project">The project</param>
+        /// <param name="elapsedSeconds">The elapsed seconds</param>
+        /// <returns>The result</returns>
         public static ChallengeEvaluation Evaluate(ChallengeDefinition def, CircuitProject project, float elapsedSeconds = 0f)
         {
             ChallengeEvaluation result = new ChallengeEvaluation { ComponentsUsed = project != null ? project.Components.Count : 0, TimeSeconds = elapsedSeconds };
@@ -343,19 +536,54 @@ namespace Alis.Sample.CircuitMaster
             return result;
         }
 
+        /// <summary>
+        /// The check context class
+        /// </summary>
         private sealed class CheckContext
         {
+            /// <summary>
+            /// The sim
+            /// </summary>
             public CircuitSimulation Sim;
+            /// <summary>
+            /// The project
+            /// </summary>
             public CircuitProject Project;
+            /// <summary>
+            /// The result
+            /// </summary>
             public ChallengeEvaluation Result;
+            /// <summary>
+            /// The passed checks
+            /// </summary>
             public int PassedChecks;
+            /// <summary>
+            /// The total checks
+            /// </summary>
             public int TotalChecks;
+            /// <summary>
+            /// The failed
+            /// </summary>
             public bool Failed;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string FailureMessage = string.Empty;
+            /// <summary>
+            /// Initializes a new instance of the <see cref="CheckContext"/> class
+            /// </summary>
+            /// <param name="sim">The sim</param>
+            /// <param name="project">The project</param>
+            /// <param name="result">The result</param>
             public CheckContext(CircuitSimulation sim, CircuitProject project, ChallengeEvaluation result)
             {
                 Sim = sim; Project = project; Result = result;
             }
+            /// <summary>
+            /// Checks the condition
+            /// </summary>
+            /// <param name="condition">The condition</param>
+            /// <param name="message">The message</param>
             public void Check(bool condition, string message)
             {
                 TotalChecks++;
@@ -366,6 +594,10 @@ namespace Alis.Sample.CircuitMaster
                     FailureMessage = message;
                 }
             }
+            /// <summary>
+            /// Fails the message
+            /// </summary>
+            /// <param name="message">The message</param>
             public void Fail(string message)
             {
                 TotalChecks++;
@@ -373,6 +605,13 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Expecteds the bit using the specified fn
+        /// </summary>
+        /// <param name="fn">The fn</param>
+        /// <param name="vector">The vector</param>
+        /// <param name="outputIndex">The output index</param>
+        /// <returns>The int</returns>
         private static int ExpectedBit(TruthFunction fn, int vector, int outputIndex)
         {
             int a = vector & 1;
@@ -398,6 +637,13 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Finds the inputs using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
+        /// <param name="def">The def</param>
+        /// <param name="extras">The extras</param>
+        /// <returns>The chosen</returns>
         private static List<CircuitComponent> FindInputs(CheckContext ctx, ChallengeDefinition def, out List<CircuitComponent> extras)
         {
             List<CircuitComponent> all = ctx.Project.Components.Where(c => c.Kind == ComponentKind.Switch || c.Kind == ComponentKind.DigitalInput || c.Kind == ComponentKind.PushButton)
@@ -427,6 +673,12 @@ namespace Alis.Sample.CircuitMaster
             return chosen;
         }
 
+        /// <summary>
+        /// Labels the matches using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="label">The label</param>
+        /// <returns>The bool</returns>
         private static bool LabelMatches(CircuitComponent c, string label)
         {
             if (string.IsNullOrEmpty(label)) return false;
@@ -436,6 +688,12 @@ namespace Alis.Sample.CircuitMaster
                    name.Equals(label, StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Finds the outputs using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
+        /// <param name="def">The def</param>
+        /// <returns>The chosen</returns>
         private static List<CircuitComponent> FindOutputs(CheckContext ctx, ChallengeDefinition def)
         {
             List<CircuitComponent> sinks = ctx.Project.Components
@@ -456,6 +714,12 @@ namespace Alis.Sample.CircuitMaster
             return chosen;
         }
 
+        /// <summary>
+        /// Reads the sink bit using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
+        /// <param name="sink">The sink</param>
+        /// <returns>The int</returns>
         private static int ReadSinkBit(CheckContext ctx, CircuitComponent sink)
         {
             LogicState st = ctx.Sim.GetSinkState(sink.Id);
@@ -464,6 +728,11 @@ namespace Alis.Sample.CircuitMaster
             return -1;
         }
 
+        /// <summary>
+        /// Evaluates the truth table using the specified def
+        /// </summary>
+        /// <param name="def">The def</param>
+        /// <param name="ctx">The ctx</param>
         private static void EvaluateTruthTable(ChallengeDefinition def, CheckContext ctx)
         {
             List<CircuitComponent> inputs = FindInputs(ctx, def, out List<CircuitComponent> extras);
@@ -498,6 +767,11 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Evaluates the seven segment using the specified def
+        /// </summary>
+        /// <param name="def">The def</param>
+        /// <param name="ctx">The ctx</param>
         private static void EvaluateSevenSegment(ChallengeDefinition def, CheckContext ctx)
         {
             CircuitComponent display = ctx.Sim.NodeList.FirstOrDefault(n => n.Kind == ComponentKind.SevenSegment) != null
@@ -515,23 +789,46 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Hases the node using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
+        /// <param name="kinds">The kinds</param>
+        /// <returns>The bool</returns>
         private static bool HasNode(CheckContext ctx, params ComponentKind[] kinds)
         {
             foreach (SimNode node in ctx.Sim.NodeList) if (kinds.Contains(node.Kind)) return true;
             return false;
         }
 
+        /// <summary>
+        /// Firsts the node using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
+        /// <param name="kinds">The kinds</param>
+        /// <returns>The sim node</returns>
         private static SimNode FirstNode(CheckContext ctx, params ComponentKind[] kinds)
         {
             foreach (SimNode node in ctx.Sim.NodeList) if (kinds.Contains(node.Kind)) return node;
             return null;
         }
 
+        /// <summary>
+        /// Nodeses the of using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
+        /// <param name="kinds">The kinds</param>
+        /// <returns>A list of sim node</returns>
         private static List<SimNode> NodesOf(CheckContext ctx, params ComponentKind[] kinds)
         {
             return ctx.Sim.NodeList.Where(n => kinds.Contains(n.Kind)).ToList();
         }
 
+        /// <summary>
+        /// Configures the clocks using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
+        /// <param name="frequency">The frequency</param>
         private static void ConfigureClocks(CheckContext ctx, float frequency = 10f)
         {
             foreach (SimNode clock in NodesOf(ctx, ComponentKind.Clock, ComponentKind.Oscillator, ComponentKind.PulseGenerator, ComponentKind.SignalGenerator))
@@ -543,6 +840,11 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Sets the named switches using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
+        /// <param name="highIfEnOrIn">The high if en or in</param>
         private static void SetNamedSwitches(CheckContext ctx, bool highIfEnOrIn = true)
         {
             foreach (SimNode node in NodesOf(ctx, ComponentKind.Switch, ComponentKind.DigitalInput, ComponentKind.PushButton))
@@ -553,6 +855,13 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Tries the set driver input using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
+        /// <param name="targetTerminalId">The target terminal id</param>
+        /// <param name="value">The value</param>
+        /// <returns>The bool</returns>
         private static bool TrySetDriverInput(CheckContext ctx, string targetTerminalId, bool value)
         {
             List<string> ids = ctx.Sim.GetNetTerminalIds(targetTerminalId);
@@ -571,12 +880,26 @@ namespace Alis.Sample.CircuitMaster
             return false;
         }
 
+        /// <summary>
+        /// Reads the bit using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
+        /// <param name="compId">The comp id</param>
+        /// <param name="terminal">The terminal</param>
+        /// <returns>The bool</returns>
         private static bool ReadBit(CheckContext ctx, string compId, string terminal)
         {
             int? bit = SignalMath.AsBit(ctx.Sim.GetTerminalSignal(compId + "." + terminal));
             return bit.HasValue && bit.Value == 1;
         }
 
+        /// <summary>
+        /// Reads the bus using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
+        /// <param name="compId">The comp id</param>
+        /// <param name="terminal">The terminal</param>
+        /// <returns>The int</returns>
         private static int? ReadBus(CheckContext ctx, string compId, string terminal)
         {
             SimNode node = ctx.Sim.FindNode(compId);
@@ -586,6 +909,11 @@ namespace Alis.Sample.CircuitMaster
             return SignalMath.AsValue(ctx.Sim.GetTerminalSignal(t.Id), t.Width);
         }
 
+        /// <summary>
+        /// Evaluates the scenario using the specified def
+        /// </summary>
+        /// <param name="def">The def</param>
+        /// <param name="ctx">The ctx</param>
         private static void EvaluateScenario(ChallengeDefinition def, CheckContext ctx)
         {
             switch (def.Id)
@@ -609,6 +937,10 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Evaluates the counter using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
         private static void EvaluateCounter(CheckContext ctx)
         {
             SimNode counter = FirstNode(ctx, ComponentKind.BinaryCounter, ComponentKind.DecadeCounter, ComponentKind.ProgrammableCounter);
@@ -630,6 +962,10 @@ namespace Alis.Sample.CircuitMaster
             ctx.Check(seen.Count >= 4, "Counter must advance through at least 4 distinct values on clock edges (saw " + seen.Count + ").");
         }
 
+        /// <summary>
+        /// Evaluates the register using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
         private static void EvaluateRegister(CheckContext ctx)
         {
             SimNode reg = FirstNode(ctx, ComponentKind.Register);
@@ -653,6 +989,10 @@ namespace Alis.Sample.CircuitMaster
             ctx.Check(ctx.Sim.GetComponentValue(reg.Id) == 9u, "Register must hold its stored value between clock edges.");
         }
 
+        /// <summary>
+        /// Evaluates the d flip flop memory using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
         private static void EvaluateDFlipFlopMemory(CheckContext ctx)
         {
             SimNode dff = FirstNode(ctx, ComponentKind.DFlipFlop, ComponentKind.DLatch, ComponentKind.SrLatch, ComponentKind.MemoryBit);
@@ -681,6 +1021,10 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Evaluates the sequence using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
         private static void EvaluateSequence(CheckContext ctx)
         {
             SimNode seq = FirstNode(ctx, ComponentKind.SequenceGenerator, ComponentKind.AutomationModule, ComponentKind.StateController);
@@ -708,6 +1052,13 @@ namespace Alis.Sample.CircuitMaster
             ctx.Check(patterns.Count >= Math.Min(3, outputs), "Sequence must visit at least " + Math.Min(3, outputs) + " distinct output states (saw " + patterns.Count + ").");
         }
 
+        /// <summary>
+        /// Patterns the for outputs using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
+        /// <param name="node">The node</param>
+        /// <param name="count">The count</param>
+        /// <returns>The string</returns>
         private static string PatternForOutputs(CheckContext ctx, SimNode node, int count)
         {
             char[] chars = new char[count];
@@ -719,6 +1070,10 @@ namespace Alis.Sample.CircuitMaster
             return new string(chars);
         }
 
+        /// <summary>
+        /// Evaluates the state controller using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
         private static void EvaluateStateController(CheckContext ctx)
         {
             SimNode controller = FirstNode(ctx, ComponentKind.StateController, ComponentKind.SequenceGenerator, ComponentKind.AutomationModule);
@@ -743,6 +1098,10 @@ namespace Alis.Sample.CircuitMaster
                 "Connect at least one output indicator to observe the state.");
         }
 
+        /// <summary>
+        /// Evaluates the alu using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
         private static void EvaluateAlu(CheckContext ctx)
         {
             SimNode alu = FirstNode(ctx, ComponentKind.Alu);
@@ -773,6 +1132,13 @@ namespace Alis.Sample.CircuitMaster
             else ctx.Check(false, "Add a Hex Display, Binary Indicator or LED output.");
         }
 
+        /// <summary>
+        /// Sets the switch bus source using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
+        /// <param name="aluTerminalId">The alu terminal id</param>
+        /// <param name="dipSwitch">The dip switch</param>
+        /// <returns>The bool</returns>
         private static bool SetSwitchBusSource(CheckContext ctx, string aluTerminalId, SimNode dipSwitch)
         {
             if (dipSwitch == null) return false;
@@ -803,6 +1169,10 @@ namespace Alis.Sample.CircuitMaster
             return false;
         }
 
+        /// <summary>
+        /// Evaluates the access using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
         private static void EvaluateAccess(CheckContext ctx)
         {
             SimNode dip = FirstNode(ctx, ComponentKind.DipSwitch);
@@ -822,6 +1192,10 @@ namespace Alis.Sample.CircuitMaster
             ctx.Check(states.Count >= 2, "Unlock output must change state for different codes.");
         }
 
+        /// <summary>
+        /// Evaluates the smart door using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
         private static void EvaluateSmartDoor(CheckContext ctx)
         {
             SimNode sensor = FirstNode(ctx, ComponentKind.PresenceSensor);
@@ -849,6 +1223,10 @@ namespace Alis.Sample.CircuitMaster
             ctx.Check(closed || opened, "Door motor should stop or close after the sensor clears.");
         }
 
+        /// <summary>
+        /// Evaluates the traffic light using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
         private static void EvaluateTrafficLight(CheckContext ctx)
         {
             List<CircuitComponent> lamps = ctx.Project.Components.Where(c => c.Kind == ComponentKind.Led || c.Kind == ComponentKind.Lamp).ToList();
@@ -870,6 +1248,10 @@ namespace Alis.Sample.CircuitMaster
             ctx.Check(patterns.Count >= 3, "Traffic light must cycle through at least three lamp patterns (saw " + patterns.Count + ").");
         }
 
+        /// <summary>
+        /// Evaluates the elevator using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
         private static void EvaluateElevator(CheckContext ctx)
         {
             SimNode motor = FirstNode(ctx, ComponentKind.Motor);
@@ -896,6 +1278,10 @@ namespace Alis.Sample.CircuitMaster
             ctx.Check(moved, "Elevator motor must run in response to a call button and controller.");
         }
 
+        /// <summary>
+        /// Evaluates the sorter using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
         private static void EvaluateSorter(CheckContext ctx)
         {
             SimNode sensor = FirstNode(ctx, ComponentKind.PresenceSensor);
@@ -921,6 +1307,10 @@ namespace Alis.Sample.CircuitMaster
             ctx.Check(before != after || HasNode(ctx, ComponentKind.AutomationModule, ComponentKind.StateController), "Sorter controller must react to sensor pulses.");
         }
 
+        /// <summary>
+        /// Evaluates the industrial using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
         private static void EvaluateIndustrial(CheckContext ctx)
         {
             int kinds = 0;

@@ -13,11 +13,24 @@ using System.Text;
 
 namespace Alis.Sample.Breakout
 {
+    /// <summary>
+    /// The breakout save system class
+    /// </summary>
     public static class BreakoutSaveSystem
     {
+        /// <summary>
+        /// The header
+        /// </summary>
         public const string Header = "BREAKOUT_ULTIMATE_SAVE_V1";
+        /// <summary>
+        /// The invariant culture
+        /// </summary>
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
+        /// <summary>
+        /// Gets the default directory
+        /// </summary>
+        /// <returns>The string</returns>
         public static string GetDefaultDirectory()
         {
             string root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -25,12 +38,23 @@ namespace Alis.Sample.Breakout
             return Path.Combine(root, "BreakoutUltimate", "Save");
         }
 
+        /// <summary>
+        /// Saves the path using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <returns>The string</returns>
         public static string SavePath(string directory)
         {
             if (string.IsNullOrWhiteSpace(directory)) directory = GetDefaultDirectory();
             return Path.Combine(directory, "breakout_save_v1.sav");
         }
 
+        /// <summary>
+        /// Deletes the directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         public static bool Delete(string directory, out string error)
         {
             error = string.Empty;
@@ -43,6 +67,13 @@ namespace Alis.Sample.Breakout
             catch (Exception ex) { error = ex.Message; return false; }
         }
 
+        /// <summary>
+        /// Saves the directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="data">The data</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         public static bool Save(string directory, BreakoutSaveData data, out string error)
         {
             error = string.Empty;
@@ -98,6 +129,16 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Loads the directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="error">The error</param>
+        /// <exception cref="InvalidDataException"></exception>
+        /// <exception cref="InvalidDataException">Invalid block type.</exception>
+        /// <exception cref="InvalidDataException">Invalid mode.</exception>
+        /// <exception cref="InvalidDataException">Save file is truncated.</exception>
+        /// <returns>The breakout save data</returns>
         public static BreakoutSaveData Load(string directory, out string error)
         {
             error = string.Empty;
@@ -204,7 +245,17 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Bs the 64 using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string B64(string value) => Convert.ToBase64String(Encoding.UTF8.GetBytes(value ?? string.Empty));
+        /// <summary>
+        /// Uns the b 64 using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string UnB64(string value) => Encoding.UTF8.GetString(Convert.FromBase64String(value ?? string.Empty));
     }
 }

@@ -9,8 +9,14 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The city generator class
+    /// </summary>
     public static class CityGenerator
     {
+        /// <summary>
+        /// The forest
+        /// </summary>
         public static readonly District[,] Layout =
         {
             { District.Forest, District.Rural, District.Farm, District.Farm, District.Forest, District.Military, District.Rural, District.Forest },
@@ -23,24 +29,56 @@ namespace Alis.Sample.ProjectZ
             { District.Forest, District.Rural, District.Farm, District.Forest, District.Residential, District.Abandoned, District.Rural, District.Forest }
         };
 
+        /// <summary>
+        /// The start block
+        /// </summary>
         private static readonly (int X, int Y) StartBlock = (1, 1);
 
+        /// <summary>
+        /// Districts the at block using the specified bx
+        /// </summary>
+        /// <param name="bx">The bx</param>
+        /// <param name="by">The by</param>
+        /// <returns>The district</returns>
         public static District DistrictAtBlock(int bx, int by)
         {
             if (bx < 0 || by < 0 || bx >= ProjectZConstants.BlocksPerSide || by >= ProjectZConstants.BlocksPerSide) return District.Rural;
             return Layout[bx, by];
         }
 
+        /// <summary>
+        /// Districts the for tile using the specified tx
+        /// </summary>
+        /// <param name="tx">The tx</param>
+        /// <param name="ty">The ty</param>
+        /// <returns>The district</returns>
         public static District DistrictForTile(int tx, int ty)
         {
             return DistrictAtBlock(tx / ProjectZConstants.BlockSize, ty / ProjectZConstants.BlockSize);
         }
 
+        /// <summary>
+        /// Generates the rules
+        /// </summary>
+        /// <param name="rules">The rules</param>
+        /// <param name="seed">The seed</param>
+        /// <param name="worldName">The world name</param>
+        /// <returns>The world state</returns>
         public static WorldState Generate(ProjectZRules rules, ulong seed, string worldName = "Willow Creek")
         {
             return Generate(rules, seed, worldName, "Alex", ProfessionType.Unemployed, null);
         }
 
+        /// <summary>
+        /// Generates the rules
+        /// </summary>
+        /// <param name="rules">The rules</param>
+        /// <param name="seed">The seed</param>
+        /// <param name="worldName">The world name</param>
+        /// <param name="playerName">The player name</param>
+        /// <param name="profession">The profession</param>
+        /// <param name="traits">The traits</param>
+        /// <returns>The </returns>
         public static WorldState Generate(ProjectZRules rules, ulong seed, string worldName, string playerName, ProfessionType profession, List<TraitType> traits)
         {
             if (rules == null) rules = new ProjectZRules();
@@ -68,6 +106,10 @@ namespace Alis.Sample.ProjectZ
             return w;
         }
 
+        /// <summary>
+        /// Generates the blocks using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         private static void GenerateBlocks(WorldState w)
         {
             for (int by = 0; by < ProjectZConstants.BlocksPerSide; by++)
@@ -99,6 +141,16 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Chooses the building type using the specified district
+        /// </summary>
+        /// <param name="district">The district</param>
+        /// <param name="bx">The bx</param>
+        /// <param name="by">The by</param>
+        /// <param name="rng">The rng</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <returns>The building type</returns>
         private static BuildingType? ChooseBuildingType(District district, int bx, int by, Rng rng, out int width, out int height)
         {
             width = 8; height = 7;
@@ -123,6 +175,19 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Adds the building using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="district">The district</param>
+        /// <param name="type">The type</param>
+        /// <param name="blockX">The block</param>
+        /// <param name="blockY">The block</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="bx">The bx</param>
+        /// <param name="by">The by</param>
+        /// <returns>The </returns>
         private static Building AddBuilding(WorldState w, District district, BuildingType type, int blockX, int blockY, int width, int height, int bx, int by)
         {
             int lotX = blockX + 4, lotY = blockY + 4;
@@ -228,6 +293,13 @@ namespace Alis.Sample.ProjectZ
             return b;
         }
 
+        /// <summary>
+        /// Makes the window using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="tx">The tx</param>
+        /// <param name="ty">The ty</param>
+        /// <param name="buildingId">The building id</param>
         private static void MakeWindow(WorldState w, int tx, int ty, int buildingId)
         {
             Tile tile = w.TileAt(tx, ty);
@@ -236,6 +308,12 @@ namespace Alis.Sample.ProjectZ
             tile.MaxStructureHp = 38f + w.Rng.NextFloat() * 14f; tile.StructureHp = tile.MaxStructureHp; tile.RoomId = -1;
         }
 
+        /// <summary>
+        /// Makes the building name using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <param name="index">The index</param>
+        /// <returns>The string</returns>
         private static string MakeBuildingName(BuildingType type, int index)
         {
             switch (type)
@@ -261,6 +339,12 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Rooms the name using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <param name="roomId">The room id</param>
+        /// <returns>The string</returns>
         private static string RoomName(BuildingType type, int roomId)
         {
             switch (type)
@@ -283,6 +367,19 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Builds the reserved set using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="b">The </param>
+        /// <param name="doorLocalX">The door local</param>
+        /// <param name="doorLocalY">The door local</param>
+        /// <param name="partX">The part</param>
+        /// <param name="gapY">The gap</param>
+        /// <param name="thirdRoom">The third room</param>
+        /// <param name="partY">The part</param>
+        /// <param name="gapX">The gap</param>
+        /// <returns>The reserved</returns>
         private static HashSet<int> BuildReservedSet(WorldState w, Building b, int doorLocalX, int doorLocalY, int partX, int gapY, bool thirdRoom, int partY, int gapX)
         {
             HashSet<int> reserved = new HashSet<int>();
@@ -302,6 +399,11 @@ namespace Alis.Sample.ProjectZ
             return reserved;
         }
 
+        /// <summary>
+        /// Propses the for using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The prop kind array</returns>
         private static PropKind[] PropsFor(BuildingType type)
         {
             switch (type)
@@ -327,6 +429,11 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Containers the for using the specified prop
+        /// </summary>
+        /// <param name="prop">The prop</param>
+        /// <returns>The container kind</returns>
         private static ContainerKind? ContainerFor(PropKind prop)
         {
             switch (prop)
@@ -342,6 +449,14 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Places the props using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="b">The </param>
+        /// <param name="reserved">The reserved</param>
+        /// <param name="doorLocalX">The door local</param>
+        /// <param name="doorLocalY">The door local</param>
         private static void PlaceProps(WorldState w, Building b, HashSet<int> reserved, int doorLocalX, int doorLocalY)
         {
             PropKind[] props = PropsFor(b.Type);
@@ -386,6 +501,11 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Containers the name using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The string</returns>
         private static string ContainerName(ContainerKind kind)
         {
             switch (kind)
@@ -401,6 +521,13 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Walls the adjacency using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="b">The </param>
+        /// <param name="p">The </param>
+        /// <returns>The count</returns>
         private static int WallAdjacency(WorldState w, Building b, TilePoint p)
         {
             int count = 0;
@@ -415,6 +542,17 @@ namespace Alis.Sample.ProjectZ
             return count;
         }
 
+        /// <summary>
+        /// Woulds the leave interior connected using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="b">The </param>
+        /// <param name="blockX">The block</param>
+        /// <param name="blockY">The block</param>
+        /// <param name="entryX">The entry</param>
+        /// <param name="entryY">The entry</param>
+        /// <param name="reserved">The reserved</param>
+        /// <returns>The new accessible</returns>
         private static bool WouldLeaveInteriorConnected(WorldState w, Building b, int blockX, int blockY, int entryX, int entryY, HashSet<int> reserved)
         {
             int width = b.W, height = b.H, size = width * height;
@@ -484,6 +622,15 @@ namespace Alis.Sample.ProjectZ
             return newAccessible;
         }
 
+        /// <summary>
+        /// Decorates the lot using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="district">The district</param>
+        /// <param name="blockX">The block</param>
+        /// <param name="blockY">The block</param>
+        /// <param name="bx">The bx</param>
+        /// <param name="by">The by</param>
         private static void DecorateLot(WorldState w, District district, int blockX, int blockY, int bx, int by)
         {
             float treeChance = district == District.Forest ? 0.42f : district == District.Rural ? 0.13f : district == District.Residential || district == District.Abandoned ? 0.045f : district == District.Farm ? 0.025f : district == District.Hospital ? 0.0f : 0.01f;
@@ -506,6 +653,14 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Nears the building door using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="tx">The tx</param>
+        /// <param name="ty">The ty</param>
+        /// <param name="radius">The radius</param>
+        /// <returns>The bool</returns>
         private static bool NearBuildingDoor(WorldState w, int tx, int ty, int radius)
         {
             for (int i = 0; i < w.Buildings.Count; i++)
@@ -516,6 +671,13 @@ namespace Alis.Sample.ProjectZ
             return false;
         }
 
+        /// <summary>
+        /// Generates the start character using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="playerName">The player name</param>
+        /// <param name="profession">The profession</param>
+        /// <param name="traits">The traits</param>
         private static void GenerateStartCharacter(WorldState w, string playerName, ProfessionType profession, List<TraitType> traits)
         {
             int blockX = StartBlock.X * ProjectZConstants.BlockSize, blockY = StartBlock.Y * ProjectZConstants.BlockSize;
@@ -544,6 +706,10 @@ namespace Alis.Sample.ProjectZ
             w.Player = p;
         }
 
+        /// <summary>
+        /// Ensures the starter house using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         private static void EnsureStarterHouse(WorldState w)
         {
             Building start = null;
@@ -572,6 +738,10 @@ namespace Alis.Sample.ProjectZ
             if (!InventorySystem.HasItem(w.Player, "city_map")) InventorySystem.AddToCharacter(w.Player, "city_map", 1);
         }
 
+        /// <summary>
+        /// Places the survivors using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         private static void PlaceSurvivors(WorldState w)
         {
             // A friendly doctor in the next residential block gives the player an early social option.
@@ -591,6 +761,13 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Finds the building in block using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="blockX">The block</param>
+        /// <param name="blockY">The block</param>
+        /// <returns>The building</returns>
         private static Building FindBuildingInBlock(WorldState w, int blockX, int blockY)
         {
             for (int i = 0; i < w.Buildings.Count; i++)
@@ -601,6 +778,12 @@ namespace Alis.Sample.ProjectZ
             return null;
         }
 
+        /// <summary>
+        /// Finds the interior or near spot using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The tile point</returns>
         private static TilePoint FindInteriorOrNearSpot(WorldState w, Building b)
         {
             for (int attempt = 0; attempt < 40; attempt++)
@@ -612,6 +795,10 @@ namespace Alis.Sample.ProjectZ
             return GridNavigation.FindNearestWalkable(w, b.DoorX, b.DoorY + 1, 5, true);
         }
 
+        /// <summary>
+        /// Places the vehicles using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         private static void PlaceVehicles(WorldState w)
         {
             for (int by = 0; by < ProjectZConstants.BlocksPerSide; by++)
@@ -646,6 +833,12 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Picks the vehicle type using the specified district
+        /// </summary>
+        /// <param name="district">The district</param>
+        /// <param name="rng">The rng</param>
+        /// <returns>The vehicle type</returns>
         private static VehicleType PickVehicleType(District district, Rng rng)
         {
             double r = rng.NextDouble();
@@ -661,6 +854,10 @@ namespace Alis.Sample.ProjectZ
             return VehicleType.Truck;
         }
 
+        /// <summary>
+        /// Places the zombies using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         private static void PlaceZombies(WorldState w)
         {
             float ts = ProjectZConstants.TileSize;
@@ -706,6 +903,11 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Bases the zombie count using the specified district
+        /// </summary>
+        /// <param name="district">The district</param>
+        /// <returns>The int</returns>
         private static int BaseZombieCount(District district)
         {
             switch (district)
@@ -728,6 +930,12 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Picks the zombie type using the specified d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <param name="rng">The rng</param>
+        /// <returns>The zombie type</returns>
         private static ZombieType PickZombieType(District d, Rng rng)
         {
             double r = rng.NextDouble();
@@ -775,6 +983,10 @@ namespace Alis.Sample.ProjectZ
             return ZombieType.Standard;
         }
 
+        /// <summary>
+        /// Marks the initial chunks using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         private static void MarkInitialChunks(WorldState w)
         {
             int cx = w.Player.TileX / ProjectZConstants.ChunkSize, cy = w.Player.TileY / ProjectZConstants.ChunkSize;

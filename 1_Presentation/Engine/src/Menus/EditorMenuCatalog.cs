@@ -293,6 +293,10 @@ namespace Alis.App.Engine.Menus
             return groups;
         }
 
+        /// <summary>
+        /// Applies the shortcut overrides using the specified groups
+        /// </summary>
+        /// <param name="groups">The groups</param>
         private static void ApplyShortcutOverrides(List<AppMenuGroup> groups)
         {
             for (int g = 0; g < groups.Count; g++)
@@ -301,6 +305,10 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Applies the shortcut overrides using the specified items
+        /// </summary>
+        /// <param name="items">The items</param>
         private static void ApplyShortcutOverrides(List<AppMenuItem> items)
         {
             for (int i = 0; i < items.Count; i++)

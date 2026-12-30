@@ -103,6 +103,12 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Constraints the point using the specified transform
+        /// </summary>
+        /// <param name="transform">The transform</param>
+        /// <param name="point">The point</param>
+        /// <returns>The vector</returns>
         private static Vector2F ConstraintPoint(Func<Vector2F, Vector2F> transform, Vector2F point)
         {
             if (!Vec.IsFinite(point))

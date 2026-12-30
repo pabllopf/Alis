@@ -6,8 +6,14 @@ using Xunit;
 
 namespace Alis.Sample.ProjectZ.Tests
 {
+    /// <summary>
+    /// The project health tests class
+    /// </summary>
     public sealed class ProjectZHealthTests
     {
+        /// <summary>
+        /// Tests that health localized wounds bleed cause pain and respond to bandages disinfectant and splints
+        /// </summary>
         [Fact]
         public void Health_LocalizedWoundsBleedCausePainAndRespondToBandagesDisinfectantAndSplints()
         {
@@ -94,6 +100,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.True(SurvivalSystem.MaxStamina(p) < 100f, "Severe wounds, pain and blood loss should lower the stamina ceiling.");
         }
 
+        /// <summary>
+        /// Tests that health fatal wounds head torso and systemic damage kill with correct cause
+        /// </summary>
         [Fact]
         public void Health_FatalWoundsHeadTorsoAndSystemicDamageKillWithCorrectCause()
         {
@@ -127,6 +136,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.Equal(0, InventorySystem.CountItem(p3.Inventory, "vitamins"));
         }
 
+        /// <summary>
+        /// Tests that infection zombie bite progresses through incubation symptoms and terminal death
+        /// </summary>
         [Fact]
         public void Infection_ZombieBiteProgressesThroughIncubationSymptomsAndTerminalDeath()
         {

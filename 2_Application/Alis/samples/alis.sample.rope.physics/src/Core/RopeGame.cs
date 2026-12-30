@@ -18,35 +18,125 @@ namespace Alis.Sample.RopePhysics
     /// </summary>
     public sealed partial class RopeGame
     {
+        /// <summary>
+        /// The world
+        /// </summary>
         private readonly PhysicsWorld _world;
+        /// <summary>
+        /// The ropes
+        /// </summary>
         private readonly RopeManager _ropes;
+        /// <summary>
+        /// The effects
+        /// </summary>
         private readonly RopeEffects _effects;
+        /// <summary>
+        /// The rope settings
+        /// </summary>
         private readonly RopeSettings _settings = new RopeSettings();
+        /// <summary>
+        /// The camera
+        /// </summary>
         private readonly Camera2D _camera = new Camera2D();
+        /// <summary>
+        /// The level manager
+        /// </summary>
         private readonly LevelManager _levelManager = new LevelManager();
+        /// <summary>
+        /// The puzzle manager
+        /// </summary>
         private readonly PuzzleManager _puzzles = new PuzzleManager();
+        /// <summary>
+        /// The physics debug
+        /// </summary>
         private readonly PhysicsDebug _debug = new PhysicsDebug();
+        /// <summary>
+        /// The rope progress
+        /// </summary>
         private readonly RopeProgress _progress = new RopeProgress();
+        /// <summary>
+        /// The save manager
+        /// </summary>
         private readonly RopeSaveManager _saveManager;
+        /// <summary>
+        /// The lab
+        /// </summary>
         private readonly PhysicsLab _lab;
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<string> _soundCues = new List<string>();
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private RopeScreen _screen = RopeScreen.MainMenu;
+        /// <summary>
+        /// The playing
+        /// </summary>
         private RopeScreen _pausedFromScreen = RopeScreen.Playing;
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private RopeScreen _optionsReturnScreen = RopeScreen.MainMenu;
+        /// <summary>
+        /// The is lab mode
+        /// </summary>
         private bool _isLabMode;
+        /// <summary>
+        /// The options row
+        /// </summary>
         private int _optionsRow;
+        /// <summary>
+        /// The level select index
+        /// </summary>
         private int _levelSelectIndex;
+        /// <summary>
+        /// The exit requested
+        /// </summary>
         private bool _exitRequested;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _bannerText = string.Empty;
+        /// <summary>
+        /// The banner timer
+        /// </summary>
         private float _bannerTimer;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _noticeText = string.Empty;
+        /// <summary>
+        /// The notice timer
+        /// </summary>
         private float _noticeTimer;
+        /// <summary>
+        /// The visual time
+        /// </summary>
         private float _visualTime;
+        /// <summary>
+        /// The shake time
+        /// </summary>
         private float _shakeTime;
+        /// <summary>
+        /// The shake duration
+        /// </summary>
         private float _shakeDuration;
+        /// <summary>
+        /// The shake intensity
+        /// </summary>
         private float _shakeIntensity;
+        /// <summary>
+        /// The shake
+        /// </summary>
         private float _shakeX;
+        /// <summary>
+        /// The shake
+        /// </summary>
         private float _shakeY;
+        /// <summary>
+        /// The victory new best
+        /// </summary>
         private bool _victoryNewBest;
 
         /// <summary>Initializes menus, world, rope manager, lab, effects and save manager.</summary>
@@ -651,6 +741,10 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Updates the shake using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateShake(float dt)
         {
             if (!_settings.ScreenShake || _shakeTime <= 0f)

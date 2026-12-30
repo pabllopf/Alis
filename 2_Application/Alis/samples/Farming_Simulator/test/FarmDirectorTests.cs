@@ -6,15 +6,47 @@ using Xunit;
 
 namespace Alis.Sample.FarmingSimulator.Tests
 {
+    /// <summary>
+    /// The farm director tests class
+    /// </summary>
     public sealed class FarmDirectorTests
     {
+        /// <summary>
+        /// The non public
+        /// </summary>
         private const BindingFlags PrivateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
+        /// <summary>
+        /// The farm screen
+        /// </summary>
         private static readonly FarmScreen[] AllScreens = (FarmScreen[])Enum.GetValues(typeof(FarmScreen));
 
+        /// <summary>
+        /// Sets the field using the specified d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void SetField(FarmDirector d, string name, object value) => typeof(FarmDirector).GetField(name, PrivateInstance).SetValue(d, value);
+        /// <summary>
+        /// Gets the field using the specified d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <param name="name">The name</param>
+        /// <returns>The object</returns>
         private static object GetField(FarmDirector d, string name) => typeof(FarmDirector).GetField(name, PrivateInstance).GetValue(d);
+        /// <summary>
+        /// Invokes the d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <param name="method">The method</param>
+        /// <param name="args">The args</param>
+        /// <returns>The object</returns>
         private static object Invoke(FarmDirector d, string method, params object[] args) => typeof(FarmDirector).GetMethod(method, PrivateInstance).Invoke(d, args);
 
+        /// <summary>
+        /// Draws the d
+        /// </summary>
+        /// <param name="d">The </param>
         private static void Draw(FarmDirector d)
         {
             UiBatch ui = new UiBatch();
@@ -22,8 +54,16 @@ namespace Alis.Sample.FarmingSimulator.Tests
             Assert.True(ui.Count > 0, "Screen " + d.Screen + " drew nothing");
         }
 
+        /// <summary>
+        /// Frames the d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <param name="dt">The dt</param>
         private static void Frame(FarmDirector d, float dt = 1f / 60f) => Invoke(d, "UpdateGame", dt);
 
+        /// <summary>
+        /// Tests that director renders every menu screen view and overlay without exceptions
+        /// </summary>
         [Fact]
         public void Director_RendersEveryMenuScreenViewAndOverlayWithoutExceptions()
         {

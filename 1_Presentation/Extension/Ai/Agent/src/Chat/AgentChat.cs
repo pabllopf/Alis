@@ -342,9 +342,21 @@ namespace Alis.Extension.Ai.Agent
     /// </summary>
     public sealed class OpenAiCompatibleChatClient : IAgentChatClient
     {
+        /// <summary>
+        /// The settings
+        /// </summary>
         private readonly AgentSettings _settings;
+        /// <summary>
+        /// The client
+        /// </summary>
         private readonly HttpClient _client;
+        /// <summary>
+        /// The owns client
+        /// </summary>
         private readonly bool _ownsClient;
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
 
         /// <summary>Initializes a chat client for the supplied agent settings.</summary>
@@ -567,6 +579,10 @@ namespace Alis.Extension.Ai.Agent
             return result;
         }
 
+        /// <summary>
+        /// Applies the authorization using the specified request
+        /// </summary>
+        /// <param name="request">The request</param>
         private void ApplyAuthorization(HttpRequestMessage request)
         {
             if (!string.IsNullOrWhiteSpace(_settings.ApiKey))
@@ -575,6 +591,11 @@ namespace Alis.Extension.Ai.Agent
             }
         }
 
+        /// <summary>
+        /// Reads the body using the specified response
+        /// </summary>
+        /// <param name="response">The response</param>
+        /// <returns>The string</returns>
         private static string ReadBody(HttpResponseMessage response)
         {
             return response.Content != null
@@ -582,6 +603,12 @@ namespace Alis.Extension.Ai.Agent
                 : string.Empty;
         }
 
+        /// <summary>
+        /// Extracts the arguments using the specified function
+        /// </summary>
+        /// <param name="function">The function</param>
+        /// <param name="call">The call</param>
+        /// <returns>The string</returns>
         private static string ExtractArguments(Dictionary<string, object> function, Dictionary<string, object> call)
         {
             Dictionary<string, object> source = function ?? call;
@@ -610,6 +637,13 @@ namespace Alis.Extension.Ai.Agent
             return "{}";
         }
 
+        /// <summary>
+        /// Gets the long using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The fallback</returns>
         private static long GetLong(Dictionary<string, object> data, string key, long fallback)
         {
             if (data == null || !data.TryGetValue(key, out object value) || value == null)
@@ -641,6 +675,11 @@ namespace Alis.Extension.Ai.Agent
             return fallback;
         }
 
+        /// <summary>
+        /// Excerpts the text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <returns>The string</returns>
         private static string Excerpt(string text)
         {
             string value = (text ?? string.Empty).Trim();

@@ -9,17 +9,36 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.MechanicEmpire
 {
+    /// <summary>
+    /// The component database class
+    /// </summary>
     public static class ComponentDatabase
     {
+        /// <summary>
+        /// The build templates
+        /// </summary>
         private static readonly Dictionary<string, ComponentTemplate> Templates = BuildTemplates();
 
+        /// <summary>
+        /// Gets the value of the all
+        /// </summary>
         public static IReadOnlyDictionary<string, ComponentTemplate> All => Templates;
 
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The component template</returns>
         public static ComponentTemplate Get(string id)
         {
             return Templates.TryGetValue(id ?? string.Empty, out ComponentTemplate template) ? template : null;
         }
 
+        /// <summary>
+        /// Fors the subsystem using the specified subsystem
+        /// </summary>
+        /// <param name="subsystem">The subsystem</param>
+        /// <returns>An enumerable of component template</returns>
         public static IEnumerable<ComponentTemplate> ForSubsystem(Subsystem subsystem)
         {
             foreach (KeyValuePair<string, ComponentTemplate> pair in Templates)
@@ -28,6 +47,10 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Builds the templates
+        /// </summary>
+        /// <returns>The </returns>
         private static Dictionary<string, ComponentTemplate> BuildTemplates()
         {
             Dictionary<string, ComponentTemplate> d = new Dictionary<string, ComponentTemplate>(StringComparer.OrdinalIgnoreCase);
@@ -158,6 +181,12 @@ namespace Alis.Sample.MechanicEmpire
             return d;
         }
 
+        /// <summary>
+        /// Creates the components using the specified model
+        /// </summary>
+        /// <param name="model">The model</param>
+        /// <param name="rng">The rng</param>
+        /// <returns>The list</returns>
         public static List<VehicleComponent> CreateComponents(VehicleModelDefinition model, Random rng)
         {
             List<VehicleComponent> list = new List<VehicleComponent>();
@@ -196,6 +225,10 @@ namespace Alis.Sample.MechanicEmpire
             return list;
         }
 
+        /// <summary>
+        /// Creates the fluids
+        /// </summary>
+        /// <returns>The </returns>
         public static Dictionary<FluidKind, FluidState> CreateFluids()
         {
             Dictionary<FluidKind, FluidState> d = new Dictionary<FluidKind, FluidState>();
@@ -208,6 +241,11 @@ namespace Alis.Sample.MechanicEmpire
             return d;
         }
 
+        /// <summary>
+        /// Creates the tires using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The list</returns>
         public static List<TireState> CreateTires(TireType type = TireType.Touring)
         {
             string[] positions = { "Front Left", "Front Right", "Rear Left", "Rear Right" };

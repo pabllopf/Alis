@@ -4,10 +4,21 @@ using Alis.Sample.ProjectZ;
 
 namespace Alis.Sample.ProjectZ.Tests
 {
+    /// <summary>
+    /// The test support class
+    /// </summary>
     internal static class TestSupport
     {
+        /// <summary>
+        /// The tile size
+        /// </summary>
         public const float Ts = ProjectZConstants.TileSize;
 
+        /// <summary>
+        /// Quiets the options using the specified configure
+        /// </summary>
+        /// <param name="configure">The configure</param>
+        /// <returns>The </returns>
         public static ProjectZGameOptions QuietOptions(Action<ProjectZGameOptions> configure = null)
         {
             ProjectZGameOptions o = new ProjectZGameOptions
@@ -22,11 +33,23 @@ namespace Alis.Sample.ProjectZ.Tests
             return o;
         }
 
+        /// <summary>
+        /// News the city game using the specified configure
+        /// </summary>
+        /// <param name="configure">The configure</param>
+        /// <returns>The project game</returns>
         public static ProjectZGame NewCityGame(Action<ProjectZGameOptions> configure = null)
         {
             return ProjectZGame.CreateNew(QuietOptions(configure));
         }
 
+        /// <summary>
+        /// Flats the world using the specified with player
+        /// </summary>
+        /// <param name="withPlayer">The with player</param>
+        /// <param name="startTileX">The start tile</param>
+        /// <param name="startTileY">The start tile</param>
+        /// <returns>The </returns>
         public static WorldState FlatWorld(bool withPlayer = true, float startTileX = 40f, float startTileY = 40f)
         {
             WorldState w = new WorldState
@@ -49,8 +72,22 @@ namespace Alis.Sample.ProjectZ.Tests
             return w;
         }
 
+        /// <summary>
+        /// Pxes the tile
+        /// </summary>
+        /// <param name="tile">The tile</param>
+        /// <returns>The float</returns>
         public static float Px(float tile) => (tile + 0.5f) * Ts;
 
+        /// <summary>
+        /// Sets the tile using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="kind">The kind</param>
+        /// <param name="prop">The prop</param>
+        /// <returns>The </returns>
         public static Tile SetTile(WorldState w, int x, int y, TileKind kind, PropKind prop = PropKind.None)
         {
             Tile t = w.TileAt(x, y);
@@ -58,6 +95,14 @@ namespace Alis.Sample.ProjectZ.Tests
             return t;
         }
 
+        /// <summary>
+        /// Fills the floor using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="x0">The </param>
+        /// <param name="y0">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
         public static void FillFloor(WorldState w, int x0, int y0, int width, int height)
         {
             for (int y = y0; y < y0 + height; y++)
@@ -65,6 +110,15 @@ namespace Alis.Sample.ProjectZ.Tests
                     w.TileAt(x, y).Kind = TileKind.Floor;
         }
 
+        /// <summary>
+        /// Adds the container using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="items">The items</param>
+        /// <returns>The </returns>
         public static WorldContainer AddContainer(WorldState w, int tileX, int tileY, ContainerKind kind, params string[] items)
         {
             Tile t = w.TileAt(tileX, tileY);
@@ -85,6 +139,14 @@ namespace Alis.Sample.ProjectZ.Tests
             return c;
         }
 
+        /// <summary>
+        /// Adds the zombie using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <param name="type">The type</param>
+        /// <returns>The </returns>
         public static Zombie AddZombie(WorldState w, float tileX, float tileY, ZombieType type = ZombieType.Standard)
         {
             Zombie z = ZombieSystem.CreateZombie(w, type, Px(tileX), Px(tileY));
@@ -93,25 +155,53 @@ namespace Alis.Sample.ProjectZ.Tests
             return z;
         }
 
+        /// <summary>
+        /// Equips the weapon using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="itemId">The item id</param>
+        /// <param name="condition">The condition</param>
+        /// <param name="ammo">The ammo</param>
         public static void EquipWeapon(CharacterState c, string itemId, float condition = 1f, int ammo = -1)
         {
             c.Equipment.Weapon = InventorySystem.MakeStack(itemId, 1, condition);
             if (ammo >= 0) c.Equipment.Weapon.AmmoInMag = ammo;
         }
 
+        /// <summary>
+        /// Sets the skill using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="skill">The skill</param>
+        /// <param name="level">The level</param>
         public static void SetSkill(CharacterState c, SkillType skill, int level) => SkillSystem.SetLevel(c, skill, level);
 
+        /// <summary>
+        /// Resets the cooldowns using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         public static void ResetCooldowns(CharacterState c)
         {
             c.AttackCooldown = 0f; c.ActionCooldown = 0f;
             c.Survival.Stamina = SurvivalSystem.MaxStamina(c);
         }
 
+        /// <summary>
+        /// Gives the c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="itemId">The item id</param>
+        /// <param name="quantity">The quantity</param>
         public static void Give(CharacterState c, string itemId, int quantity = 1)
         {
             InventorySystem.AddItems(c.Inventory, itemId, quantity);
         }
 
+        /// <summary>
+        /// Totals the items in container using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The </returns>
         public static int TotalItemsInContainer(WorldContainer c)
         {
             int n = 0; if (c?.Items == null) return 0;
@@ -119,6 +209,11 @@ namespace Alis.Sample.ProjectZ.Tests
             return n;
         }
 
+        /// <summary>
+        /// Counts the bleeding injuries using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The </returns>
         public static int CountBleedingInjuries(CharacterState c)
         {
             int n = 0;

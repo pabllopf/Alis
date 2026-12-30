@@ -8,6 +8,10 @@ using System.Text.Json.Serialization;
 
 namespace Alis.Sample.FarmingSimulator
 {
+    /// <summary>
+    /// The farm json context class
+    /// </summary>
+    /// <seealso cref="JsonSerializerContext"/>
     [JsonSourceGenerationOptions(IncludeFields = true, IgnoreReadOnlyProperties = true, WriteIndented = false, PropertyNameCaseInsensitive = true)]
     [JsonSerializable(typeof(FarmWorld))]
     [JsonSerializable(typeof(FarmSettings))]

@@ -22,108 +22,408 @@ namespace Alis.Sample.Rogue
     /// </summary>
     public sealed class RogueDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The menu center
+        /// </summary>
         private const float MenuCenterX = 640f;
+        /// <summary>
+        /// The main menu top
+        /// </summary>
         private const float MainMenuTopY = 246f;
+        /// <summary>
+        /// The main menu width
+        /// </summary>
         private const float MainMenuWidth = 480f;
+        /// <summary>
+        /// The main menu item height
+        /// </summary>
         private const float MainMenuItemHeight = 56f;
+        /// <summary>
+        /// The main menu spacing
+        /// </summary>
         private const float MainMenuSpacing = 10f;
+        /// <summary>
+        /// The main menu title height
+        /// </summary>
         private const float MainMenuTitleHeight = 58f;
+        /// <summary>
+        /// The pause menu top
+        /// </summary>
         private const float PauseMenuTopY = 190f;
+        /// <summary>
+        /// The pause menu width
+        /// </summary>
         private const float PauseMenuWidth = 460f;
+        /// <summary>
+        /// The pause menu item height
+        /// </summary>
         private const float PauseMenuItemHeight = 54f;
+        /// <summary>
+        /// The pause menu spacing
+        /// </summary>
         private const float PauseMenuSpacing = 10f;
+        /// <summary>
+        /// The pause menu title height
+        /// </summary>
         private const float PauseMenuTitleHeight = 58f;
+        /// <summary>
+        /// The result menu top
+        /// </summary>
         private const float ResultMenuTopY = 310f;
+        /// <summary>
+        /// The result menu width
+        /// </summary>
         private const float ResultMenuWidth = 460f;
+        /// <summary>
+        /// The result menu item height
+        /// </summary>
         private const float ResultMenuItemHeight = 54f;
+        /// <summary>
+        /// The result menu spacing
+        /// </summary>
         private const float ResultMenuSpacing = 12f;
+        /// <summary>
+        /// The result menu title height
+        /// </summary>
         private const float ResultMenuTitleHeight = 58f;
+        /// <summary>
+        /// The inventory panel
+        /// </summary>
         private const float InventoryPanelX = 56f;
+        /// <summary>
+        /// The inventory panel
+        /// </summary>
         private const float InventoryPanelY = 56f;
+        /// <summary>
+        /// The inventory panel width
+        /// </summary>
         private const float InventoryPanelWidth = 784f;
+        /// <summary>
+        /// The inventory panel height
+        /// </summary>
         private const float InventoryPanelHeight = 604f;
+        /// <summary>
+        /// The inventory detail
+        /// </summary>
         private const float InventoryDetailX = 856f;
+        /// <summary>
+        /// The inventory detail width
+        /// </summary>
         private const float InventoryDetailWidth = 368f;
+        /// <summary>
+        /// The inventory panel
+        /// </summary>
         private const float InventoryRowsX = InventoryPanelX + 16f;
+        /// <summary>
+        /// The inventory panel width
+        /// </summary>
         private const float InventoryRowsWidth = InventoryPanelWidth - 32f;
+        /// <summary>
+        /// The inventory row height
+        /// </summary>
         private const float InventoryRowHeight = 36f;
+        /// <summary>
+        /// The inventory row step
+        /// </summary>
         private const float InventoryRowStep = 38f;
+        /// <summary>
+        /// The inventory equipped first
+        /// </summary>
         private const float InventoryEquippedFirstY = 142f;
+        /// <summary>
+        /// The inventory backpack first
+        /// </summary>
         private const float InventoryBackpackFirstY = 296f;
+        /// <summary>
+        /// The level up card width
+        /// </summary>
         private const float LevelUpCardWidth = 360f;
+        /// <summary>
+        /// The level up card height
+        /// </summary>
         private const float LevelUpCardHeight = 308f;
+        /// <summary>
+        /// The level up card gap
+        /// </summary>
         private const float LevelUpCardGap = 24f;
+        /// <summary>
+        /// The level up card top
+        /// </summary>
         private const float LevelUpCardTop = 190f;
+        /// <summary>
+        /// The audio panel
+        /// </summary>
         private const float AudioPanelX = 920f;
+        /// <summary>
+        /// The audio panel
+        /// </summary>
         private const float AudioPanelY = 286f;
+        /// <summary>
+        /// The audio panel width
+        /// </summary>
         private const float AudioPanelWidth = 320f;
+        /// <summary>
+        /// The audio panel height
+        /// </summary>
         private const float AudioPanelHeight = 172f;
+        /// <summary>
+        /// The audio panel
+        /// </summary>
         private const float AudioToggleY = AudioPanelY + 48f;
+        /// <summary>
+        /// The audio panel
+        /// </summary>
         private const float AudioSliderY = AudioPanelY + 104f;
 
+        /// <summary>
+        /// The rogue game
+        /// </summary>
         private readonly RogueGame _game = new RogueGame();
+        /// <summary>
+        /// The music volume
+        /// </summary>
         private float _musicVolume = 42f;
+        /// <summary>
+        /// The music enabled
+        /// </summary>
         private bool _musicEnabled = true;
+        /// <summary>
+        /// The volume dragging
+        /// </summary>
         private bool _volumeDragging;
+        /// <summary>
+        /// The has pointer position
+        /// </summary>
         private bool _hasPointerPosition;
+        /// <summary>
+        /// The pointer
+        /// </summary>
         private float _pointerX;
+        /// <summary>
+        /// The pointer
+        /// </summary>
         private float _pointerY;
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The icon
+        /// </summary>
         private Image _icon;
+        /// <summary>
+        /// The wall
+        /// </summary>
         private Image _wall;
+        /// <summary>
+        /// The exit
+        /// </summary>
         private Image _exit;
+        /// <summary>
+        /// The treasure
+        /// </summary>
         private Image _treasure;
+        /// <summary>
+        /// The chest
+        /// </summary>
         private Image _chest;
+        /// <summary>
+        /// The image
+        /// </summary>
         private Image[] _playerFrames = Array.Empty<Image>();
+        /// <summary>
+        /// The player sheet
+        /// </summary>
         private Image _playerSheet;
+        /// <summary>
+        /// The image
+        /// </summary>
         private Image[] _enemySheets = Array.Empty<Image>();
+        /// <summary>
+        /// The image
+        /// </summary>
         private Image[] _tileSheets = Array.Empty<Image>();
+        /// <summary>
+        /// The chest closed
+        /// </summary>
         private Image _chestClosed;
+        /// <summary>
+        /// The chest open
+        /// </summary>
         private Image _chestOpen;
+        /// <summary>
+        /// The exit sheet
+        /// </summary>
         private Image _exitSheet;
+        /// <summary>
+        /// The relic sheet
+        /// </summary>
         private Image _relicSheet;
+        /// <summary>
+        /// The gold sheet
+        /// </summary>
         private Image _goldSheet;
+        /// <summary>
+        /// The potion sprite
+        /// </summary>
         private Image _potionSprite;
+        /// <summary>
+        /// The equipment sprite
+        /// </summary>
         private Image _equipmentSprite;
+        /// <summary>
+        /// The brazier sheet
+        /// </summary>
         private Image _brazierSheet;
+        /// <summary>
+        /// The friendly bolt sheet
+        /// </summary>
         private Image _friendlyBoltSheet;
+        /// <summary>
+        /// The enemy bolt sheet
+        /// </summary>
         private Image _enemyBoltSheet;
+        /// <summary>
+        /// The slash sheet
+        /// </summary>
         private Image _slashSheet;
+        /// <summary>
+        /// The glow sprite
+        /// </summary>
         private Image _glowSprite;
+        /// <summary>
+        /// The shadow sprite
+        /// </summary>
         private Image _shadowSprite;
+        /// <summary>
+        /// The logo
+        /// </summary>
         private Image _logo;
+        /// <summary>
+        /// The ambience
+        /// </summary>
         private AudioSource _ambience;
+        /// <summary>
+        /// The ambience active
+        /// </summary>
         private bool _ambienceActive;
+        /// <summary>
+        /// The ambience theme
+        /// </summary>
         private int _ambienceTheme = -1;
+        /// <summary>
+        /// The footstep parity
+        /// </summary>
         private int _footstepParity;
+        /// <summary>
+        /// The footstep timer
+        /// </summary>
         private float _footstepTimer;
+        /// <summary>
+        /// The ambient sound timer
+        /// </summary>
         private float _ambientSoundTimer = 3.2f;
+        /// <summary>
+        /// The up
+        /// </summary>
         private bool _up;
+        /// <summary>
+        /// The down
+        /// </summary>
         private bool _down;
+        /// <summary>
+        /// The left
+        /// </summary>
         private bool _left;
+        /// <summary>
+        /// The right
+        /// </summary>
         private bool _right;
+        /// <summary>
+        /// The animation time
+        /// </summary>
         private float _animationTime;
+        /// <summary>
+        /// The last event serial
+        /// </summary>
         private int _lastEventSerial;
+        /// <summary>
+        /// The rogue particle
+        /// </summary>
         private readonly List<RogueParticle> _particles = new List<RogueParticle>();
+        /// <summary>
+        /// The hit flash
+        /// </summary>
         private float _hitFlash;
+        /// <summary>
+        /// The hurt flash
+        /// </summary>
         private float _hurtFlash;
+        /// <summary>
+        /// The gold flash
+        /// </summary>
         private float _goldFlash;
+        /// <summary>
+        /// The level flash
+        /// </summary>
         private float _levelFlash;
+        /// <summary>
+        /// The shake time
+        /// </summary>
         private float _shakeTime;
+        /// <summary>
+        /// The visual random
+        /// </summary>
         private uint _visualRandom = 0x20C0E026u;
 
+        /// <summary>
+        /// The rogue particle class
+        /// </summary>
         private sealed class RogueParticle
         {
+            /// <summary>
+            /// Gets or sets the value of the x
+            /// </summary>
             public float X { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the y
+            /// </summary>
             public float Y { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the vx
+            /// </summary>
             public float Vx { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the vy
+            /// </summary>
             public float Vy { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the age
+            /// </summary>
             public float Age { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the duration
+            /// </summary>
             public float Duration { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the size
+            /// </summary>
             public float Size { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the rotation
+            /// </summary>
             public float Rotation { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the rotation speed
+            /// </summary>
             public float RotationSpeed { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the color
+            /// </summary>
             public Color Color { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the ring
+            /// </summary>
             public bool Ring { get; set; }
         }
 
@@ -339,6 +639,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Handles the playing key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandlePlayingKey(ConsoleKey key)
         {
             switch (key)
@@ -386,6 +690,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Handles the inventory key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleInventoryKey(ConsoleKey key)
         {
             if (key == ConsoleKey.I || key == ConsoleKey.Escape)
@@ -413,6 +721,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Handles the level up key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleLevelUpKey(ConsoleKey key)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W || key == ConsoleKey.LeftArrow || key == ConsoleKey.A)
@@ -443,6 +755,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Chooses the upgrade using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
         private void ChooseUpgrade(int index)
         {
             if (_game.ChooseUpgrade(index))
@@ -453,6 +769,9 @@ namespace Alis.Sample.Rogue
             ClearMovement();
         }
 
+        /// <summary>
+        /// Toggles the fullscreen
+        /// </summary>
         private void ToggleFullscreen()
         {
             if (Context?.GraphicManager == null)
@@ -463,6 +782,9 @@ namespace Alis.Sample.Rogue
             Context.GraphicManager.SetFullscreen(!Context.GraphicManager.IsFullscreen);
         }
 
+        /// <summary>
+        /// Updates the audio controls
+        /// </summary>
         private void UpdateAudioControls()
         {
             if (_game.Screen != RogueScreen.Menu || Context == null)
@@ -510,6 +832,9 @@ namespace Alis.Sample.Rogue
             ApplyMusicVolume();
         }
 
+        /// <summary>
+        /// Applies the music volume
+        /// </summary>
         private void ApplyMusicVolume()
         {
             try
@@ -525,6 +850,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Updates the world audio using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateWorldAudio(float deltaTime)
         {
             if (_game.Screen == RogueScreen.Playing)
@@ -558,6 +887,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Ensures the ambience using the specified theme
+        /// </summary>
+        /// <param name="theme">The theme</param>
         private void EnsureAmbience(RogueTheme theme)
         {
             int index = (int) theme;
@@ -591,6 +924,11 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Themes the ambient enemy sound using the specified theme
+        /// </summary>
+        /// <param name="theme">The theme</param>
+        /// <returns>The string</returns>
         private static string ThemeAmbientEnemySound(RogueTheme theme)
         {
             switch (theme)
@@ -606,6 +944,11 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Updates the movement using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="down">The down</param>
         private void UpdateMovement(ConsoleKey key, bool down)
         {
             if (key == ConsoleKey.W || key == ConsoleKey.UpArrow)
@@ -626,6 +969,9 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Clears the movement
+        /// </summary>
         private void ClearMovement()
         {
             _up = false;
@@ -634,6 +980,12 @@ namespace Alis.Sample.Rogue
             _right = false;
         }
 
+        /// <summary>
+        /// Navigates the or activate using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="menu">The menu</param>
+        /// <param name="activate">The activate</param>
         private void NavigateOrActivate(ConsoleKey key, UiMenu menu, Action activate)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
@@ -653,6 +1005,9 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Activates the main menu
+        /// </summary>
         private void ActivateMainMenu()
         {
             switch (_game.MainMenu.SelectedIndex)
@@ -672,6 +1027,9 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Activates the pause menu
+        /// </summary>
         private void ActivatePauseMenu()
         {
             switch (_game.PauseMenu.SelectedIndex)
@@ -692,6 +1050,9 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Activates the game over menu
+        /// </summary>
         private void ActivateGameOverMenu()
         {
             if (_game.GameOverMenu.SelectedIndex == 0)
@@ -704,6 +1065,9 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Activates the victory menu
+        /// </summary>
         private void ActivateVictoryMenu()
         {
             if (_game.VictoryMenu.SelectedIndex == 0)
@@ -716,6 +1080,9 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Starts the run
+        /// </summary>
         private void StartRun()
         {
             _game.StartGame();
@@ -728,18 +1095,27 @@ namespace Alis.Sample.Rogue
             _shakeTime = 0f;
         }
 
+        /// <summary>
+        /// Resumes the from pause
+        /// </summary>
         private void ResumeFromPause()
         {
             _game.Resume();
             ClearMovement();
         }
 
+        /// <summary>
+        /// Returns the to menu
+        /// </summary>
         private void ReturnToMenu()
         {
             _game.ReturnToMenu();
             ClearMovement();
         }
 
+        /// <summary>
+        /// Handles the pointer
+        /// </summary>
         private void HandlePointer()
         {
             if (Context == null || !Context.Pointer.WasPressed(PointerButton.Left))
@@ -802,6 +1178,19 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Tries the pointer using the specified menu
+        /// </summary>
+        /// <param name="menu">The menu</param>
+        /// <param name="point">The point</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="topY">The top</param>
+        /// <param name="width">The width</param>
+        /// <param name="itemHeight">The item height</param>
+        /// <param name="spacing">The spacing</param>
+        /// <param name="titleHeight">The title height</param>
+        /// <param name="activate">The activate</param>
+        /// <returns>The bool</returns>
         private bool TryPointer(UiMenu menu, Vector2F point, float centerX, float topY, float width,
             float itemHeight, float spacing, float titleHeight, Action activate)
         {
@@ -817,6 +1206,9 @@ namespace Alis.Sample.Rogue
             return true;
         }
 
+        /// <summary>
+        /// Processes the game events
+        /// </summary>
         private void ProcessGameEvents()
         {
             if (_lastEventSerial == _game.EventSerial)
@@ -831,6 +1223,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Handles the game event using the specified game event
+        /// </summary>
+        /// <param name="gameEvent">The game event</param>
         private void HandleGameEvent(RogueEvent gameEvent)
         {
             float x = _game.LastEventX;
@@ -935,6 +1331,14 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Spawns the burst using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="count">The count</param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
         private void SpawnBurst(float x, float y, int count, Color color, float scale)
         {
             for (int i = 0; i < count; i++)
@@ -956,6 +1360,14 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Spawns the ring using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="size">The size</param>
+        /// <param name="duration">The duration</param>
+        /// <param name="color">The color</param>
         private void SpawnRing(float x, float y, float size, float duration, Color color)
         {
             _particles.Add(new RogueParticle
@@ -969,6 +1381,10 @@ namespace Alis.Sample.Rogue
             });
         }
 
+        /// <summary>
+        /// Updates the particles using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateParticles(float deltaTime)
         {
             for (int i = _particles.Count - 1; i >= 0; i--)
@@ -987,6 +1403,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Draws the particles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawParticles(UiBatch ui)
         {
             for (int i = 0; i < _particles.Count; i++)
@@ -1016,6 +1436,14 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Draws the ring using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="color">The color</param>
         private static void DrawRing(UiBatch ui, float centerX, float centerY, float radius, Color color)
         {
             const int segments = 26;
@@ -1032,6 +1460,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Nexts the visual
+        /// </summary>
+        /// <returns>The float</returns>
         private float NextVisual()
         {
             _visualRandom = _visualRandom * 1664525u + 1013904223u;
@@ -1112,6 +1544,11 @@ namespace Alis.Sample.Rogue
             DrawOverlay(ui);
         }
 
+        /// <summary>
+        /// Draws the board using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="theme">The theme</param>
         private void DrawBoard(UiBatch ui, RogueTheme theme)
         {
             float boardWidth = RogueGame.GridWidth * RogueGame.TileSize;
@@ -1218,6 +1655,10 @@ namespace Alis.Sample.Rogue
             ui.Outline(RogueGame.BoardX, RogueGame.BoardY, boardWidth, boardHeight, 3f, AccentColor(theme));
         }
 
+        /// <summary>
+        /// Draws the exit using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawExit(UiBatch ui)
         {
             float size = RogueGame.TileSize;
@@ -1254,6 +1695,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Draws the chests using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawChests(UiBatch ui)
         {
             for (int i = 0; i < _game.Chests.Count; i++)
@@ -1291,6 +1736,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Draws the treasures using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawTreasures(UiBatch ui)
         {
             for (int i = 0; i < _game.Treasures.Count; i++)
@@ -1331,6 +1780,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Draws the drops using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawDrops(UiBatch ui)
         {
             for (int i = 0; i < _game.Drops.Count; i++)
@@ -1386,6 +1839,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Draws the effects using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawEffects(UiBatch ui)
         {
             for (int i = 0; i < _game.Effects.Count; i++)
@@ -1432,6 +1889,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Draws the enemies using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawEnemies(UiBatch ui)
         {
             for (int i = 0; i < _game.Enemies.Count; i++)
@@ -1508,6 +1969,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Draws the projectiles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawProjectiles(UiBatch ui)
         {
             for (int i = 0; i < _game.Projectiles.Count; i++)
@@ -1537,6 +2002,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Draws the player using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPlayer(UiBatch ui)
         {
             int row = (int) _game.FacingDirection;
@@ -1617,6 +2086,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Draws the floating texts using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawFloatingTexts(UiBatch ui)
         {
             for (int i = 0; i < _game.FloatingTexts.Count; i++)
@@ -1631,6 +2104,11 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Draws the hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="floorTheme">The floor theme</param>
         private void DrawHud(UiBatch ui, RogueTheme floorTheme)
         {
             UiWidgetTheme theme = RogueUi.Theme(floorTheme);
@@ -1687,6 +2165,12 @@ namespace Alis.Sample.Rogue
                 new Color(176, 190, 214, 255), 1.05f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the sidebar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="floorTheme">The floor theme</param>
+        /// <param name="theme">The theme</param>
         private void DrawSidebar(UiBatch ui, RogueTheme floorTheme, UiWidgetTheme theme)
         {
             float x = 1088f;
@@ -1775,6 +2259,16 @@ namespace Alis.Sample.Rogue
             DrawMinimap(ui, floorTheme, x + (width - RogueGame.GridWidth * 5f) * 0.5f, y + height - 72f);
         }
 
+        /// <summary>
+        /// Draws the section header using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="label">The label</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="color">The color</param>
+        /// <param name="theme">The theme</param>
         private static void DrawSectionHeader(UiBatch ui, string label, float x, float y, float width,
             Color color, UiWidgetTheme theme)
         {
@@ -1782,6 +2276,13 @@ namespace Alis.Sample.Rogue
             ui.Rect(x, y + 16f, Math.Min(width, 42f), 2f, theme.AccentSoft);
         }
 
+        /// <summary>
+        /// Draws the minimap using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="theme">The theme</param>
+        /// <param name="mapX">The map</param>
+        /// <param name="mapY">The map</param>
         private void DrawMinimap(UiBatch ui, RogueTheme theme, float mapX, float mapY)
         {
             const float cell = 5f;
@@ -1833,6 +2334,16 @@ namespace Alis.Sample.Rogue
             ui.Outline(mapX - 1f, mapY - 1f, mapWidth + 2f, mapHeight + 2f, 1f, new Color(130, 160, 196, 160));
         }
 
+        /// <summary>
+        /// Draws the map dot using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="mapX">The map</param>
+        /// <param name="mapY">The map</param>
+        /// <param name="worldX">The world</param>
+        /// <param name="worldY">The world</param>
+        /// <param name="cell">The cell</param>
+        /// <param name="color">The color</param>
         private static void DrawMapDot(UiBatch ui, float mapX, float mapY, float worldX, float worldY, float cell, Color color)
         {
             int gridX = (int) Math.Floor((worldX - RogueGame.BoardX) / RogueGame.TileSize);
@@ -1845,6 +2356,10 @@ namespace Alis.Sample.Rogue
             ui.Rect(mapX + gridX * cell, mapY + gridY * cell, cell, cell, color);
         }
 
+        /// <summary>
+        /// Draws the notification using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawNotification(UiBatch ui)
         {
             if (_game.Screen != RogueScreen.Playing || _game.NotificationTimer <= 0f ||
@@ -1869,6 +2384,10 @@ namespace Alis.Sample.Rogue
                 textScale, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawOverlay(UiBatch ui)
         {
             switch (_game.Screen)
@@ -1897,6 +2416,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Draws the menu screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMenuScreen(UiBatch ui)
         {
             UiWidgetTheme theme = RogueUi.Theme(_game.Theme);
@@ -1924,6 +2447,11 @@ namespace Alis.Sample.Rogue
                 UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the audio panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="theme">The theme</param>
         private void DrawAudioPanel(UiBatch ui, UiWidgetTheme theme)
         {
             UiWidgets.Panel(ui, AudioPanelX, AudioPanelY, AudioPanelWidth, AudioPanelHeight, theme,
@@ -1937,6 +2465,19 @@ namespace Alis.Sample.Rogue
                 RogueLoc.T("audio.volume"), _musicVolume / 100f, percent, theme, _volumeDragging, 1.0f);
         }
 
+        /// <summary>
+        /// Draws the menu panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="menu">The menu</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="topY">The top</param>
+        /// <param name="width">The width</param>
+        /// <param name="itemHeight">The item height</param>
+        /// <param name="spacing">The spacing</param>
+        /// <param name="titleHeight">The title height</param>
+        /// <param name="title">The title</param>
+        /// <param name="theme">The theme</param>
         private void DrawMenuPanel(UiBatch ui, UiMenu menu, float centerX, float topY, float width,
             float itemHeight, float spacing, float titleHeight, string title, UiWidgetTheme theme)
         {
@@ -1957,6 +2498,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Draws the help screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHelpScreen(UiBatch ui)
         {
             UiWidgetTheme theme = RogueUi.Theme(_game.Theme);
@@ -1991,6 +2536,10 @@ namespace Alis.Sample.Rogue
                 RogueLoc.T("help.close"), false, IsPointerInside(closeRect), theme, 1.0f);
         }
 
+        /// <summary>
+        /// Draws the pause screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPauseScreen(UiBatch ui)
         {
             UiWidgetTheme theme = RogueUi.Theme(_game.Theme);
@@ -2011,6 +2560,10 @@ namespace Alis.Sample.Rogue
                 statsY + (statsHeight - textHeight) * 0.5f, theme.Text, textScale, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the inventory screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawInventoryScreen(UiBatch ui)
         {
             UiWidgetTheme theme = RogueUi.Theme(_game.Theme);
@@ -2073,6 +2626,12 @@ namespace Alis.Sample.Rogue
                 UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the inventory detail using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="entry">The entry</param>
+        /// <param name="theme">The theme</param>
         private void DrawInventoryDetail(UiBatch ui, RogueInventoryEntry entry, UiWidgetTheme theme)
         {
             float x = InventoryDetailX + 18f;
@@ -2165,6 +2724,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Draws the level up screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawLevelUpScreen(UiBatch ui)
         {
             UiWidgetTheme theme = RogueUi.Theme(_game.Theme);
@@ -2200,6 +2763,14 @@ namespace Alis.Sample.Rogue
                 UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the upgrade bonus chips using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="upgrade">The upgrade</param>
+        /// <param name="card">The card</param>
+        /// <param name="theme">The theme</param>
+        /// <param name="accent">The accent</param>
         private static void DrawUpgradeBonusChips(UiBatch ui, RogueUpgradeDef upgrade, UiRect card,
             UiWidgetTheme theme, Color accent)
         {
@@ -2235,6 +2806,13 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Adds the bonus chip using the specified labels
+        /// </summary>
+        /// <param name="labels">The labels</param>
+        /// <param name="value">The value</param>
+        /// <param name="key">The key</param>
+        /// <param name="suffix">The suffix</param>
         private static void AddBonusChip(List<string> labels, int value, string key, string suffix)
         {
             if (value == 0)
@@ -2245,6 +2823,11 @@ namespace Alis.Sample.Rogue
             labels.Add(RogueLoc.T(key) + " +" + value.ToString(CultureInfo.InvariantCulture) + suffix);
         }
 
+        /// <summary>
+        /// Draws the result screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="victory">The victory</param>
         private void DrawResultScreen(UiBatch ui, bool victory)
         {
             UiWidgetTheme theme = RogueUi.Theme(_game.Theme);
@@ -2269,6 +2852,11 @@ namespace Alis.Sample.Rogue
                 ResultMenuSpacing, ResultMenuTitleHeight, RogueLoc.T("menu.title_actions"), theme);
         }
 
+        /// <summary>
+        /// Gets the inventory row rect using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The ui rect</returns>
         private static UiRect GetInventoryRowRect(int index)
         {
             float y = index < 3
@@ -2278,6 +2866,11 @@ namespace Alis.Sample.Rogue
                 new Color(0, 0, 0, 0));
         }
 
+        /// <summary>
+        /// Ises the pointer inside using the specified rect
+        /// </summary>
+        /// <param name="rect">The rect</param>
+        /// <returns>The bool</returns>
         private bool IsPointerInside(UiRect rect)
         {
             return _hasPointerPosition &&
@@ -2285,6 +2878,12 @@ namespace Alis.Sample.Rogue
                    _pointerY >= rect.Y && _pointerY <= rect.Y + rect.Height;
         }
 
+        /// <summary>
+        /// Tries the get level up card rect using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <param name="rect">The rect</param>
+        /// <returns>The bool</returns>
         private static bool TryGetLevelUpCardRect(int index, out UiRect rect)
         {
             float totalWidth = LevelUpCardWidth * 3f + LevelUpCardGap * 2f;
@@ -2300,6 +2899,12 @@ namespace Alis.Sample.Rogue
             return true;
         }
 
+        /// <summary>
+        /// Resolves the frame using the specified row
+        /// </summary>
+        /// <param name="row">The row</param>
+        /// <param name="frameIndex">The frame index</param>
+        /// <returns>The image</returns>
         private Image ResolveFrame(int row, int frameIndex)
         {
             if (_playerFrames.Length == 0)
@@ -2313,6 +2918,14 @@ namespace Alis.Sample.Rogue
             return index < _playerFrames.Length ? _playerFrames[index] : null;
         }
 
+        /// <summary>
+        /// Resolves the sprite row using the specified from x
+        /// </summary>
+        /// <param name="fromX">The from</param>
+        /// <param name="fromY">The from</param>
+        /// <param name="toX">The to</param>
+        /// <param name="toY">The to</param>
+        /// <returns>The int</returns>
         private static int ResolveSpriteRow(float fromX, float fromY, float toX, float toY)
         {
             float dx = toX - fromX;
@@ -2325,6 +2938,10 @@ namespace Alis.Sample.Rogue
             return dy >= 0f ? (int) RogueDirection.Down : (int) RogueDirection.Up;
         }
 
+        /// <summary>
+        /// Finds the boss
+        /// </summary>
+        /// <returns>The rogue enemy</returns>
         private RogueEnemy FindBoss()
         {
             for (int i = 0; i < _game.Enemies.Count; i++)
@@ -2339,11 +2956,21 @@ namespace Alis.Sample.Rogue
             return null;
         }
 
+        /// <summary>
+        /// Enemies the tint using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The color</returns>
         private static Color EnemyTint(RogueEnemyKind kind)
         {
             return new Color(255, 255, 255, 255);
         }
 
+        /// <summary>
+        /// Rarities the color using the specified rarity
+        /// </summary>
+        /// <param name="rarity">The rarity</param>
+        /// <returns>The color</returns>
         private static Color RarityColor(EquipmentRarity rarity)
         {
             switch (rarity)
@@ -2359,6 +2986,11 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Backgrounds the color using the specified theme
+        /// </summary>
+        /// <param name="theme">The theme</param>
+        /// <returns>The color</returns>
         private static Color BackgroundColor(RogueTheme theme)
         {
             switch (theme)
@@ -2374,6 +3006,12 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Floors the color using the specified theme
+        /// </summary>
+        /// <param name="theme">The theme</param>
+        /// <param name="alternate">The alternate</param>
+        /// <returns>The color</returns>
         private static Color FloorColor(RogueTheme theme, bool alternate)
         {
             switch (theme)
@@ -2389,6 +3027,11 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Floors the accent using the specified theme
+        /// </summary>
+        /// <param name="theme">The theme</param>
+        /// <returns>The color</returns>
         private static Color FloorAccent(RogueTheme theme)
         {
             switch (theme)
@@ -2404,6 +3047,11 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Walls the base color using the specified theme
+        /// </summary>
+        /// <param name="theme">The theme</param>
+        /// <returns>The color</returns>
         private static Color WallBaseColor(RogueTheme theme)
         {
             switch (theme)
@@ -2419,6 +3067,11 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Walls the tint using the specified theme
+        /// </summary>
+        /// <param name="theme">The theme</param>
+        /// <returns>The color</returns>
         private static Color WallTint(RogueTheme theme)
         {
             switch (theme)
@@ -2434,6 +3087,11 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Accents the color using the specified theme
+        /// </summary>
+        /// <param name="theme">The theme</param>
+        /// <returns>The color</returns>
         private static Color AccentColor(RogueTheme theme)
         {
             switch (theme)
@@ -2449,6 +3107,12 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Wraps the text using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="maxChars">The max chars</param>
+        /// <returns>The string</returns>
         private static string WrapText(string text, int maxChars)
         {
             if (string.IsNullOrEmpty(text))
@@ -2495,6 +3159,12 @@ namespace Alis.Sample.Rogue
             return string.Join("\n", lines);
         }
 
+        /// <summary>
+        /// Truncates the text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="maxChars">The max chars</param>
+        /// <returns>The string</returns>
         private static string Truncate(string text, int maxChars)
         {
             if (string.IsNullOrEmpty(text) || text.Length <= maxChars)

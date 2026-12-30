@@ -11,8 +11,18 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The billboard renderer class
+    /// </summary>
     public sealed class BillboardRenderer
     {
+        /// <summary>
+        /// Renders the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="items">The items</param>
+        /// <param name="wallDepth">The wall depth</param>
+        /// <param name="resolve">The resolve</param>
         public void Render(UiBatch ui, System.Collections.Generic.List<BillboardItem> items, float[] wallDepth,
             Func<string, Image> resolve)
         {
@@ -51,6 +61,14 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Draws the run using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="image">The image</param>
+        /// <param name="item">The item</param>
+        /// <param name="startCol">The start col</param>
+        /// <param name="endCol">The end col</param>
         private static void DrawRun(UiBatch ui, Image image, BillboardItem item, int startCol, int endCol)
         {
             if (endCol <= startCol) return;

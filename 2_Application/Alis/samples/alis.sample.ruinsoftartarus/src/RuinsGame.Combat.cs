@@ -9,8 +9,21 @@ using Alis.Core.Aspect.Math.Definition;
 
 namespace Alis.Sample.RuinsOfTartarus
 {
+    /// <summary>
+    /// The ruins game class
+    /// </summary>
     public sealed partial class RuinsGame
     {
+        /// <summary>
+        /// Damages the enemy using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="damage">The damage</param>
+        /// <param name="knockback">The knockback</param>
+        /// <param name="angleDegrees">The angle degrees</param>
+        /// <param name="heavy">The heavy</param>
+        /// <param name="label">The label</param>
+        /// <returns>The bool</returns>
         private bool DamageEnemy(RuinsEnemy enemy, int damage, float knockback, float angleDegrees, bool heavy,
             string label)
         {
@@ -58,6 +71,11 @@ namespace Alis.Sample.RuinsOfTartarus
             return true;
         }
 
+        /// <summary>
+        /// Handles the enemy death using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="angleDegrees">The angle degrees</param>
         private void HandleEnemyDeath(RuinsEnemy enemy, float angleDegrees)
         {
             enemy.State = RuinsEnemyState.Dead;
@@ -111,6 +129,12 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Spawns the split slime using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="angleDegrees">The angle degrees</param>
         private void SpawnSplitSlime(float x, float y, float angleDegrees)
         {
             RuinsEnemy small = new RuinsEnemy
@@ -143,6 +167,12 @@ namespace Alis.Sample.RuinsOfTartarus
             _effects.PortalSparkle(x, y, new Color(104, 226, 196, 255), 0.8f);
         }
 
+        /// <summary>
+        /// Damages the breakable using the specified breakable
+        /// </summary>
+        /// <param name="breakable">The breakable</param>
+        /// <param name="damage">The damage</param>
+        /// <returns>The bool</returns>
         private bool DamageBreakable(RuinsBreakable breakable, int damage)
         {
             if (breakable == null || !breakable.Alive || damage <= 0)

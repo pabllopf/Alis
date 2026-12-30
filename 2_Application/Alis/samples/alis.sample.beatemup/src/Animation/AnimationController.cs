@@ -16,6 +16,9 @@ namespace Alis.Sample.BeatEmUp
     /// </summary>
     public sealed class AnimationController
     {
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<string> _pendingEvents = new List<string>();
 
         /// <summary>Gets the current clip.</summary>
@@ -153,6 +156,10 @@ namespace Alis.Sample.BeatEmUp
             _pendingEvents.Clear();
         }
 
+        /// <summary>
+        /// Queues the events using the specified frame
+        /// </summary>
+        /// <param name="frame">The frame</param>
         private void QueueEvents(int frame)
         {
             if (Current == null)

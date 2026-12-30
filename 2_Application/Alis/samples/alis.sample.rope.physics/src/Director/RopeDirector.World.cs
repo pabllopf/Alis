@@ -14,16 +14,31 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.RopePhysics
 {
+    /// <summary>
+    /// The rope director class
+    /// </summary>
     public sealed partial class RopeDirector
     {
+        /// <summary>
+        /// Projects the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <returns>The vector</returns>
         private Vector2F Project(Vector2F world)
         {
             Vector2F screen = _game.Camera.WorldToScreen(world);
             return new Vector2F(screen.X + _game.ShakeX, screen.Y + _game.ShakeY);
         }
 
+        /// <summary>
+        /// Gets the value of the zoom
+        /// </summary>
         private float Zoom => _game.Camera.Zoom;
 
+        /// <summary>
+        /// Draws the world screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawWorldScreen(UiBatch ui)
         {
             if (_game.IsLabMode)
@@ -36,6 +51,10 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the level world using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawLevelWorld(UiBatch ui)
         {
             LevelRuntime level = _game.CurrentLevel;
@@ -75,6 +94,10 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the lab world using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawLabWorld(UiBatch ui)
         {
             PhysicsLab lab = _game.Lab;
@@ -97,6 +120,12 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the backdrop using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="theme">The theme</param>
+        /// <param name="worldWidth">The world width</param>
         private void DrawBackdrop(UiBatch ui, LevelTheme theme, float worldWidth)
         {
             string resource = "Backdrops/" + theme.ToString().ToLowerInvariant() + ".bmp";
@@ -131,6 +160,11 @@ namespace Alis.Sample.RopePhysics
             ui.Rect(0f, RopeConfig.DesignHeight - 26f, RopeConfig.DesignWidth, 26f, new Color(8, 12, 20, 72));
         }
 
+        /// <summary>
+        /// Draws the statics using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="lab">The lab</param>
         private void DrawStatics(UiBatch ui, bool lab)
         {
             IReadOnlyList<StaticCollider> colliders = _game.World.Colliders;
@@ -156,6 +190,13 @@ namespace Alis.Sample.RopePhysics
             _ = lab;
         }
 
+        /// <summary>
+        /// Draws the tiled block using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="resource">The resource</param>
+        /// <param name="bounds">The bounds</param>
+        /// <param name="tint">The tint</param>
         private void DrawTiledBlock(UiBatch ui, string resource, Aabb bounds, Color tint)
         {
             Image tile = GetImage(resource);
@@ -185,6 +226,11 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the hazards using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="hazards">The hazards</param>
         private void DrawHazards(UiBatch ui, IReadOnlyList<HazardZone> hazards)
         {
             for (int i = 0; i < hazards.Count; i++)
@@ -215,6 +261,11 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the plates using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="plates">The plates</param>
         private void DrawPlates(UiBatch ui, IReadOnlyList<PressurePlate> plates)
         {
             for (int i = 0; i < plates.Count; i++)
@@ -242,6 +293,11 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the gates using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="gates">The gates</param>
         private void DrawGates(UiBatch ui, IReadOnlyList<Gate> gates)
         {
             for (int i = 0; i < gates.Count; i++)
@@ -259,6 +315,11 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the breakables using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="barriers">The barriers</param>
         private void DrawBreakables(UiBatch ui, IReadOnlyList<BreakableBarrier> barriers)
         {
             for (int i = 0; i < barriers.Count; i++)
@@ -279,6 +340,11 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the checkpoints using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="checkpoints">The checkpoints</param>
         private void DrawCheckpoints(UiBatch ui, IReadOnlyList<Checkpoint> checkpoints)
         {
             for (int i = 0; i < checkpoints.Count; i++)
@@ -308,6 +374,11 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the goal using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="goal">The goal</param>
         private void DrawGoal(UiBatch ui, Goal goal)
         {
             if (goal == null)
@@ -342,6 +413,12 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Gets the pulley point using the specified endpoint
+        /// </summary>
+        /// <param name="endpoint">The endpoint</param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The vector</returns>
         private Vector2F GetPulleyPoint(PhysicsEndpoint endpoint, float alpha)
         {
             if (endpoint.Body != null)
@@ -354,6 +431,12 @@ namespace Alis.Sample.RopePhysics
             return endpoint.Position;
         }
 
+        /// <summary>
+        /// Draws the pulleys using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="pulleys">The pulleys</param>
+        /// <param name="alpha">The alpha</param>
         private void DrawPulleys(UiBatch ui, IReadOnlyList<Pulley> pulleys, float alpha)
         {
             for (int i = 0; i < pulleys.Count; i++)
@@ -403,6 +486,12 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the bridges using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="bridges">The bridges</param>
+        /// <param name="alpha">The alpha</param>
         private void DrawBridges(UiBatch ui, IReadOnlyList<Bridge> bridges, float alpha)
         {
             for (int b = 0; b < bridges.Count; b++)
@@ -449,6 +538,12 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the anchors using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="anchors">The anchors</param>
+        /// <param name="alpha">The alpha</param>
         private void DrawAnchors(UiBatch ui, IReadOnlyList<AnchorPoint> anchors, float alpha)
         {
             if (anchors == null)
@@ -545,6 +640,11 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the bodies using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="alpha">The alpha</param>
         private void DrawBodies(UiBatch ui, float alpha)
         {
             IReadOnlyList<PhysicsBody> bodies = _game.World.Bodies;
@@ -560,6 +660,12 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the body using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="body">The body</param>
+        /// <param name="alpha">The alpha</param>
         private void DrawBody(UiBatch ui, PhysicsBody body, float alpha)
         {
             Vector2F pos = Project(body.GetRenderPosition(alpha));
@@ -636,6 +742,11 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the player using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="alpha">The alpha</param>
         private void DrawPlayer(UiBatch ui, float alpha)
         {
             PlayerController player = _game.Player;
@@ -711,6 +822,11 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the floating texts using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="alpha">The alpha</param>
         private void DrawFloatingTexts(UiBatch ui, float alpha)
         {
             IReadOnlyList<RopeFloatingText> texts = _game.Effects.FloatingTexts;
@@ -727,6 +843,11 @@ namespace Alis.Sample.RopePhysics
             _ = alpha;
         }
 
+        /// <summary>
+        /// Draws the particles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="alpha">The alpha</param>
         private void DrawParticles(UiBatch ui, float alpha)
         {
             IReadOnlyList<Particle> particles = _game.Effects.Particles.Particles;
@@ -791,6 +912,11 @@ namespace Alis.Sample.RopePhysics
             _ = alpha;
         }
 
+        /// <summary>
+        /// Draws the interaction markers using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="alpha">The alpha</param>
         private void DrawInteractionMarkers(UiBatch ui, float alpha)
         {
             if (_game.Screen != RopeScreen.Playing || _game.Player == null || _game.Player.IsDead)
@@ -840,6 +966,10 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the pending rope preview using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPendingRopePreview(UiBatch ui)
         {
             PhysicsLab lab = _game.Lab;
@@ -861,6 +991,13 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the ambient using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="theme">The theme</param>
+        /// <param name="worldWidth">The world width</param>
+        /// <param name="worldHeight">The world height</param>
         private void DrawAmbient(UiBatch ui, LevelTheme theme, float worldWidth, float worldHeight)
         {
             Color moteColor;

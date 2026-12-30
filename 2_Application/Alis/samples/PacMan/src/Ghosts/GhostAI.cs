@@ -11,8 +11,18 @@ namespace Alis.Sample.PacMan
     /// <summary>Pure ghost target and direction logic separated from movement and rendering.</summary>
     public static class GhostAI
     {
+        /// <summary>
+        /// The default clyde distance
+        /// </summary>
         public const float DefaultClydeDistance = 8f;
 
+        /// <summary>
+        /// Scatters the target using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <returns>The tile point</returns>
         public static TilePoint ScatterTarget(GhostId id, int width, int height)
         {
             switch (id)
@@ -52,6 +62,14 @@ namespace Alis.Sample.PacMan
             }
         }
 
+        /// <summary>
+        /// Aheads the of pac using the specified pac x
+        /// </summary>
+        /// <param name="pacX">The pac</param>
+        /// <param name="pacY">The pac</param>
+        /// <param name="pacDir">The pac dir</param>
+        /// <param name="tiles">The tiles</param>
+        /// <returns>The tile point</returns>
         public static TilePoint AheadOfPac(int pacX, int pacY, Direction pacDir, int tiles)
         {
             if (pacDir == Direction.Up)
@@ -59,6 +77,16 @@ namespace Alis.Sample.PacMan
             return new TilePoint(pacX + DirectionUtil.DXOf(pacDir) * tiles, pacY + DirectionUtil.DYOf(pacDir) * tiles);
         }
 
+        /// <summary>
+        /// Targets the ghost
+        /// </summary>
+        /// <param name="ghost">The ghost</param>
+        /// <param name="pac">The pac</param>
+        /// <param name="blinky">The blinky</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="clydeDistance">The clyde distance</param>
+        /// <returns>The tile point</returns>
         public static TilePoint Target(Ghost ghost, PacManActor pac, Ghost blinky, int width, int height, float clydeDistance = DefaultClydeDistance)
         {
             if (ghost.State == GhostState.Scatter) return ScatterTarget(ghost.Id, width, height);
@@ -117,6 +145,15 @@ namespace Alis.Sample.PacMan
             return best;
         }
 
+        /// <summary>
+        /// Periodics the distance sq using the specified x 1
+        /// </summary>
+        /// <param name="x1">The </param>
+        /// <param name="y1">The </param>
+        /// <param name="x2">The </param>
+        /// <param name="y2">The </param>
+        /// <param name="width">The width</param>
+        /// <returns>The float</returns>
         private static float PeriodicDistanceSq(int x1, int y1, int x2, int y2, int width)
         {
             float dx = Math.Abs(x1 - x2);

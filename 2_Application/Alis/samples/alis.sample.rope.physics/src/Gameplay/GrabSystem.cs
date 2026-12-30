@@ -15,13 +15,37 @@ namespace Alis.Sample.RopePhysics
     /// </summary>
     public sealed class GrabSystem
     {
+        /// <summary>
+        /// The world
+        /// </summary>
         private readonly PhysicsWorld _world;
+        /// <summary>
+        /// The ropes
+        /// </summary>
         private readonly RopeManager _ropes;
+        /// <summary>
+        /// The solver
+        /// </summary>
         private readonly ConstraintSolver _solver;
+        /// <summary>
+        /// The body
+        /// </summary>
         private PhysicsBody _body;
+        /// <summary>
+        /// The constraint
+        /// </summary>
         private GripConstraint _constraint;
+        /// <summary>
+        /// The constraint id
+        /// </summary>
         private int _constraintId;
+        /// <summary>
+        /// The restore ignore collisions
+        /// </summary>
         private bool _restoreIgnoreCollisions;
+        /// <summary>
+        /// The ignore body
+        /// </summary>
         private PhysicsBody _ignoreBody;
 
         /// <summary>Initializes the grab system.</summary>
@@ -234,6 +258,9 @@ namespace Alis.Sample.RopePhysics
             return true;
         }
 
+        /// <summary>
+        /// Restores the body collision flag
+        /// </summary>
         private void RestoreBodyCollisionFlag()
         {
             if (_ignoreBody != null && _restoreIgnoreCollisions)

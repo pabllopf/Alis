@@ -13,26 +13,59 @@ namespace Alis.Sample.CityBuilder
     /// <summary>One tracked objective.</summary>
     public sealed class CityGoal
     {
+        /// <summary>
+        /// Gets or sets the value of the id
+        /// </summary>
         public string Id { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the kind
+        /// </summary>
         public GoalKind Kind { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the description
+        /// </summary>
         public string Description { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the target value
+        /// </summary>
         public float TargetValue { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the reward money
+        /// </summary>
         public int RewardMoney { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the completed
+        /// </summary>
         public bool Completed { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the progress
+        /// </summary>
         public float Progress { get; set; }
     }
 
     /// <summary>Evaluates progressive goals, awards money and raises notifications.</summary>
     public sealed class GoalSystem
     {
+        /// <summary>
+        /// The city goal
+        /// </summary>
         private readonly List<CityGoal> _goals = new List<CityGoal>();
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="GoalSystem"/> class
+        /// </summary>
         public GoalSystem()
         {
             Reset();
         }
 
+        /// <summary>
+        /// Gets the value of the goals
+        /// </summary>
         public IReadOnlyList<CityGoal> Goals => _goals;
+        /// <summary>
+        /// Gets the value of the completed count
+        /// </summary>
         public int CompletedCount
         {
             get
@@ -47,6 +80,9 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Gets the value of the current goal
+        /// </summary>
         public CityGoal CurrentGoal
         {
             get
@@ -63,7 +99,13 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Gets the value of the total goals
+        /// </summary>
         public int TotalGoals => _goals.Count;
+        /// <summary>
+        /// Gets the value of the all completed
+        /// </summary>
         public bool AllCompleted => CompletedCount >= _goals.Count;
 
         /// <summary>Rebuilds the default goal list.</summary>
@@ -125,6 +167,11 @@ namespace Alis.Sample.CityBuilder
             return completedNow;
         }
 
+        /// <summary>
+        /// Updates the progress using the specified goal
+        /// </summary>
+        /// <param name="goal">The goal</param>
+        /// <param name="game">The game</param>
         private static void UpdateProgress(CityGoal goal, CityGame game)
         {
             switch (goal.Kind)
@@ -192,6 +239,12 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Hases the building using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="id">The id</param>
+        /// <returns>The bool</returns>
         private static bool HasBuilding(CityGame game, string id)
         {
             for (int i = 0; i < game.Buildings.Count; i++)

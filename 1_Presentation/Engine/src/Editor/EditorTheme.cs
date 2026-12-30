@@ -459,6 +459,12 @@ namespace Alis.App.Engine.Editor
             preferences.ImGuiStyleOverridesJson = profile.ToJson();
         }
 
+        /// <summary>
+        /// Sets the profile color using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <param name="color">The color</param>
+        /// <param name="value">The value</param>
         private static void SetProfileColor(EditorStyleProfile profile, ImGuiCol color, Vector4F value)
         {
             profile.Colors[(int) color] = value;

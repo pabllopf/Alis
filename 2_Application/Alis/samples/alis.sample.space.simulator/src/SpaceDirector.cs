@@ -23,47 +23,168 @@ namespace Alis.Sample.Space.Simulator
     /// </summary>
     public sealed class SpaceDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The row height
+        /// </summary>
         private const float RowHeight = 23f;
+        /// <summary>
+        /// The inspector
+        /// </summary>
         private const float InspectorX = 12f;
+        /// <summary>
+        /// The inspector
+        /// </summary>
         private const float InspectorY = 76f;
+        /// <summary>
+        /// The inspector width
+        /// </summary>
         private const float InspectorWidth = 294f;
+        /// <summary>
+        /// The inspector height
+        /// </summary>
         private const float InspectorHeight = 592f;
+        /// <summary>
+        /// The info
+        /// </summary>
         private const float InfoX = 974f;
+        /// <summary>
+        /// The info
+        /// </summary>
         private const float InfoY = 76f;
+        /// <summary>
+        /// The info width
+        /// </summary>
         private const float InfoWidth = 294f;
+        /// <summary>
+        /// The info height
+        /// </summary>
         private const float InfoHeight = 592f;
+        /// <summary>
+        /// The toolbar
+        /// </summary>
         private const float ToolbarX = 12f;
+        /// <summary>
+        /// The toolbar
+        /// </summary>
         private const float ToolbarY = 674f;
+        /// <summary>
+        /// The toolbar width
+        /// </summary>
         private const float ToolbarWidth = 1256f;
+        /// <summary>
+        /// The toolbar height
+        /// </summary>
         private const float ToolbarHeight = 36f;
+        /// <summary>
+        /// The orrery center
+        /// </summary>
         private const float OrreryCenterX = 640f;
+        /// <summary>
+        /// The orrery center
+        /// </summary>
         private const float OrreryCenterY = 374f;
+        /// <summary>
+        /// The orrery radius
+        /// </summary>
         private const float OrreryRadius = 278f;
+        /// <summary>
+        /// The menu orrery center
+        /// </summary>
         private const float MenuOrreryCenterY = 238f;
+        /// <summary>
+        /// The menu orrery radius
+        /// </summary>
         private const float MenuOrreryRadius = 108f;
+        /// <summary>
+        /// The menu top
+        /// </summary>
         private const float MenuTopY = 430f;
+        /// <summary>
+        /// The pause top
+        /// </summary>
         private const float PauseTopY = 300f;
 
+        /// <summary>
+        /// The space game
+        /// </summary>
         private readonly SpaceGame _game = new SpaceGame();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, Image> _images = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The ambient
+        /// </summary>
         private AudioSource _ambient;
+        /// <summary>
+        /// The music playing
+        /// </summary>
         private bool _musicPlaying;
+        /// <summary>
+        /// The ambient playing
+        /// </summary>
         private bool _ambientPlaying;
+        /// <summary>
+        /// The help open
+        /// </summary>
         private bool _helpOpen;
+        /// <summary>
+        /// The frame counter
+        /// </summary>
         private int _frameCounter;
+        /// <summary>
+        /// The auto shot frame
+        /// </summary>
         private int _autoShotFrame;
+        /// <summary>
+        /// The auto shot path
+        /// </summary>
         private string _autoShotPath;
+        /// <summary>
+        /// The time
+        /// </summary>
         private float _time;
+        /// <summary>
+        /// The space particle
+        /// </summary>
         private readonly List<SpaceParticle> _particles = new List<SpaceParticle>();
+        /// <summary>
+        /// The event flash
+        /// </summary>
         private float _eventFlash;
+        /// <summary>
+        /// The color
+        /// </summary>
         private Color _eventFlashColor = new Color(140, 220, 255, 255);
+        /// <summary>
+        /// The visual random
+        /// </summary>
         private uint _visualRandom = 0x5A17C0DEu;
+        /// <summary>
+        /// The mouse
+        /// </summary>
         private float _mouseX;
+        /// <summary>
+        /// The mouse
+        /// </summary>
         private float _mouseY;
+        /// <summary>
+        /// The mouse valid
+        /// </summary>
         private bool _mouseValid;
+        /// <summary>
+        /// The create instrument theme
+        /// </summary>
         private static readonly UiWidgetTheme InstrumentTheme = CreateInstrumentTheme();
 
+        /// <summary>
+        /// Creates the instrument theme
+        /// </summary>
+        /// <returns>The ui widget theme</returns>
         private static UiWidgetTheme CreateInstrumentTheme()
         {
             return new UiWidgetTheme
@@ -88,21 +209,63 @@ namespace Alis.Sample.Space.Simulator
             };
         }
 
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color InkCyan = new Color(122, 216, 255, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color InkGold = new Color(255, 214, 128, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color InkDim = new Color(154, 184, 218, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color InkText = new Color(238, 246, 255, 255);
 
+        /// <summary>
+        /// The space particle class
+        /// </summary>
         private sealed class SpaceParticle
         {
+            /// <summary>
+            /// Gets or sets the value of the x
+            /// </summary>
             public float X { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the y
+            /// </summary>
             public float Y { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the vx
+            /// </summary>
             public float Vx { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the vy
+            /// </summary>
             public float Vy { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the age
+            /// </summary>
             public float Age { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the duration
+            /// </summary>
             public float Duration { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the size
+            /// </summary>
             public float Size { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the color
+            /// </summary>
             public Color Color { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the ring
+            /// </summary>
             public bool Ring { get; set; }
         }
 
@@ -327,6 +490,10 @@ namespace Alis.Sample.Space.Simulator
             DrawGame(ui, UiViewport.Fit(1280, 720, SpaceGame.DesignWidth, SpaceGame.DesignHeight));
         }
 
+        /// <summary>
+        /// Handles the simulator key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleSimulatorKey(ConsoleKey key)
         {
             if (key == ConsoleKey.Escape)
@@ -414,6 +581,12 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Navigates the or activate using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="menu">The menu</param>
+        /// <param name="activate">The activate</param>
         private static void NavigateOrActivate(ConsoleKey key, UiMenu menu, Action activate)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
@@ -430,6 +603,9 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Activates the main menu
+        /// </summary>
         private void ActivateMainMenu()
         {
             string item = _game.MainMenu.SelectedItem;
@@ -443,6 +619,9 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Activates the pause menu
+        /// </summary>
         private void ActivatePauseMenu()
         {
             string item = _game.PauseMenu.SelectedItem;
@@ -461,6 +640,10 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Activates the toolbar using the specified action
+        /// </summary>
+        /// <param name="action">The action</param>
         private void ActivateToolbar(int action)
         {
             switch (action)
@@ -486,6 +669,9 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Handles the pointer
+        /// </summary>
         private void HandlePointer()
         {
             if (Context == null || Context.Pointer == null || !Context.Pointer.WasPressed(PointerButton.Left))
@@ -576,6 +762,11 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Hits the test body using the specified point
+        /// </summary>
+        /// <param name="point">The point</param>
+        /// <returns>The best</returns>
         private SpaceBody HitTestBody(Vector2F point)
         {
             float maxExtent = GetMaxOrbitalExtentAu();
@@ -605,12 +796,24 @@ namespace Alis.Sample.Space.Simulator
             return best;
         }
 
+        /// <summary>
+        /// Containses the rect
+        /// </summary>
+        /// <param name="rect">The rect</param>
+        /// <param name="point">The point</param>
+        /// <returns>The bool</returns>
         private static bool Contains(UiRect rect, Vector2F point)
         {
             return point.X >= rect.X && point.X <= rect.X + rect.Width &&
                    point.Y >= rect.Y && point.Y <= rect.Y + rect.Height;
         }
 
+        /// <summary>
+        /// Distances the a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The float</returns>
         private static float Distance(Vector2F a, Vector2F b)
         {
             float dx = a.X - b.X;
@@ -618,6 +821,13 @@ namespace Alis.Sample.Space.Simulator
             return (float) Math.Sqrt(dx * dx + dy * dy);
         }
 
+        /// <summary>
+        /// Tries the pointer using the specified menu
+        /// </summary>
+        /// <param name="menu">The menu</param>
+        /// <param name="point">The point</param>
+        /// <param name="topY">The top</param>
+        /// <param name="activate">The activate</param>
         private static void TryPointer(UiMenu menu, Vector2F point, float topY, Action activate)
         {
             int hit = menu.HitTest(point.X, point.Y, 640f, topY);
@@ -630,6 +840,10 @@ namespace Alis.Sample.Space.Simulator
             activate();
         }
 
+        /// <summary>
+        /// Plays the event using the specified ev
+        /// </summary>
+        /// <param name="ev">The ev</param>
         private void PlayEvent(SpaceEvent ev)
         {
             Vector2F focus = GetSelectedBodyScreenPosition();
@@ -684,6 +898,10 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Gets the selected body screen position
+        /// </summary>
+        /// <returns>The vector</returns>
         private Vector2F GetSelectedBodyScreenPosition()
         {
             if (_game.Screen == SpaceScreen.Menu)
@@ -703,6 +921,14 @@ namespace Alis.Sample.Space.Simulator
                 OrreryRadius, inner);
         }
 
+        /// <summary>
+        /// Spawns the burst using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="count">The count</param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
         private void SpawnBurst(float x, float y, int count, Color color, float scale)
         {
             for (int i = 0; i < count; i++)
@@ -722,6 +948,14 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Spawns the ring using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="size">The size</param>
+        /// <param name="duration">The duration</param>
+        /// <param name="color">The color</param>
         private void SpawnRing(float x, float y, float size, float duration, Color color)
         {
             _particles.Add(new SpaceParticle
@@ -735,6 +969,10 @@ namespace Alis.Sample.Space.Simulator
             });
         }
 
+        /// <summary>
+        /// Updates the particles using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateParticles(float deltaTime)
         {
             for (int i = _particles.Count - 1; i >= 0; i--)
@@ -752,6 +990,10 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Draws the event particles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawEventParticles(UiBatch ui)
         {
             for (int i = 0; i < _particles.Count; i++)
@@ -776,12 +1018,19 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Nexts the visual
+        /// </summary>
+        /// <returns>The float</returns>
         private float NextVisual()
         {
             _visualRandom = _visualRandom * 1664525u + 1013904223u;
             return (_visualRandom >> 8 & 0x00FFFFFFu) / 16777216f;
         }
 
+        /// <summary>
+        /// Toggles the fullscreen
+        /// </summary>
         private void ToggleFullscreen()
         {
             if (Context?.GraphicManager == null)
@@ -792,6 +1041,11 @@ namespace Alis.Sample.Space.Simulator
             Context.GraphicManager.SetFullscreen(!Context.GraphicManager.IsFullscreen);
         }
 
+        /// <summary>
+        /// Gets the image using the specified resource
+        /// </summary>
+        /// <param name="resource">The resource</param>
+        /// <returns>The loaded</returns>
         private Image GetImage(string resource)
         {
             if (string.IsNullOrEmpty(resource))
@@ -842,6 +1096,10 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Draws the starfield using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawStarfield(UiBatch ui)
         {
             ui.Rect(0f, 0f, SpaceGame.DesignWidth, SpaceGame.DesignHeight, new Color(4, 8, 22, 255));
@@ -865,16 +1123,40 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Inks the divider using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="color">The color</param>
         private static void InkDivider(UiBatch ui, float x, float y, float width, Color color)
         {
             ui.Line(x, y, x + width, y, 1f, color);
         }
 
+        /// <summary>
+        /// Hovers the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <returns>The bool</returns>
         private bool Hover(float x, float y, float width, float height)
         {
             return _mouseValid && _mouseX >= x && _mouseX <= x + width && _mouseY >= y && _mouseY <= y + height;
         }
 
+        /// <summary>
+        /// Draws the space menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="menu">The menu</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="topY">The top</param>
+        /// <param name="title">The title</param>
         private void DrawSpaceMenu(UiBatch ui, UiMenu menu, float centerX, float topY, string title)
         {
             const float width = 420f;
@@ -896,6 +1178,10 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Draws the simulator screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawSimulatorScreen(UiBatch ui)
         {
             DrawStarfield(ui);
@@ -906,6 +1192,10 @@ namespace Alis.Sample.Space.Simulator
             DrawToolbar(ui);
         }
 
+        /// <summary>
+        /// Draws the menu screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMenuScreen(UiBatch ui)
         {
             DrawStarfield(ui);
@@ -926,6 +1216,10 @@ namespace Alis.Sample.Space.Simulator
                 640f, 682f, new Color(170, 196, 228, 255), 0.72f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the pause screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPauseScreen(UiBatch ui)
         {
             DrawStarfield(ui);
@@ -945,6 +1239,10 @@ namespace Alis.Sample.Space.Simulator
                 new Color(170, 196, 228, 255), 0.76f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the top bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawTopBar(UiBatch ui)
         {
             UiWidgets.Panel(ui, 12f, 10f, 1256f, 54f, InstrumentTheme, false, false);
@@ -964,6 +1262,10 @@ namespace Alis.Sample.Space.Simulator
             UiWidgets.Chip(ui, 1102f, 24f, 150f, 26f, speed, InstrumentTheme, InkCyan, 0.68f);
         }
 
+        /// <summary>
+        /// Draws the inspector using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawInspector(UiBatch ui)
         {
             UiWidgets.Panel(ui, InspectorX, InspectorY, InspectorWidth, InspectorHeight, InstrumentTheme, false, false);
@@ -1036,6 +1338,10 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Draws the info panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawInfoPanel(UiBatch ui)
         {
             UiWidgets.Panel(ui, InfoX, InfoY, InfoWidth, InfoHeight, InstrumentTheme, false, false);
@@ -1081,6 +1387,10 @@ namespace Alis.Sample.Space.Simulator
                 new Color(244, 204, 116, 244), 0.66f);
         }
 
+        /// <summary>
+        /// Draws the toolbar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawToolbar(UiBatch ui)
         {
             UiWidgets.Panel(ui, ToolbarX, ToolbarY, ToolbarWidth, ToolbarHeight, InstrumentTheme, false, false);
@@ -1105,6 +1415,10 @@ namespace Alis.Sample.Space.Simulator
                 1252f, 687f, new Color(170, 196, 228, 255), 0.68f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Draws the help screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHelpScreen(UiBatch ui)
         {
             DrawStarfield(ui);
@@ -1179,6 +1493,14 @@ namespace Alis.Sample.Space.Simulator
             ui.Text("F1 OR ESC TO RETURN", 640f, 648f, new Color(255, 224, 156, 245), 0.8f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the system help row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="body">The body</param>
+        /// <param name="isStar">The is star</param>
         private void DrawSystemHelpRow(UiBatch ui, float x, float y, SpaceBody body, bool isStar)
         {
             bool selected = ReferenceEquals(_game.SelectedBody, body);
@@ -1204,6 +1526,16 @@ namespace Alis.Sample.Space.Simulator
             ui.Text(eccentricity, x + 400f, y, color, 0.7f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Draws the orrery using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="maxRadius">The max radius</param>
+        /// <param name="visualScale">The visual scale</param>
+        /// <param name="drawLabels">The draw labels</param>
+        /// <param name="showSelection">The show selection</param>
         private void DrawOrrery(UiBatch ui, float centerX, float centerY, float maxRadius, float visualScale,
             bool drawLabels, bool showSelection)
         {
@@ -1263,8 +1595,18 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// The orrery marker
+        /// </summary>
         private readonly struct OrreryMarker
         {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="OrreryMarker"/> class
+            /// </summary>
+            /// <param name="body">The body</param>
+            /// <param name="position">The position</param>
+            /// <param name="diameter">The diameter</param>
+            /// <param name="isMoon">The is moon</param>
             public OrreryMarker(SpaceBody body, Vector2F position, float diameter, bool isMoon)
             {
                 Body = body;
@@ -1273,12 +1615,34 @@ namespace Alis.Sample.Space.Simulator
                 IsMoon = isMoon;
             }
 
+            /// <summary>
+            /// Gets the value of the body
+            /// </summary>
             public SpaceBody Body { get; }
+            /// <summary>
+            /// Gets the value of the position
+            /// </summary>
             public Vector2F Position { get; }
+            /// <summary>
+            /// Gets the value of the diameter
+            /// </summary>
             public float Diameter { get; }
+            /// <summary>
+            /// Gets the value of the is moon
+            /// </summary>
             public bool IsMoon { get; }
         }
 
+        /// <summary>
+        /// Draws the orrery labels using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="maxRadius">The max radius</param>
+        /// <param name="maxExtent">The max extent</param>
+        /// <param name="inner">The inner</param>
+        /// <param name="visualScale">The visual scale</param>
         private void DrawOrreryLabels(UiBatch ui, float centerX, float centerY, float maxRadius, float maxExtent,
             float inner, float visualScale)
         {
@@ -1413,6 +1777,12 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Overlapses the any using the specified box
+        /// </summary>
+        /// <param name="box">The box</param>
+        /// <param name="occupied">The occupied</param>
+        /// <returns>The bool</returns>
         private static bool OverlapsAny(UiRect box, List<UiRect> occupied)
         {
             for (int i = 0; i < occupied.Count; i++)
@@ -1428,6 +1798,18 @@ namespace Alis.Sample.Space.Simulator
             return false;
         }
 
+        /// <summary>
+        /// Draws the orbit using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="planet">The planet</param>
+        /// <param name="accent">The accent</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="maxRadius">The max radius</param>
+        /// <param name="maxExtent">The max extent</param>
+        /// <param name="inner">The inner</param>
         private void DrawOrbit(UiBatch ui, SpaceBody planet, Color accent, bool selected, float centerX,
             float centerY, float maxRadius, float maxExtent, float inner)
         {
@@ -1456,6 +1838,17 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Draws the trail using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="planet">The planet</param>
+        /// <param name="accent">The accent</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="maxRadius">The max radius</param>
+        /// <param name="maxExtent">The max extent</param>
+        /// <param name="inner">The inner</param>
         private void DrawTrail(UiBatch ui, SpaceBody planet, Color accent, float centerX, float centerY,
             float maxRadius, float maxExtent, float inner)
         {
@@ -1480,6 +1873,16 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Draws the asteroid belt using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="maxRadius">The max radius</param>
+        /// <param name="maxExtent">The max extent</param>
+        /// <param name="inner">The inner</param>
+        /// <param name="visualScale">The visual scale</param>
         private void DrawAsteroidBelt(UiBatch ui, float centerX, float centerY, float maxRadius,
             float maxExtent, float inner, float visualScale)
         {
@@ -1507,6 +1910,14 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Draws the sun using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="visualScale">The visual scale</param>
+        /// <param name="showSelection">The show selection</param>
         private void DrawSun(UiBatch ui, float centerX, float centerY, float visualScale, bool showSelection)
         {
             SpaceBody sun = _game.Sun;
@@ -1530,6 +1941,18 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Draws the planet using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="planet">The planet</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="maxRadius">The max radius</param>
+        /// <param name="maxExtent">The max extent</param>
+        /// <param name="inner">The inner</param>
+        /// <param name="visualScale">The visual scale</param>
+        /// <param name="showSelection">The show selection</param>
         private void DrawPlanet(UiBatch ui, SpaceBody planet, float centerX, float centerY, float maxRadius,
             float maxExtent, float inner, float visualScale, bool showSelection)
         {
@@ -1558,6 +1981,17 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Draws the moon using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="earth">The earth</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="maxRadius">The max radius</param>
+        /// <param name="maxExtent">The max extent</param>
+        /// <param name="inner">The inner</param>
+        /// <param name="visualScale">The visual scale</param>
         private void DrawMoon(UiBatch ui, SpaceBody earth, float centerX, float centerY, float maxRadius,
             float maxExtent, float inner, float visualScale)
         {
@@ -1583,6 +2017,14 @@ namespace Alis.Sample.Space.Simulator
 
         }
 
+        /// <summary>
+        /// Draws the selection bracket using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="halfSize">The half size</param>
+        /// <param name="color">The color</param>
         private static void DrawSelectionBracket(UiBatch ui, float centerX, float centerY, float halfSize,
             Color color)
         {
@@ -1601,6 +2043,16 @@ namespace Alis.Sample.Space.Simulator
             ui.Line(x + size, y + size, x + size, y + size - corner, thickness, color);
         }
 
+        /// <summary>
+        /// Draws the circle line using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="segments">The segments</param>
+        /// <param name="color">The color</param>
+        /// <param name="thickness">The thickness</param>
         private static void DrawCircleLine(UiBatch ui, float centerX, float centerY, float radius, int segments,
             Color color, float thickness)
         {
@@ -1619,6 +2071,10 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Gets the max orbital extent au
+        /// </summary>
+        /// <returns>The maximum</returns>
         private float GetMaxOrbitalExtentAu()
         {
             float maximum = 1f;
@@ -1631,6 +2087,14 @@ namespace Alis.Sample.Space.Simulator
             return maximum;
         }
 
+        /// <summary>
+        /// Maps the orbit radius using the specified au
+        /// </summary>
+        /// <param name="au">The au</param>
+        /// <param name="maxExtentAu">The max extent au</param>
+        /// <param name="maxRadius">The max radius</param>
+        /// <param name="inner">The inner</param>
+        /// <returns>The float</returns>
         private float MapOrbitRadius(float au, float maxExtentAu, float maxRadius, float inner)
         {
             float safeExtent = Math.Max(0.0001f, maxExtentAu);
@@ -1645,6 +2109,17 @@ namespace Alis.Sample.Space.Simulator
             return inner * 0.65f + linear * (maxRadius - inner * 0.65f);
         }
 
+        /// <summary>
+        /// Projects the position using the specified x au
+        /// </summary>
+        /// <param name="xAu">The au</param>
+        /// <param name="yAu">The au</param>
+        /// <param name="maxExtentAu">The max extent au</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="maxRadius">The max radius</param>
+        /// <param name="inner">The inner</param>
+        /// <returns>The vector</returns>
         private Vector2F ProjectPosition(float xAu, float yAu, float maxExtentAu, float centerX, float centerY,
             float maxRadius, float inner)
         {
@@ -1655,6 +2130,12 @@ namespace Alis.Sample.Space.Simulator
                 centerY + (float) Math.Sin(angle) * rPx);
         }
 
+        /// <summary>
+        /// Gets the body diameter using the specified body
+        /// </summary>
+        /// <param name="body">The body</param>
+        /// <param name="visualScale">The visual scale</param>
+        /// <returns>The float</returns>
         private float GetBodyDiameter(SpaceBody body, float visualScale = 1f)
         {
             if (body == null)
@@ -1673,12 +2154,24 @@ namespace Alis.Sample.Space.Simulator
             return diameter * visualScale;
         }
 
+        /// <summary>
+        /// Gets the moon orbit pixels using the specified earth
+        /// </summary>
+        /// <param name="earth">The earth</param>
+        /// <param name="earthDiameter">The earth diameter</param>
+        /// <returns>The float</returns>
         private static float GetMoonOrbitPixels(SpaceBody earth, float earthDiameter)
         {
             float ratio = Math.Max(0.01f, earth.MoonDistanceKm / 384400f);
             return earthDiameter * (0.85f + 0.85f * (float) Math.Sqrt(ratio));
         }
 
+        /// <summary>
+        /// Gets the moon diameter using the specified earth
+        /// </summary>
+        /// <param name="earth">The earth</param>
+        /// <param name="visualScale">The visual scale</param>
+        /// <returns>The float</returns>
         private static float GetMoonDiameter(SpaceBody earth, float visualScale)
         {
             float ratio = earth.RadiusEarths > 0.01f ? earth.MoonRadiusEarths / earth.RadiusEarths : 0.27f;
@@ -1687,12 +2180,22 @@ namespace Alis.Sample.Space.Simulator
             return diameter * visualScale;
         }
 
+        /// <summary>
+        /// Gets the planet diameter from earth radius using the specified radius earths
+        /// </summary>
+        /// <param name="radiusEarths">The radius earths</param>
+        /// <returns>The float</returns>
         private static float GetPlanetDiameterFromEarthRadius(float radiusEarths)
         {
             float radius = Math.Max(0.05f, radiusEarths);
             return 10f + (float) Math.Pow(radius, 0.35) * 10f;
         }
 
+        /// <summary>
+        /// Gets the body accent color using the specified body
+        /// </summary>
+        /// <param name="body">The body</param>
+        /// <returns>The color</returns>
         private static Color GetBodyAccentColor(SpaceBody body)
         {
             switch (body.Name)
@@ -1720,6 +2223,11 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Gets the toolbar rect using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The ui rect</returns>
         private static UiRect GetToolbarRect(int index)
         {
             float[] x = { 20f, 138f, 232f, 356f, 454f, 534f };
@@ -1727,12 +2235,23 @@ namespace Alis.Sample.Space.Simulator
             return new UiRect(x[index], ToolbarY + 5f, w[index], 26f, new Color(0, 0, 0, 0));
         }
 
+        /// <summary>
+        /// Gets the inspector row rect using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The ui rect</returns>
         private static UiRect GetInspectorRowRect(int index)
         {
             return new UiRect(InspectorX + 8f, InspectorY + 80f + index * RowHeight, InspectorWidth - 16f,
                 RowHeight, new Color(0, 0, 0, 0));
         }
 
+        /// <summary>
+        /// Gets the inspector arrow rect using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <param name="right">The right</param>
+        /// <returns>The ui rect</returns>
         private static UiRect GetInspectorArrowRect(int index, bool right)
         {
             UiRect row = GetInspectorRowRect(index);
@@ -1740,6 +2259,10 @@ namespace Alis.Sample.Space.Simulator
             return new UiRect(x, row.Y + 2f, 16f, 18f, new Color(0, 0, 0, 0));
         }
 
+        /// <summary>
+        /// Gets the footer control rect
+        /// </summary>
+        /// <returns>The ui rect</returns>
         private UiRect GetFooterControlRect()
         {
             SpaceInspectorRow row = _game.GetSelectedRow();

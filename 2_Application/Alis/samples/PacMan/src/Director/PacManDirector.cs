@@ -17,43 +17,152 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.PacMan
 {
-    public enum PacManScreen { MainMenu, GameModes, GhostChallenges, CustomMaze, HighScores, Instructions, Settings, Game }
+    /// <summary>
+    /// The pac man screen enum
+    /// </summary>
+    public enum PacManScreen { /// <summary>
+/// The main menu pac man screen
+/// </summary>
+MainMenu, /// <summary>
+/// The game modes pac man screen
+/// </summary>
+GameModes, /// <summary>
+/// The ghost challenges pac man screen
+/// </summary>
+GhostChallenges, /// <summary>
+/// The custom maze pac man screen
+/// </summary>
+CustomMaze, /// <summary>
+/// The high scores pac man screen
+/// </summary>
+HighScores, /// <summary>
+/// The instructions pac man screen
+/// </summary>
+Instructions, /// <summary>
+/// The settings pac man screen
+/// </summary>
+Settings, /// <summary>
+/// The game pac man screen
+/// </summary>
+Game }
 
+    /// <summary>
+    /// The floating text class
+    /// </summary>
     internal sealed class FloatingText
     {
+        /// <summary>
+        /// The tile
+        /// </summary>
         public float TileX, TileY;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Text = string.Empty;
+        /// <summary>
+        /// The max life
+        /// </summary>
         public float Life, MaxLife;
+        /// <summary>
+        /// The color
+        /// </summary>
         public Rgba Color;
     }
 
+    /// <summary>
+    /// The effect particle class
+    /// </summary>
     internal sealed class EffectParticle
     {
+        /// <summary>
+        /// The vy
+        /// </summary>
         public float X, Y, VX, VY;
+        /// <summary>
+        /// The size
+        /// </summary>
         public float Life, MaxLife, Size;
+        /// <summary>
+        /// The color
+        /// </summary>
         public Rgba Color;
     }
 
+    /// <summary>
+    /// The pac man director class
+    /// </summary>
+    /// <seealso cref="ImmediateModeGame"/>
     public sealed partial class PacManDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The maze
+        /// </summary>
         public const float MazeX = 360f;
+        /// <summary>
+        /// The maze
+        /// </summary>
         public const float MazeY = 76f;
+        /// <summary>
+        /// The tile
+        /// </summary>
         public const float Tile = 20f;
+        /// <summary>
+        /// The tile
+        /// </summary>
         public const float MazePixelWidth = MazeGrid.Width * Tile;
+        /// <summary>
+        /// The tile
+        /// </summary>
         public const float MazePixelHeight = MazeGrid.Height * Tile;
+        /// <summary>
+        /// The left panel
+        /// </summary>
         public const float LeftPanelX = 24f;
+        /// <summary>
+        /// The right panel
+        /// </summary>
         public const float RightPanelX = 940f;
+        /// <summary>
+        /// The side panel
+        /// </summary>
         public const float SidePanelY = 76f;
+        /// <summary>
+        /// The side panel width
+        /// </summary>
         public const float SidePanelWidth = 316f;
+        /// <summary>
+        /// The side panel height
+        /// </summary>
         public const float SidePanelHeight = 600f;
 
+        /// <summary>
+        /// The game configuration
+        /// </summary>
         private readonly GameConfiguration _config = new GameConfiguration();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, Image> _images = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The game event
+        /// </summary>
         private readonly List<GameEvent> _eventBuffer = new List<GameEvent>();
+        /// <summary>
+        /// The floating text
+        /// </summary>
         private readonly List<FloatingText> _floating = new List<FloatingText>();
+        /// <summary>
+        /// The effect particle
+        /// </summary>
         private readonly List<EffectParticle> _particles = new List<EffectParticle>();
+        /// <summary>
+        /// The random
+        /// </summary>
         private readonly Random _rng = new Random(1980);
 
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly UiWidgetTheme Theme = new UiWidgetTheme
         {
             Shape = UiWidgetShape.CutCorner,
@@ -75,63 +184,188 @@ namespace Alis.Sample.PacMan
             Negative = new Color(255, 82, 102, 255)
         };
 
+        /// <summary>
+        /// The rgba
+        /// </summary>
         private static readonly Rgba Yellow = new Rgba(255, 226, 42);
+        /// <summary>
+        /// The rgba
+        /// </summary>
         private static readonly Rgba Cyan = new Rgba(86, 206, 255);
+        /// <summary>
+        /// The rgba
+        /// </summary>
         private static readonly Rgba Pink = new Rgba(255, 156, 220);
+        /// <summary>
+        /// The rgba
+        /// </summary>
         private static readonly Rgba Red = new Rgba(255, 64, 74);
+        /// <summary>
+        /// The rgba
+        /// </summary>
         private static readonly Rgba Orange = new Rgba(255, 164, 54);
+        /// <summary>
+        /// The rgba
+        /// </summary>
         private static readonly Rgba Blue = new Rgba(62, 108, 255);
 
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private PacManScreen _screen = PacManScreen.MainMenu;
+        /// <summary>
+        /// The game
+        /// </summary>
         private PacManGame _game;
+        /// <summary>
+        /// The paused
+        /// </summary>
         private bool _paused;
+        /// <summary>
+        /// The handled result
+        /// </summary>
         private bool _handledResult;
+        /// <summary>
+        /// The last result
+        /// </summary>
         private PacManRunResult _lastResult;
+        /// <summary>
+        /// The last new high score
+        /// </summary>
         private bool _lastNewHighScore;
+        /// <summary>
+        /// The block ui input
+        /// </summary>
         private bool _blockUiInput;
 
+        /// <summary>
+        /// The time
+        /// </summary>
         private float _time;
+        /// <summary>
+        /// The screen fade
+        /// </summary>
         private float _screenFade;
+        /// <summary>
+        /// The toast timer
+        /// </summary>
         private float _toastTimer;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _toastText = string.Empty;
+        /// <summary>
+        /// The flash
+        /// </summary>
         private float _flash;
+        /// <summary>
+        /// The chomp toggle
+        /// </summary>
         private bool _chompToggle;
 
+        /// <summary>
+        /// The mouse
+        /// </summary>
         private float _mouseX, _mouseY;
+        /// <summary>
+        /// The mouse valid
+        /// </summary>
         private bool _mouseValid;
+        /// <summary>
+        /// The left down
+        /// </summary>
         private bool _leftPressed, _leftDown;
+        /// <summary>
+        /// The volume drag
+        /// </summary>
         private int _volumeDrag;
+        /// <summary>
+        /// The volume
+        /// </summary>
         private float _volumeX, _volumeW;
 
+        /// <summary>
+        /// The classic
+        /// </summary>
         private MazeVariant _customVariant = MazeVariant.Classic;
+        /// <summary>
+        /// The normal
+        /// </summary>
         private DifficultyPreset _customDifficulty = DifficultyPreset.Normal;
+        /// <summary>
+        /// The custom lives
+        /// </summary>
         private int _customLives = 3;
+        /// <summary>
+        /// The custom starting level
+        /// </summary>
         private int _customStartingLevel = 1;
 
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The music ready
+        /// </summary>
         private bool _musicReady;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _musicTrack = string.Empty;
+        /// <summary>
+        /// The last music volume
+        /// </summary>
         private float _lastMusicVolume = -1f;
+        /// <summary>
+        /// The demo maze
+        /// </summary>
         private MazeGrid _demoMaze;
 
+        /// <summary>
+        /// Gets the value of the configuration
+        /// </summary>
         public GameConfiguration Configuration => _config;
+        /// <summary>
+        /// Gets the value of the game
+        /// </summary>
         public PacManGame Game => _game;
+        /// <summary>
+        /// Gets the value of the screen
+        /// </summary>
         public PacManScreen Screen => _screen;
+        /// <summary>
+        /// Gets the value of the design width
+        /// </summary>
         protected override float DesignWidth => 1280f;
+        /// <summary>
+        /// Gets the value of the design height
+        /// </summary>
         protected override float DesignHeight => 720f;
 
+        /// <summary>
+        /// Ons the game start
+        /// </summary>
         protected override void OnGameStart()
         {
             _demoMaze = new MazeGrid(MazeVariant.Classic);
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Ons the game exit
+        /// </summary>
         protected override void OnGameExit()
         {
             try { _config.Save(); } catch (Exception) { }
             try { if (_musicReady) _music.Stop(); } catch (Exception) { }
         }
 
+        /// <summary>
+        /// Gets the image using the specified file name
+        /// </summary>
+        /// <param name="fileName">The file name</param>
+        /// <returns>The loaded</returns>
         private Image GetImage(string fileName)
         {
             if (string.IsNullOrWhiteSpace(fileName)) return null;
@@ -141,16 +375,38 @@ namespace Alis.Sample.PacMan
             return loaded;
         }
 
+        /// <summary>
+        /// Returns the color using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color ToColor(Rgba c, int alpha = 255) => new Color(c.R, c.G, c.B, alpha);
+        /// <summary>
+        /// Gets the value of the blue line
+        /// </summary>
         private static Color BlueLine => new Color(54, 104, 255, 255);
+        /// <summary>
+        /// Gets the value of the maze fill
+        /// </summary>
         private static Color MazeFill => new Color(5, 10, 48, 255);
 
+        /// <summary>
+        /// Toasts the text
+        /// </summary>
+        /// <param name="text">The text</param>
         private void Toast(string text)
         {
             _toastText = text ?? string.Empty;
             _toastTimer = 2.6f;
         }
 
+        /// <summary>
+        /// Sfxes the file
+        /// </summary>
+        /// <param name="file">The file</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="interaction">The interaction</param>
         private void Sfx(string file, float scale = 1f, bool interaction = false)
         {
             if (string.IsNullOrEmpty(file)) return;
@@ -160,6 +416,9 @@ namespace Alis.Sample.PacMan
             catch (Exception) { }
         }
 
+        /// <summary>
+        /// Updates the music track
+        /// </summary>
         private void UpdateMusicTrack()
         {
             string wanted = _screen == PacManScreen.Game ? "Audio/music_game.wav" : "Audio/music_intro.wav";
@@ -196,6 +455,9 @@ namespace Alis.Sample.PacMan
             catch (Exception) { }
         }
 
+        /// <summary>
+        /// Reads the pointer
+        /// </summary>
         private void ReadPointer()
         {
             PointerState pointer = Context?.Pointer;
@@ -213,6 +475,10 @@ namespace Alis.Sample.PacMan
             else _mouseValid = false;
         }
 
+        /// <summary>
+        /// Updates the game using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         protected override void UpdateGame(float deltaTime)
         {
             _time += deltaTime;
@@ -231,6 +497,9 @@ namespace Alis.Sample.PacMan
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Updates the volume drag
+        /// </summary>
         private void UpdateVolumeDrag()
         {
             if (_volumeDrag == 0) return;
@@ -245,6 +514,9 @@ namespace Alis.Sample.PacMan
             else _config.Settings.SfxVolume = (int)Math.Round(value);
         }
 
+        /// <summary>
+        /// Processes the game events
+        /// </summary>
         private void ProcessGameEvents()
         {
             if (_game == null) return;
@@ -300,6 +572,10 @@ namespace Alis.Sample.PacMan
             }
         }
 
+        /// <summary>
+        /// Updates the effects using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateEffects(float deltaTime)
         {
             for (int i = _floating.Count - 1; i >= 0; i--)
@@ -317,11 +593,25 @@ namespace Alis.Sample.PacMan
             }
         }
 
+        /// <summary>
+        /// Adds the floating using the specified tile x
+        /// </summary>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <param name="text">The text</param>
+        /// <param name="color">The color</param>
         private void AddFloating(float tileX, float tileY, string text, Rgba color)
         {
             _floating.Add(new FloatingText { TileX = tileX, TileY = tileY, Text = text, Life = 1.1f, MaxLife = 1.1f, Color = color });
         }
 
+        /// <summary>
+        /// Spawns the burst using the specified tile x
+        /// </summary>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <param name="colors">The colors</param>
+        /// <param name="count">The count</param>
         private void SpawnBurst(float tileX, float tileY, Rgba[] colors, int count)
         {
             for (int i = 0; i < count; i++)
@@ -339,6 +629,9 @@ namespace Alis.Sample.PacMan
             }
         }
 
+        /// <summary>
+        /// Clears the effects
+        /// </summary>
         private void ClearEffects()
         {
             _floating.Clear();
@@ -346,6 +639,10 @@ namespace Alis.Sample.PacMan
             _flash = 0f;
         }
 
+        /// <summary>
+        /// Goes the to screen using the specified screen
+        /// </summary>
+        /// <param name="screen">The screen</param>
         private void GoToScreen(PacManScreen screen)
         {
             if (screen != PacManScreen.Game) { _game = null; _paused = false; _handledResult = false; ClearEffects(); }
@@ -354,6 +651,10 @@ namespace Alis.Sample.PacMan
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Starts the mode using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
         private void StartMode(GameMode mode)
         {
             PacManGameOptions options = new PacManGameOptions
@@ -365,6 +666,10 @@ namespace Alis.Sample.PacMan
             StartGame(options);
         }
 
+        /// <summary>
+        /// Starts the challenge using the specified definition
+        /// </summary>
+        /// <param name="definition">The definition</param>
         private void StartChallenge(GhostChallengeDefinition definition)
         {
             PacManGameOptions options = new PacManGameOptions
@@ -375,6 +680,9 @@ namespace Alis.Sample.PacMan
             StartGame(options);
         }
 
+        /// <summary>
+        /// Starts the custom game
+        /// </summary>
         private void StartCustomGame()
         {
             PacManGameOptions options = new PacManGameOptions
@@ -385,6 +693,10 @@ namespace Alis.Sample.PacMan
             StartGame(options);
         }
 
+        /// <summary>
+        /// Starts the game using the specified options
+        /// </summary>
+        /// <param name="options">The options</param>
         private void StartGame(PacManGameOptions options)
         {
             _game = PacManGame.Create(options);
@@ -399,6 +711,9 @@ namespace Alis.Sample.PacMan
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Handles the result
+        /// </summary>
         private void HandleResult()
         {
             if (_game == null || !_game.GameEnded || _handledResult) return;
@@ -407,6 +722,9 @@ namespace Alis.Sample.PacMan
             _lastNewHighScore = _config.LastRunNewHighScore;
         }
 
+        /// <summary>
+        /// Toggles the pause
+        /// </summary>
         private void TogglePause()
         {
             if (_game == null || _game.GameEnded) return;
@@ -415,6 +733,9 @@ namespace Alis.Sample.PacMan
             Sfx("Audio/sfx_button.wav", 0.5f, true);
         }
 
+        /// <summary>
+        /// Resumes the game
+        /// </summary>
         private void ResumeGame()
         {
             if (_game == null) return;
@@ -423,6 +744,9 @@ namespace Alis.Sample.PacMan
             Sfx("Audio/sfx_button.wav", 0.5f, true);
         }
 
+        /// <summary>
+        /// Restarts the current
+        /// </summary>
         private void RestartCurrent()
         {
             if (_game == null) return;
@@ -442,6 +766,9 @@ namespace Alis.Sample.PacMan
             Sfx("Audio/sfx_button.wav", 0.5f, true);
         }
 
+        /// <summary>
+        /// Leaves the game to menu
+        /// </summary>
         private void LeaveGameToMenu()
         {
             if (_game != null && !_game.GameEnded)
@@ -452,9 +779,21 @@ namespace Alis.Sample.PacMan
             GoToScreen(PacManScreen.MainMenu);
         }
 
+        /// <summary>
+        /// Ons the game key held using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyHeld(ConsoleKey key) { }
+        /// <summary>
+        /// Ons the game key released using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyReleased(ConsoleKey key) { }
 
+        /// <summary>
+        /// Ons the game key pressed using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
             if (key == ConsoleKey.F11)
@@ -472,6 +811,10 @@ namespace Alis.Sample.PacMan
             }
         }
 
+        /// <summary>
+        /// Handles the game key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleGameKey(ConsoleKey key)
         {
             if (_game == null) return;

@@ -7,8 +7,18 @@ using Xunit;
 
 namespace Alis.Sample.PoolLegends.Tests
 {
+    /// <summary>
+    /// The pool integration tests class
+    /// </summary>
     public sealed class PoolIntegrationTests
     {
+        /// <summary>
+        /// News the game using the specified setup
+        /// </summary>
+        /// <param name="setup">The setup</param>
+        /// <param name="profile">The profile</param>
+        /// <param name="settings">The settings</param>
+        /// <returns>The </returns>
         private static PoolGame NewGame(MatchSetup setup, PoolProfile profile = null, PoolSettings settings = null)
         {
             PoolGame g = new PoolGame(settings ?? new PoolSettings(), profile);
@@ -16,6 +26,13 @@ namespace Alis.Sample.PoolLegends.Tests
             return g;
         }
 
+        /// <summary>
+        /// Ons the line to pocket using the specified table
+        /// </summary>
+        /// <param name="table">The table</param>
+        /// <param name="pocketIndex">The pocket index</param>
+        /// <param name="distanceFromPocket">The distance from pocket</param>
+        /// <returns>The float float</returns>
         private static (float x, float y) OnLineToPocket(PoolTable table, int pocketIndex, float distanceFromPocket)
         {
             PocketDef p = table.Pockets[pocketIndex];
@@ -24,6 +41,11 @@ namespace Alis.Sample.PoolLegends.Tests
             return (p.X + dx * distanceFromPocket, p.Y + dy * distanceFromPocket);
         }
 
+        /// <summary>
+        /// Layouts the g
+        /// </summary>
+        /// <param name="g">The </param>
+        /// <param name="balls">The balls</param>
         private static void Layout(PoolGame g, params (int id, float x, float y)[] balls)
         {
             g.Physics.ClearAll();
@@ -31,6 +53,15 @@ namespace Alis.Sample.PoolLegends.Tests
             g.Physics.Events.Clear();
         }
 
+        /// <summary>
+        /// Aims the and shoot direct pot using the specified g
+        /// </summary>
+        /// <param name="g">The </param>
+        /// <param name="targetId">The target id</param>
+        /// <param name="pocketIndex">The pocket index</param>
+        /// <param name="power">The power</param>
+        /// <param name="side">The side</param>
+        /// <param name="top">The top</param>
         private static void AimAndShootDirectPot(PoolGame g, int targetId, int pocketIndex, float power = 0.42f, float side = 0f, float top = 0f)
         {
             PoolTable t = g.Physics.Table;
@@ -44,6 +75,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.True(g.Shoot(angle, power, side, top));
         }
 
+        /// <summary>
+        /// Tests that new match racks correct ball sets and players for every rule mode
+        /// </summary>
         [Fact]
         public void NewMatch_RacksCorrectBallSetsAndPlayersForEveryRuleMode()
         {
@@ -76,6 +110,10 @@ namespace Alis.Sample.PoolLegends.Tests
             AssertBallsValid(cut.Physics);
         }
 
+        /// <summary>
+        /// Asserts the balls valid using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
         private static void AssertBallsValid(PoolPhysics p)
         {
             List<PoolBall> active = p.Balls.Where(b => b.Active).ToList();
@@ -94,6 +132,9 @@ namespace Alis.Sample.PoolLegends.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that full break shot settles stably without overlaps or escapes
+        /// </summary>
         [Fact]
         public void FullBreakShot_SettlesStablyWithoutOverlapsOrEscapes()
         {
@@ -111,6 +152,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.True(g.Physics.AllStopped());
         }
 
+        /// <summary>
+        /// Tests that shot direct pot assigns group continues turn and records history
+        /// </summary>
         [Fact]
         public void Shot_DirectPotAssignsGroupContinuesTurnAndRecordsHistory()
         {
@@ -138,6 +182,9 @@ namespace Alis.Sample.PoolLegends.Tests
             AssertBallsValid(g.Physics);
         }
 
+        /// <summary>
+        /// Tests that shot legal miss switches player and cue scratch gives opponent ball in hand
+        /// </summary>
         [Fact]
         public void Shot_LegalMissSwitchesPlayerAndCueScratchGivesOpponentBallInHand()
         {
@@ -173,6 +220,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.False(g2.PlaceCueBall(0.10f, 0.10f)); // now not allowed because no ball in hand / practice
         }
 
+        /// <summary>
+        /// Tests that shot legal eight ball win ends match in game controller
+        /// </summary>
         [Fact]
         public void Shot_LegalEightBallWinEndsMatchInGameController()
         {
@@ -191,6 +241,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.True(g.Physics.GetBall(8).Pocketed);
         }
 
+        /// <summary>
+        /// Tests that ai professional selects direct pot on easy layout and executes it
+        /// </summary>
         [Fact]
         public void AI_ProfessionalSelectsDirectPotOnEasyLayoutAndExecutesIt()
         {
@@ -217,6 +270,9 @@ namespace Alis.Sample.PoolLegends.Tests
             PoolAI.ChooseShot(g.Physics, g.Match, g.Rules, AIDifficulty.Beginner, 77);
         }
 
+        /// <summary>
+        /// Tests that ai can complete a full nine ball match against another ai
+        /// </summary>
         [Fact]
         public void AI_CanCompleteAFullNineBallMatchAgainstAnotherAI()
         {
@@ -240,6 +296,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.Contains(g.History, h => h.PocketedBalls.Count > 0);
         }
 
+        /// <summary>
+        /// Tests that training straight exercise completes through real shot and evaluator
+        /// </summary>
         [Fact]
         public void Training_StraightExerciseCompletesThroughRealShotAndEvaluator()
         {
@@ -267,6 +326,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.True(g.Physics.GetBall(def.TargetBallId).Pocketed);
         }
 
+        /// <summary>
+        /// Tests that training evaluator recognizes all objective families and challenge rules
+        /// </summary>
         [Fact]
         public void TrainingEvaluator_RecognizesAllObjectiveFamiliesAndChallengeRules()
         {
@@ -323,6 +385,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.True(outOfShots.Resolved); Assert.False(outOfShots.Passed);
         }
 
+        /// <summary>
+        /// Tests that challenge and practice start active modes and scenario placement
+        /// </summary>
         [Fact]
         public void ChallengeAndPractice_StartActiveModesAndScenarioPlacement()
         {
@@ -360,6 +425,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.Equal(16, sv.Physics.Balls.Count(b => b.Active));
         }
 
+        /// <summary>
+        /// Tests that scenario editor supports editing presets and persistence
+        /// </summary>
         [Fact]
         public void ScenarioEditor_SupportsEditingPresetsAndPersistence()
         {
@@ -410,6 +478,9 @@ namespace Alis.Sample.PoolLegends.Tests
             finally { try { Directory.Delete(dir, true); } catch (Exception) { } }
         }
 
+        /// <summary>
+        /// Tests that profile statistics streaks achievements and persistence round trip
+        /// </summary>
         [Fact]
         public void Profile_StatisticsStreaksAchievementsAndPersistenceRoundTrip()
         {
@@ -454,6 +525,9 @@ namespace Alis.Sample.PoolLegends.Tests
             finally { try { Directory.Delete(dir, true); } catch (Exception) { } }
         }
 
+        /// <summary>
+        /// Tests that customization unlock requirements coins selection and persistence
+        /// </summary>
         [Fact]
         public void Customization_UnlockRequirementsCoinsSelectionAndPersistence()
         {
@@ -497,6 +571,9 @@ namespace Alis.Sample.PoolLegends.Tests
             finally { try { Directory.Delete(dir, true); } catch (Exception) { } }
         }
 
+        /// <summary>
+        /// Tests that career eight stages rewards retry unlocks and completion
+        /// </summary>
         [Fact]
         public void Career_EightStagesRewardsRetryUnlocksAndCompletion()
         {
@@ -526,6 +603,9 @@ namespace Alis.Sample.PoolLegends.Tests
             CareerManager.CompleteStage(p, true, out string doneMsg); Assert.Contains("already completed", doneMsg);
         }
 
+        /// <summary>
+        /// Tests that tournament four and eight player brackets champion and elimination
+        /// </summary>
         [Fact]
         public void Tournament_FourAndEightPlayerBracketsChampionAndElimination()
         {
@@ -576,6 +656,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.NotEmpty(lost.Message);
         }
 
+        /// <summary>
+        /// Tests that save load match round trip preserves physics and state and rejects corruption
+        /// </summary>
         [Fact]
         public void SaveLoad_MatchRoundTripPreservesPhysicsAndStateAndRejectsCorruption()
         {
@@ -633,6 +716,9 @@ namespace Alis.Sample.PoolLegends.Tests
             finally { try { Directory.Delete(dir, true); } catch (Exception) { } }
         }
 
+        /// <summary>
+        /// Tests that match summary reports human stats and profile records them
+        /// </summary>
         [Fact]
         public void MatchSummary_ReportsHumanStatsAndProfileRecordsThem()
         {
@@ -657,6 +743,9 @@ namespace Alis.Sample.PoolLegends.Tests
             // Starting career/tournament integration is separate: profile save roundtrip already covered.
         }
 
+        /// <summary>
+        /// Tests that restart match resets rack state and history after a shot
+        /// </summary>
         [Fact]
         public void RestartMatch_ResetsRackStateAndHistoryAfterAShot()
         {

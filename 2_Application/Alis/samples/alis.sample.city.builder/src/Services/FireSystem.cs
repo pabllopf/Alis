@@ -12,17 +12,50 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Handles random/manual fires, fire station response and NORMAL/BURNING/DAMAGED/DESTROYED states.</summary>
     public sealed class FireSystem
     {
+        /// <summary>
+        /// The building
+        /// </summary>
         private readonly List<Building> _stations = new List<Building>();
+        /// <summary>
+        /// The city random
+        /// </summary>
         private CityRandom _random = new CityRandom(7011);
 
+        /// <summary>
+        /// Gets the value of the stations
+        /// </summary>
         public IReadOnlyList<Building> Stations => _stations;
+        /// <summary>
+        /// Gets the value of the active station count
+        /// </summary>
         public int ActiveStationCount => _stations.Count;
+        /// <summary>
+        /// Gets or sets the value of the burning count
+        /// </summary>
         public int BurningCount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the coverage
+        /// </summary>
         public float Coverage { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the total fires started
+        /// </summary>
         public int TotalFiresStarted { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the total extinguished
+        /// </summary>
         public int TotalExtinguished { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the total destroyed
+        /// </summary>
         public int TotalDestroyed { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the total damaged
+        /// </summary>
         public int TotalDamaged { get; private set; }
+        /// <summary>
+        /// Gets the value of the random state
+        /// </summary>
         public int RandomState => (int)_random.State;
 
         /// <summary>Resets fire diagnostics and RNG.</summary>
@@ -38,6 +71,13 @@ namespace Alis.Sample.CityBuilder
             TotalDamaged = 0;
         }
 
+        /// <summary>
+        /// Restores the counters using the specified started
+        /// </summary>
+        /// <param name="started">The started</param>
+        /// <param name="extinguished">The extinguished</param>
+        /// <param name="damaged">The damaged</param>
+        /// <param name="destroyed">The destroyed</param>
         public void RestoreCounters(int started, int extinguished, int damaged, int destroyed)
         {
             TotalFiresStarted = Math.Max(0, started);
@@ -238,6 +278,14 @@ namespace Alis.Sample.CityBuilder
             return best;
         }
 
+        /// <summary>
+        /// Gets the station coverage using the specified map
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <param name="station">The station</param>
+        /// <param name="gx">The gx</param>
+        /// <param name="gy">The gy</param>
+        /// <returns>The float</returns>
         private static float GetStationCoverage(CityMap map, Building station, float gx, float gy)
         {
             if (station == null)

@@ -6,19 +6,60 @@
 
 namespace Alis.Sample.Minesweeper
 {
-    public enum HintKind { None, SafeCell, MineCell, RemoveFlag, NoLogicalMove, Disabled }
+    /// <summary>
+    /// The hint kind enum
+    /// </summary>
+    public enum HintKind { /// <summary>
+/// The none hint kind
+/// </summary>
+None, /// <summary>
+/// The safe cell hint kind
+/// </summary>
+SafeCell, /// <summary>
+/// The mine cell hint kind
+/// </summary>
+MineCell, /// <summary>
+/// The remove flag hint kind
+/// </summary>
+RemoveFlag, /// <summary>
+/// The no logical move hint kind
+/// </summary>
+NoLogicalMove, /// <summary>
+/// The disabled hint kind
+/// </summary>
+Disabled }
 
+    /// <summary>
+    /// The hint result class
+    /// </summary>
     public sealed class HintResult
     {
+        /// <summary>
+        /// The kind
+        /// </summary>
         public HintKind Kind;
+        /// <summary>
+        /// The cell index
+        /// </summary>
         public int CellIndex = -1;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Message = string.Empty;
+        /// <summary>
+        /// The deduction
+        /// </summary>
         public Deduction Deduction;
     }
 
     /// <summary>Builds hints exclusively from LogicSolver deductions; never reads hidden mines directly.</summary>
     public static class HintSystem
     {
+        /// <summary>
+        /// Finds the hint using the specified board
+        /// </summary>
+        /// <param name="board">The board</param>
+        /// <returns>The hint result</returns>
         public static HintResult FindHint(MinesweeperBoard board)
         {
             if (board == null || board.Status == BoardStatus.Won || board.Status == BoardStatus.Lost)

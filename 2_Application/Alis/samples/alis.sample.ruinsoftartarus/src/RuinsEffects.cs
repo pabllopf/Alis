@@ -44,6 +44,9 @@ namespace Alis.Sample.RuinsOfTartarus
     /// </summary>
     public sealed class RuinsEffects
     {
+        /// <summary>
+        /// The ruins floating text
+        /// </summary>
         private readonly List<RuinsFloatingText> _texts = new List<RuinsFloatingText>();
 
         /// <summary>Initializes the effects layer.</summary>

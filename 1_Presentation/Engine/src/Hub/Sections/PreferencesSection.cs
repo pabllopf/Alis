@@ -19,31 +19,67 @@ namespace Alis.App.Engine.Hub.Sections
     /// </summary>
     public class PreferencesSection : ASection
     {
+        /// <summary>
+        /// The quality labels
+        /// </summary>
         private static readonly string[] QualityLabels = {"Low", "Medium", "High", "Ultra"};
+        /// <summary>
+        /// The ultra
+        /// </summary>
         private static readonly GraphicsQualityPreset[] QualityPresets =
         {
             GraphicsQualityPreset.Low, GraphicsQualityPreset.Medium, GraphicsQualityPreset.High,
             GraphicsQualityPreset.Ultra
         };
 
+        /// <summary>
+        /// The window mode values
+        /// </summary>
         private static readonly string[] WindowModeValues =
         {
             "Windowed", "BorderlessFullscreen", "ExclusiveFullscreen"
         };
 
+        /// <summary>
+        /// The window mode labels
+        /// </summary>
         private static readonly string[] WindowModeLabels =
         {
             "Windowed", "Borderless fullscreen", "Exclusive fullscreen"
         };
 
+        /// <summary>
+        /// The texture filter values
+        /// </summary>
         private static readonly string[] TextureFilterValues = {"Nearest", "Linear"};
 
+        /// <summary>
+        /// The store
+        /// </summary>
         private readonly ScenePreferencesStore _store;
+        /// <summary>
+        /// The preferences
+        /// </summary>
         private ScenePreferences _preferences;
+        /// <summary>
+        /// The loaded
+        /// </summary>
         private bool _loaded;
+        /// <summary>
+        /// The active tab
+        /// </summary>
         private int _activeTab;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _searchQuery = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _status = string.Empty;
+        /// <summary>
+        /// The status is error
+        /// </summary>
         private bool _statusIsError;
 
         /// <summary>Initializes the preferences section using the default preferences store.</summary>
@@ -97,11 +133,20 @@ namespace Alis.App.Engine.Hub.Sections
         {
         }
 
+        /// <summary>
+        /// The tab keys
+        /// </summary>
         private static readonly string[] TabKeys = {"General", "Graphics", "Audio", "Editor"};
+        /// <summary>
+        /// The wrench
+        /// </summary>
         private static readonly string[] TabIcons =
         {
             FontAwesome5.SlidersH, FontAwesome5.Palette, FontAwesome5.VolumeUp, FontAwesome5.Wrench
         };
+        /// <summary>
+        /// The tab search terms
+        /// </summary>
         private static readonly string[] TabSearchTerms =
         {
             "language translations interface scale recent projects workspace",
@@ -167,6 +212,9 @@ namespace Alis.App.Engine.Hub.Sections
             RenderFooter(scale);
         }
 
+        /// <summary>
+        /// Ensures the loaded
+        /// </summary>
         private void EnsureLoaded()
         {
             if (_loaded)
@@ -201,6 +249,10 @@ namespace Alis.App.Engine.Hub.Sections
             }
         }
 
+        /// <summary>
+        /// Renders the general tab using the specified scale
+        /// </summary>
+        /// <param name="scale">The scale</param>
         private void RenderGeneralTab(float scale)
         {
             PreferencesUi.GroupHeader(Loc.T("Language"));
@@ -285,6 +337,11 @@ namespace Alis.App.Engine.Hub.Sections
             }
         }
 
+        /// <summary>
+        /// Hubs the projects section access using the specified section
+        /// </summary>
+        /// <param name="section">The section</param>
+        /// <param name="count">The count</param>
         private void HubProjectsSectionAccess(out ProjectsSection section, out int count)
         {
             section = SpaceWork?.HubWindow?.ProjectsSection;
@@ -295,6 +352,10 @@ namespace Alis.App.Engine.Hub.Sections
             }
         }
 
+        /// <summary>
+        /// Renders the graphics tab using the specified scale
+        /// </summary>
+        /// <param name="scale">The scale</param>
         private void RenderGraphicsTab(float scale)
         {
             PreferencesUi.GroupHeader(Loc.T("Quality preset"));
@@ -412,6 +473,10 @@ namespace Alis.App.Engine.Hub.Sections
             }
         }
 
+        /// <summary>
+        /// Renders the audio tab using the specified scale
+        /// </summary>
+        /// <param name="scale">The scale</param>
         private void RenderAudioTab(float scale)
         {
             PreferencesUi.GroupHeader(Loc.T("Audio mixer"));
@@ -469,6 +534,15 @@ namespace Alis.App.Engine.Hub.Sections
             }
         }
 
+        /// <summary>
+        /// Renders the bus row using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="labelKey">The label key</param>
+        /// <param name="muteKey">The mute key</param>
+        /// <param name="volume">The volume</param>
+        /// <param name="muted">The muted</param>
+        /// <returns>The bool</returns>
         private bool RenderBusRow(string id, string labelKey, string muteKey, ref float volume, ref bool muted)
         {
             float nextVolume = volume;
@@ -497,6 +571,10 @@ namespace Alis.App.Engine.Hub.Sections
             return volumeChanged || muteChanged;
         }
 
+        /// <summary>
+        /// Renders the editor tab using the specified scale
+        /// </summary>
+        /// <param name="scale">The scale</param>
         private void RenderEditorTab(float scale)
         {
             PreferencesUi.GroupHeader(Loc.T("2D Scene View"));
@@ -585,6 +663,10 @@ namespace Alis.App.Engine.Hub.Sections
             }
         }
 
+        /// <summary>
+        /// Renders the footer using the specified scale
+        /// </summary>
+        /// <param name="scale">The scale</param>
         private void RenderFooter(float scale)
         {
             ImGui.Separator();
@@ -681,6 +763,10 @@ namespace Alis.App.Engine.Hub.Sections
             _statusIsError = false;
         }
 
+        /// <summary>
+        /// Applies the runtime state using the specified apply display
+        /// </summary>
+        /// <param name="applyDisplay">The apply display</param>
         private void ApplyRuntimeState(bool applyDisplay)
         {
             if (_preferences == null)
@@ -703,6 +789,16 @@ namespace Alis.App.Engine.Hub.Sections
             }
         }
 
+        /// <summary>
+        /// Draws the choice using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="labelKey">The label key</param>
+        /// <param name="values">The values</param>
+        /// <param name="displayKeys">The display keys</param>
+        /// <param name="current">The current</param>
+        /// <param name="selected">The selected</param>
+        /// <returns>The changed</returns>
         private static bool DrawChoice(string id, string labelKey, string[] values, string[] displayKeys,
             string current, out string selected)
         {

@@ -33,6 +33,9 @@ namespace Alis.Sample.RopePhysics
             DebugFlag.SolverInfo
         };
 
+        /// <summary>
+        /// The length
+        /// </summary>
         private readonly bool[] _enabledFlags = new bool[AllFlags.Length];
 
         /// <summary>Initializes debug layers enabled with the master overlay disabled.</summary>
@@ -162,6 +165,14 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the particles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="world">The world</param>
+        /// <param name="camera">The camera</param>
+        /// <param name="alpha">The alpha</param>
+        /// <param name="offset">The offset</param>
         private static void DrawParticles(UiBatch ui, PhysicsWorld world, Camera2D camera, float alpha,
             Vector2F offset)
         {
@@ -193,6 +204,13 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the segments using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="ropes">The ropes</param>
+        /// <param name="camera">The camera</param>
+        /// <param name="offset">The offset</param>
         private static void DrawSegments(UiBatch ui, RopeManager ropes, Camera2D camera, Vector2F offset)
         {
             bool drew = false;
@@ -233,6 +251,15 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the anchors using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="anchors">The anchors</param>
+        /// <param name="playerBody">The player body</param>
+        /// <param name="grab">The grab</param>
+        /// <param name="camera">The camera</param>
+        /// <param name="offset">The offset</param>
         private static void DrawAnchors(UiBatch ui, IReadOnlyList<AnchorPoint> anchors, PhysicsBody playerBody,
             GrabSystem grab, Camera2D camera, Vector2F offset)
         {
@@ -296,6 +323,15 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the hitboxes using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="world">The world</param>
+        /// <param name="playerBody">The player body</param>
+        /// <param name="camera">The camera</param>
+        /// <param name="alpha">The alpha</param>
+        /// <param name="offset">The offset</param>
         private static void DrawHitboxes(UiBatch ui, PhysicsWorld world, PhysicsBody playerBody, Camera2D camera,
             float alpha, Vector2F offset)
         {
@@ -357,6 +393,13 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the normals using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="world">The world</param>
+        /// <param name="camera">The camera</param>
+        /// <param name="offset">The offset</param>
         private static void DrawNormals(UiBatch ui, PhysicsWorld world, Camera2D camera, Vector2F offset)
         {
             bool drew = false;
@@ -410,6 +453,13 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the velocities using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="world">The world</param>
+        /// <param name="camera">The camera</param>
+        /// <param name="offset">The offset</param>
         private static void DrawVelocities(UiBatch ui, PhysicsWorld world, Camera2D camera, Vector2F offset)
         {
             bool drew = false;
@@ -459,6 +509,13 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the forces using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="world">The world</param>
+        /// <param name="camera">The camera</param>
+        /// <param name="offset">The offset</param>
         private static void DrawForces(UiBatch ui, PhysicsWorld world, Camera2D camera, Vector2F offset)
         {
             bool drew = false;
@@ -501,6 +558,14 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the mass using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="world">The world</param>
+        /// <param name="camera">The camera</param>
+        /// <param name="alpha">The alpha</param>
+        /// <param name="offset">The offset</param>
         private static void DrawMass(UiBatch ui, PhysicsWorld world, Camera2D camera, float alpha, Vector2F offset)
         {
             bool drew = false;
@@ -545,6 +610,13 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the tension using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="ropes">The ropes</param>
+        /// <param name="camera">The camera</param>
+        /// <param name="offset">The offset</param>
         private static void DrawTension(UiBatch ui, RopeManager ropes, Camera2D camera, Vector2F offset)
         {
             bool drew = false;
@@ -576,6 +648,13 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the distances using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="ropes">The ropes</param>
+        /// <param name="camera">The camera</param>
+        /// <param name="offset">The offset</param>
         private static void DrawDistances(UiBatch ui, RopeManager ropes, Camera2D camera, Vector2F offset)
         {
             bool drew = false;
@@ -610,6 +689,13 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Draws the solver info using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="world">The world</param>
+        /// <param name="ropes">The ropes</param>
+        /// <param name="solver">The solver</param>
         private static void DrawSolverInfo(UiBatch ui, PhysicsWorld world, RopeManager ropes, ConstraintSolver solver)
         {
             int constraints = solver != null ? solver.EnabledCount : 0;
@@ -622,6 +708,17 @@ namespace Alis.Sample.RopePhysics
             ui.Text(lines, 12f, 66f, new Color(188, 236, 255, 235), 0.58f);
         }
 
+        /// <summary>
+        /// Tries the draw vector using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="camera">The camera</param>
+        /// <param name="offset">The offset</param>
+        /// <param name="origin">The origin</param>
+        /// <param name="vector">The vector</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="color">The color</param>
+        /// <returns>The bool</returns>
         private static bool TryDrawVector(UiBatch ui, Camera2D camera, Vector2F offset, Vector2F origin,
             Vector2F vector, float scale, Color color)
         {
@@ -641,6 +738,17 @@ namespace Alis.Sample.RopePhysics
             return true;
         }
 
+        /// <summary>
+        /// Tries the project pair using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="camera">The camera</param>
+        /// <param name="offset">The offset</param>
+        /// <param name="worldA">The world</param>
+        /// <param name="worldB">The world</param>
+        /// <param name="thickness">The thickness</param>
+        /// <param name="color">The color</param>
+        /// <returns>The bool</returns>
         private static bool TryProjectPair(UiBatch ui, Camera2D camera, Vector2F offset, Vector2F worldA,
             Vector2F worldB, float thickness, Color color)
         {
@@ -655,6 +763,13 @@ namespace Alis.Sample.RopePhysics
             return true;
         }
 
+        /// <summary>
+        /// Projects the camera
+        /// </summary>
+        /// <param name="camera">The camera</param>
+        /// <param name="world">The world</param>
+        /// <param name="offset">The offset</param>
+        /// <returns>The vector</returns>
         private static Vector2F Project(Camera2D camera, Vector2F world, Vector2F offset)
         {
             if (!Vec.IsFinite(world))
@@ -665,16 +780,32 @@ namespace Alis.Sample.RopePhysics
             return Vec.Add(camera.WorldToScreen(world), Vec.Safe(offset, Vec.Zero));
         }
 
+        /// <summary>
+        /// Draws the fallback line using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="color">The color</param>
         private static void DrawFallbackLine(UiBatch ui, Color color)
         {
             ui.Line(8f, 58f, 34f, 58f, 2f, color);
         }
 
+        /// <summary>
+        /// Draws the fallback text using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="color">The color</param>
         private static void DrawFallbackText(UiBatch ui, string text, Color color)
         {
             ui.Text(text, 10f, 58f, color, 0.55f);
         }
 
+        /// <summary>
+        /// Indexes the of using the specified flag
+        /// </summary>
+        /// <param name="flag">The flag</param>
+        /// <returns>The int</returns>
         private static int IndexOf(DebugFlag flag)
         {
             for (int i = 0; i < AllFlags.Length; i++)

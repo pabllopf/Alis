@@ -8,19 +8,44 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.GrandmasterChess
 {
+    /// <summary>
+    /// The training lesson class
+    /// </summary>
     public sealed class TrainingLesson
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Title = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Concept = string.Empty;
+        /// <summary>
+        /// The exercise
+        /// </summary>
         public PuzzleDefinition Exercise;
     }
 
+    /// <summary>
+    /// The training manager class
+    /// </summary>
     public static class TrainingManager
     {
+        /// <summary>
+        /// The build
+        /// </summary>
         private static readonly List<TrainingLesson> Lessons = Build();
 
+        /// <summary>
+        /// Gets the value of the all
+        /// </summary>
         public static IReadOnlyList<TrainingLesson> All => Lessons;
 
+        /// <summary>
+        /// Builds
+        /// </summary>
+        /// <returns>A list of training lesson</returns>
         private static List<TrainingLesson> Build()
         {
             return new List<TrainingLesson>

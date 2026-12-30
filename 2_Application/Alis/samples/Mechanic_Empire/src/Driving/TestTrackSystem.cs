@@ -8,8 +8,18 @@ using System;
 
 namespace Alis.Sample.MechanicEmpire
 {
+    /// <summary>
+    /// The test track system class
+    /// </summary>
     public static class TestTrackSystem
     {
+        /// <summary>
+        /// Parts the factor using the specified vehicle
+        /// </summary>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="templateId">The template id</param>
+        /// <param name="wearPenalty">The wear penalty</param>
+        /// <returns>The float</returns>
         public static float PartFactor(VehicleRecord vehicle, string templateId, float wearPenalty)
         {
             VehicleComponent c = vehicle.FindComponent(templateId);
@@ -20,6 +30,11 @@ namespace Alis.Sample.MechanicEmpire
             return Math.Max(0.25f, (condition * 0.55f + wear * 0.25f + reliability * 0.2f) + (1f - wearPenalty) * 0.15f);
         }
 
+        /// <summary>
+        /// Effectives the power using the specified vehicle
+        /// </summary>
+        /// <param name="vehicle">The vehicle</param>
+        /// <returns>The float</returns>
         public static float EffectivePower(VehicleRecord vehicle)
         {
             if (vehicle == null) return 0f;
@@ -75,6 +90,13 @@ namespace Alis.Sample.MechanicEmpire
             return Math.Max(0f, power * factor);
         }
 
+        /// <summary>
+        /// Engines the temperature rate using the specified vehicle
+        /// </summary>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="engineRunning">The engine running</param>
+        /// <param name="hours">The hours</param>
+        /// <returns>The float</returns>
         public static float EngineTemperatureRate(VehicleRecord vehicle, bool engineRunning, float hours)
         {
             if (vehicle == null || !engineRunning) return 0f;
@@ -98,6 +120,12 @@ namespace Alis.Sample.MechanicEmpire
             return rate * hours;
         }
 
+        /// <summary>
+        /// Cans the start engine using the specified vehicle
+        /// </summary>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="reason">The reason</param>
+        /// <returns>The bool</returns>
         public static bool CanStartEngine(VehicleRecord vehicle, out string reason)
         {
             reason = string.Empty;
@@ -125,6 +153,12 @@ namespace Alis.Sample.MechanicEmpire
             return true;
         }
 
+        /// <summary>
+        /// Begins the test using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="orderId">The order id</param>
+        /// <returns>The service result</returns>
         public static ServiceResult BeginTest(MechanicGame game, string orderId)
         {
             WorkOrder order = game.FindOrder(orderId);
@@ -150,6 +184,15 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok("Testing");
         }
 
+        /// <summary>
+        /// Updates the track using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="dt">The dt</param>
+        /// <param name="throttle">The throttle</param>
+        /// <param name="brake">The brake</param>
+        /// <param name="steer">The steer</param>
+        /// <param name="handbrake">The handbrake</param>
         public static void UpdateTrack(MechanicGame game, float dt, float throttle, float brake, float steer, bool handbrake)
         {
             TestTrackState state = game.Track;
@@ -230,6 +273,11 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Completes the test using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <returns>The service result</returns>
         public static ServiceResult CompleteTest(MechanicGame game)
         {
             TestTrackState state = game.Track;

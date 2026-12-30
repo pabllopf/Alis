@@ -9,8 +9,16 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The health system class
+    /// </summary>
     public static class HealthSystem
     {
+        /// <summary>
+        /// Overalls the health percent using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The float</returns>
         public static float OverallHealthPercent(CharacterState c)
         {
             if (c == null) return 0f;
@@ -20,6 +28,11 @@ namespace Alis.Sample.ProjectZ
             return max > 0f ? hp / max * 100f : 0f;
         }
 
+        /// <summary>
+        /// Overalls the health points using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The hp</returns>
         public static float OverallHealthPoints(CharacterState c)
         {
             float hp = 0f;
@@ -27,6 +40,15 @@ namespace Alis.Sample.ProjectZ
             return hp;
         }
 
+        /// <summary>
+        /// Adds the injury using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="part">The part</param>
+        /// <param name="type">The type</param>
+        /// <param name="severity">The severity</param>
+        /// <param name="fromZombie">The from zombie</param>
+        /// <returns>The inj</returns>
         public static Injury AddInjury(CharacterState c, BodyPart part, InjuryType type, float severity, bool fromZombie = false)
         {
             if (c == null) return null;
@@ -79,6 +101,11 @@ namespace Alis.Sample.ProjectZ
             return false;
         }
 
+        /// <summary>
+        /// Infects the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
         public static void Infect(WorldState world, CharacterState c)
         {
             if (c == null || c.IsDead || c.IsInfected) return;
@@ -95,6 +122,12 @@ namespace Alis.Sample.ProjectZ
             if (c.HasTrait(TraitType.Resilient)) { c.InfectionIncubationRemaining *= 1.15f; c.InfectionTerminalRemaining *= 1.1f; c.InfectionTotalHours = c.InfectionIncubationRemaining + c.InfectionTerminalRemaining; }
         }
 
+        /// <summary>
+        /// Develops the wound infection using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="part">The part</param>
+        /// <param name="injury">The injury</param>
         public static void DevelopWoundInfection(CharacterState c, BodyPart part, Injury injury)
         {
             if (c == null || injury == null || injury.WoundInfected) return;
@@ -108,6 +141,12 @@ namespace Alis.Sample.ProjectZ
             SurvivalSystem.RefreshPain(c);
         }
 
+        /// <summary>
+        /// Ticks the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="gameHours">The game hours</param>
         public static void Tick(WorldState world, CharacterState c, float gameHours)
         {
             if (world == null || c == null || c.IsDead || gameHours <= 0f) return;
@@ -220,8 +259,19 @@ namespace Alis.Sample.ProjectZ
             CheckDeath(c, world);
         }
 
+        /// <summary>
+        /// Firsts the aid using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The float</returns>
         private static float firstAid(CharacterState c) => c.Skills.Level(SkillType.FirstAid);
 
+        /// <summary>
+        /// Damages the systemic using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="points">The points</param>
+        /// <param name="cause">The cause</param>
         public static void DamageSystemic(CharacterState c, float points, DeathCause cause)
         {
             if (c == null || c.IsDead || points <= 0f) return;
@@ -240,6 +290,11 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Checks the death using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="world">The world</param>
         public static void CheckDeath(CharacterState c, WorldState world)
         {
             if (c == null || c.IsDead) return;
@@ -264,6 +319,11 @@ namespace Alis.Sample.ProjectZ
             Kill(c, cause);
         }
 
+        /// <summary>
+        /// Kills the c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="cause">The cause</param>
         public static void Kill(CharacterState c, DeathCause cause)
         {
             if (c == null || c.IsDead) return;
@@ -274,6 +334,13 @@ namespace Alis.Sample.ProjectZ
             c.IsSprinting = false;
         }
 
+        /// <summary>
+        /// Cans the treat with using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="injury">The injury</param>
+        /// <param name="itemId">The item id</param>
+        /// <returns>The bool</returns>
         public static bool CanTreatWith(CharacterState c, Injury injury, string itemId)
         {
             if (c == null || injury == null) return false;
@@ -416,6 +483,11 @@ namespace Alis.Sample.ProjectZ
             return TreatInjury(world, c, BodyPart.Torso, dummy, itemId);
         }
 
+        /// <summary>
+        /// Parts the condition text using the specified part
+        /// </summary>
+        /// <param name="part">The part</param>
+        /// <returns>The text</returns>
         public static string PartConditionText(BodyPartState part)
         {
             float pct = part.MaxHp > 0f ? part.Hp / part.MaxHp : 0f;

@@ -15,11 +15,24 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.CircuitMaster
 {
+    /// <summary>
+    /// The circuit director class
+    /// </summary>
     public sealed partial class CircuitDirector
     {
+        /// <summary>
+        /// The canvas left
+        /// </summary>
         private const float CanvasWidth = CanvasRight - CanvasLeft;
+        /// <summary>
+        /// The canvas top
+        /// </summary>
         private const float CanvasHeight = CanvasBottom - CanvasTop;
 
+        /// <summary>
+        /// Draws the editor using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawEditor(UiBatch ui)
         {
             if (_needsFit) { FitView(); _needsFit = false; }
@@ -44,6 +57,9 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Updates the editor hover
+        /// </summary>
         private void UpdateEditorHover()
         {
             _hoverTerminalId = string.Empty;
@@ -56,6 +72,12 @@ namespace Alis.Sample.CircuitMaster
             if (string.IsNullOrEmpty(_hoverTerminalId) && string.IsNullOrEmpty(_hoverComponentId)) _hoverWireId = HitTestWire(wx, wy);
         }
 
+        /// <summary>
+        /// Hits the test terminal using the specified world x
+        /// </summary>
+        /// <param name="worldX">The world</param>
+        /// <param name="worldY">The world</param>
+        /// <returns>The best</returns>
         private string HitTestTerminal(float worldX, float worldY)
         {
             float threshold = 12f / _zoom;
@@ -74,6 +96,12 @@ namespace Alis.Sample.CircuitMaster
             return best;
         }
 
+        /// <summary>
+        /// Hits the test component using the specified world x
+        /// </summary>
+        /// <param name="worldX">The world</param>
+        /// <param name="worldY">The world</param>
+        /// <returns>The string</returns>
         private string HitTestComponent(float worldX, float worldY)
         {
             IList<CircuitComponent> comps = _game.CurrentComponents;
@@ -84,6 +112,12 @@ namespace Alis.Sample.CircuitMaster
             return string.Empty;
         }
 
+        /// <summary>
+        /// Hits the test wire using the specified world x
+        /// </summary>
+        /// <param name="worldX">The world</param>
+        /// <param name="worldY">The world</param>
+        /// <returns>The best</returns>
         private string HitTestWire(float worldX, float worldY)
         {
             float threshold = 7f / _zoom;
@@ -105,6 +139,16 @@ namespace Alis.Sample.CircuitMaster
             return best;
         }
 
+        /// <summary>
+        /// Distances the to segment using the specified px
+        /// </summary>
+        /// <param name="px">The px</param>
+        /// <param name="py">The py</param>
+        /// <param name="x1">The </param>
+        /// <param name="y1">The </param>
+        /// <param name="x2">The </param>
+        /// <param name="y2">The </param>
+        /// <returns>The float</returns>
         private static float DistanceToSegment(float px, float py, float x1, float y1, float x2, float y2)
         {
             float vx = x2 - x1, vy = y2 - y1;
@@ -115,6 +159,9 @@ namespace Alis.Sample.CircuitMaster
             return (float)Math.Sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy));
         }
 
+        /// <summary>
+        /// Handles the canvas input
+        /// </summary>
         private void HandleCanvasInput()
         {
             bool shift = Context != null && Context.Modifiers.HasFlag(KeyModifiers.Shift);
@@ -323,8 +370,15 @@ namespace Alis.Sample.CircuitMaster
             return;
         }
 
+        /// <summary>
+        /// Libs the drag key
+        /// </summary>
+        /// <returns>The string</returns>
         private string _libDragKey() => _libraryDragCandidate ? _libraryDragKey : string.Empty;
 
+        /// <summary>
+        /// Places the current placement
+        /// </summary>
         private void PlaceCurrentPlacement()
         {
             if (string.IsNullOrEmpty(_placementKey) && string.IsNullOrEmpty(_placementSubcircuitId)) return;
@@ -339,6 +393,10 @@ namespace Alis.Sample.CircuitMaster
             else Sfx("sfx_error.wav");
         }
 
+        /// <summary>
+        /// Tries the finish wire using the specified target terminal id
+        /// </summary>
+        /// <param name="targetTerminalId">The target terminal id</param>
         private void TryFinishWire(string targetTerminalId)
         {
             List<WirePoint> wps = new List<WirePoint>(_wireWaypoints);
@@ -355,13 +413,24 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Currents the wire color
+        /// </summary>
+        /// <returns>The string</returns>
         private string CurrentWireColor()
         {
             return WireColors[Math.Abs(_wireColorIndex) % WireColors.Length];
         }
 
+        /// <summary>
+        /// The wire color index
+        /// </summary>
         private int _wireColorIndex;
 
+        /// <summary>
+        /// Selects the in marquee using the specified shift
+        /// </summary>
+        /// <param name="shift">The shift</param>
         private void SelectInMarquee(bool shift)
         {
             float x1 = ScreenToWorldX(_marqueeStartX), y1 = ScreenToWorldY(_marqueeStartY);
@@ -375,6 +444,10 @@ namespace Alis.Sample.CircuitMaster
             if (_game.SelectedComponents.Count > 0) Sfx("sfx_click.wav");
         }
 
+        /// <summary>
+        /// Ons the component clicked using the specified comp
+        /// </summary>
+        /// <param name="comp">The comp</param>
         private void OnComponentClicked(CircuitComponent comp)
         {
             if (comp == null) return;
@@ -428,11 +501,23 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Adds the alpha using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color WithAlpha(Color c, int alpha)
         {
             return new Color((int)c.R, (int)c.G, (int)c.B, alpha);
         }
 
+        /// <summary>
+        /// Parses the color using the specified hex
+        /// </summary>
+        /// <param name="hex">The hex</param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color ParseColor(string hex, int alpha = 255)
         {
             try
@@ -445,6 +530,11 @@ namespace Alis.Sample.CircuitMaster
             catch (Exception) { return new Color(78, 214, 255, alpha); }
         }
 
+        /// <summary>
+        /// States the color using the specified state
+        /// </summary>
+        /// <param name="state">The state</param>
+        /// <returns>The color</returns>
         private static Color StateColor(LogicState state)
         {
             switch (state)
@@ -456,12 +546,21 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// States the color using the specified signal
+        /// </summary>
+        /// <param name="signal">The signal</param>
+        /// <returns>The color</returns>
         private static Color StateColor(LogicSignal signal)
         {
             if (!signal.IsKnown) return StateColor(signal.State);
             return signal.State == LogicState.High ? StateColor(LogicState.High) : StateColor(LogicState.Low);
         }
 
+        /// <summary>
+        /// Draws the canvas using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawCanvas(UiBatch ui)
         {
             Image bench = GetImage("workbench_bg.bmp");
@@ -481,6 +580,11 @@ namespace Alis.Sample.CircuitMaster
             ui.Outline(CanvasLeft, CanvasTop, CanvasWidth, CanvasHeight, 2f, new Color(44, 72, 102, 255));
         }
 
+        /// <summary>
+        /// Draws the grid using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="drawBackground">The draw background</param>
         private void DrawGrid(UiBatch ui, bool drawBackground)
         {
             float grid = Math.Max(4, _game.Settings.GridSize);
@@ -526,6 +630,10 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Draws the group outlines using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawGroupOutlines(UiBatch ui)
         {
             Dictionary<string, float[]> groups = new Dictionary<string, float[]>(StringComparer.OrdinalIgnoreCase);
@@ -553,6 +661,14 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Resolves the wire ends using the specified wire
+        /// </summary>
+        /// <param name="wire">The wire</param>
+        /// <param name="x1">The </param>
+        /// <param name="y1">The </param>
+        /// <param name="x2">The </param>
+        /// <param name="y2">The </param>
         private void ResolveWireEnds(CircuitWire wire, out float x1, out float y1, out float x2, out float y2)
         {
             x1 = y1 = x2 = y2 = 0f;
@@ -562,6 +678,10 @@ namespace Alis.Sample.CircuitMaster
                 CircuitGeometry.TerminalWorldPosition(toComp, toTerm, out x2, out y2);
         }
 
+        /// <summary>
+        /// Draws the wires using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawWires(UiBatch ui)
         {
             foreach (CircuitWire wire in _game.CurrentWires)
@@ -585,6 +705,13 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Draws the ortho route using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="route">The route</param>
+        /// <param name="thickness">The thickness</param>
+        /// <param name="color">The color</param>
         private void DrawOrthoRoute(UiBatch ui, List<WirePoint> route, float thickness, Color color)
         {
             for (int i = 0; i + 1 < route.Count; i++)
@@ -595,6 +722,13 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Draws the signal pulses using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="route">The route</param>
+        /// <param name="signal">The signal</param>
+        /// <param name="bus">The bus</param>
         private void DrawSignalPulses(UiBatch ui, List<WirePoint> route, LogicSignal signal, bool bus)
         {
             float total = 0f;
@@ -618,6 +752,13 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Gets the point along route using the specified route
+        /// </summary>
+        /// <param name="route">The route</param>
+        /// <param name="screenDistance">The screen distance</param>
+        /// <param name="wx">The wx</param>
+        /// <param name="wy">The wy</param>
         private void GetPointAlongRoute(List<WirePoint> route, float screenDistance, out float wx, out float wy)
         {
             float remaining = screenDistance;
@@ -637,6 +778,10 @@ namespace Alis.Sample.CircuitMaster
             wx = route[0].X; wy = route[0].Y;
         }
 
+        /// <summary>
+        /// Draws the wire preview using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawWirePreview(UiBatch ui)
         {
             if (string.IsNullOrEmpty(_wireStartTerminal)) return;
@@ -673,6 +818,10 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Draws the components using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawComponents(UiBatch ui)
         {
             foreach (CircuitComponent c in _game.CurrentComponents)
@@ -717,6 +866,10 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Draws the terminals using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawTerminals(UiBatch ui)
         {
             foreach (CircuitComponent c in _game.CurrentComponents)
@@ -755,6 +908,15 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Badges the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="sx">The sx</param>
+        /// <param name="sy">The sy</param>
+        /// <param name="text">The text</param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
         private void Badge(UiBatch ui, float sx, float sy, string text, Color color, float scale = 0.62f)
         {
             float w = BitmapFont.MeasureWidth(text, scale) + 10f;
@@ -763,6 +925,15 @@ namespace Alis.Sample.CircuitMaster
             ui.Text(text, sx, sy - h * 0.5f + 2f, color, scale, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the component details using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="c">The </param>
+        /// <param name="sx">The sx</param>
+        /// <param name="sy">The sy</param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
         private void DrawComponentDetails(UiBatch ui, CircuitComponent c, float sx, float sy, float w, float h)
         {
             LogicState sink = _game.Simulation.GetSinkState(c.Id);
@@ -990,12 +1161,24 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Bits the char using the specified comp id
+        /// </summary>
+        /// <param name="compId">The comp id</param>
+        /// <param name="terminal">The terminal</param>
+        /// <returns>The string</returns>
         private string BitChar(string compId, string terminal)
         {
             int? bit = SignalMath.AsBit(_game.Simulation.GetTerminalSignal(compId + "." + terminal));
             return bit.HasValue ? (bit.Value == 1 ? "1" : "0") : "?";
         }
 
+        /// <summary>
+        /// Formats the bits using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="width">The width</param>
+        /// <returns>The string</returns>
         private static string FormatBits(uint value, int width)
         {
             width = Math.Max(1, Math.Min(16, width));
@@ -1008,6 +1191,11 @@ namespace Alis.Sample.CircuitMaster
             return new string(chars);
         }
 
+        /// <summary>
+        /// Components the color using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <returns>The color</returns>
         private static Color ComponentColor(string name)
         {
             switch ((name ?? "red").ToLowerInvariant())
@@ -1023,6 +1211,16 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Draws the seven segment using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="sx">The sx</param>
+        /// <param name="sy">The sy</param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="value">The value</param>
+        /// <param name="color">The color</param>
         private void DrawSevenSegment(UiBatch ui, float sx, float sy, float w, float h, int value, Color color)
         {
             bool[][] map = new bool[16][];
@@ -1052,8 +1250,23 @@ namespace Alis.Sample.CircuitMaster
             ui.Rect(x, y + segW * 0.5f - segT * 0.5f, segW, segT, segs[6] ? on : off);
         }
 
+        /// <summary>
+        /// Ses the a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="c">The </param>
+        /// <param name="d">The </param>
+        /// <param name="e">The </param>
+        /// <param name="f">The </param>
+        /// <param name="g">The </param>
+        /// <returns>The bool array</returns>
         private static bool[] S(int a, int b, int c, int d, int e, int f, int g) => new[] { a != 0, b != 0, c != 0, d != 0, e != 0, f != 0, g != 0 };
 
+        /// <summary>
+        /// Draws the placement ghost using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPlacementGhost(UiBatch ui)
         {
             if (!_placing || !_mouseValid || !InCanvas(_mouseX, _mouseY)) return;
@@ -1086,6 +1299,10 @@ namespace Alis.Sample.CircuitMaster
             ui.Text(hint, sx, sy + h * 0.5f + 12f, Theme.SelectedText, 0.62f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the marquee using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMarquee(UiBatch ui)
         {
             if (!_marqueeActive || !_mouseValid) return;
@@ -1095,6 +1312,10 @@ namespace Alis.Sample.CircuitMaster
             ui.Outline(x, y, w, h, 1.4f, new Color(78, 214, 255, 230));
         }
 
+        /// <summary>
+        /// Draws the canvas hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawCanvasHud(UiBatch ui)
         {
             string topLeft = _game.SubcircuitReadOnly ? T("SUBCIRCUIT VIEW (READ-ONLY)") : T("TOOL") + ": " + T(_game.Tool.ToString().ToUpperInvariant());

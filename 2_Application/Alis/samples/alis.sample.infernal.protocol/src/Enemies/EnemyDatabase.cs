@@ -9,69 +9,215 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The enemy stats class
+    /// </summary>
     public sealed class EnemyStats
     {
+        /// <summary>
+        /// The kind
+        /// </summary>
         public EnemyKind Kind;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Sheet = string.Empty;
+        /// <summary>
+        /// The health
+        /// </summary>
         public float Health = 60f;
+        /// <summary>
+        /// The speed
+        /// </summary>
         public float Speed = 2.4f;
+        /// <summary>
+        /// The damage
+        /// </summary>
         public float Damage = 10f;
+        /// <summary>
+        /// The attack range
+        /// </summary>
         public float AttackRange = 1.7f;
+        /// <summary>
+        /// The preferred range
+        /// </summary>
         public float PreferredRange = 1.5f;
+        /// <summary>
+        /// The radius
+        /// </summary>
         public float Radius = 0.4f;
+        /// <summary>
+        /// The width
+        /// </summary>
         public float Width = 0.95f;
+        /// <summary>
+        /// The height
+        /// </summary>
         public float Height = 1.7f;
+        /// <summary>
+        /// The projectile speed
+        /// </summary>
         public float ProjectileSpeed = 9f;
+        /// <summary>
+        /// The flying
+        /// </summary>
         public bool Flying;
+        /// <summary>
+        /// The armored front
+        /// </summary>
         public bool ArmoredFront;
+        /// <summary>
+        /// The has weapon
+        /// </summary>
         public bool HasWeapon;
+        /// <summary>
+        /// The ranged
+        /// </summary>
         public bool Ranged;
+        /// <summary>
+        /// The summoner
+        /// </summary>
         public bool Summoner;
+        /// <summary>
+        /// The weak point height ratio
+        /// </summary>
         public float WeakPointHeightRatio = 0.86f;
+        /// <summary>
+        /// The glory stagger health ratio
+        /// </summary>
         public float StaggerThreshold = GameConfig.GloryStaggerHealthRatio;
+        /// <summary>
+        /// The attack cooldown
+        /// </summary>
         public float AttackCooldown = 1.4f;
+        /// <summary>
+        /// The attack windup
+        /// </summary>
         public float AttackWindup = 0.35f;
+        /// <summary>
+        /// The score
+        /// </summary>
         public int Score = 100;
+        /// <summary>
+        /// The growl
+        /// </summary>
         public string Growl = "growl";
     }
 
+    /// <summary>
+    /// The boss stats class
+    /// </summary>
     public sealed class BossStats
     {
+        /// <summary>
+        /// The kind
+        /// </summary>
         public BossKind Kind;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Sheet = string.Empty;
+        /// <summary>
+        /// The health
+        /// </summary>
         public float Health = 1800f;
+        /// <summary>
+        /// The speed
+        /// </summary>
         public float Speed = 1.7f;
+        /// <summary>
+        /// The damage
+        /// </summary>
         public float Damage = 24f;
+        /// <summary>
+        /// The radius
+        /// </summary>
         public float Radius = 1.15f;
+        /// <summary>
+        /// The width
+        /// </summary>
         public float Width = 3.0f;
+        /// <summary>
+        /// The height
+        /// </summary>
         public float Height = 3.5f;
+        /// <summary>
+        /// The preferred range
+        /// </summary>
         public float PreferredRange = 6f;
+        /// <summary>
+        /// The attack cooldown
+        /// </summary>
         public float AttackCooldown = 1.8f;
+        /// <summary>
+        /// The projectile speed
+        /// </summary>
         public float ProjectileSpeed = 10f;
+        /// <summary>
+        /// The score
+        /// </summary>
         public int Score = 5000;
+        /// <summary>
+        /// The weak point
+        /// </summary>
         public string WeakPoint = "CORE";
     }
 
+    /// <summary>
+    /// The enemy database class
+    /// </summary>
     public static class EnemyDatabase
     {
+        /// <summary>
+        /// The build enemies
+        /// </summary>
         private static readonly Dictionary<EnemyKind, EnemyStats> Enemies = BuildEnemies();
+        /// <summary>
+        /// The build bosses
+        /// </summary>
         private static readonly Dictionary<BossKind, BossStats> Bosses = BuildBosses();
 
+        /// <summary>
+        /// Gets the value of the all kinds
+        /// </summary>
         public static IReadOnlyCollection<EnemyKind> AllKinds => Enemies.Keys;
+        /// <summary>
+        /// Gets the value of the boss kinds
+        /// </summary>
         public static IReadOnlyCollection<BossKind> BossKinds => Bosses.Keys;
 
+        /// <summary>
+        /// Gets the kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The enemy stats</returns>
         public static EnemyStats Get(EnemyKind kind)
         {
             return Enemies.TryGetValue(kind, out EnemyStats stats) ? stats : Enemies[EnemyKind.HellWalker];
         }
 
+        /// <summary>
+        /// Gets the boss using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The boss stats</returns>
         public static BossStats GetBoss(BossKind kind)
         {
             return Bosses.TryGetValue(kind, out BossStats stats) ? stats : Bosses[BossKind.AbyssalTitan];
         }
 
+        /// <summary>
+        /// Builds the enemies
+        /// </summary>
+        /// <returns>The </returns>
         private static Dictionary<EnemyKind, EnemyStats> BuildEnemies()
         {
             Dictionary<EnemyKind, EnemyStats> d = new Dictionary<EnemyKind, EnemyStats>();
@@ -131,6 +277,10 @@ namespace Alis.Sample.InfernalProtocol
             return d;
         }
 
+        /// <summary>
+        /// Builds the bosses
+        /// </summary>
+        /// <returns>The </returns>
         private static Dictionary<BossKind, BossStats> BuildBosses()
         {
             Dictionary<BossKind, BossStats> d = new Dictionary<BossKind, BossStats>();

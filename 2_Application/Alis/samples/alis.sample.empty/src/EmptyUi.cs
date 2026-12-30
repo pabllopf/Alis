@@ -16,7 +16,13 @@ namespace Alis.Sample.Empty
     /// </summary>
     internal static class EmptyUi
     {
+        /// <summary>
+        /// The menu center
+        /// </summary>
         internal const float MenuCenterX = 640f;
+        /// <summary>
+        /// The menu top
+        /// </summary>
         internal const float MenuTop = 430f;
 
         /// <summary>Creates the sample theme.</summary>

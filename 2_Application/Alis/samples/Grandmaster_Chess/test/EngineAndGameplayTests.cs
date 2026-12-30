@@ -6,10 +6,24 @@ using Xunit;
 
 namespace Alis.Sample.GrandmasterChess.Tests
 {
+    /// <summary>
+    /// The engine and gameplay tests class
+    /// </summary>
     public sealed class EngineAndGameplayTests
     {
+        /// <summary>
+        /// Parses the fen
+        /// </summary>
+        /// <param name="fen">The fen</param>
+        /// <returns>The chess position</returns>
         private static ChessPosition Parse(string fen) => FENManager.Parse(fen);
 
+        /// <summary>
+        /// Plays the match using the specified match
+        /// </summary>
+        /// <param name="match">The match</param>
+        /// <param name="sans">The sans</param>
+        /// <returns>The match</returns>
         private static ChessMatch PlayMatch(ChessMatch match, params string[] sans)
         {
             foreach (string san in sans)
@@ -20,6 +34,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             return match;
         }
 
+        /// <summary>
+        /// Tests that ai profiles should be distinct and bounded
+        /// </summary>
         [Fact]
         public void Ai_Profiles_ShouldBeDistinctAndBounded()
         {
@@ -34,6 +51,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.True(ChessEngine.GetProfile(DifficultyLevel.Master).TimeMilliseconds <= 3000);
         }
 
+        /// <summary>
+        /// Tests that ai should always return a legal move for every difficulty
+        /// </summary>
         [Fact]
         public void Ai_ShouldAlwaysReturnALegalMoveForEveryDifficulty()
         {
@@ -65,6 +85,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that ai normal should find mate in one and win a hanging queen
+        /// </summary>
         [Fact]
         public void Ai_NormalShouldFindMateInOneAndWinAHangingQueen()
         {
@@ -81,6 +104,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.True(capture.Depth >= 2);
         }
 
+        /// <summary>
+        /// Tests that ai search should use iterative deepening and transposition table
+        /// </summary>
         [Fact]
         public void Ai_SearchShouldUseIterativeDeepeningAndTranspositionTable()
         {
@@ -104,6 +130,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.Equal(1024, table.Capacity);
         }
 
+        /// <summary>
+        /// Tests that ai analysis should classify moves against the engine choice
+        /// </summary>
         [Fact]
         public void Ai_Analysis_ShouldClassifyMovesAgainstTheEngineChoice()
         {
@@ -124,6 +153,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.False(string.IsNullOrEmpty(ChessEngine.EvaluationSummary(0, true)));
         }
 
+        /// <summary>
+        /// Tests that clocks should tick independent sides add increment and flag
+        /// </summary>
         [Fact]
         public void Clocks_ShouldTickIndependentSidesAddIncrementAndFlag()
         {
@@ -161,6 +193,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.Equal(GameResultKind.Draw, draw.Outcome.Result);
         }
 
+        /// <summary>
+        /// Tests that local match should enforce rules turn flow history and mate
+        /// </summary>
         [Fact]
         public void LocalMatch_ShouldEnforceRulesTurnFlowHistoryAndMate()
         {
@@ -194,6 +229,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.Equal(3, undoTarget.History.CurrentPly);
         }
 
+        /// <summary>
+        /// Tests that match resign draw claim and ai turn rules should work
+        /// </summary>
         [Fact]
         public void MatchResignDrawClaimAndAiTurnRules_ShouldWork()
         {
@@ -243,6 +281,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.True(turn.IsHumanTurn);
         }
 
+        /// <summary>
+        /// Tests that analysis and free play should explore variations at earlier plies
+        /// </summary>
         [Fact]
         public void AnalysisAndFreePlay_ShouldExploreVariationsAtEarlierPlies()
         {
@@ -267,6 +308,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.Equal("Nf6", free.History.Records[1].San);
         }
 
+        /// <summary>
+        /// Tests that puzzle library should cover every category and all accepted lines must be legal and correct
+        /// </summary>
         [Fact]
         public void PuzzleLibrary_ShouldCoverEveryCategoryAndAllAcceptedLinesMustBeLegalAndCorrect()
         {
@@ -309,8 +353,16 @@ namespace Alis.Sample.GrandmasterChess.Tests
             }
         }
 
+        /// <summary>
+        /// Starters the of using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <returns>The piece color</returns>
         private static PieceColor starterOf(PuzzleDefinition p) => FENManager.Parse(p.Fen).SideToMove;
 
+        /// <summary>
+        /// Tests that puzzle session should reject wrong moves and support restart hints
+        /// </summary>
         [Fact]
         public void PuzzleSession_ShouldRejectWrongMovesAndSupportRestartHints()
         {
@@ -333,6 +385,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.True(puzzle.Points - 25 == session.EarnedPoints());
         }
 
+        /// <summary>
+        /// Tests that training lessons should all be solvable and tracked
+        /// </summary>
         [Fact]
         public void TrainingLessons_ShouldAllBeSolvableAndTracked()
         {
@@ -359,6 +414,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that opening library should contain required openings with valid main lines and variations
+        /// </summary>
         [Fact]
         public void OpeningLibrary_ShouldContainRequiredOpeningsWithValidMainLinesAndVariations()
         {

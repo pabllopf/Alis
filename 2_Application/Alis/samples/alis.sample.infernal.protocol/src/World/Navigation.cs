@@ -12,9 +12,23 @@ namespace Alis.Sample.InfernalProtocol
     /// <summary>Grid navigation and collision helpers shared by enemies, projectiles and the player.</summary>
     public static class NavigationSystem
     {
+        /// <summary>
+        /// The dx
+        /// </summary>
         private static readonly int[] Dx = { 1, -1, 0, 0 };
+        /// <summary>
+        /// The dy
+        /// </summary>
         private static readonly int[] Dy = { 0, 0, 1, -1 };
 
+        /// <summary>
+        /// Hases the line of sight using the specified map
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <param name="from">The from</param>
+        /// <param name="to">The to</param>
+        /// <param name="maxDistance">The max distance</param>
+        /// <returns>The bool</returns>
         public static bool HasLineOfSight(WorldMap map, Vec2 from, Vec2 to, float maxDistance = 64f)
         {
             Vec2 delta = to - from;
@@ -25,6 +39,12 @@ namespace Alis.Sample.InfernalProtocol
             return !hit.Hit || hit.Distance >= distance - 0.02f;
         }
 
+        /// <summary>
+        /// Nearests the walkable using the specified map
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <param name="position">The position</param>
+        /// <returns>The grid pos</returns>
         public static GridPos NearestWalkable(WorldMap map, Vec2 position)
         {
             int cx = GameConfig.ClampInt((int)Math.Floor(position.X), 0, map.Width - 1);
@@ -44,6 +64,16 @@ namespace Alis.Sample.InfernalProtocol
             return new GridPos(cx, cy);
         }
 
+        /// <summary>
+        /// Tries the step using the specified map
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <param name="from">The from</param>
+        /// <param name="direction">The direction</param>
+        /// <param name="distance">The distance</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="result">The result</param>
+        /// <returns>The bool</returns>
         public static bool TryStep(WorldMap map, Vec2 from, Vec2 direction, float distance, float radius, out Vec2 result)
         {
             Vec2 target = from + direction * distance;
@@ -57,6 +87,14 @@ namespace Alis.Sample.InfernalProtocol
             return true;
         }
 
+        /// <summary>
+        /// Moves the with slide using the specified map
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <param name="from">The from</param>
+        /// <param name="delta">The delta</param>
+        /// <param name="radius">The radius</param>
+        /// <returns>The pos</returns>
         public static Vec2 MoveWithSlide(WorldMap map, Vec2 from, Vec2 delta, float radius)
         {
             Vec2 pos = from;
@@ -157,6 +195,11 @@ namespace Alis.Sample.InfernalProtocol
             return path;
         }
 
+        /// <summary>
+        /// Grids the center using the specified cell
+        /// </summary>
+        /// <param name="cell">The cell</param>
+        /// <returns>The vec</returns>
         public static Vec2 GridCenter(GridPos cell) => new Vec2(cell.X + 0.5f, cell.Y + 0.5f);
     }
 }

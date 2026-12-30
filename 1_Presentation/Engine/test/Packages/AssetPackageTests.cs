@@ -403,6 +403,10 @@ namespace Alis.App.Engine.Test.Packages
             }
         }
 
+        /// <summary>
+        /// Creates the temp root
+        /// </summary>
+        /// <returns>The root</returns>
         private static string CreateTempRoot()
         {
             string root = Path.Combine(Path.GetTempPath(), "AlisPackageTests", Guid.NewGuid().ToString("N"));
@@ -410,6 +414,10 @@ namespace Alis.App.Engine.Test.Packages
             return root;
         }
 
+        /// <summary>
+        /// Deletes the directory using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
         private static void DeleteDirectory(string path)
         {
             try
@@ -425,6 +433,12 @@ namespace Alis.App.Engine.Test.Packages
             }
         }
 
+        /// <summary>
+        /// Writes the asset using the specified project root
+        /// </summary>
+        /// <param name="projectRoot">The project root</param>
+        /// <param name="relativePath">The relative path</param>
+        /// <param name="bytes">The bytes</param>
         private static void WriteAsset(string projectRoot, string relativePath, byte[] bytes)
         {
             string full = Path.Combine(projectRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
@@ -437,16 +451,34 @@ namespace Alis.App.Engine.Test.Packages
             File.WriteAllBytes(full, bytes);
         }
 
+        /// <summary>
+        /// Writes the text using the specified project root
+        /// </summary>
+        /// <param name="projectRoot">The project root</param>
+        /// <param name="relativePath">The relative path</param>
+        /// <param name="text">The text</param>
         private static void WriteText(string projectRoot, string relativePath, string text)
         {
             WriteAsset(projectRoot, relativePath, Encoding.UTF8.GetBytes(text));
         }
 
+        /// <summary>
+        /// Reads the all using the specified project root
+        /// </summary>
+        /// <param name="projectRoot">The project root</param>
+        /// <param name="relativePath">The relative path</param>
+        /// <returns>The byte array</returns>
         private static byte[] ReadAll(string projectRoot, string relativePath)
         {
             return File.ReadAllBytes(Path.Combine(projectRoot, relativePath.Replace('/', Path.DirectorySeparatorChar)));
         }
 
+        /// <summary>
+        /// Creates the metadata using the specified asset id
+        /// </summary>
+        /// <param name="assetId">The asset id</param>
+        /// <param name="source">The source</param>
+        /// <returns>The string</returns>
         private static string CreateMetadata(string assetId, byte[] source)
         {
             AssetMetadata metadata = new AssetMetadata
@@ -459,6 +491,12 @@ namespace Alis.App.Engine.Test.Packages
             return AssetMetadataCodec.Serialize(metadata);
         }
 
+        /// <summary>
+        /// Reads the metadata using the specified project root
+        /// </summary>
+        /// <param name="projectRoot">The project root</param>
+        /// <param name="relativePath">The relative path</param>
+        /// <returns>The metadata</returns>
         private static AssetMetadata ReadMetadata(string projectRoot, string relativePath)
         {
             string json = File.ReadAllText(Path.Combine(projectRoot,
@@ -467,6 +505,13 @@ namespace Alis.App.Engine.Test.Packages
             return metadata;
         }
 
+        /// <summary>
+        /// Builds the manifest using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <param name="size">The size</param>
+        /// <param name="sha">The sha</param>
+        /// <returns>The string</returns>
         private static string BuildManifest(string path, long size, string sha)
         {
             AssetPackageManifest manifest = new AssetPackageManifest
@@ -481,6 +526,11 @@ namespace Alis.App.Engine.Test.Packages
             return AssetPackageService.SerializeManifest(manifest);
         }
 
+        /// <summary>
+        /// Shas the 256 using the specified bytes
+        /// </summary>
+        /// <param name="bytes">The bytes</param>
+        /// <returns>The string</returns>
         private static string Sha256(byte[] bytes)
         {
             using SHA256 sha = SHA256.Create();
@@ -494,6 +544,11 @@ namespace Alis.App.Engine.Test.Packages
             return builder.ToString();
         }
 
+        /// <summary>
+        /// Creates the zip using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <param name="entries">The entries</param>
         private static void CreateZip(string path, Dictionary<string, byte[]> entries)
         {
             string directory = Path.GetDirectoryName(path);

@@ -11,6 +11,9 @@ using Alis.Core.Aspect.Math.Vector;
 
 namespace Alis.Sample.Survival
 {
+    /// <summary>
+    /// The survival game class
+    /// </summary>
     public sealed partial class SurvivalGame
     {
         /// <summary>Applies incoming damage to the player, respecting armor, dodge and invulnerability.</summary>
@@ -171,6 +174,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Handles the enemy death using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
         private void HandleEnemyDeath(EnemyEntity enemy)
         {
             enemy.State = EnemyState.Death;
@@ -188,6 +195,12 @@ namespace Alis.Sample.Survival
             QueueSound("creature_die");
         }
 
+        /// <summary>
+        /// Drops the loot using the specified drops
+        /// </summary>
+        /// <param name="drops">The drops</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private void DropLoot(ItemDrop[] drops, float x, float y)
         {
             if (drops == null)
@@ -216,6 +229,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Updates the animals using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateAnimals(float deltaTime)
         {
             float playerX = _player.X;
@@ -294,6 +311,14 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Updates the fish using the specified animal
+        /// </summary>
+        /// <param name="animal">The animal</param>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
+        /// <param name="dist">The dist</param>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateFish(AnimalEntity animal, float dx, float dy, float dist, float deltaTime)
         {
             AnimalDef def = animal.Def;
@@ -375,6 +400,14 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Updates the passive animal using the specified animal
+        /// </summary>
+        /// <param name="animal">The animal</param>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
+        /// <param name="dist">The dist</param>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdatePassiveAnimal(AnimalEntity animal, float dx, float dy, float dist, float deltaTime)
         {
             AnimalDef def = animal.Def;
@@ -415,6 +448,14 @@ namespace Alis.Sample.Survival
             UpdateWander(animal, def, deltaTime, def.Speed);
         }
 
+        /// <summary>
+        /// Updates the predator animal using the specified animal
+        /// </summary>
+        /// <param name="animal">The animal</param>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
+        /// <param name="dist">The dist</param>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdatePredatorAnimal(AnimalEntity animal, float dx, float dy, float dist, float deltaTime)
         {
             AnimalDef def = animal.Def;
@@ -500,6 +541,13 @@ namespace Alis.Sample.Survival
             UpdateWander(animal, def, deltaTime, def.Speed * 0.5f);
         }
 
+        /// <summary>
+        /// Updates the wander using the specified animal
+        /// </summary>
+        /// <param name="animal">The animal</param>
+        /// <param name="def">The def</param>
+        /// <param name="deltaTime">The delta time</param>
+        /// <param name="speed">The speed</param>
         private void UpdateWander(AnimalEntity animal, AnimalDef def, float deltaTime, float speed)
         {
             if (animal.State == AnimalState.Wander && animal.StateTimer > 0f)
@@ -544,6 +592,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Updates the enemies using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateEnemies(float deltaTime)
         {
             float px = _player.X;
@@ -761,6 +813,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Begins the detect using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
         private void BeginDetect(EnemyEntity enemy)
         {
             enemy.State = EnemyState.Detect;
@@ -773,6 +829,10 @@ namespace Alis.Sample.Survival
                 new Color(255, 120, 120, 255), 0.75f, 0.5f);
         }
 
+        /// <summary>
+        /// Chooses the patrol target using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
         private void ChoosePatrolTarget(EnemyEntity enemy)
         {
             float angle = NextRandomFloat() * (float) (Math.PI * 2.0);
@@ -791,6 +851,15 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Moves the toward point using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="targetX">The target</param>
+        /// <param name="targetY">The target</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="deltaTime">The delta time</param>
+        /// <returns>The bool</returns>
         private bool MoveTowardPoint(EnemyEntity enemy, float targetX, float targetY, float speed, float deltaTime)
         {
             float dx = targetX - enemy.X;
@@ -838,6 +907,14 @@ namespace Alis.Sample.Survival
             return false;
         }
 
+        /// <summary>
+        /// Follows the enemy path using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="px">The px</param>
+        /// <param name="py">The py</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="deltaTime">The delta time</param>
         private void FollowEnemyPath(EnemyEntity enemy, float px, float py, float speed, float deltaTime)
         {
             if (enemy.PathTimer <= 0f || enemy.Path.Count == 0)
@@ -871,6 +948,12 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Applies the knockback using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="deltaTime">The delta time</param>
+        /// <param name="dummy">The dummy</param>
         private void ApplyKnockback(EnemyEntity enemy, float deltaTime, bool dummy)
         {
             if (Math.Abs(enemy.KnockbackX) < 0.5f && Math.Abs(enemy.KnockbackY) < 0.5f)
@@ -891,6 +974,12 @@ namespace Alis.Sample.Survival
             enemy.KnockbackY *= decay;
         }
 
+        /// <summary>
+        /// Applies the knockback using the specified animal
+        /// </summary>
+        /// <param name="animal">The animal</param>
+        /// <param name="deltaTime">The delta time</param>
+        /// <param name="dummy">The dummy</param>
         private void ApplyKnockback(AnimalEntity animal, float deltaTime, bool dummy)
         {
             if (Math.Abs(animal.KnockbackX) < 0.5f && Math.Abs(animal.KnockbackY) < 0.5f)

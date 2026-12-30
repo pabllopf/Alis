@@ -5,8 +5,22 @@ using Xunit;
 
 namespace Alis.Sample.CircuitMaster.Tests
 {
+    /// <summary>
+    /// The sequential and memory tests class
+    /// </summary>
     public sealed class SequentialAndMemoryTests
     {
+        /// <summary>
+        /// Adds the p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <param name="kind">The kind</param>
+        /// <param name="key">The key</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="props">The props</param>
+        /// <param name="label">The label</param>
+        /// <returns>The </returns>
         private static CircuitComponent Add(CircuitProject p, ComponentKind kind, string key, float x, float y, Dictionary<string, string> props = null, string label = null)
         {
             CircuitComponent c = p.AddComponent(kind, x, y, key, props);
@@ -14,12 +28,24 @@ namespace Alis.Sample.CircuitMaster.Tests
             return c;
         }
 
+        /// <summary>
+        /// Wires the p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <param name="a">The </param>
+        /// <param name="ap">The ap</param>
+        /// <param name="b">The </param>
+        /// <param name="bp">The bp</param>
         private static void Wire(CircuitProject p, CircuitComponent a, string ap, CircuitComponent b, string bp)
         {
             var r = p.Connect(a.FindTerminal(ap).Id, b.FindTerminal(bp).Id);
             Assert.True(r.Success, r.Message);
         }
 
+        /// <summary>
+        /// Configures the clock using the specified sim
+        /// </summary>
+        /// <param name="sim">The sim</param>
         private static void ConfigureClock(CircuitSimulation sim)
         {
             foreach (CircuitComponent c in sim.Project.Components.Where(c => c.Kind == ComponentKind.Clock))
@@ -31,6 +57,14 @@ namespace Alis.Sample.CircuitMaster.Tests
             }
         }
 
+        /// <summary>
+        /// Makes the clocked using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="key">The key</param>
+        /// <param name="props">The props</param>
+        /// <param name="inputPins">The input pins</param>
+        /// <returns>A circuit project project and dictionary of string and circuit component inputs and circuit component chip and circuit simulation sim</returns>
         private static (CircuitProject project, Dictionary<string, CircuitComponent> inputs, CircuitComponent chip, CircuitSimulation sim) MakeClocked(
             ComponentKind kind, string key, Dictionary<string, string> props, params string[] inputPins)
         {
@@ -50,19 +84,38 @@ namespace Alis.Sample.CircuitMaster.Tests
             return (p, inputs, chip, new CircuitSimulation(p));
         }
 
+        /// <summary>
+        /// Resets the clock using the specified sim
+        /// </summary>
+        /// <param name="sim">The sim</param>
         private static void ResetClock(CircuitSimulation sim)
         {
             sim.ResetSimulation();
             ConfigureClock(sim);
         }
 
+        /// <summary>
+        /// Pulses the sim
+        /// </summary>
+        /// <param name="sim">The sim</param>
+        /// <param name="ms">The ms</param>
         private static void Pulse(CircuitSimulation sim, float ms = 100f) => sim.AdvanceMilliseconds(ms);
 
+        /// <summary>
+        /// Bits the sim
+        /// </summary>
+        /// <param name="sim">The sim</param>
+        /// <param name="chip">The chip</param>
+        /// <param name="pin">The pin</param>
+        /// <returns>The int</returns>
         private static int? Bit(CircuitSimulation sim, CircuitComponent chip, string pin)
         {
             return SignalMath.AsBit(sim.GetTerminalSignal(chip.Id + "." + pin));
         }
 
+        /// <summary>
+        /// Tests that sr latch and d latch should remember state
+        /// </summary>
         [Fact]
         public void SrLatchAndDLatch_ShouldRememberState()
         {
@@ -101,6 +154,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             Assert.Equal(0, Bit(dsim, dl, "Q"));
         }
 
+        /// <summary>
+        /// Tests that d flip flop should capture only on rising edge and hold otherwise
+        /// </summary>
         [Fact]
         public void DFlipFlop_ShouldCaptureOnlyOnRisingEdgeAndHoldOtherwise()
         {
@@ -117,6 +173,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             Assert.Equal(0, Bit(f.sim, f.chip, "Q"));
         }
 
+        /// <summary>
+        /// Tests that sr jk and t flip flops should implement their truth tables
+        /// </summary>
         [Fact]
         public void SrJkAndTFlipFlops_ShouldImplementTheirTruthTables()
         {
@@ -144,6 +203,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             Pulse(t.sim); Assert.Equal(0, Bit(t.sim, t.chip, "Q"));
         }
 
+        /// <summary>
+        /// Tests that registers counters and shift register should store and sequence
+        /// </summary>
         [Fact]
         public void RegistersCountersAndShiftRegister_ShouldStoreAndSequence()
         {
@@ -213,6 +275,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             Assert.Equal(3u, prog.sim.GetComponentValue(prog.chip.Id));
         }
 
+        /// <summary>
+        /// Tests that memory bit register file ram and rom should read write memory
+        /// </summary>
         [Fact]
         public void MemoryBitRegisterFileRamAndRom_ShouldReadWriteMemory()
         {
@@ -276,6 +341,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that control timing and automation components should respond to clocks and time
+        /// </summary>
         [Fact]
         public void ControlTimingAndAutomationComponents_ShouldRespondToClocksAndTime()
         {

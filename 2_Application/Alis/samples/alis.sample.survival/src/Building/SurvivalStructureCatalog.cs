@@ -49,6 +49,9 @@ namespace Alis.Sample.Survival
     /// <summary>Catalog of the ten player-buildable structures.</summary>
     public static class StructureCatalog
     {
+        /// <summary>
+        /// The build
+        /// </summary>
         private static readonly Dictionary<StructureKind, StructureDef> Map = Build();
 
         /// <summary>Gets all structure definitions.</summary>
@@ -74,6 +77,10 @@ namespace Alis.Sample.Survival
             StructureKind.SpikeTrap, StructureKind.Torch
         };
 
+        /// <summary>
+        /// Builds
+        /// </summary>
+        /// <returns>The map</returns>
         private static Dictionary<StructureKind, StructureDef> Build()
         {
             StructureDef[] defs =

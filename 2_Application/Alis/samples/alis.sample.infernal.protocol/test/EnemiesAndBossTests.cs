@@ -11,8 +11,15 @@ using Xunit;
 
 namespace Alis.Sample.InfernalProtocol.Test
 {
+    /// <summary>
+    /// The enemies and boss tests class
+    /// </summary>
     public class EnemiesAndBossTests
     {
+        /// <summary>
+        /// Trainings the arena
+        /// </summary>
+        /// <returns>The game</returns>
         private static InfernalGame TrainingArena()
         {
             InfernalGame game = InfernalTestSupport.NewGame();
@@ -26,6 +33,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             return game;
         }
 
+        /// <summary>
+        /// Tests that enemy database should provide all eight archetypes and full state enums
+        /// </summary>
         [Fact]
         public void EnemyDatabase_ShouldProvideAllEightArchetypesAndFullStateEnums()
         {
@@ -76,6 +86,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             }
         }
 
+        /// <summary>
+        /// Tests that enemy animation should resolve states frames and independent orientation
+        /// </summary>
         [Fact]
         public void EnemyAnimation_ShouldResolveStatesFramesAndIndependentOrientation()
         {
@@ -145,6 +158,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             Assert.Equal(front, e.Orientation);
         }
 
+        /// <summary>
+        /// Tests that enemy ai should chase melee ranged dodge summon and avoid walls
+        /// </summary>
         [Fact]
         public void EnemyAI_ShouldChaseMeleeRangedDodgeSummonAndAvoidWalls()
         {
@@ -233,6 +249,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             Assert.True(far.IsAlive);
         }
 
+        /// <summary>
+        /// Tests that bosses should spawn show health phases special attacks and die
+        /// </summary>
         [Fact]
         public void Bosses_ShouldSpawnShowHealthPhasesSpecialAttacksAndDie()
         {
@@ -295,6 +314,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             }
         }
 
+        /// <summary>
+        /// Tests that combat director should lock arenas spawn waves unlock exit and run boss arenas
+        /// </summary>
         [Fact]
         public void CombatDirector_ShouldLockArenasSpawnWavesUnlockExitAndRunBossArenas()
         {
@@ -398,6 +420,10 @@ namespace Alis.Sample.InfernalProtocol.Test
             Assert.False(bossGame.Bosses.IsBossActive);
         }
 
+        /// <summary>
+        /// Kills the all alive using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
         private static void KillAllAlive(InfernalGame game)
         {
             for (int i = 0; i < game.Enemies.Enemies.Count; i++)

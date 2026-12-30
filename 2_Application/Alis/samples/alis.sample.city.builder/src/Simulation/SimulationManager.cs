@@ -15,34 +15,108 @@ namespace Alis.Sample.CityBuilder
     /// </summary>
     public sealed class SimulationManager
     {
+        /// <summary>
+        /// The game
+        /// </summary>
         private readonly CityGame _game;
+        /// <summary>
+        /// The power timer
+        /// </summary>
         private float _powerTimer;
+        /// <summary>
+        /// The service timer
+        /// </summary>
         private float _serviceTimer;
+        /// <summary>
+        /// The traffic timer
+        /// </summary>
         private float _trafficTimer;
+        /// <summary>
+        /// The pollution timer
+        /// </summary>
         private float _pollutionTimer;
+        /// <summary>
+        /// The population timer
+        /// </summary>
         private float _populationTimer;
+        /// <summary>
+        /// The happiness timer
+        /// </summary>
         private float _happinessTimer;
+        /// <summary>
+        /// The economy timer
+        /// </summary>
         private float _economyTimer;
+        /// <summary>
+        /// The goal timer
+        /// </summary>
         private float _goalTimer;
+        /// <summary>
+        /// The stats timer
+        /// </summary>
         private float _statsTimer;
+        /// <summary>
+        /// The growth timer
+        /// </summary>
         private float _growthTimer;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SimulationManager"/> class
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <exception cref="ArgumentNullException"></exception>
         public SimulationManager(CityGame game)
         {
             _game = game ?? throw new ArgumentNullException(nameof(game));
         }
 
+        /// <summary>
+        /// Gets or sets the value of the total chunks
+        /// </summary>
         public long TotalChunks { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the total simulated seconds
+        /// </summary>
         public double TotalSimulatedSeconds { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the power updates
+        /// </summary>
         public int PowerUpdates { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the service updates
+        /// </summary>
         public int ServiceUpdates { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the traffic updates
+        /// </summary>
         public int TrafficUpdates { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the pollution updates
+        /// </summary>
         public int PollutionUpdates { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the population updates
+        /// </summary>
         public int PopulationUpdates { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the economy updates
+        /// </summary>
         public int EconomyUpdates { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the happiness updates
+        /// </summary>
         public int HappinessUpdates { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the goal updates
+        /// </summary>
         public int GoalUpdates { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the statistics updates
+        /// </summary>
         public int StatisticsUpdates { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last step milliseconds
+        /// </summary>
         public float LastStepMilliseconds { get; private set; }
 
         /// <summary>Resets all interval timers and counters.</summary>
@@ -184,6 +258,11 @@ namespace Alis.Sample.CityBuilder
             _game.Lighting.Update(_game);
         }
 
+        /// <summary>
+        /// Steps the chunk using the specified game minutes
+        /// </summary>
+        /// <param name="gameMinutes">The game minutes</param>
+        /// <param name="simSeconds">The sim seconds</param>
         private void StepChunk(float gameMinutes, float simSeconds)
         {
             long start = Environment.TickCount64;
@@ -313,6 +392,10 @@ namespace Alis.Sample.CityBuilder
             _game.MaybeAutosave();
         }
 
+        /// <summary>
+        /// Advances the upgrades using the specified game hours
+        /// </summary>
+        /// <param name="gameHours">The game hours</param>
         private void AdvanceUpgrades(float gameHours)
         {
             if (gameHours <= 0f)

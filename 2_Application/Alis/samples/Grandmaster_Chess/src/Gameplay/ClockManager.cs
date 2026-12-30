@@ -12,19 +12,45 @@ namespace Alis.Sample.GrandmasterChess
     /// <summary>Independent white/black clocks. Advancement uses real elapsed seconds, not frames.</summary>
     public sealed class ClockManager
     {
+        /// <summary>
+        /// The enabled
+        /// </summary>
         public bool Enabled;
+        /// <summary>
+        /// The initial milliseconds
+        /// </summary>
         public int InitialMilliseconds;
+        /// <summary>
+        /// The increment milliseconds
+        /// </summary>
         public int IncrementMilliseconds;
+        /// <summary>
+        /// The white milliseconds
+        /// </summary>
         public double WhiteMilliseconds;
+        /// <summary>
+        /// The black milliseconds
+        /// </summary>
         public double BlackMilliseconds;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ClockManager"/> class
+        /// </summary>
         public ClockManager() { }
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ClockManager"/> class
+        /// </summary>
+        /// <param name="control">The control</param>
         public ClockManager(TimeControl control)
         {
             Configure(control);
         }
 
+        /// <summary>
+        /// Configures the control
+        /// </summary>
+        /// <param name="control">The control</param>
         public void Configure(TimeControl control)
         {
             if (control == null || control.Kind == TimeControlKind.NoClock || control.InitialSeconds <= 0)
@@ -43,6 +69,9 @@ namespace Alis.Sample.GrandmasterChess
             BlackMilliseconds = InitialMilliseconds;
         }
 
+        /// <summary>
+        /// Resets this instance
+        /// </summary>
         public void Reset()
         {
             WhiteMilliseconds = InitialMilliseconds;
@@ -75,14 +104,29 @@ namespace Alis.Sample.GrandmasterChess
             else BlackMilliseconds += IncrementMilliseconds;
         }
 
+        /// <summary>
+        /// Remainings the color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <returns>The double</returns>
         public double Remaining(PieceColor color) => color == PieceColor.White ? WhiteMilliseconds : BlackMilliseconds;
 
+        /// <summary>
+        /// Sets the remaining using the specified color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <param name="milliseconds">The milliseconds</param>
         public void SetRemaining(PieceColor color, double milliseconds)
         {
             double clamped = Math.Max(0.0, Math.Min(24.0 * 3600.0 * 1000.0, milliseconds));
             if (color == PieceColor.White) WhiteMilliseconds = clamped; else BlackMilliseconds = clamped;
         }
 
+        /// <summary>
+        /// Formats the milliseconds
+        /// </summary>
+        /// <param name="milliseconds">The milliseconds</param>
+        /// <returns>The string</returns>
         public static string Format(double milliseconds)
         {
             if (double.IsNaN(milliseconds) || milliseconds < 0) milliseconds = 0;

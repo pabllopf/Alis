@@ -2712,6 +2712,11 @@ namespace Alis.App.Engine
             SaveCurrentProjectLayout(_layoutProjectRoot);
         }
 
+        /// <summary>
+        /// Docks the group using the specified dock id
+        /// </summary>
+        /// <param name="dockId">The dock id</param>
+        /// <param name="items">The items</param>
         private void DockGroup(uint dockId, params (string Window, EditorToolWindowId Id)[] items)
         {
             for (int i = 0; i < items.Length; i++)

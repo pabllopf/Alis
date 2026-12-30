@@ -13,8 +13,15 @@ using Xunit;
 
 namespace Alis.Sample.Rogue.Test
 {
+    /// <summary>
+    /// The rogue visual asset tests class
+    /// </summary>
     public class RogueVisualAssetTests
     {
+        /// <summary>
+        /// Opens the assets
+        /// </summary>
+        /// <returns>The entries</returns>
         private static Dictionary<string, ZipArchiveEntry> OpenAssets()
         {
             Stream stream = typeof(RogueGame).Assembly.GetManifestResourceStream("Alis.Assets.assets.zip");
@@ -30,6 +37,11 @@ namespace Alis.Sample.Rogue.Test
             return entries;
         }
 
+        /// <summary>
+        /// Reads the bmp size using the specified entry
+        /// </summary>
+        /// <param name="entry">The entry</param>
+        /// <returns>The int width int height</returns>
         private static (int width, int height) ReadBmpSize(ZipArchiveEntry entry)
         {
             using Stream stream = entry.Open();
@@ -40,6 +52,9 @@ namespace Alis.Sample.Rogue.Test
             return (width, height);
         }
 
+        /// <summary>
+        /// Tests that owned art pack should contain hero enemy tile prop and logo sheets with authored dimensions
+        /// </summary>
         [Fact]
         public void OwnedArtPack_ShouldContainHeroEnemyTilePropAndLogoSheetsWithAuthoredDimensions()
         {
@@ -84,6 +99,9 @@ namespace Alis.Sample.Rogue.Test
             }
         }
 
+        /// <summary>
+        /// Tests that owned audio pack should contain footsteps enemy voices and per floor ambience
+        /// </summary>
         [Fact]
         public void OwnedAudioPack_ShouldContainFootstepsEnemyVoicesAndPerFloorAmbience()
         {
@@ -108,6 +126,9 @@ namespace Alis.Sample.Rogue.Test
             }
         }
 
+        /// <summary>
+        /// Tests that new enemy archetypes should spawn use stats and keep distinct identities
+        /// </summary>
         [Fact]
         public void NewEnemyArchetypes_ShouldSpawnUseStatsAndKeepDistinctIdentities()
         {

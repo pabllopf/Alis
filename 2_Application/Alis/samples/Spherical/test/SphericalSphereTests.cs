@@ -4,8 +4,14 @@ using Xunit;
 
 namespace Alis.Sample.Spherical.Tests
 {
+    /// <summary>
+    /// The spherical sphere tests class
+    /// </summary>
     public sealed class SphericalSphereTests
     {
+        /// <summary>
+        /// Tests that spheres all seven types have distinct physical properties and abilities
+        /// </summary>
         [Fact]
         public void Spheres_AllSevenTypesHaveDistinctPhysicalPropertiesAndAbilities()
         {
@@ -37,6 +43,9 @@ namespace Alis.Sample.Spherical.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that sphere control acceleration jump inertia and rotation are physically linked
+        /// </summary>
         [Fact]
         public void Sphere_ControlAccelerationJumpInertiaAndRotationArePhysicallyLinked()
         {
@@ -92,8 +101,18 @@ namespace Alis.Sample.Spherical.Tests
             Assert.True(tap.Runtime.Player.Jumps >= 1);
         }
 
+        /// <summary>
+        /// Characters the state marker using the specified g
+        /// </summary>
+        /// <param name="g">The </param>
         private static void CharacterStateMarker(SphericalGame g) { }
 
+        /// <summary>
+        /// Levels the with start sphere using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <param name="ground">The ground</param>
+        /// <returns>The </returns>
         private static SphericalLevelDef LevelWithStartSphere(SphereType type, MaterialType ground = MaterialType.Stone)
         {
             SphericalLevelDef l = TestSupport.Flat();
@@ -104,6 +123,9 @@ namespace Alis.Sample.Spherical.Tests
             return l;
         }
 
+        /// <summary>
+        /// Tests that spheres bouncy reaches higher rebound and heavy pushes further than normal
+        /// </summary>
         [Fact]
         public void Spheres_BouncyReachesHigherReboundAndHeavyPushesFurtherThanNormal()
         {
@@ -149,6 +171,9 @@ namespace Alis.Sample.Spherical.Tests
             Assert.True(n.Runtime.Objects[0].Body.X < n.Runtime.Player.Body.X + 80f);
         }
 
+        /// <summary>
+        /// Tests that spheres magnetic attracts repels metal fire melts ice and energy phases barrier
+        /// </summary>
         [Fact]
         public void Spheres_MagneticAttractsRepelsMetalFireMeltsIceAndEnergyPhasesBarrier()
         {
@@ -206,6 +231,9 @@ namespace Alis.Sample.Spherical.Tests
             Assert.True(blockedByBarrier.Runtime.Player.Body.X < 300f);
         }
 
+        /// <summary>
+        /// Tests that spheres fire ball is immune to fire hazards while other balls are hurt and respawn
+        /// </summary>
         [Fact]
         public void Spheres_FireBallIsImmuneToFireHazardsWhileOtherBallsAreHurtAndRespawn()
         {

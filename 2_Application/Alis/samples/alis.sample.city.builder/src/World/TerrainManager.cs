@@ -131,6 +131,14 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Fbms the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="seed">The seed</param>
+        /// <param name="octaves">The octaves</param>
+        /// <returns>The float</returns>
         private static float Fbm(float x, float y, int seed, int octaves)
         {
             float sum = 0f;
@@ -148,6 +156,13 @@ namespace Alis.Sample.CityBuilder
             return total > 1e-5f ? sum / total : 0f;
         }
 
+        /// <summary>
+        /// Values the noise using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="seed">The seed</param>
+        /// <returns>The float</returns>
         private static float ValueNoise(float x, float y, int seed)
         {
             int ix = (int) Math.Floor(x);
@@ -163,6 +178,13 @@ namespace Alis.Sample.CityBuilder
             return (a + (b - a) * ux) + ((c + (d - c) * ux) - (a + (b - a) * ux)) * uy;
         }
 
+        /// <summary>
+        /// Hashes the 01 using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="seed">The seed</param>
+        /// <returns>The float</returns>
         private static float Hash01(int x, int y, int seed)
         {
             unchecked

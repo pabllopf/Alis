@@ -7,11 +7,31 @@ using Xunit;
 
 namespace Alis.Sample.Minesweeper.Tests
 {
+    /// <summary>
+    /// The solver and modes tests class
+    /// </summary>
     public sealed class SolverAndModesTests
     {
+        /// <summary>
+        /// Configs the w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="mines">The mines</param>
+        /// <param name="questions">The questions</param>
+        /// <param name="noGuessing">The no guessing</param>
+        /// <param name="protectNeighbors">The protect neighbors</param>
+        /// <returns>The board config</returns>
         private static BoardConfig Config(int w, int h, int mines, bool questions = true, bool noGuessing = false, bool protectNeighbors = true)
             => new BoardConfig { Width = w, Height = h, Mines = mines, AllowQuestionMarks = questions, NoGuessing = noGuessing, ProtectNeighbors = protectNeighbors };
 
+        /// <summary>
+        /// Mineses the width
+        /// </summary>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="indices">The indices</param>
+        /// <returns>The mines</returns>
         private static bool[] Mines(int width, int height, params int[] indices)
         {
             bool[] mines = new bool[width * height];
@@ -19,9 +39,22 @@ namespace Alis.Sample.Minesweeper.Tests
             return mines;
         }
 
+        /// <summary>
+        /// Presets the width
+        /// </summary>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="mineIndices">The mine indices</param>
+        /// <returns>The minesweeper board</returns>
         private static MinesweeperBoard Preset(int width, int height, params int[] mineIndices)
             => MinesweeperBoard.CreatePreset(Config(width, height, mineIndices.Length), 1, Mines(width, height, mineIndices));
 
+        /// <summary>
+        /// Wins the current board using the specified session
+        /// </summary>
+        /// <param name="session">The session</param>
+        /// <param name="firstIndex">The first index</param>
+        /// <returns>The last</returns>
         private static TurnResult WinCurrentBoard(GameSession session, int firstIndex = 0)
         {
             TurnResult last = TurnResult.NoChange(session.Status, session.LossReason);
@@ -43,12 +76,27 @@ namespace Alis.Sample.Minesweeper.Tests
             return last;
         }
 
+        /// <summary>
+        /// News the session using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <param name="difficulty">The difficulty</param>
+        /// <param name="custom">The custom</param>
+        /// <param name="seed">The seed</param>
+        /// <param name="date">The date</param>
+        /// <param name="questions">The questions</param>
+        /// <param name="preferNoGuessing">The prefer no guessing</param>
+        /// <param name="penalty">The penalty</param>
+        /// <returns>The game session</returns>
         private static GameSession NewSession(GameMode mode, DifficultyLevel difficulty, BoardConfig custom = null, ulong? seed = 1,
             DateTime? date = null, bool questions = true, bool preferNoGuessing = false, int penalty = 5)
         {
             return GameSession.Create(mode, difficulty, custom, seed, date, questions, preferNoGuessing, penalty);
         }
 
+        /// <summary>
+        /// Tests that solver single clue rules should deduce all mine and saturated safe cells
+        /// </summary>
         [Fact]
         public void Solver_SingleClueRules_ShouldDeduceAllMineAndSaturatedSafeCells()
         {
@@ -70,6 +118,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.Contains(2, r2.KnownSafe); // (2,0) is isolated as safe by subset/single reasoning
         }
 
+        /// <summary>
+        /// Tests that solver subset comparison should prove cells outside the shared group safe
+        /// </summary>
         [Fact]
         public void Solver_SubsetComparison_ShouldProveCellsOutsideTheSharedGroupSafe()
         {
@@ -90,6 +141,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.DoesNotContain(4, result.KnownSafe);
         }
 
+        /// <summary>
+        /// Tests that solver should iterate deductions to a closure without trusting flags
+        /// </summary>
         [Fact]
         public void Solver_ShouldIterateDeductionsToAClosureWithoutTrustingFlags()
         {
@@ -109,6 +163,9 @@ namespace Alis.Sample.Minesweeper.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that hints should use only logical deductions and never reveal hidden mine data
+        /// </summary>
         [Fact]
         public void Hints_ShouldUseOnlyLogicalDeductionsAndNeverRevealHiddenMineData()
         {
@@ -146,6 +203,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.False(flaggedSafe.IsMineAt(remove.CellIndex));
         }
 
+        /// <summary>
+        /// Tests that no guess generator should only claim proof after logical simulation succeeds
+        /// </summary>
         [Fact]
         public void NoGuessGenerator_ShouldOnlyClaimProofAfterLogicalSimulationSucceeds()
         {
@@ -182,6 +242,9 @@ namespace Alis.Sample.Minesweeper.Tests
             else Assert.NotEqual(string.Empty, error);
         }
 
+        /// <summary>
+        /// Tests that difficulty catalog should contain the required five predefined boards
+        /// </summary>
         [Fact]
         public void DifficultyCatalog_ShouldContainTheRequiredFivePredefinedBoards()
         {
@@ -198,6 +261,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.Equal(5, DifficultyCatalog.All.Count);
         }
 
+        /// <summary>
+        /// Tests that classic session should manage first move timer loss and restart
+        /// </summary>
         [Fact]
         public void ClassicSession_ShouldManageFirstMoveTimerLossAndRestart()
         {
@@ -229,6 +295,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.False(session.Reveal(40).Lost);
         }
 
+        /// <summary>
+        /// Tests that pause should freeze the timer and block board actions
+        /// </summary>
         [Fact]
         public void Pause_ShouldFreezeTheTimerAndBlockBoardActions()
         {
@@ -252,6 +321,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.Equal(afterTick - 1.0, session.TimeRemaining, 4);
         }
 
+        /// <summary>
+        /// Tests that time attack should count down and end in timeout when time expires
+        /// </summary>
         [Fact]
         public void TimeAttack_ShouldCountDownAndEndInTimeoutWhenTimeExpires()
         {
@@ -276,6 +348,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.Equal(1, hintGame.HintsUsed);
         }
 
+        /// <summary>
+        /// Tests that hardcore should use larger denser board without questions or hints
+        /// </summary>
         [Fact]
         public void Hardcore_ShouldUseLargerDenserBoardWithoutQuestionsOrHints()
         {
@@ -299,6 +374,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.Equal(0, hardcore.HintsUsed);
         }
 
+        /// <summary>
+        /// Tests that survival should advance to larger denser boards after each clear
+        /// </summary>
         [Fact]
         public void Survival_ShouldAdvanceToLargerDenserBoardsAfterEachClear()
         {
@@ -332,6 +410,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.Equal(2, session.CreateOutcome().LevelsCleared);
         }
 
+        /// <summary>
+        /// Tests that daily challenge should use deterministic date seed and disable hints
+        /// </summary>
         [Fact]
         public void DailyChallenge_ShouldUseDeterministicDateSeedAndDisableHints()
         {
@@ -359,6 +440,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.NotEqual(a.Board.Seed, sameKeyDifferentDiff.Board.Seed);
         }
 
+        /// <summary>
+        /// Tests that custom mode should respect dimensions mines protection question and seed
+        /// </summary>
         [Fact]
         public void CustomMode_ShouldRespectDimensionsMinesProtectionQuestionAndSeed()
         {
@@ -382,6 +466,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.Throws<ArgumentException>(() => GameSession.Create(GameMode.Custom, DifficultyLevel.Custom, Config(2, 2, 4), 1UL, null, true, false, 5));
         }
 
+        /// <summary>
+        /// Tests that wrong flag placement should be tracked and prevent perfect sweep even if removed
+        /// </summary>
         [Fact]
         public void WrongFlagPlacement_ShouldBeTrackedAndPreventPerfectSweepEvenIfRemoved()
         {
@@ -414,6 +501,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.Equal(1, config.Data.Overall.GamesPlayed);
         }
 
+        /// <summary>
+        /// Tests that stats and achievements should reflect real outcomes per bucket and mode
+        /// </summary>
         [Fact]
         public void StatsAndAchievements_ShouldReflectRealOutcomesPerBucketAndMode()
         {
@@ -465,6 +555,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.True(config.Data.Overall.FlagsPlaced >= 0);
         }
 
+        /// <summary>
+        /// Tests that expert and master and daily achievements should only unlock on real wins
+        /// </summary>
         [Fact]
         public void ExpertAndMasterAndDailyAchievements_ShouldOnlyUnlockOnRealWins()
         {
@@ -505,6 +598,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.Equal(1, failedRecord.Attempts);
         }
 
+        /// <summary>
+        /// Tests that no guessing achievement should require a proven board not just a guess free win
+        /// </summary>
         [Fact]
         public void NoGuessingAchievement_ShouldRequireAProvenBoardNotJustAGuessFreeWin()
         {
@@ -532,6 +628,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.DoesNotContain("no_guessing", normalUnlocked);
         }
 
+        /// <summary>
+        /// Tests that timer formatting should produce readable clock strings
+        /// </summary>
         [Fact]
         public void TimerFormatting_ShouldProduceReadableClockStrings()
         {

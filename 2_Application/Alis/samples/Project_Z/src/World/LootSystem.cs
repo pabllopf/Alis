@@ -9,17 +9,35 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The loot system class
+    /// </summary>
     public static class LootSystem
     {
+        /// <summary>
+        /// The build tables
+        /// </summary>
         private static readonly Dictionary<BuildingType, string[]> Tables = BuildTables();
+        /// <summary>
+        /// The counter
+        /// </summary>
         private static readonly Dictionary<ContainerKind, float> Capacities = new Dictionary<ContainerKind, float>
         {
             [ContainerKind.Fridge] = 25f, [ContainerKind.Wardrobe] = 28f, [ContainerKind.Drawer] = 16f, [ContainerKind.Shelf] = 24f,
             [ContainerKind.Crate] = 38f, [ContainerKind.Locker] = 30f, [ContainerKind.Trash] = 12f, [ContainerKind.Counter] = 22f
         };
 
+        /// <summary>
+        /// Capacities the for using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The float</returns>
         public static float CapacityFor(ContainerKind kind) => Capacities.TryGetValue(kind, out float cap) ? cap : 25f;
 
+        /// <summary>
+        /// Builds the tables
+        /// </summary>
+        /// <returns>The </returns>
         private static Dictionary<BuildingType, string[]> BuildTables()
         {
             string[] house =
@@ -94,16 +112,34 @@ namespace Alis.Sample.ProjectZ
             return t;
         }
 
+        /// <summary>
+        /// Tables the for using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The string array</returns>
         public static string[] TableFor(BuildingType type)
         {
             return Tables.TryGetValue(type, out string[] table) ? table : Tables[BuildingType.House];
         }
 
+        /// <summary>
+        /// Valids the loot id using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The bool</returns>
         private static bool ValidLootId(string id)
         {
             return !string.IsNullOrEmpty(id) && !id.EndsWith("_skip", StringComparison.Ordinal) && ItemDatabase.Exists(id);
         }
 
+        /// <summary>
+        /// Fills the container using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="container">The container</param>
+        /// <param name="type">The type</param>
+        /// <param name="district">The district</param>
+        /// <param name="lootMultiplier">The loot multiplier</param>
         public static void FillContainer(WorldState world, WorldContainer container, BuildingType type, District district, float lootMultiplier = 1f)
         {
             if (world == null || container == null) return;
@@ -138,6 +174,12 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Tries the attach ammo for weapon using the specified container inventory
+        /// </summary>
+        /// <param name="containerInventory">The container inventory</param>
+        /// <param name="weaponId">The weapon id</param>
+        /// <param name="world">The world</param>
         private static void TryAttachAmmoForWeapon(List<ItemStack> containerInventory, string weaponId, WorldState world)
         {
             ItemDefinition weapon = ItemDatabase.Get(weaponId);
@@ -149,11 +191,21 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Ises the cold loot using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The bool</returns>
         private static bool IsColdLoot(string id)
         {
             return id == "milk" || id == "raw_meat" || id == "fish_raw" || id == "water_bottle" || id == "soda" || id == "canned_soup" || id == "canned_beans" || id == "canned_fish" || id == "apple" || id == "bread" || id == "chips" || id == "chocolate" || id == "cereal";
         }
 
+        /// <summary>
+        /// Districts the loot factor using the specified district
+        /// </summary>
+        /// <param name="district">The district</param>
+        /// <returns>The float</returns>
         public static float DistrictLootFactor(District district)
         {
             switch (district)
@@ -171,6 +223,13 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Fills the vehicle cargo using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="abundance">The abundance</param>
+        /// <returns>The added</returns>
         public static int FillVehicleCargo(WorldState world, Vehicle vehicle, float abundance = 0.6f)
         {
             if (world == null || vehicle == null) return 0;

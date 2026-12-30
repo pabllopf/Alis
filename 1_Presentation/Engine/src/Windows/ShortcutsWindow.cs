@@ -21,19 +21,58 @@ namespace Alis.App.Engine.Windows
         /// <summary>Window title used by ImGui.</summary>
         public static string WindowName => $"{FontAwesome5.Keyboard} {Loc.T("Shortcuts")}###ShortcutsWindow";
 
+        /// <summary>
+        /// The all commands category
+        /// </summary>
         private const string AllCommandsCategory = "All Editor Commands";
+        /// <summary>
+        /// The conflicts category
+        /// </summary>
         private const string ConflictsCategory = "Binding Conflicts";
 
+        /// <summary>
+        /// The open
+        /// </summary>
         private bool _open;
+        /// <summary>
+        /// The center pending
+        /// </summary>
         private bool _centerPending;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _searchQuery = string.Empty;
+        /// <summary>
+        /// The all commands category
+        /// </summary>
         private string _selectedCategory = AllCommandsCategory;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _statusMessage = string.Empty;
+        /// <summary>
+        /// The status is error
+        /// </summary>
         private bool _statusIsError;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _captureId = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _exportText = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _importText = string.Empty;
+        /// <summary>
+        /// The open export popup
+        /// </summary>
         private bool _openExportPopup;
+        /// <summary>
+        /// The open import popup
+        /// </summary>
         private bool _openImportPopup;
 
         /// <summary>Creates the shortcuts window for the active workspace.</summary>
@@ -119,6 +158,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the header
+        /// </summary>
         private void RenderHeader()
         {
             ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.TextSecondary);
@@ -195,6 +237,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Draws the legend item using the specified label
+        /// </summary>
+        /// <param name="label">The label</param>
+        /// <param name="color">The color</param>
         private static void DrawLegendItem(string label, Vector4F color)
         {
             ImDrawListPtr drawList = ImGui.GetWindowDrawList();
@@ -208,6 +255,9 @@ namespace Alis.App.Engine.Windows
             ImGui.TextColored(EditorTheme.TextSecondary, label);
         }
 
+        /// <summary>
+        /// Renders the keyboard
+        /// </summary>
         private void RenderKeyboard()
         {
             Dictionary<string, int> keyStates = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
@@ -277,6 +327,17 @@ namespace Alis.App.Engine.Windows
                 new Vector2F(mouseMin.X + 34f, mouseMin.Y + 124f));
         }
 
+        /// <summary>
+        /// Draws the key row using the specified draw list
+        /// </summary>
+        /// <param name="drawList">The draw list</param>
+        /// <param name="states">The states</param>
+        /// <param name="startX">The start</param>
+        /// <param name="y">The </param>
+        /// <param name="keyHeight">The key height</param>
+        /// <param name="gap">The gap</param>
+        /// <param name="totalWidth">The total width</param>
+        /// <param name="labels">The labels</param>
         private static void DrawKeyRow(ImDrawListPtr drawList, Dictionary<string, int> states, float startX,
             ref float y, float keyHeight, float gap, float totalWidth, string[] labels)
         {
@@ -320,12 +381,22 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Draws the mouse key using the specified draw list
+        /// </summary>
+        /// <param name="drawList">The draw list</param>
+        /// <param name="label">The label</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
         private static void DrawMouseKey(ImDrawListPtr drawList, string label, Vector2F min, Vector2F max)
         {
             drawList.AddRectFilled(min, max, ImGui.GetColorU32(EditorTheme.Accent), 7f);
             EditorUi.DrawTextCentered(drawList, label, min, max, ImGui.GetColorU32(EditorTheme.TextPrimary));
         }
 
+        /// <summary>
+        /// Renders the bottom panels
+        /// </summary>
         private void RenderBottomPanels()
         {
             float remaining = MathF.Max(190f, ImGui.GetContentRegionAvail().Y - 4f);
@@ -352,6 +423,10 @@ namespace Alis.App.Engine.Windows
             ImGui.EndChild();
         }
 
+        /// <summary>
+        /// Renders the category item using the specified category
+        /// </summary>
+        /// <param name="category">The category</param>
         private void RenderCategoryItem(string category)
         {
             string key = category == AllCommandsCategory ? "All Editor Commands" :
@@ -365,6 +440,10 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the commands table using the specified height
+        /// </summary>
+        /// <param name="height">The height</param>
         private void RenderCommandsTable(float height)
         {
             string query = (_searchQuery ?? string.Empty).Trim();
@@ -492,6 +571,10 @@ namespace Alis.App.Engine.Windows
             ImGui.EndTable();
         }
 
+        /// <summary>
+        /// Begins the capture using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
         private void BeginCapture(string id)
         {
             _captureId = id;
@@ -500,12 +583,18 @@ namespace Alis.App.Engine.Windows
             _statusIsError = false;
         }
 
+        /// <summary>
+        /// Cancels the capture
+        /// </summary>
         private void CancelCapture()
         {
             _captureId = string.Empty;
             ShortcutManager.IsCapturing = false;
         }
 
+        /// <summary>
+        /// Handles the capture input
+        /// </summary>
         private void HandleCaptureInput()
         {
             if (ImGui.IsKeyPressed(ImGuiKey.Escape, false))
@@ -537,6 +626,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the modals
+        /// </summary>
         private void RenderModals()
         {
             if (_openExportPopup)
@@ -601,6 +693,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Saves the shortcut preferences
+        /// </summary>
         private static void SaveShortcutPreferences()
         {
             try

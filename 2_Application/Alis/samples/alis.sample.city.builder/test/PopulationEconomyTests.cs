@@ -14,6 +14,9 @@ namespace Alis.Sample.CityBuilder.Test
     /// <summary>Population growth, employment, economy, events, goals, statistics and clock tests.</summary>
     public class PopulationEconomyTests
     {
+        /// <summary>
+        /// Tests that population should grow into available housing and produce valid citizens needs and demand
+        /// </summary>
         [Fact]
         public void Population_ShouldGrowIntoAvailableHousingAndProduceValidCitizensNeedsAndDemand()
         {
@@ -82,6 +85,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.True(empty.Population.IndustrialDemand < baselineInd - 0.15f);
         }
 
+        /// <summary>
+        /// Tests that population should lose residents when life quality is poor
+        /// </summary>
         [Fact]
         public void Population_ShouldLoseResidentsWhenLifeQualityIsPoor()
         {
@@ -107,11 +113,19 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.True(gamePopulationRate(game) < 0f);
         }
 
+        /// <summary>
+        /// Games the population rate using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <returns>The float</returns>
         private static float gamePopulationRate(CityGame game)
         {
             return game.Population.GrowthRate;
         }
 
+        /// <summary>
+        /// Tests that employment should assign workers pay wages track unemployment and skilled jobs
+        /// </summary>
         [Fact]
         public void Employment_ShouldAssignWorkersPayWagesTrackUnemploymentAndSkilledJobs()
         {
@@ -182,6 +196,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.Equal(employment.TotalIncome, game.Population.Citizens.Sum(c => c.Income), 2);
         }
 
+        /// <summary>
+        /// Tests that auto growth should develop zoned road connected land for free
+        /// </summary>
         [Fact]
         public void AutoGrowth_ShouldDevelopZonedRoadConnectedLandForFree()
         {
@@ -221,6 +238,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.Equal(0, isolated.Buildings.Count);
         }
 
+        /// <summary>
+        /// Tests that economy should track income expense categories taxes debt budget interval and goals
+        /// </summary>
         [Fact]
         public void Economy_ShouldTrackIncomeExpenseCategoriesTaxesDebtBudgetIntervalAndGoals()
         {
@@ -361,6 +381,10 @@ namespace Alis.Sample.CityBuilder.Test
                 scheduled.Economy.LastBalance, 2);
         }
 
+        /// <summary>
+        /// Buildings the reward test using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
         private static void buildingRewardTest(CityGame game)
         {
             // Reaching 1000 citizens completes both population goals and pays both rewards.
@@ -377,6 +401,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.True(popGame.Goals.CompletedCount >= 2);
         }
 
+        /// <summary>
+        /// Tests that time weather should track calendar speed and deterministic weather transitions
+        /// </summary>
         [Fact]
         public void TimeWeather_ShouldTrackCalendarSpeedAndDeterministicWeatherTransitions()
         {
@@ -503,11 +530,19 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.Equal(weather.Current, WeatherType.Rainy);
         }
 
+        /// <summary>
+        /// Games the screen name using the specified screen
+        /// </summary>
+        /// <param name="screen">The screen</param>
+        /// <returns>The string</returns>
         private static string GameScreenName(CityScreen screen)
         {
             return screen.ToString();
         }
 
+        /// <summary>
+        /// Tests that events should expose all definitions apply modifiers and effects and expire or roll
+        /// </summary>
         [Fact]
         public void Events_ShouldExposeAllDefinitionsApplyModifiersAndEffectsAndExpireOrRoll()
         {
@@ -638,6 +673,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.Equal(triggered, rollA.Events.TotalTriggered);
         }
 
+        /// <summary>
+        /// Tests that statistics should capture history bound and summarize city state
+        /// </summary>
         [Fact]
         public void Statistics_ShouldCaptureHistoryBoundAndSummarizeCityState()
         {
@@ -680,6 +718,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.Null(game.Statistics.Latest);
         }
 
+        /// <summary>
+        /// Tests that simulation should schedule multi rate updates across chunks
+        /// </summary>
         [Fact]
         public void Simulation_ShouldScheduleMultiRateUpdatesAcrossChunks()
         {

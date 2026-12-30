@@ -8,21 +8,64 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.PacMan
 {
+    /// <summary>
+    /// The ghost challenge definition class
+    /// </summary>
     public sealed class GhostChallengeDefinition
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Description = string.Empty;
+        /// <summary>
+        /// The ghosts eaten target
+        /// </summary>
         public int GhostsEatenTarget;
+        /// <summary>
+        /// The max chain target
+        /// </summary>
         public int MaxChainTarget;
+        /// <summary>
+        /// The survive seconds
+        /// </summary>
         public double SurviveSeconds;
+        /// <summary>
+        /// The time limit seconds
+        /// </summary>
         public double TimeLimitSeconds;
+        /// <summary>
+        /// The levels to clear
+        /// </summary>
         public int LevelsToClear;
+        /// <summary>
+        /// The fail on death
+        /// </summary>
         public bool FailOnDeath;
+        /// <summary>
+        /// The lives
+        /// </summary>
         public int Lives = 3;
+        /// <summary>
+        /// The active ghost mask
+        /// </summary>
         public int ActiveGhostMask = 15;
 
+        /// <summary>
+        /// Gets the value of the is survival
+        /// </summary>
         public bool IsSurvival => SurviveSeconds > 0.0;
+        /// <summary>
+        /// Objectives the text
+        /// </summary>
+        /// <returns>The description</returns>
         public string ObjectiveText()
         {
             if (GhostsEatenTarget > 0) return "Eat " + GhostsEatenTarget + " ghosts before losing all lives";
@@ -32,6 +75,10 @@ namespace Alis.Sample.PacMan
             return Description;
         }
 
+        /// <summary>
+        /// Clones this instance
+        /// </summary>
+        /// <returns>The ghost challenge definition</returns>
         public GhostChallengeDefinition Clone() => new GhostChallengeDefinition
         {
             Id = Id, Name = Name, Description = Description, GhostsEatenTarget = GhostsEatenTarget,
@@ -40,8 +87,14 @@ namespace Alis.Sample.PacMan
         };
     }
 
+    /// <summary>
+    /// The ghost challenge catalog class
+    /// </summary>
     public static class GhostChallengeCatalog
     {
+        /// <summary>
+        /// The description
+        /// </summary>
         private static readonly List<GhostChallengeDefinition> Challenges = new List<GhostChallengeDefinition>
         {
             new GhostChallengeDefinition
@@ -71,8 +124,16 @@ namespace Alis.Sample.PacMan
             }
         };
 
+        /// <summary>
+        /// Gets the value of the all
+        /// </summary>
         public static IReadOnlyList<GhostChallengeDefinition> All => Challenges;
 
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The ghost challenge definition</returns>
         public static GhostChallengeDefinition Get(string id)
         {
             for (int i = 0; i < Challenges.Count; i++) if (Challenges[i].Id == id) return Challenges[i];

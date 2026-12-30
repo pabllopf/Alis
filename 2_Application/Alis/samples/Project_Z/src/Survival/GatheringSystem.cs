@@ -8,8 +8,20 @@ using System;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The gathering system class
+    /// </summary>
     public static class GatheringSystem
     {
+        /// <summary>
+        /// Cans the plant using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="tx">The tx</param>
+        /// <param name="ty">The ty</param>
+        /// <param name="reason">The reason</param>
+        /// <returns>The bool</returns>
         public static bool CanPlant(WorldState world, CharacterState c, int tx, int ty, out string reason)
         {
             reason = string.Empty;
@@ -23,6 +35,15 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Plants the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="tx">The tx</param>
+        /// <param name="ty">The ty</param>
+        /// <param name="message">The message</param>
+        /// <returns>The bool</returns>
         public static bool Plant(WorldState world, CharacterState c, int tx, int ty, out string message)
         {
             if (!CanPlant(world, c, tx, ty, out message)) return false;
@@ -35,6 +56,15 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Cans the harvest using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="tx">The tx</param>
+        /// <param name="ty">The ty</param>
+        /// <param name="reason">The reason</param>
+        /// <returns>The bool</returns>
         public static bool CanHarvest(WorldState world, CharacterState c, int tx, int ty, out string reason)
         {
             reason = string.Empty;
@@ -46,6 +76,15 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Harvests the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="tx">The tx</param>
+        /// <param name="ty">The ty</param>
+        /// <param name="message">The message</param>
+        /// <returns>The bool</returns>
         public static bool Harvest(WorldState world, CharacterState c, int tx, int ty, out string message)
         {
             if (!CanHarvest(world, c, tx, ty, out message)) return false;
@@ -83,6 +122,13 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Forages the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="message">The message</param>
+        /// <returns>The bool</returns>
         public static bool Forage(WorldState world, CharacterState c, out string message)
         {
             message = string.Empty;
@@ -103,6 +149,13 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Cans the fish using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="reason">The reason</param>
+        /// <returns>The bool</returns>
         public static bool CanFish(WorldState world, CharacterState c, out string reason)
         {
             reason = string.Empty;
@@ -111,6 +164,13 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Fishes the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="message">The message</param>
+        /// <returns>The bool</returns>
         public static bool Fish(WorldState world, CharacterState c, out string message)
         {
             message = string.Empty;

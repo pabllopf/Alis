@@ -97,6 +97,9 @@ namespace Alis.Sample.Survival
     /// <summary>Static database of every item in Wilderness.</summary>
     public static class ItemDatabase
     {
+        /// <summary>
+        /// The build
+        /// </summary>
         private static readonly Dictionary<string, ItemDef> ById = Build();
 
         /// <summary>Gets all item definitions.</summary>
@@ -126,6 +129,10 @@ namespace Alis.Sample.Survival
             return !string.IsNullOrEmpty(id) && ById.ContainsKey(id);
         }
 
+        /// <summary>
+        /// Builds
+        /// </summary>
+        /// <returns>The map</returns>
         private static Dictionary<string, ItemDef> Build()
         {
             List<ItemDef> list = new List<ItemDef>
@@ -245,6 +252,14 @@ namespace Alis.Sample.Survival
             return map;
         }
 
+        /// <summary>
+        /// Items the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="category">The category</param>
+        /// <param name="description">The description</param>
+        /// <returns>The item def</returns>
         private static ItemDef Item(string id, string name, ItemCategory category, string description)
         {
             return new ItemDef
@@ -258,6 +273,19 @@ namespace Alis.Sample.Survival
             };
         }
 
+        /// <summary>
+        /// Foods the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="description">The description</param>
+        /// <param name="state">The state</param>
+        /// <param name="hunger">The hunger</param>
+        /// <param name="thirst">The thirst</param>
+        /// <param name="health">The health</param>
+        /// <param name="poisonChance">The poison chance</param>
+        /// <param name="spoilSeconds">The spoil seconds</param>
+        /// <returns>The item def</returns>
         private static ItemDef Food(string id, string name, string description, FoodState state, float hunger,
             float thirst, float health, float poisonChance, float spoilSeconds)
         {
@@ -279,6 +307,22 @@ namespace Alis.Sample.Survival
             };
         }
 
+        /// <summary>
+        /// Tools the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="category">The category</param>
+        /// <param name="description">The description</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="tier">The tier</param>
+        /// <param name="durability">The durability</param>
+        /// <param name="efficiency">The efficiency</param>
+        /// <param name="damage">The damage</param>
+        /// <param name="range">The range</param>
+        /// <param name="cooldown">The cooldown</param>
+        /// <param name="repair">The repair</param>
+        /// <returns>The item def</returns>
         private static ItemDef Tool(string id, string name, ItemCategory category, string description, ToolKind kind,
             int tier, float durability, float efficiency, float damage, float range, float cooldown,
             params ItemRequirement[] repair)

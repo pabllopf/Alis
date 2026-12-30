@@ -18,106 +18,339 @@ using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.CircuitMaster
 {
+    /// <summary>
+    /// The circuit director class
+    /// </summary>
+    /// <seealso cref="ImmediateModeGame"/>
     public sealed partial class CircuitDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The top bar
+        /// </summary>
         public const float TopBarH = 64f;
+        /// <summary>
+        /// The left
+        /// </summary>
         public const float LeftW = 232f;
+        /// <summary>
+        /// The right
+        /// </summary>
         public const float RightW = 280f;
+        /// <summary>
+        /// The bottom
+        /// </summary>
         public const float BottomH = 132f;
+        /// <summary>
+        /// The left
+        /// </summary>
         public const float CanvasLeft = LeftW;
+        /// <summary>
+        /// The top bar
+        /// </summary>
         public const float CanvasTop = TopBarH;
+        /// <summary>
+        /// The canvas right
+        /// </summary>
         public const float CanvasRight = 1000f;
+        /// <summary>
+        /// The canvas bottom
+        /// </summary>
         public const float CanvasBottom = 588f;
 
+        /// <summary>
+        /// The circuit master game
+        /// </summary>
         private readonly CircuitMasterGame _game = new CircuitMasterGame();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, Image> _images = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The key value pair
+        /// </summary>
         private readonly List<KeyValuePair<string, float>> _momentaryReleases = new List<KeyValuePair<string, float>>();
+        /// <summary>
+        /// The ambience
+        /// </summary>
         private AudioSource _ambience;
+        /// <summary>
+        /// The ambience started
+        /// </summary>
         private bool _ambienceStarted;
+        /// <summary>
+        /// The time
+        /// </summary>
         private float _time;
+        /// <summary>
+        /// The volume
+        /// </summary>
         private float _volume = 55f;
+        /// <summary>
+        /// The sound enabled
+        /// </summary>
         private bool _soundEnabled = true;
+        /// <summary>
+        /// The last ambience volume
+        /// </summary>
         private float _lastAmbienceVolume = -1f;
 
+        /// <summary>
+        /// The mouse
+        /// </summary>
         private float _mouseX, _mouseY;
+        /// <summary>
+        /// The mouse valid
+        /// </summary>
         private bool _mouseValid;
+        /// <summary>
+        /// The left down
+        /// </summary>
         private bool _leftPressed, _leftReleased, _leftDown;
+        /// <summary>
+        /// The middle down
+        /// </summary>
         private bool _rightPressed, _rightDown, _middleDown;
+        /// <summary>
+        /// The wheel
+        /// </summary>
         private float _wheel;
 
+        /// <summary>
+        /// The cam
+        /// </summary>
         private float _camX, _camY;
+        /// <summary>
+        /// The zoom
+        /// </summary>
         private float _zoom = 1f;
+        /// <summary>
+        /// The needs fit
+        /// </summary>
         private bool _needsFit = true;
 
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _textFocus = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _textBuffer = string.Empty;
 
+        /// <summary>
+        /// The placing
+        /// </summary>
         private bool _placing;
+        /// <summary>
+        /// The placement kind
+        /// </summary>
         private ComponentKind _placementKind;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _placementKey = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _placementSubcircuitId = string.Empty;
+        /// <summary>
+        /// The library drag candidate
+        /// </summary>
         private bool _libraryDragCandidate;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _libraryDragKey = string.Empty;
 
+        /// <summary>
+        /// The drag candidate
+        /// </summary>
         private bool _dragCandidate;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _dragComponentId = string.Empty;
+        /// <summary>
+        /// The dragging components
+        /// </summary>
         private bool _draggingComponents;
+        /// <summary>
+        /// The drag start mouse
+        /// </summary>
         private float _dragStartMouseX, _dragStartMouseY;
+        /// <summary>
+        /// The drag last world
+        /// </summary>
         private float _dragLastWorldX, _dragLastWorldY;
 
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _wireStartTerminal = string.Empty;
+        /// <summary>
+        /// The wire press active
+        /// </summary>
         private bool _wirePressActive;
+        /// <summary>
+        /// The wire drag moved
+        /// </summary>
         private bool _wireDragMoved;
+        /// <summary>
+        /// The wire press mouse
+        /// </summary>
         private float _wirePressMouseX, _wirePressMouseY;
+        /// <summary>
+        /// The wire point
+        /// </summary>
         private readonly List<WirePoint> _wireWaypoints = new List<WirePoint>();
 
+        /// <summary>
+        /// The marquee active
+        /// </summary>
         private bool _marqueeActive;
+        /// <summary>
+        /// The marquee start
+        /// </summary>
         private float _marqueeStartX, _marqueeStartY;
 
+        /// <summary>
+        /// The panning canvas
+        /// </summary>
         private bool _panningCanvas;
+        /// <summary>
+        /// The pan last mouse
+        /// </summary>
         private float _panLastMouseX, _panLastMouseY;
 
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _lastClickedComponent = string.Empty;
+        /// <summary>
+        /// The last click time
+        /// </summary>
         private float _lastClickTime = -10f;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _hoverTerminalId = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _hoverComponentId = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _hoverWireId = string.Empty;
 
+        /// <summary>
+        /// The menu index
+        /// </summary>
         private int _menuIndex;
+        /// <summary>
+        /// The challenge level
+        /// </summary>
         private int _challengeLevel = 1;
+        /// <summary>
+        /// The selected challenge index
+        /// </summary>
         private int _selectedChallengeIndex;
+        /// <summary>
+        /// The selected tutorial index
+        /// </summary>
         private int _selectedTutorialIndex;
+        /// <summary>
+        /// The selected library index
+        /// </summary>
         private int _selectedLibraryIndex;
+        /// <summary>
+        /// The selected slot index
+        /// </summary>
         private int _selectedSlotIndex = 1;
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private GameScreen _saveReturnScreen = GameScreen.MainMenu;
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private GameScreen _optionsReturnScreen = GameScreen.MainMenu;
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private GameScreen _creditsReturnScreen = GameScreen.MainMenu;
 
+        /// <summary>
+        /// The category index
+        /// </summary>
         private int _categoryIndex;
+        /// <summary>
+        /// The library scroll
+        /// </summary>
         private int _libraryScroll;
+        /// <summary>
+        /// The bottom tab
+        /// </summary>
         private int _bottomTab;
+        /// <summary>
+        /// The scope time scale
+        /// </summary>
         private float _scopeTimeScale = 1f;
+        /// <summary>
+        /// The scope vertical scale
+        /// </summary>
         private float _scopeVerticalScale = 1f;
+        /// <summary>
+        /// The show technical
+        /// </summary>
         private bool _showTechnical = true;
+        /// <summary>
+        /// The block ui input
+        /// </summary>
         private bool _blockUiInput;
 
+        /// <summary>
+        /// The create theme
+        /// </summary>
         private static readonly UiWidgetTheme Theme = CreateTheme();
+        /// <summary>
+        /// The wire colors
+        /// </summary>
         private static readonly string[] WireColors = { "#ffb347", "#56b8e4", "#70e89c", "#ff6a8b", "#c59bff", "#f4e06d", "#dfe7f2" };
+        /// <summary>
+        /// The menu items
+        /// </summary>
         private static readonly string[] MenuItems =
         {
             "Continue", "New Project", "Laboratory", "Challenges", "Tutorials", "Circuit Library", "Options", "Credits", "Quit"
         };
 
+        /// <summary>
+        /// Gets the value of the game
+        /// </summary>
         public CircuitMasterGame Game => _game;
+        /// <summary>
+        /// Gets the value of the design width
+        /// </summary>
         protected override float DesignWidth => CircuitMasterGame.DesignWidth;
+        /// <summary>
+        /// Gets the value of the design height
+        /// </summary>
         protected override float DesignHeight => CircuitMasterGame.DesignHeight;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CircuitDirector"/> class
+        /// </summary>
         static CircuitDirector()
         {
             SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 
+        /// <summary>
+        /// Creates the theme
+        /// </summary>
+        /// <returns>The ui widget theme</returns>
         private static UiWidgetTheme CreateTheme()
         {
             return new UiWidgetTheme
@@ -142,6 +375,9 @@ namespace Alis.Sample.CircuitMaster
             };
         }
 
+        /// <summary>
+        /// Ons the game start
+        /// </summary>
         protected override void OnGameStart()
         {
             _volume = Math.Max(0f, Math.Min(100f, _game.Settings.MasterVolume));
@@ -157,12 +393,20 @@ namespace Alis.Sample.CircuitMaster
             catch (Exception) { }
         }
 
+        /// <summary>
+        /// Ons the game exit
+        /// </summary>
         protected override void OnGameExit()
         {
             try { if (_ambienceStarted) _ambience.Stop(); }
             catch (Exception) { }
         }
 
+        /// <summary>
+        /// Gets the image using the specified file name
+        /// </summary>
+        /// <param name="fileName">The file name</param>
+        /// <returns>The loaded</returns>
         private Image GetImage(string fileName)
         {
             if (string.IsNullOrWhiteSpace(fileName)) return null;
@@ -172,13 +416,28 @@ namespace Alis.Sample.CircuitMaster
             return loaded;
         }
 
+        /// <summary>
+        /// Components the icon using the specified catalog key
+        /// </summary>
+        /// <param name="catalogKey">The catalog key</param>
+        /// <returns>The image</returns>
         private Image ComponentIcon(string catalogKey) => GetImage(catalogKey + ".bmp");
+        /// <summary>
+        /// Icons the for kind using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The image</returns>
         private Image IconForKind(ComponentKind kind)
         {
             ComponentCatalogEntry entry = ComponentCatalog.Get(kind);
             return entry != null ? ComponentIcon(entry.Key) : null;
         }
 
+        /// <summary>
+        /// Sfxes the file
+        /// </summary>
+        /// <param name="file">The file</param>
+        /// <param name="volume">The volume</param>
         private void Sfx(string file, float volume = 40f)
         {
             if (!_soundEnabled || string.IsNullOrEmpty(file)) return;
@@ -186,6 +445,9 @@ namespace Alis.Sample.CircuitMaster
             catch (Exception) { }
         }
 
+        /// <summary>
+        /// Applies the ambience volume
+        /// </summary>
         private void ApplyAmbienceVolume()
         {
             try
@@ -203,11 +465,20 @@ namespace Alis.Sample.CircuitMaster
             catch (Exception) { }
         }
 
+        /// <summary>
+        /// Flashes the message
+        /// </summary>
+        /// <param name="message">The message</param>
         private void Flash(string message)
         {
             if (!string.IsNullOrEmpty(message)) _game.ShowStatus(message);
         }
 
+        /// <summary>
+        /// Applies the result using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
+        /// <param name="errorSfx">The error sfx</param>
         private void ApplyResult(ConnectionResult result, bool errorSfx = true)
         {
             if (result.Success) Sfx("sfx_connect.wav");
@@ -218,12 +489,21 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Begins the text edit using the specified target
+        /// </summary>
+        /// <param name="target">The target</param>
+        /// <param name="initial">The initial</param>
         private void BeginTextEdit(string target, string initial)
         {
             _textFocus = target;
             _textBuffer = initial ?? string.Empty;
         }
 
+        /// <summary>
+        /// Commits the text edit using the specified cancel
+        /// </summary>
+        /// <param name="cancel">The cancel</param>
         private void CommitTextEdit(bool cancel = false)
         {
             string target = _textFocus;
@@ -250,12 +530,22 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Firsts the selected component
+        /// </summary>
+        /// <returns>The string</returns>
         private string FirstSelectedComponent()
         {
             foreach (string id in _game.SelectedComponents) return id;
             return string.Empty;
         }
 
+        /// <summary>
+        /// Keys the to char using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="shift">The shift</param>
+        /// <returns>The char</returns>
         private static char? KeyToChar(ConsoleKey key, bool shift)
         {
             if (key >= ConsoleKey.A && key <= ConsoleKey.Z)
@@ -287,6 +577,10 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Updates the game using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         protected override void UpdateGame(float deltaTime)
         {
             _time += deltaTime;
@@ -333,6 +627,10 @@ namespace Alis.Sample.CircuitMaster
             ApplyAmbienceVolume();
         }
 
+        /// <summary>
+        /// Ons the game key pressed using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
             if (key == ConsoleKey.F8)
@@ -389,6 +687,10 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Handles the main menu key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleMainMenuKey(ConsoleKey key)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W) _menuIndex = (_menuIndex + MenuItems.Length - 1) % MenuItems.Length;
@@ -402,6 +704,10 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Activates the menu item using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
         private void ActivateMenuItem(int index)
         {
             Sfx("sfx_click.wav");
@@ -427,6 +733,9 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Quicks the save
+        /// </summary>
         private void QuickSave()
         {
             if (_game.Screen != GameScreen.Editor)
@@ -438,6 +747,9 @@ namespace Alis.Sample.CircuitMaster
             else Sfx("sfx_error.wav");
         }
 
+        /// <summary>
+        /// Quicks the load
+        /// </summary>
         private void QuickLoad()
         {
             int slot = _selectedSlotIndex;
@@ -458,6 +770,10 @@ namespace Alis.Sample.CircuitMaster
             else Sfx("sfx_error.wav");
         }
 
+        /// <summary>
+        /// Handles the challenges key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleChallengesKey(ConsoleKey key)
         {
             IReadOnlyList<ChallengeDefinition> list = ChallengeSystem.ForLevel((ChallengeLevel)_challengeLevel);
@@ -476,6 +792,10 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Handles the tutorials key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleTutorialsKey(ConsoleKey key)
         {
             if (key == ConsoleKey.Escape) _game.Screen = GameScreen.MainMenu;
@@ -492,6 +812,10 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Handles the library key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleLibraryKey(ConsoleKey key)
         {
             if (key == ConsoleKey.Escape) _game.Screen = GameScreen.MainMenu;
@@ -508,6 +832,10 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Handles the options key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleOptionsKey(ConsoleKey key)
         {
             if (key == ConsoleKey.Escape || key == ConsoleKey.Backspace)
@@ -517,12 +845,20 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Handles the save slots key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleSaveSlotsKey(ConsoleKey key)
         {
             if (key == ConsoleKey.Escape) _game.Screen = _saveReturnScreen;
             else if (key >= ConsoleKey.D1 && key <= ConsoleKey.D3) _selectedSlotIndex = key - ConsoleKey.D0;
         }
 
+        /// <summary>
+        /// Handles the editor key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleEditorKey(ConsoleKey key)
         {
             if (key == ConsoleKey.Escape) { EditorEscape(); return; }
@@ -572,6 +908,9 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Editors the escape
+        /// </summary>
         private void EditorEscape()
         {
             if (_placing) { _placing = false; _placementKey = string.Empty; _placementSubcircuitId = string.Empty; return; }
@@ -582,6 +921,9 @@ namespace Alis.Sample.CircuitMaster
             _game.Screen = GameScreen.MainMenu;
         }
 
+        /// <summary>
+        /// Cancels the wire
+        /// </summary>
         private void CancelWire()
         {
             _wireStartTerminal = string.Empty;
@@ -590,6 +932,10 @@ namespace Alis.Sample.CircuitMaster
             _wireWaypoints.Clear();
         }
 
+        /// <summary>
+        /// Zooms the at center using the specified factor
+        /// </summary>
+        /// <param name="factor">The factor</param>
         private void ZoomAtCenter(float factor)
         {
             float old = _zoom;
@@ -601,6 +947,10 @@ namespace Alis.Sample.CircuitMaster
             _camY = wy - (cy - CanvasTop) / _zoom;
         }
 
+        /// <summary>
+        /// Zooms the at pointer using the specified factor
+        /// </summary>
+        /// <param name="factor">The factor</param>
         private void ZoomAtPointer(float factor)
         {
             float old = _zoom;
@@ -611,19 +961,53 @@ namespace Alis.Sample.CircuitMaster
             _camY = wy - (_mouseY - CanvasTop) / _zoom;
         }
 
+        /// <summary>
+        /// Worlds the to screen x using the specified wx
+        /// </summary>
+        /// <param name="wx">The wx</param>
+        /// <returns>The float</returns>
         private float WorldToScreenX(float wx) => CanvasLeft + (wx - _camX) * _zoom;
+        /// <summary>
+        /// Worlds the to screen y using the specified wy
+        /// </summary>
+        /// <param name="wy">The wy</param>
+        /// <returns>The float</returns>
         private float WorldToScreenY(float wy) => CanvasTop + (wy - _camY) * _zoom;
+        /// <summary>
+        /// Screens the to world x using the specified sx
+        /// </summary>
+        /// <param name="sx">The sx</param>
+        /// <returns>The float</returns>
         private float ScreenToWorldX(float sx) => _camX + (sx - CanvasLeft) / _zoom;
+        /// <summary>
+        /// Screens the to world y using the specified sy
+        /// </summary>
+        /// <param name="sy">The sy</param>
+        /// <returns>The float</returns>
         private float ScreenToWorldY(float sy) => _camY + (sy - CanvasTop) / _zoom;
 
+        /// <summary>
+        /// Snaps the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <returns>The float</returns>
         private float Snap(float world)
         {
             float grid = Math.Max(4, _game.Settings.GridSize);
             return (float)Math.Round(world / grid) * grid;
         }
 
+        /// <summary>
+        /// Ins the canvas using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         private bool InCanvas(float x, float y) => x >= CanvasLeft && x <= CanvasRight && y >= CanvasTop && y <= CanvasBottom;
 
+        /// <summary>
+        /// Fits the view
+        /// </summary>
         private void FitView()
         {
             IList<CircuitComponent> comps = _game.CurrentComponents;

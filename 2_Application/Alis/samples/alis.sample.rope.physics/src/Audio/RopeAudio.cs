@@ -13,10 +13,25 @@ namespace Alis.Sample.RopePhysics
     /// <summary>Owns ALIS AudioEngine/AudioLibrary/AudioMixer for RopeBound music and SFX.</summary>
     public sealed class RopeAudio : IDisposable
     {
+        /// <summary>
+        /// The engine
+        /// </summary>
         private readonly AudioEngine _engine;
+        /// <summary>
+        /// The enabled
+        /// </summary>
         private readonly bool _enabled;
+        /// <summary>
+        /// The music handle
+        /// </summary>
         private long _musicHandle;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _musicId = string.Empty;
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
 
         /// <summary>Initializes audio facade.</summary>
@@ -159,11 +174,28 @@ namespace Alis.Sample.RopePhysics
             return library;
         }
 
+        /// <summary>
+        /// Musics the library
+        /// </summary>
+        /// <param name="library">The library</param>
+        /// <param name="id">The id</param>
+        /// <param name="resource">The resource</param>
+        /// <param name="volume">The volume</param>
         private static void Music(AudioLibrary library, string id, string resource, float volume)
         {
             library.Register(id, resource, AudioBus.Music, true, volume, 0f, 1, 90);
         }
 
+        /// <summary>
+        /// Sfxes the library
+        /// </summary>
+        /// <param name="library">The library</param>
+        /// <param name="id">The id</param>
+        /// <param name="resource">The resource</param>
+        /// <param name="volume">The volume</param>
+        /// <param name="cooldown">The cooldown</param>
+        /// <param name="maxInstances">The max instances</param>
+        /// <param name="priority">The priority</param>
         private static void Sfx(AudioLibrary library, string id, string resource, float volume, float cooldown,
             int maxInstances, int priority)
         {

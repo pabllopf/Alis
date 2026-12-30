@@ -15,8 +15,17 @@ namespace Alis.Sample.RopePhysics
     /// <summary>Tracks completed levels, unlock order and best times/attempts.</summary>
     public sealed class RopeProgress
     {
+        /// <summary>
+        /// The level count
+        /// </summary>
         private readonly bool[] _completed = new bool[RopeConfig.LevelCount];
+        /// <summary>
+        /// The level count
+        /// </summary>
         private readonly float[] _bestTimes = new float[RopeConfig.LevelCount];
+        /// <summary>
+        /// The level count
+        /// </summary>
         private readonly int[] _bestAttempts = new int[RopeConfig.LevelCount];
 
         /// <summary>Initializes empty progress with level 1 unlocked.</summary>
@@ -345,6 +354,10 @@ namespace Alis.Sample.RopePhysics
             return progress;
         }
 
+        /// <summary>
+        /// Builds the default path
+        /// </summary>
+        /// <returns>The string</returns>
         private static string BuildDefaultPath()
         {
             string root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);

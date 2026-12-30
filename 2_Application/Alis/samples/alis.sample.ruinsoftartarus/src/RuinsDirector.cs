@@ -49,48 +49,174 @@ namespace Alis.Sample.RuinsOfTartarus
     /// </summary>
     public sealed class RuinsDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The menu width
+        /// </summary>
         private const float MenuWidth = 460f;
+        /// <summary>
+        /// The menu item height
+        /// </summary>
         private const float MenuItemHeight = 54f;
+        /// <summary>
+        /// The menu spacing
+        /// </summary>
         private const float MenuSpacing = 10f;
+        /// <summary>
+        /// The menu title height
+        /// </summary>
         private const float MenuTitleHeight = 68f;
+        /// <summary>
+        /// The main menu top
+        /// </summary>
         private const float MainMenuTopY = 352f;
+        /// <summary>
+        /// The pause menu top
+        /// </summary>
         private const float PauseMenuTopY = 200f;
+        /// <summary>
+        /// The pause menu title height
+        /// </summary>
         private const float PauseMenuTitleHeight = 120f;
+        /// <summary>
+        /// The clear menu top
+        /// </summary>
         private const float ClearMenuTopY = 140f;
+        /// <summary>
+        /// The clear menu title height
+        /// </summary>
         private const float ClearMenuTitleHeight = 196f;
+        /// <summary>
+        /// The game over menu top
+        /// </summary>
         private const float GameOverMenuTopY = 176f;
+        /// <summary>
+        /// The game over menu title height
+        /// </summary>
         private const float GameOverMenuTitleHeight = 142f;
+        /// <summary>
+        /// The victory menu top
+        /// </summary>
         private const float VictoryMenuTopY = 176f;
+        /// <summary>
+        /// The victory menu title height
+        /// </summary>
         private const float VictoryMenuTitleHeight = 142f;
 
+        /// <summary>
+        /// The create ruins theme
+        /// </summary>
         private readonly UiWidgetTheme _ruinsTheme = CreateRuinsTheme();
+        /// <summary>
+        /// The ruins game
+        /// </summary>
         private readonly RuinsGame _game = new RuinsGame();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, Image> _images = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The background
+        /// </summary>
         private Image _backgroundA;
+        /// <summary>
+        /// The background
+        /// </summary>
         private Image _backgroundB;
+        /// <summary>
+        /// The menu icon
+        /// </summary>
         private Image _menuIcon;
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The music playing
+        /// </summary>
         private bool _musicPlaying;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _musicTrack = string.Empty;
+        /// <summary>
+        /// The time
+        /// </summary>
         private float _time;
+        /// <summary>
+        /// The hurt flash
+        /// </summary>
         private float _hurtFlash;
+        /// <summary>
+        /// The pickup flash
+        /// </summary>
         private float _pickupFlash;
+        /// <summary>
+        /// The wave flash
+        /// </summary>
         private float _waveFlash;
+        /// <summary>
+        /// The debug
+        /// </summary>
         private bool _debug;
+        /// <summary>
+        /// The help open
+        /// </summary>
         private bool _helpOpen;
+        /// <summary>
+        /// The auto shot path
+        /// </summary>
         private string _autoShotPath;
+        /// <summary>
+        /// The auto shot frame
+        /// </summary>
         private int _autoShotFrame;
+        /// <summary>
+        /// The frame counter
+        /// </summary>
         private int _frameCounter;
+        /// <summary>
+        /// The up
+        /// </summary>
         private bool _up;
+        /// <summary>
+        /// The down
+        /// </summary>
         private bool _down;
+        /// <summary>
+        /// The left
+        /// </summary>
         private bool _left;
+        /// <summary>
+        /// The right
+        /// </summary>
         private bool _right;
+        /// <summary>
+        /// The pressed attack
+        /// </summary>
         private bool _pressedAttack;
+        /// <summary>
+        /// The pressed heavy
+        /// </summary>
         private bool _pressedHeavy;
+        /// <summary>
+        /// The pressed dash
+        /// </summary>
         private bool _pressedDash;
+        /// <summary>
+        /// The pressed shoot
+        /// </summary>
         private bool _pressedShoot;
+        /// <summary>
+        /// The pressed potion
+        /// </summary>
         private bool _pressedPotion;
+        /// <summary>
+        /// The pressed interact
+        /// </summary>
         private bool _pressedInteract;
+        /// <summary>
+        /// The menu
+        /// </summary>
         private RuinsScreen _lastScreen = RuinsScreen.Menu;
 
         /// <summary>Gets the pure game simulation driven by this director.</summary>
@@ -365,6 +491,11 @@ namespace Alis.Sample.RuinsOfTartarus
             OnGameStart();
         }
 
+        /// <summary>
+        /// Updates the movement using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="down">The down</param>
         private void UpdateMovement(ConsoleKey key, bool down)
         {
             if (key == ConsoleKey.W || key == ConsoleKey.UpArrow)
@@ -385,6 +516,9 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Clears the edges
+        /// </summary>
         private void ClearEdges()
         {
             _pressedAttack = false;
@@ -395,6 +529,11 @@ namespace Alis.Sample.RuinsOfTartarus
             _pressedInteract = false;
         }
 
+        /// <summary>
+        /// Builds the input using the specified pointer used by menu
+        /// </summary>
+        /// <param name="pointerUsedByMenu">The pointer used by menu</param>
+        /// <returns>The input</returns>
         private RuinsInput BuildInput(bool pointerUsedByMenu)
         {
             RuinsInput input = new RuinsInput
@@ -438,6 +577,12 @@ namespace Alis.Sample.RuinsOfTartarus
             return input;
         }
 
+        /// <summary>
+        /// Navigates the or activate using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="menu">The menu</param>
+        /// <param name="activate">The activate</param>
         private static void NavigateOrActivate(ConsoleKey key, UiMenu menu, Action activate)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
@@ -454,6 +599,9 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Activates the main menu
+        /// </summary>
         private void ActivateMainMenu()
         {
             string item = _game.MainMenu.SelectedItem;
@@ -468,6 +616,9 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Activates the pause menu
+        /// </summary>
         private void ActivatePauseMenu()
         {
             string item = _game.PauseMenu.SelectedItem;
@@ -488,6 +639,9 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Activates the dungeon clear menu
+        /// </summary>
         private void ActivateDungeonClearMenu()
         {
             string item = _game.DungeonClearMenu.SelectedItem;
@@ -502,6 +656,9 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Activates the game over menu
+        /// </summary>
         private void ActivateGameOverMenu()
         {
             string item = _game.GameOverMenu.SelectedItem;
@@ -517,6 +674,9 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Activates the victory menu
+        /// </summary>
         private void ActivateVictoryMenu()
         {
             string item = _game.VictoryMenu.SelectedItem;
@@ -567,6 +727,15 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Tries the pointer using the specified menu
+        /// </summary>
+        /// <param name="menu">The menu</param>
+        /// <param name="point">The point</param>
+        /// <param name="topY">The top</param>
+        /// <param name="titleHeight">The title height</param>
+        /// <param name="activate">The activate</param>
+        /// <returns>The bool</returns>
         private static bool TryPointer(UiMenu menu, Vector2F point, float topY, float titleHeight, Action activate)
         {
             int hit = menu.HitTest(point.X, point.Y, 640f, topY, MenuWidth, MenuItemHeight, MenuSpacing,
@@ -581,6 +750,9 @@ namespace Alis.Sample.RuinsOfTartarus
             return true;
         }
 
+        /// <summary>
+        /// Updates the music
+        /// </summary>
         private void UpdateMusic()
         {
             string desired = _game.Screen == RuinsScreen.Playing || _game.Screen == RuinsScreen.Paused ||
@@ -606,6 +778,9 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Stops the music
+        /// </summary>
         private void StopMusic()
         {
             if (!_musicPlaying)
@@ -624,6 +799,10 @@ namespace Alis.Sample.RuinsOfTartarus
             _musicPlaying = false;
         }
 
+        /// <summary>
+        /// Plays the cue using the specified cue
+        /// </summary>
+        /// <param name="cue">The cue</param>
         private void PlayCue(string cue)
         {
             if (string.IsNullOrEmpty(cue))
@@ -669,6 +848,9 @@ namespace Alis.Sample.RuinsOfTartarus
             PlaySound("Sounds/" + cue + ".wav", volume);
         }
 
+        /// <summary>
+        /// Toggles the fullscreen
+        /// </summary>
         private void ToggleFullscreen()
         {
             if (Context?.GraphicManager == null)
@@ -679,6 +861,11 @@ namespace Alis.Sample.RuinsOfTartarus
             Context.GraphicManager.SetFullscreen(!Context.GraphicManager.IsFullscreen);
         }
 
+        /// <summary>
+        /// Gets the image using the specified resource
+        /// </summary>
+        /// <param name="resource">The resource</param>
+        /// <returns>The loaded</returns>
         private Image GetImage(string resource)
         {
             if (string.IsNullOrEmpty(resource))
@@ -732,6 +919,10 @@ namespace Alis.Sample.RuinsOfTartarus
             DrawScreenFlashes(ui);
         }
 
+        /// <summary>
+        /// Creates the ruins theme
+        /// </summary>
+        /// <returns>The ui widget theme</returns>
         private static UiWidgetTheme CreateRuinsTheme()
         {
             return new UiWidgetTheme
@@ -756,12 +947,26 @@ namespace Alis.Sample.RuinsOfTartarus
             };
         }
 
+        /// <summary>
+        /// Menus the panel height using the specified count
+        /// </summary>
+        /// <param name="count">The count</param>
+        /// <param name="titleHeight">The title height</param>
+        /// <returns>The float</returns>
         private static float MenuPanelHeight(int count, float titleHeight)
         {
             float items = count <= 0 ? 0f : count * MenuItemHeight + (count - 1) * MenuSpacing;
             return titleHeight + items + 16f;
         }
 
+        /// <summary>
+        /// Ises the pointer over using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <returns>The bool</returns>
         private bool IsPointerOver(float x, float y, float width, float height)
         {
             if (Context?.Pointer == null || !Context.Pointer.HasData)
@@ -773,6 +978,18 @@ namespace Alis.Sample.RuinsOfTartarus
             return point.X >= x && point.X <= x + width && point.Y >= y && point.Y <= y + height;
         }
 
+        /// <summary>
+        /// Draws the themed menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="menu">The menu</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="topY">The top</param>
+        /// <param name="title">The title</param>
+        /// <param name="titleHeight">The title height</param>
+        /// <param name="titleScale">The title scale</param>
+        /// <param name="titleOffsetY">The title offset</param>
+        /// <param name="header">The header</param>
         private void DrawThemedMenu(UiBatch ui, UiMenu menu, float centerX, float topY, string title,
             float titleHeight, float titleScale, float titleOffsetY, Action header = null)
         {
@@ -800,6 +1017,17 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the chip auto using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="accent">The accent</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="height">The height</param>
+        /// <param name="minWidth">The min width</param>
         private void DrawChipAuto(UiBatch ui, float x, float y, string label, Color? accent = null,
             float scale = 0.95f, float height = 26f, float minWidth = 64f)
         {
@@ -808,6 +1036,12 @@ namespace Alis.Sample.RuinsOfTartarus
             UiWidgets.Chip(ui, x, y, width, height, label, _ruinsTheme, accent, scale);
         }
 
+        /// <summary>
+        /// Draws the language chip using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="rightX">The right</param>
+        /// <param name="y">The </param>
         private void DrawLanguageChip(UiBatch ui, float rightX, float y)
         {
             string hint = SampleLocalization.LanguageHint;
@@ -815,6 +1049,10 @@ namespace Alis.Sample.RuinsOfTartarus
             UiWidgets.Chip(ui, rightX - width, y, width, 28f, hint, _ruinsTheme, _ruinsTheme.AccentSoft, 0.95f);
         }
 
+        /// <summary>
+        /// Draws the modal screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawModalScreen(UiBatch ui)
         {
             UiWidgets.ModalScrim(ui, RuinsGame.DesignWidth, RuinsGame.DesignHeight, 218, new Color(5, 4, 10, 255));
@@ -837,6 +1075,10 @@ namespace Alis.Sample.RuinsOfTartarus
             DrawLanguageChip(ui, 1276f, 26f);
         }
 
+        /// <summary>
+        /// Draws the paused overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPausedOverlay(UiBatch ui)
         {
             DrawThemedMenu(ui, _game.PauseMenu, 640f, PauseMenuTopY, "PAUSED", PauseMenuTitleHeight, 1.8f, 14f,
@@ -847,6 +1089,10 @@ namespace Alis.Sample.RuinsOfTartarus
                 });
         }
 
+        /// <summary>
+        /// Draws the game over overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawGameOverOverlay(UiBatch ui)
         {
             DrawAnimatedPortal(ui, 640f, 126f, _time, new Color(255, 96, 110, 255), false, 1.0f);
@@ -861,6 +1107,10 @@ namespace Alis.Sample.RuinsOfTartarus
                 });
         }
 
+        /// <summary>
+        /// Draws the victory overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawVictoryOverlay(UiBatch ui)
         {
             DrawAnimatedPortal(ui, 640f, 126f, _time, new Color(255, 224, 130, 255), true, 1.0f);
@@ -874,6 +1124,10 @@ namespace Alis.Sample.RuinsOfTartarus
                 });
         }
 
+        /// <summary>
+        /// Draws the screen flashes using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawScreenFlashes(UiBatch ui)
         {
             if (_game.Health <= 1)
@@ -906,6 +1160,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the main menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMainMenu(UiBatch ui)
         {
             Image background = ((int) (_time * 1.5f) % 2 == 0) ? _backgroundA : _backgroundB;
@@ -952,6 +1210,14 @@ namespace Alis.Sample.RuinsOfTartarus
             DrawLanguageChip(ui, 1276f, 26f);
         }
 
+        /// <summary>
+        /// Draws the portrait roster using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="y">The </param>
+        /// <param name="size">The size</param>
+        /// <param name="spacing">The spacing</param>
         private void DrawPortraitRoster(UiBatch ui, float centerX, float y, float size, float spacing)
         {
             string[] portraits = RuinsAssetCatalog.HeroPortraits;
@@ -984,6 +1250,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the dungeon clear overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawDungeonClearOverlay(UiBatch ui)
         {
             DrawThemedMenu(ui, _game.DungeonClearMenu, 640f, ClearMenuTopY, "DUNGEON CLEARED",
@@ -1000,6 +1270,10 @@ namespace Alis.Sample.RuinsOfTartarus
                 });
         }
 
+        /// <summary>
+        /// Draws the backdrop using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBackdrop(UiBatch ui)
         {
             Image background = ((int) (_time * 1.2f) % 2 == 0) ? _backgroundA : _backgroundB;
@@ -1035,6 +1309,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the world using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawWorld(UiBatch ui)
         {
             float shx = _game.ShakeX;
@@ -1053,6 +1331,12 @@ namespace Alis.Sample.RuinsOfTartarus
             DrawFloatingTexts(ui, shx, shy);
         }
 
+        /// <summary>
+        /// Draws the board using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawBoard(UiBatch ui, float shx, float shy)
         {
             RuinsDungeonDef def = _game.Dungeon;
@@ -1107,6 +1391,14 @@ namespace Alis.Sample.RuinsOfTartarus
                 WithAlpha(def.Accent, 200));
         }
 
+        /// <summary>
+        /// Draws the default box tile using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="size">The size</param>
+        /// <param name="tint">The tint</param>
         private void DrawDefaultBoxTile(UiBatch ui, float x, float y, float size, Color tint)
         {
             Image box = GetImage(RuinsAssetCatalog.DefaultBox);
@@ -1120,6 +1412,12 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the room markers using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawRoomMarkers(UiBatch ui, float shx, float shy)
         {
             RuinsDungeonMap map = _game.Map;
@@ -1175,6 +1473,12 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the decorations using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawDecorations(UiBatch ui, float shx, float shy)
         {
             IReadOnlyList<RuinsDecor> decorations = _game.Decorations;
@@ -1199,6 +1503,12 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the breakables using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawBreakables(UiBatch ui, float shx, float shy)
         {
             IReadOnlyList<RuinsBreakable> breakables = _game.Breakables;
@@ -1234,6 +1544,12 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the exit portal using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawExitPortal(UiBatch ui, float shx, float shy)
         {
             float x = _game.ExitX + shx;
@@ -1263,6 +1579,16 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the animated portal using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="phase">The phase</param>
+        /// <param name="color">The color</param>
+        /// <param name="active">The active</param>
+        /// <param name="scale">The scale</param>
         private void DrawAnimatedPortal(UiBatch ui, float centerX, float centerY, float phase, Color color,
             bool active, float scale)
         {
@@ -1295,6 +1621,12 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the pending spawns using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawPendingSpawns(UiBatch ui, float shx, float shy)
         {
             IReadOnlyList<RuinsPendingSpawn> pending = _game.PendingSpawns;
@@ -1321,6 +1653,12 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the pickups using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawPickups(UiBatch ui, float shx, float shy)
         {
             IReadOnlyList<RuinsPickup> pickups = _game.Pickups;
@@ -1368,6 +1706,12 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the shots using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawShots(UiBatch ui, float shx, float shy)
         {
             IReadOnlyList<RuinsShot> shots = _game.Shots;
@@ -1407,6 +1751,12 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the enemies using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawEnemies(UiBatch ui, float shx, float shy)
         {
             IReadOnlyList<RuinsEnemy> enemies = _game.Enemies;
@@ -1536,6 +1886,13 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the enemy shadow using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private void DrawEnemyShadow(UiBatch ui, RuinsEnemy enemy, float x, float y)
         {
             float w = enemy.IsBoss ? 74f : enemy.Radius * 2.3f;
@@ -1543,6 +1900,14 @@ namespace Alis.Sample.RuinsOfTartarus
             ui.Rect(x - w * 0.5f, y + enemy.Radius * 0.55f, w, h, new Color(0, 0, 0, 85));
         }
 
+        /// <summary>
+        /// Draws the enemy telegraph using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="accent">The accent</param>
         private void DrawEnemyTelegraph(UiBatch ui, RuinsEnemy enemy, float x, float y, Color accent)
         {
             if (enemy.State != RuinsEnemyState.Windup)
@@ -1582,6 +1947,12 @@ namespace Alis.Sample.RuinsOfTartarus
             ui.Outline(x - size * 0.5f, y - size * 0.5f, size, size, 2.5f, WithAlpha(accent, alpha));
         }
 
+        /// <summary>
+        /// Draws the player using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawPlayer(UiBatch ui, float shx, float shy)
         {
             float x = _game.PlayerX + shx;
@@ -1631,6 +2002,12 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the sword swing using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private void DrawSwordSwing(UiBatch ui, float x, float y)
         {
             float progress = Math.Clamp(_game.AttackProgress, 0f, 1f);
@@ -1674,6 +2051,12 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the whirlwind using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private void DrawWhirlwind(UiBatch ui, float x, float y)
         {
             Color accent = _game.Dungeon.Accent;
@@ -1699,6 +2082,12 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the particles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawParticles(UiBatch ui, float shx, float shy)
         {
             IReadOnlyList<Particle> particles = _game.Effects.Particles.Particles;
@@ -1757,6 +2146,12 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the floating texts using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawFloatingTexts(UiBatch ui, float shx, float shy)
         {
             IReadOnlyList<RuinsFloatingText> texts = _game.Effects.FloatingTexts;
@@ -1771,6 +2166,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHud(UiBatch ui)
         {
             RuinsDungeonDef def = _game.Dungeon;
@@ -1849,6 +2248,11 @@ namespace Alis.Sample.RuinsOfTartarus
             DrawFooter(ui, accent);
         }
 
+        /// <summary>
+        /// Draws the sidebar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="accent">The accent</param>
         private void DrawSidebar(UiBatch ui, Color accent)
         {
             const float x = 1118f;
@@ -2032,6 +2436,15 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the minimap room using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="room">The room</param>
+        /// <param name="miniX">The mini</param>
+        /// <param name="miniY">The mini</param>
+        /// <param name="cell">The cell</param>
+        /// <param name="color">The color</param>
         private void DrawMinimapRoom(UiBatch ui, RuinsRoom room, float miniX, float miniY, float cell, Color color)
         {
             if (room == null)
@@ -2042,6 +2455,11 @@ namespace Alis.Sample.RuinsOfTartarus
             ui.Rect(miniX + room.X * cell, miniY + room.Y * cell, room.Width * cell, room.Height * cell, color);
         }
 
+        /// <summary>
+        /// Draws the footer using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="accent">The accent</param>
         private void DrawFooter(UiBatch ui, Color accent)
         {
             RuinsEnemy boss = _game.Boss;
@@ -2081,6 +2499,10 @@ namespace Alis.Sample.RuinsOfTartarus
                 1260f, 676f, new Color(196, 180, 154, 255), 0.95f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Draws the banner using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBanner(UiBatch ui)
         {
             if (_game.BannerTimer <= 0f || string.IsNullOrEmpty(_game.BannerText))
@@ -2094,6 +2516,10 @@ namespace Alis.Sample.RuinsOfTartarus
                 UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the debug overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawDebugOverlay(UiBatch ui)
         {
             Color green = new Color(110, 255, 160, 220);
@@ -2152,12 +2578,25 @@ namespace Alis.Sample.RuinsOfTartarus
                 RuinsGame.BoardX + 18f, RuinsGame.BoardY + 42f, new Color(220, 240, 220, 255), 0.9f);
         }
 
+        /// <summary>
+        /// Draws the small label using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="color">The color</param>
         private void DrawSmallLabel(UiBatch ui, string text, float x, float y, Color color)
         {
             ui.Rect(x - 60f, y - 3f, 120f, 20f, new Color(8, 8, 14, 200));
             ui.Text(text, x, y, color, 0.95f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Enemies the accent color using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The color</returns>
         private static Color EnemyAccentColor(RuinsEnemyKind kind)
         {
             switch (kind)
@@ -2175,11 +2614,23 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Adds the alpha using the specified color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color WithAlpha(Color color, int alpha)
         {
             return new Color(color.R, color.G, color.B, Math.Max(0, Math.Min(255, alpha)));
         }
 
+        /// <summary>
+        /// Scales the color using the specified color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <param name="factor">The factor</param>
+        /// <returns>The color</returns>
         private static Color ScaleColor(Color color, float factor)
         {
             int r = Math.Max(0, Math.Min(255, (int) (color.R * factor)));
@@ -2188,6 +2639,11 @@ namespace Alis.Sample.RuinsOfTartarus
             return new Color(r, g, b, color.A);
         }
 
+        /// <summary>
+        /// Formats the time using the specified seconds
+        /// </summary>
+        /// <param name="seconds">The seconds</param>
+        /// <returns>The string</returns>
         private static string FormatTime(float seconds)
         {
             int total = Math.Max(0, (int) seconds);
@@ -2196,6 +2652,10 @@ namespace Alis.Sample.RuinsOfTartarus
             return minutes.ToString("00") + ":" + secs.ToString("00");
         }
 
+        /// <summary>
+        /// Draws the help overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHelpOverlay(UiBatch ui)
         {
             Image background = _backgroundA ?? _backgroundB;
@@ -2283,6 +2743,15 @@ namespace Alis.Sample.RuinsOfTartarus
             ui.Text("F1 OR ESC TO RETURN", 640f, 658f, new Color(255, 224, 156, 245), 1.0f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the keycap row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="tokens">The tokens</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="size">The size</param>
+        /// <param name="spacing">The spacing</param>
         private void DrawKeycapRow(UiBatch ui, string tokens, float x, float y, float size, float spacing)
         {
             for (int i = 0; i < tokens.Length; i++)
@@ -2292,6 +2761,15 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the keycap row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="tokens">The tokens</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="size">The size</param>
+        /// <param name="spacing">The spacing</param>
         private void DrawKeycapRow(UiBatch ui, string[] tokens, float x, float y, float size, float spacing)
         {
             for (int i = 0; i < tokens.Length; i++)
@@ -2301,6 +2779,16 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the icon grid using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="resources">The resources</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="size">The size</param>
+        /// <param name="spacing">The spacing</param>
+        /// <param name="columns">The columns</param>
         private void DrawIconGrid(UiBatch ui, string[] resources, float x, float y, float size, float spacing,
             int columns)
         {
@@ -2312,6 +2800,15 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the icon at using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="resource">The resource</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
         private void DrawIconAt(UiBatch ui, string resource, float x, float y, float width, float height)
         {
             Image image = GetImage(resource);
@@ -2329,6 +2826,20 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the centered sheet using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="sheet">The sheet</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="frameCols">The frame cols</param>
+        /// <param name="frameRows">The frame rows</param>
+        /// <param name="frameIndex">The frame index</param>
+        /// <param name="tint">The tint</param>
+        /// <param name="rotationDegrees">The rotation degrees</param>
         private static void DrawCenteredSheet(UiBatch ui, Image sheet, float centerX, float centerY, float width,
             float height, int frameCols, int frameRows, int frameIndex, Color tint, float rotationDegrees = 0f)
         {

@@ -6,8 +6,14 @@ using Xunit;
 
 namespace Alis.Sample.ProjectZ.Tests
 {
+    /// <summary>
+    /// The project inventory crafting tests class
+    /// </summary>
     public sealed class ProjectZInventoryCraftingTests
     {
+        /// <summary>
+        /// Tests that inventory weight capacity stacks containers transfers and equipment
+        /// </summary>
         [Fact]
         public void Inventory_WeightCapacityStacksContainersTransfersAndEquipment()
         {
@@ -100,6 +106,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.False(InventorySystem.HasToolTag(p, "saw"));
         }
 
+        /// <summary>
+        /// Tests that crafting consumes real materials tools and skill and grants experience
+        /// </summary>
         [Fact]
         public void Crafting_ConsumesRealMaterialsToolsAndSkillAndGrantsExperience()
         {
@@ -180,6 +189,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.All(can, r => Assert.True(CraftingSystem.CanCraft(p, r)));
         }
 
+        /// <summary>
+        /// Tests that professions and traits grant real bonuses and starting gear
+        /// </summary>
         [Fact]
         public void ProfessionsAndTraits_GrantRealBonusesAndStartingGear()
         {
@@ -222,6 +234,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.True(TraitDatabase.Get(TraitType.Agile).Positive);
         }
 
+        /// <summary>
+        /// Tests that skills level up through experience cap at ten and good memory learns faster
+        /// </summary>
         [Fact]
         public void Skills_LevelUpThroughExperienceCapAtTenAndGoodMemoryLearnsFaster()
         {
@@ -253,6 +268,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.True(p.Skills.Level(SkillType.Cooking) * 10000f + p.Skills.Experience(SkillType.Cooking) > cookXpBefore);
         }
 
+        /// <summary>
+        /// Tests that construction builds every structure with real materials and modifies the map
+        /// </summary>
         [Fact]
         public void Construction_BuildsEveryStructureWithRealMaterialsAndModifiesTheMap()
         {
@@ -334,6 +352,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.Contains("far", reason.ToLowerInvariant());
         }
 
+        /// <summary>
+        /// Tests that construction barricades protect doors and windows until zombies smash them
+        /// </summary>
         [Fact]
         public void Construction_BarricadesProtectDoorsAndWindowsUntilZombiesSmashThem()
         {
@@ -382,6 +403,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.True(GridNavigation.ZombieTileCost(w, 40, 39, false) > 0f);
         }
 
+        /// <summary>
+        /// Tests that construction moves light furniture and disassembles player built structures for materials
+        /// </summary>
         [Fact]
         public void Construction_MovesLightFurnitureAndDisassemblesPlayerBuiltStructuresForMaterials()
         {

@@ -9,8 +9,15 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.Spherical
 {
+    /// <summary>
+    /// The collectible system class
+    /// </summary>
     public static class CollectibleSystem
     {
+        /// <summary>
+        /// Prepares the energy barriers using the specified rt
+        /// </summary>
+        /// <param name="rt">The rt</param>
         public static void PrepareEnergyBarriers(LevelRuntime rt)
         {
             if (rt?.Player?.Body == null) return;
@@ -31,6 +38,12 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Updates the dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        /// <param name="rt">The rt</param>
+        /// <returns>The bool</returns>
         public static bool Update(float dt, LevelRuntime rt)
         {
             if (rt?.Player?.Body == null) return false;
@@ -97,6 +110,11 @@ namespace Alis.Sample.Spherical
             return false;
         }
 
+        /// <summary>
+        /// Updates the breakables using the specified rt
+        /// </summary>
+        /// <param name="rt">The rt</param>
+        /// <param name="p">The </param>
         private static void UpdateBreakables(LevelRuntime rt, PhysicsBody p)
         {
             // Static platform blocks that can break or melt.
@@ -161,6 +179,12 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Breaks the platform using the specified rt
+        /// </summary>
+        /// <param name="rt">The rt</param>
+        /// <param name="rp">The rp</param>
+        /// <param name="melted">The melted</param>
         private static void BreakPlatform(LevelRuntime rt, RuntimePlatform rp, bool melted)
         {
             rp.Broken = true; rp.Melted = melted;
@@ -169,6 +193,11 @@ namespace Alis.Sample.Spherical
             if (!string.IsNullOrEmpty(rp.Def.Channel)) rt.ExternalSignals[rp.Def.Channel] = true;
         }
 
+        /// <summary>
+        /// Breaks the mechanism using the specified rt
+        /// </summary>
+        /// <param name="rt">The rt</param>
+        /// <param name="rm">The rm</param>
         private static void BreakMechanism(LevelRuntime rt, RuntimeMechanism rm)
         {
             rm.Broken = true; rm.Pulse = 1f;

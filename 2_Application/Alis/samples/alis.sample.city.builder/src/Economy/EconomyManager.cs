@@ -11,28 +11,97 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Owns city funds, tax policy, periodic budget updates and cumulative income/expense statistics.</summary>
     public sealed class EconomyManager
     {
+        /// <summary>
+        /// Gets the value of the tax
+        /// </summary>
         public TaxSystem Tax { get; } = new TaxSystem();
+        /// <summary>
+        /// Gets the value of the budget system
+        /// </summary>
         public BudgetSystem BudgetSystem { get; } = new BudgetSystem();
+        /// <summary>
+        /// Gets or sets the value of the last report
+        /// </summary>
         public BudgetReport LastReport { get; private set; } = new BudgetReport();
+        /// <summary>
+        /// Gets or sets the value of the money
+        /// </summary>
         public float Money { get; private set; } = CityConfig.StartingMoney;
+        /// <summary>
+        /// Gets or sets the value of the total income
+        /// </summary>
         public float TotalIncome { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the total expenses
+        /// </summary>
         public float TotalExpenses { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last income
+        /// </summary>
         public float LastIncome { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last expenses
+        /// </summary>
         public float LastExpenses { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last balance
+        /// </summary>
         public float LastBalance { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last residential tax revenue
+        /// </summary>
         public float LastResidentialTaxRevenue { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last commercial tax revenue
+        /// </summary>
         public float LastCommercialTaxRevenue { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last industrial tax revenue
+        /// </summary>
         public float LastIndustrialTaxRevenue { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last maintenance costs
+        /// </summary>
         public float LastMaintenanceCosts { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last service costs
+        /// </summary>
         public float LastServiceCosts { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last salary costs
+        /// </summary>
         public float LastSalaryCosts { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last infrastructure costs
+        /// </summary>
         public float LastInfrastructureCosts { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last repair costs
+        /// </summary>
         public float LastRepairCosts { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last transport costs
+        /// </summary>
         public float LastTransportCosts { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last other income
+        /// </summary>
         public float LastOtherIncome { get; private set; }
+        /// <summary>
+        /// Gets the value of the debt
+        /// </summary>
         public float Debt => Math.Max(0f, -Money);
+        /// <summary>
+        /// Gets the value of the net worth
+        /// </summary>
         public float NetWorth => Money;
+        /// <summary>
+        /// Gets or sets the value of the budget periods
+        /// </summary>
         public int BudgetPeriods { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last budget minute
+        /// </summary>
         public double LastBudgetMinute { get; private set; } = -1;
 
         /// <summary>Resets treasury, taxes and cumulative totals.</summary>

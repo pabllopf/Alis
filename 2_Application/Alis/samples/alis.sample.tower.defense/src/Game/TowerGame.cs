@@ -19,35 +19,125 @@ namespace Alis.Sample.TowerDefense
     /// </summary>
     public sealed partial class TowerGame
     {
+        /// <summary>
+        /// The tower entity
+        /// </summary>
         private readonly List<TowerEntity> _towers = new List<TowerEntity>();
+        /// <summary>
+        /// The enemy entity
+        /// </summary>
         private readonly List<EnemyEntity> _enemies = new List<EnemyEntity>();
+        /// <summary>
+        /// The projectile entity
+        /// </summary>
         private readonly List<ProjectileEntity> _projectiles = new List<ProjectileEntity>();
+        /// <summary>
+        /// The enemy entity
+        /// </summary>
         private readonly Dictionary<int, EnemyEntity> _enemyById = new Dictionary<int, EnemyEntity>();
+        /// <summary>
+        /// The tower entity
+        /// </summary>
         private readonly Dictionary<int, TowerEntity> _towerById = new Dictionary<int, TowerEntity>();
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<string> _soundCues = new List<string>();
+        /// <summary>
+        /// The particle capacity
+        /// </summary>
         private readonly TowerEffects _effects = new TowerEffects(TowerConfig.ParticleCapacity);
+        /// <summary>
+        /// The selected tower
+        /// </summary>
         private TowerEntity _selectedTower;
+        /// <summary>
+        /// The selected build kind
+        /// </summary>
         private TowerKind? _selectedBuildKind;
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private TowerScreen _optionsReturnScreen = TowerScreen.MainMenu;
+        /// <summary>
+        /// The next tower id
+        /// </summary>
         private int _nextTowerId = 1;
+        /// <summary>
+        /// The next enemy id
+        /// </summary>
         private int _nextEnemyId = 1;
+        /// <summary>
+        /// The next projectile id
+        /// </summary>
         private int _nextProjectileId = 1;
+        /// <summary>
+        /// The game speed level
+        /// </summary>
         private int _gameSpeedLevel = 1;
+        /// <summary>
+        /// The rng state
+        /// </summary>
         private uint _rngState = 0xC0FFEE11u;
+        /// <summary>
+        /// The exit requested
+        /// </summary>
         private bool _exitRequested;
+        /// <summary>
+        /// The debug enabled
+        /// </summary>
         private bool _debugEnabled;
+        /// <summary>
+        /// The banner timer
+        /// </summary>
         private float _bannerTimer;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _bannerText = string.Empty;
+        /// <summary>
+        /// The notice timer
+        /// </summary>
         private float _noticeTimer;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _noticeText = string.Empty;
+        /// <summary>
+        /// The base damage flash
+        /// </summary>
         private float _baseDamageFlash;
+        /// <summary>
+        /// The shake time
+        /// </summary>
         private float _shakeTime;
+        /// <summary>
+        /// The shake duration
+        /// </summary>
         private float _shakeDuration;
+        /// <summary>
+        /// The shake intensity
+        /// </summary>
         private float _shakeIntensity;
+        /// <summary>
+        /// The shake
+        /// </summary>
         private float _shakeX;
+        /// <summary>
+        /// The shake
+        /// </summary>
         private float _shakeY;
+        /// <summary>
+        /// The ambient timer
+        /// </summary>
         private float _ambientTimer;
+        /// <summary>
+        /// The curse timer
+        /// </summary>
         private float _curseTimer;
+        /// <summary>
+        /// The critical notified
+        /// </summary>
         private bool _criticalNotified;
 
         /// <summary>Initializes menus, settings, map preview and world state.</summary>
@@ -593,6 +683,9 @@ namespace Alis.Sample.TowerDefense
             _soundCues.Add(cue);
         }
 
+        /// <summary>
+        /// Resets the world state
+        /// </summary>
         private void ResetWorldState()
         {
             Map = new TowerGridMap();
@@ -638,6 +731,10 @@ namespace Alis.Sample.TowerDefense
             ResetWaveStateForNewRun();
         }
 
+        /// <summary>
+        /// Updates the presentation timers using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdatePresentationTimers(float dt)
         {
             if (_bannerTimer > 0f)
@@ -690,6 +787,10 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Updates the ambient using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateAmbient(float dt)
         {
             _ambientTimer -= dt;
@@ -731,6 +832,10 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Nexts the random float
+        /// </summary>
+        /// <returns>The float</returns>
         private float NextRandomFloat()
         {
             _rngState ^= _rngState << 13;
@@ -739,6 +844,11 @@ namespace Alis.Sample.TowerDefense
             return (_rngState & 0x00FFFFFFu) / 16777215f;
         }
 
+        /// <summary>
+        /// Shakes the intensity
+        /// </summary>
+        /// <param name="intensity">The intensity</param>
+        /// <param name="duration">The duration</param>
         private void Shake(float intensity, float duration)
         {
             if (intensity <= 0f || duration <= 0f)
@@ -796,6 +906,9 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Triggers the game over
+        /// </summary>
         private void TriggerGameOver()
         {
             BaseHealth = 0;
@@ -806,6 +919,9 @@ namespace Alis.Sample.TowerDefense
             _selectedTower = null;
         }
 
+        /// <summary>
+        /// Triggers the victory
+        /// </summary>
         private void TriggerVictory()
         {
             Screen = TowerScreen.Victory;

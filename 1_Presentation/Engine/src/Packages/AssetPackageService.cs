@@ -194,11 +194,29 @@ namespace Alis.App.Engine.Packages
         /// <summary>Maximum manifest size in bytes.</summary>
         public const int MaxManifestBytes = 4 * 1024 * 1024;
 
+        /// <summary>
+        /// The max name length
+        /// </summary>
         private const int MaxNameLength = 128;
+        /// <summary>
+        /// The max version length
+        /// </summary>
         private const int MaxVersionLength = 64;
+        /// <summary>
+        /// The max author length
+        /// </summary>
         private const int MaxAuthorLength = 128;
+        /// <summary>
+        /// The max description length
+        /// </summary>
         private const int MaxDescriptionLength = 4096;
+        /// <summary>
+        /// The max editor version length
+        /// </summary>
         private const int MaxEditorVersionLength = 64;
+        /// <summary>
+        /// The max timestamp length
+        /// </summary>
         private const int MaxTimestampLength = 64;
 
         /// <summary>
@@ -1064,6 +1082,11 @@ namespace Alis.App.Engine.Packages
             return safeVersion.Length > 0 ? name + "-" + safeVersion + PackageExtension : name + PackageExtension;
         }
 
+        /// <summary>
+        /// Ises the excluded asset file using the specified relative path
+        /// </summary>
+        /// <param name="relativePath">The relative path</param>
+        /// <returns>The bool</returns>
         private static bool IsExcludedAssetFile(string relativePath)
         {
             string normalized = relativePath ?? string.Empty;
@@ -1083,6 +1106,13 @@ namespace Alis.App.Engine.Packages
                    fileName.EndsWith(".alispkg", StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Resolves the asset path using the specified project root
+        /// </summary>
+        /// <param name="projectRoot">The project root</param>
+        /// <param name="relativePath">The relative path</param>
+        /// <param name="error">The error</param>
+        /// <returns>The string</returns>
         private static string ResolveAssetPath(string projectRoot, string relativePath, out string error)
         {
             error = string.Empty;
@@ -1114,6 +1144,14 @@ namespace Alis.App.Engine.Packages
             }
         }
 
+        /// <summary>
+        /// Tries the read archive manifest using the specified archive
+        /// </summary>
+        /// <param name="archive">The archive</param>
+        /// <param name="manifest">The manifest</param>
+        /// <param name="entries">The entries</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private static bool TryReadArchiveManifest(ZipArchive archive, out AssetPackageManifest manifest,
             out Dictionary<string, ZipArchiveEntry> entries, out string error)
         {
@@ -1160,6 +1198,13 @@ namespace Alis.App.Engine.Packages
             return true;
         }
 
+        /// <summary>
+        /// Validates the payload entries using the specified manifest
+        /// </summary>
+        /// <param name="manifest">The manifest</param>
+        /// <param name="entries">The entries</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private static bool ValidatePayloadEntries(AssetPackageManifest manifest,
             Dictionary<string, ZipArchiveEntry> entries, out string error)
         {
@@ -1218,6 +1263,16 @@ namespace Alis.App.Engine.Packages
             return true;
         }
 
+        /// <summary>
+        /// Extracts the verified entry using the specified entry
+        /// </summary>
+        /// <param name="entry">The entry</param>
+        /// <param name="destinationPath">The destination path</param>
+        /// <param name="expectedSize">The expected size</param>
+        /// <param name="expectedSha256">The expected sha 256</param>
+        /// <param name="totalBytes">The total bytes</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private static bool ExtractVerifiedEntry(ZipArchiveEntry entry, string destinationPath, long expectedSize,
             string expectedSha256, ref long totalBytes, out string error)
         {
@@ -1286,6 +1341,14 @@ namespace Alis.App.Engine.Packages
             }
         }
 
+        /// <summary>
+        /// Tries the read bounded text using the specified entry
+        /// </summary>
+        /// <param name="entry">The entry</param>
+        /// <param name="maxBytes">The max bytes</param>
+        /// <param name="text">The text</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private static bool TryReadBoundedText(ZipArchiveEntry entry, int maxBytes, out string text, out string error)
         {
             text = string.Empty;
@@ -1323,6 +1386,12 @@ namespace Alis.App.Engine.Packages
             }
         }
 
+        /// <summary>
+        /// Writes the text entry using the specified archive
+        /// </summary>
+        /// <param name="archive">The archive</param>
+        /// <param name="name">The name</param>
+        /// <param name="text">The text</param>
         private static void WriteTextEntry(ZipArchive archive, string name, string text)
         {
             ZipArchiveEntry entry = archive.CreateEntry(name, CompressionLevel.Optimal);
@@ -1332,6 +1401,12 @@ namespace Alis.App.Engine.Packages
             stream.Write(bytes, 0, bytes.Length);
         }
 
+        /// <summary>
+        /// Writes the file entry using the specified archive
+        /// </summary>
+        /// <param name="archive">The archive</param>
+        /// <param name="name">The name</param>
+        /// <param name="fullPath">The full path</param>
         private static void WriteFileEntry(ZipArchive archive, string name, string fullPath)
         {
             ZipArchiveEntry entry = archive.CreateEntry(name, CompressionLevel.Optimal);
@@ -1346,6 +1421,14 @@ namespace Alis.App.Engine.Packages
             }
         }
 
+        /// <summary>
+        /// Tries the compute hash using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <param name="size">The size</param>
+        /// <param name="sha256">The sha 256</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private static bool TryComputeHash(string path, out long size, out string sha256, out string error)
         {
             size = 0;
@@ -1367,6 +1450,11 @@ namespace Alis.App.Engine.Packages
             }
         }
 
+        /// <summary>
+        /// Returns the hex using the specified bytes
+        /// </summary>
+        /// <param name="bytes">The bytes</param>
+        /// <returns>The string</returns>
         private static string ToHex(byte[] bytes)
         {
             StringBuilder builder = new StringBuilder((bytes?.Length ?? 0) * 2);
@@ -1381,6 +1469,11 @@ namespace Alis.App.Engine.Packages
             return builder.ToString();
         }
 
+        /// <summary>
+        /// Normalizes the hash using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string NormalizeHash(string value)
         {
             string trimmed = (value ?? string.Empty).Trim();
@@ -1402,6 +1495,12 @@ namespace Alis.App.Engine.Packages
             return trimmed.ToUpperInvariant();
         }
 
+        /// <summary>
+        /// Normalizes the label using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="maxLength">The max length</param>
+        /// <returns>The string</returns>
         private static string NormalizeLabel(string value, int maxLength)
         {
             string trimmed = (value ?? string.Empty).Trim();
@@ -1413,6 +1512,13 @@ namespace Alis.App.Engine.Packages
             return trimmed.Replace('\r', ' ').Replace('\n', ' ').Replace('\t', ' ');
         }
 
+        /// <summary>
+        /// Normalizes the multiline using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="maxLength">The max length</param>
+        /// <param name="allowNewlines">The allow newlines</param>
+        /// <returns>The text</returns>
         private static string NormalizeMultiline(string value, int maxLength, bool allowNewlines)
         {
             string text = (value ?? string.Empty).Trim();
@@ -1429,6 +1535,13 @@ namespace Alis.App.Engine.Packages
             return text;
         }
 
+        /// <summary>
+        /// Sanitizes the file name using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="fallback">The fallback</param>
+        /// <param name="maxLength">The max length</param>
+        /// <returns>The string</returns>
         private static string SanitizeFileName(string value, string fallback, int maxLength)
         {
             string source = (value ?? string.Empty).Trim();
@@ -1458,6 +1571,11 @@ namespace Alis.App.Engine.Packages
             return result.Length > 0 ? result : fallback;
         }
 
+        /// <summary>
+        /// Hases the parent segment using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <returns>The bool</returns>
         private static bool HasParentSegment(string name)
         {
             string[] segments = name.Split('/');
@@ -1472,6 +1590,13 @@ namespace Alis.App.Engine.Packages
             return false;
         }
 
+        /// <summary>
+        /// Appends the long using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendLong(StringBuilder builder, ref bool first, string name, long value)
         {
             if (!first)
@@ -1485,6 +1610,11 @@ namespace Alis.App.Engine.Packages
             builder.Append(value.ToString(CultureInfo.InvariantCulture));
         }
 
+        /// <summary>
+        /// Collects the existing asset ids using the specified assets root
+        /// </summary>
+        /// <param name="assetsRoot">The assets root</param>
+        /// <returns>The ids</returns>
         private static HashSet<string> CollectExistingAssetIds(string assetsRoot)
         {
             HashSet<string> ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -1521,6 +1651,17 @@ namespace Alis.App.Engine.Packages
             return ids;
         }
 
+        /// <summary>
+        /// Tries the prepare metadata using the specified staged meta path
+        /// </summary>
+        /// <param name="stagedMetaPath">The staged meta path</param>
+        /// <param name="stagedRootForMeta">The staged root for meta</param>
+        /// <param name="existingAssetIds">The existing asset ids</param>
+        /// <param name="forceNewId">The force new id</param>
+        /// <param name="sourceHash">The source hash</param>
+        /// <param name="outputPath">The output path</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private static bool TryPrepareMetadata(string stagedMetaPath, string stagedRootForMeta,
             HashSet<string> existingAssetIds, bool forceNewId, string sourceHash, out string outputPath,
             out string error)
@@ -1583,6 +1724,12 @@ namespace Alis.App.Engine.Packages
             return true;
         }
 
+        /// <summary>
+        /// Finds the unique asset path using the specified project root
+        /// </summary>
+        /// <param name="projectRoot">The project root</param>
+        /// <param name="relativePath">The relative path</param>
+        /// <returns>The normalized</returns>
         private static string FindUniqueAssetPath(string projectRoot, string relativePath)
         {
             if (!TryNormalizeAssetPath(relativePath, out string normalized))
@@ -1624,6 +1771,17 @@ namespace Alis.App.Engine.Packages
             return normalized;
         }
 
+        /// <summary>
+        /// Commits the file using the specified source path
+        /// </summary>
+        /// <param name="sourcePath">The source path</param>
+        /// <param name="destinationPath">The destination path</param>
+        /// <param name="backupRoot">The backup root</param>
+        /// <param name="backupIndex">The backup index</param>
+        /// <param name="backups">The backups</param>
+        /// <param name="createdFiles">The created files</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private static bool CommitFile(string sourcePath, string destinationPath, string backupRoot, ref int backupIndex,
             List<FileBackup> backups, List<string> createdFiles, out string error)
         {
@@ -1664,6 +1822,11 @@ namespace Alis.App.Engine.Packages
             }
         }
 
+        /// <summary>
+        /// Rollbacks the files using the specified backups
+        /// </summary>
+        /// <param name="backups">The backups</param>
+        /// <param name="createdFiles">The created files</param>
         private static void RollbackFiles(List<FileBackup> backups, List<string> createdFiles)
         {
             for (int i = createdFiles.Count - 1; i >= 0; i--)
@@ -1687,6 +1850,10 @@ namespace Alis.App.Engine.Packages
             }
         }
 
+        /// <summary>
+        /// Tries the delete file using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
         private static void TryDeleteFile(string path)
         {
             try
@@ -1702,16 +1869,37 @@ namespace Alis.App.Engine.Packages
             }
         }
 
+        /// <summary>
+        /// The staged import class
+        /// </summary>
         private sealed class StagedImport
         {
+            /// <summary>
+            /// The asset
+            /// </summary>
             public AssetPackageAssetInfo Asset;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string SourceStagePath = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string MetadataStagePath = string.Empty;
         }
 
+        /// <summary>
+        /// The file backup class
+        /// </summary>
         private sealed class FileBackup
         {
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string OriginalPath = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string BackupPath = string.Empty;
         }
     }

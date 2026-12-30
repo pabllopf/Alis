@@ -19,17 +19,50 @@ namespace Alis.Sample.CityBuilder
     /// </summary>
     public sealed class CityGame
     {
+        /// <summary>
+        /// The city notification
+        /// </summary>
         private readonly List<CityNotification> _notifications = new List<CityNotification>();
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<string> _soundCues = new List<string>();
+        /// <summary>
+        /// The save manager
+        /// </summary>
         private readonly CitySaveManager _saveManager;
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private CityScreen _optionsReturnScreen = CityScreen.MainMenu;
+        /// <summary>
+        /// The options row
+        /// </summary>
         private int _optionsRow;
+        /// <summary>
+        /// The load slot index
+        /// </summary>
         private int _loadSlotIndex;
+        /// <summary>
+        /// The exit requested
+        /// </summary>
         private bool _exitRequested;
+        /// <summary>
+        /// The visual time
+        /// </summary>
         private float _visualTime;
+        /// <summary>
+        /// The last autosave minute
+        /// </summary>
         private double _lastAutosaveMinute;
+        /// <summary>
+        /// The effect timer
+        /// </summary>
         private float _effectTimer;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CityGame"/> class
+        /// </summary>
         public CityGame()
         {
             Map = new CityMap();
@@ -72,57 +105,210 @@ namespace Alis.Sample.CityBuilder
             Screen = CityScreen.MainMenu;
         }
 
+        /// <summary>
+        /// Gets the value of the map
+        /// </summary>
         public CityMap Map { get; }
+        /// <summary>
+        /// Gets the value of the camera
+        /// </summary>
         public CityCamera Camera { get; }
+        /// <summary>
+        /// Gets the value of the roads
+        /// </summary>
         public RoadSystem Roads { get; }
+        /// <summary>
+        /// Gets the value of the zoning
+        /// </summary>
         public ZoningSystem Zoning { get; }
+        /// <summary>
+        /// Gets the value of the buildings
+        /// </summary>
         public BuildingManager Buildings { get; }
+        /// <summary>
+        /// Gets the value of the placement
+        /// </summary>
         public BuildingPlacement Placement { get; }
+        /// <summary>
+        /// Gets the value of the electricity
+        /// </summary>
         public ElectricitySystem Electricity { get; }
+        /// <summary>
+        /// Gets the value of the water
+        /// </summary>
         public WaterSystem Water { get; }
+        /// <summary>
+        /// Gets the value of the traffic
+        /// </summary>
         public TrafficSystem Traffic { get; }
+        /// <summary>
+        /// Gets the value of the public transport
+        /// </summary>
         public PublicTransport PublicTransport { get; }
+        /// <summary>
+        /// Gets the value of the education
+        /// </summary>
         public EducationSystem Education { get; }
+        /// <summary>
+        /// Gets the value of the healthcare
+        /// </summary>
         public HealthcareSystem Healthcare { get; }
+        /// <summary>
+        /// Gets the value of the police
+        /// </summary>
         public PoliceSystem Police { get; }
+        /// <summary>
+        /// Gets the value of the fire
+        /// </summary>
         public FireSystem Fire { get; }
+        /// <summary>
+        /// Gets the value of the parks
+        /// </summary>
         public ParkSystem Parks { get; }
+        /// <summary>
+        /// Gets the value of the pollution
+        /// </summary>
         public PollutionSystem Pollution { get; }
+        /// <summary>
+        /// Gets the value of the weather
+        /// </summary>
         public WeatherSystem Weather { get; }
+        /// <summary>
+        /// Gets the value of the day night
+        /// </summary>
         public DayNightCycle DayNight { get; }
+        /// <summary>
+        /// Gets the value of the lighting
+        /// </summary>
         public LightingSystem Lighting { get; }
+        /// <summary>
+        /// Gets the value of the population
+        /// </summary>
         public PopulationManager Population { get; }
+        /// <summary>
+        /// Gets the value of the employment
+        /// </summary>
         public EmploymentSystem Employment { get; }
+        /// <summary>
+        /// Gets the value of the happiness
+        /// </summary>
         public HappinessSystem Happiness { get; }
+        /// <summary>
+        /// Gets the value of the time
+        /// </summary>
         public TimeManager Time { get; }
+        /// <summary>
+        /// Gets the value of the economy
+        /// </summary>
         public EconomyManager Economy { get; }
+        /// <summary>
+        /// Gets the value of the events
+        /// </summary>
         public EventSystem Events { get; }
+        /// <summary>
+        /// Gets the value of the statistics
+        /// </summary>
         public StatisticsManager Statistics { get; }
+        /// <summary>
+        /// Gets the value of the goals
+        /// </summary>
         public GoalSystem Goals { get; }
+        /// <summary>
+        /// Gets the value of the simulation
+        /// </summary>
         public SimulationManager Simulation { get; }
+        /// <summary>
+        /// Gets the value of the settings
+        /// </summary>
         public CitySettings Settings { get; }
+        /// <summary>
+        /// Gets the value of the effects
+        /// </summary>
         public CityEffects Effects { get; }
+        /// <summary>
+        /// Gets the value of the debug
+        /// </summary>
         public CityDebug Debug { get; }
+        /// <summary>
+        /// Gets the value of the main menu
+        /// </summary>
         public UiMenu MainMenu { get; }
+        /// <summary>
+        /// Gets the value of the pause menu
+        /// </summary>
         public UiMenu PauseMenu { get; }
 
+        /// <summary>
+        /// Gets or sets the value of the screen
+        /// </summary>
         public CityScreen Screen { get; private set; }
+        /// <summary>
+        /// Gets the value of the is playing
+        /// </summary>
         public bool IsPlaying => Screen == CityScreen.Playing;
+        /// <summary>
+        /// Gets the value of the is paused
+        /// </summary>
         public bool IsPaused => Screen == CityScreen.Paused;
+        /// <summary>
+        /// Gets the value of the exit requested
+        /// </summary>
         public bool ExitRequested => _exitRequested;
+        /// <summary>
+        /// Gets the value of the debug enabled
+        /// </summary>
         public bool DebugEnabled => Debug != null && Debug.Enabled;
+        /// <summary>
+        /// Gets or sets the value of the active panel
+        /// </summary>
         public CityPanel ActivePanel { get; private set; } = CityPanel.None;
+        /// <summary>
+        /// Gets or sets the value of the current info layer
+        /// </summary>
         public InfoLayer CurrentInfoLayer { get; private set; } = InfoLayer.Normal;
+        /// <summary>
+        /// Gets the value of the notifications
+        /// </summary>
         public IReadOnlyList<CityNotification> Notifications => _notifications;
+        /// <summary>
+        /// Gets the value of the options row index
+        /// </summary>
         public int OptionsRowIndex => _optionsRow;
+        /// <summary>
+        /// Gets the value of the options row count
+        /// </summary>
         public int OptionsRowCount => CitySettings.OptionRowCount;
+        /// <summary>
+        /// Gets the value of the load slot index
+        /// </summary>
         public int LoadSlotIndex => _loadSlotIndex;
+        /// <summary>
+        /// Gets the value of the options return screen
+        /// </summary>
         public CityScreen OptionsReturnScreen => _optionsReturnScreen;
+        /// <summary>
+        /// Gets the value of the visual time
+        /// </summary>
         public float VisualTime => _visualTime;
+        /// <summary>
+        /// Gets the value of the last autosave minute
+        /// </summary>
         public double LastAutosaveMinute => _lastAutosaveMinute;
+        /// <summary>
+        /// Gets or sets the value of the autosave enabled
+        /// </summary>
         public bool AutosaveEnabled { get; set; } = true;
+        /// <summary>
+        /// Gets or sets the value of the autosave interval minutes
+        /// </summary>
         public double AutosaveIntervalMinutes { get; set; } = 720.0;
+        /// <summary>
+        /// Gets or sets the value of the current save slot
+        /// </summary>
         public int CurrentSaveSlot { get; set; } = 1;
+        /// <summary>
+        /// Gets or sets the value of the save directory
+        /// </summary>
         public string SaveDirectory
         {
             get => _saveManager.SaveDirectory;
@@ -130,17 +316,53 @@ namespace Alis.Sample.CityBuilder
         }
 
         // Build and selection state.
+        /// <summary>
+        /// Gets or sets the value of the selected category
+        /// </summary>
         public BuildCategory SelectedCategory { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the tool kind
+        /// </summary>
         public BuildToolKind ToolKind { get; private set; } = BuildToolKind.None;
+        /// <summary>
+        /// Gets or sets the value of the selected build item id
+        /// </summary>
         public string SelectedBuildItemId { get; private set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the placement building id
+        /// </summary>
         public string PlacementBuildingId { get; private set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the placement road type
+        /// </summary>
         public RoadType PlacementRoadType { get; private set; } = RoadType.None;
+        /// <summary>
+        /// Gets or sets the value of the placement zone type
+        /// </summary>
         public ZoneType PlacementZoneType { get; private set; } = ZoneType.None;
+        /// <summary>
+        /// Gets or sets the value of the zone brush size
+        /// </summary>
         public int ZoneBrushSize { get; set; } = 1;
+        /// <summary>
+        /// Gets or sets the value of the selected building
+        /// </summary>
         public Building SelectedBuilding { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the hover grid x
+        /// </summary>
         public int HoverGridX { get; private set; } = -1;
+        /// <summary>
+        /// Gets or sets the value of the hover grid y
+        /// </summary>
         public int HoverGridY { get; private set; } = -1;
+        /// <summary>
+        /// Gets or sets the value of the pan input x
+        /// </summary>
         public float PanInputX { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the pan input y
+        /// </summary>
         public float PanInputY { get; set; }
 
         /// <summary>Creates a fresh city on a generated map and starts simulation.</summary>
@@ -175,6 +397,9 @@ namespace Alis.Sample.CityBuilder
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Dayses the reset
+        /// </summary>
         private void DaysReset()
         {
             Time.RestoreTotalMinutes(8.0 * 60.0);
@@ -182,6 +407,12 @@ namespace Alis.Sample.CityBuilder
             Lighting.Update(this);
         }
 
+        /// <summary>
+        /// Resets the systems using the specified seed
+        /// </summary>
+        /// <param name="seed">The seed</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
         private void ResetSystems(int seed, int width, int height)
         {
             Map.Generate(seed, width, height);
@@ -250,6 +481,10 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Updates the notifications using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateNotifications(float dt)
         {
             for (int i = _notifications.Count - 1; i >= 0; i--)
@@ -262,6 +497,10 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Updates the ambient effects using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateAmbientEffects(float dt)
         {
             if (Effects == null || Map == null)
@@ -419,6 +658,10 @@ namespace Alis.Sample.CityBuilder
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Moves the options row using the specified delta
+        /// </summary>
+        /// <param name="delta">The delta</param>
         public void MoveOptionsRow(int delta)
         {
             int next = (_optionsRow + delta) % OptionsRowCount;
@@ -427,8 +670,17 @@ namespace Alis.Sample.CityBuilder
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Selects the options row using the specified row
+        /// </summary>
+        /// <param name="row">The row</param>
         public void SelectOptionsRow(int row) => _optionsRow = CityConfig.ClampInt(row, 0, OptionsRowCount - 1);
 
+        /// <summary>
+        /// Adjusts the option using the specified row
+        /// </summary>
+        /// <param name="row">The row</param>
+        /// <param name="delta">The delta</param>
         public void AdjustOption(int row, float delta)
         {
             if (row >= 0 && row <= 2)
@@ -438,6 +690,9 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Activates the options row
+        /// </summary>
         public void ActivateOptionsRow()
         {
             if (_optionsRow == 3)
@@ -446,6 +701,10 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Navigates the menu using the specified delta
+        /// </summary>
+        /// <param name="delta">The delta</param>
         public void NavigateMenu(int delta)
         {
             UiMenu menu = ActiveMenu();
@@ -456,6 +715,10 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Actives the menu
+        /// </summary>
+        /// <returns>The ui menu</returns>
         public UiMenu ActiveMenu()
         {
             if (Screen == CityScreen.MainMenu) return MainMenu;
@@ -463,6 +726,9 @@ namespace Alis.Sample.CityBuilder
             return null;
         }
 
+        /// <summary>
+        /// Menus the activate
+        /// </summary>
         public void MenuActivate()
         {
             if (Screen == CityScreen.Options)
@@ -529,6 +795,9 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Menus the back
+        /// </summary>
         public void MenuBack()
         {
             switch (Screen)
@@ -550,6 +819,9 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Opens the load game
+        /// </summary>
         public void OpenLoadGame()
         {
             Screen = CityScreen.LoadGame;
@@ -557,6 +829,10 @@ namespace Alis.Sample.CityBuilder
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Moves the load slot using the specified delta
+        /// </summary>
+        /// <param name="delta">The delta</param>
         public void MoveLoadSlot(int delta)
         {
             int count = CitySaveManager.MaxSlot + 1;
@@ -566,8 +842,16 @@ namespace Alis.Sample.CityBuilder
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Selects the load slot using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
         public void SelectLoadSlot(int index) => _loadSlotIndex = CityConfig.ClampInt(index, 0, CitySaveManager.MaxSlot);
 
+        /// <summary>
+        /// Confirms the load slot
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool ConfirmLoadSlot()
         {
             if (LoadSlot(_loadSlotIndex))
@@ -826,6 +1110,10 @@ namespace Alis.Sample.CityBuilder
             return true;
         }
 
+        /// <summary>
+        /// Selects the building tool using the specified definition id
+        /// </summary>
+        /// <param name="definitionId">The definition id</param>
         public void SelectBuildingTool(string definitionId)
         {
             BuildingDefinition def = BuildingDatabase.Get(definitionId);
@@ -840,6 +1128,10 @@ namespace Alis.Sample.CityBuilder
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Selects the road tool using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
         public void SelectRoadTool(RoadType type)
         {
             if (type == RoadType.None) return;
@@ -854,6 +1146,10 @@ namespace Alis.Sample.CityBuilder
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Selects the zone tool using the specified zone
+        /// </summary>
+        /// <param name="zone">The zone</param>
         public void SelectZoneTool(ZoneType zone)
         {
             SelectedCategory = zone == ZoneType.Residential ? BuildCategory.Residential :
@@ -867,6 +1163,9 @@ namespace Alis.Sample.CityBuilder
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Selects the demolish tool
+        /// </summary>
         public void SelectDemolishTool()
         {
             SelectedCategory = BuildCategory.Roads;
@@ -879,6 +1178,9 @@ namespace Alis.Sample.CityBuilder
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Cancels the tool
+        /// </summary>
         public void CancelTool()
         {
             ToolKind = BuildToolKind.None;
@@ -1038,6 +1340,11 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Updates the hover cell using the specified gx
+        /// </summary>
+        /// <param name="gx">The gx</param>
+        /// <param name="gy">The gy</param>
         public void UpdateHoverCell(int gx, int gy)
         {
             HoverGridX = gx;
@@ -1191,11 +1498,18 @@ namespace Alis.Sample.CityBuilder
             return b != null;
         }
 
+        /// <summary>
+        /// Clears the selection
+        /// </summary>
         public void ClearSelection()
         {
             SelectedBuilding = null;
         }
 
+        /// <summary>
+        /// Tries the upgrade selected
+        /// </summary>
+        /// <returns>The result</returns>
         public PlacementResult TryUpgradeSelected()
         {
             if (SelectedBuilding == null)
@@ -1223,6 +1537,10 @@ namespace Alis.Sample.CityBuilder
             return result;
         }
 
+        /// <summary>
+        /// Toggles the selected enabled
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool ToggleSelectedEnabled()
         {
             if (SelectedBuilding == null || SelectedBuilding.State == BuildingState.Destroyed)
@@ -1238,6 +1556,10 @@ namespace Alis.Sample.CityBuilder
             return true;
         }
 
+        /// <summary>
+        /// Tries the demolish selected
+        /// </summary>
+        /// <returns>The result</returns>
         public PlacementResult TryDemolishSelected()
         {
             if (SelectedBuilding == null)
@@ -1256,6 +1578,10 @@ namespace Alis.Sample.CityBuilder
             return result;
         }
 
+        /// <summary>
+        /// Tries the repair selected
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool TryRepairSelected()
         {
             if (SelectedBuilding == null || SelectedBuilding.State != BuildingState.Damaged)
@@ -1298,29 +1624,48 @@ namespace Alis.Sample.CityBuilder
             Simulation.RefreshInfrastructureAndServices();
         }
 
+        /// <summary>
+        /// Opens the panel using the specified panel
+        /// </summary>
+        /// <param name="panel">The panel</param>
         public void OpenPanel(CityPanel panel)
         {
             ActivePanel = panel;
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Toggles the panel using the specified panel
+        /// </summary>
+        /// <param name="panel">The panel</param>
         public void TogglePanel(CityPanel panel)
         {
             ActivePanel = ActivePanel == panel ? CityPanel.None : panel;
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Closes the panel
+        /// </summary>
         public void ClosePanel()
         {
             ActivePanel = CityPanel.None;
         }
 
+        /// <summary>
+        /// Sets the info layer using the specified layer
+        /// </summary>
+        /// <param name="layer">The layer</param>
         public void SetInfoLayer(InfoLayer layer)
         {
             CurrentInfoLayer = layer;
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Cycles the info layer using the specified delta
+        /// </summary>
+        /// <param name="delta">The delta</param>
         public void CycleInfoLayer(int delta = 1)
         {
             int count = Enum.GetValues(typeof(InfoLayer)).Length;
@@ -1330,12 +1675,19 @@ namespace Alis.Sample.CityBuilder
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Sets the speed using the specified speed
+        /// </summary>
+        /// <param name="speed">The speed</param>
         public void SetSpeed(GameSpeed speed)
         {
             Time.SetSpeed(speed);
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Toggles the simulation pause
+        /// </summary>
         public void ToggleSimulationPause()
         {
             if (Time.Speed == GameSpeed.Paused)
@@ -1350,6 +1702,9 @@ namespace Alis.Sample.CityBuilder
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Cycles the speed
+        /// </summary>
         public void CycleSpeed()
         {
             switch (Time.Speed)
@@ -1375,33 +1730,59 @@ namespace Alis.Sample.CityBuilder
             Camera.ZoomBy(steps);
         }
 
+        /// <summary>
+        /// Focuses the camera using the specified gx
+        /// </summary>
+        /// <param name="gx">The gx</param>
+        /// <param name="gy">The gy</param>
         public void FocusCamera(int gx, int gy)
         {
             Camera.FocusCell(gx, gy);
         }
 
+        /// <summary>
+        /// Toggles the debug
+        /// </summary>
         public void ToggleDebug()
         {
             Debug.Enabled = !Debug.Enabled;
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Sets the debug using the specified enabled
+        /// </summary>
+        /// <param name="enabled">The enabled</param>
         public void SetDebug(bool enabled)
         {
             Debug.Enabled = enabled;
         }
 
+        /// <summary>
+        /// Toggles the debug flag using the specified flag
+        /// </summary>
+        /// <param name="flag">The flag</param>
         public void ToggleDebugFlag(DebugOverlayFlag flag)
         {
             Debug.Toggle(flag);
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Sets the debug flag using the specified flag
+        /// </summary>
+        /// <param name="flag">The flag</param>
+        /// <param name="enabled">The enabled</param>
         public void SetDebugFlag(DebugOverlayFlag flag, bool enabled)
         {
             Debug.Set(flag, enabled);
         }
 
+        /// <summary>
+        /// Ises the debug flag enabled using the specified flag
+        /// </summary>
+        /// <param name="flag">The flag</param>
+        /// <returns>The bool</returns>
         public bool IsDebugFlagEnabled(DebugOverlayFlag flag)
         {
             return Debug.IsEnabled(flag);
@@ -1463,6 +1844,11 @@ namespace Alis.Sample.CityBuilder
             ShowNotification("CITY LOADED", NotificationType.Positive, 2.5f);
         }
 
+        /// <summary>
+        /// Categories the for building using the specified category
+        /// </summary>
+        /// <param name="category">The category</param>
+        /// <returns>The build category</returns>
         private static BuildCategory CategoryForBuilding(BuildingCategory category)
         {
             switch (category)

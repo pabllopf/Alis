@@ -11,15 +11,32 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The wall renderer class
+    /// </summary>
     public sealed class WallRenderer
     {
+        /// <summary>
+        /// The lighting
+        /// </summary>
         private readonly LightingRenderer _lighting;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="WallRenderer"/> class
+        /// </summary>
+        /// <param name="lighting">The lighting</param>
         public WallRenderer(LightingRenderer lighting)
         {
             _lighting = lighting ?? new LightingRenderer();
         }
 
+        /// <summary>
+        /// Renders the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="game">The game</param>
+        /// <param name="resolve">The resolve</param>
+        /// <param name="wallDepth">The wall depth</param>
         public void Render(UiBatch ui, InfernalGame game, Func<string, Image> resolve, float[] wallDepth)
         {
             if (game == null || game.Level == null || game.Map == null || game.Player == null) return;

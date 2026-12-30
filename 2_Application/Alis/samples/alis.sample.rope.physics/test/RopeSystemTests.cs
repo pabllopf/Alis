@@ -13,6 +13,12 @@ namespace Alis.Sample.RopePhysics.Test
     /// <summary>Standalone systems tests for dynamic ropes, grips, pendulums, pulleys and bridges.</summary>
     public class RopeSystemTests
     {
+        /// <summary>
+        /// Steps the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="seconds">The seconds</param>
+        /// <param name="dt">The dt</param>
         private static void Step(PhysicsWorld world, float seconds, float dt = RopeConfig.FixedDeltaTime)
         {
             int frames = Math.Max(1, (int) Math.Ceiling(seconds / dt));
@@ -22,6 +28,13 @@ namespace Alis.Sample.RopePhysics.Test
             }
         }
 
+        /// <summary>
+        /// Steps the pendulum using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="p">The </param>
+        /// <param name="seconds">The seconds</param>
+        /// <param name="dt">The dt</param>
         private static void StepPendulum(PhysicsWorld world, Pendulum p, float seconds,
             float dt = RopeConfig.FixedDeltaTime)
         {
@@ -33,6 +46,9 @@ namespace Alis.Sample.RopePhysics.Test
             }
         }
 
+        /// <summary>
+        /// Tests that ropes should conserve length under gravity and support elasticity damping
+        /// </summary>
         [Fact]
         public void Ropes_ShouldConserveLengthUnderGravityAndSupportElasticityDamping()
         {
@@ -106,6 +122,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.Equal(10, free.ParticleCount);
         }
 
+        /// <summary>
+        /// Tests that ropes should support all eight types dynamic create break and remove
+        /// </summary>
         [Fact]
         public void Ropes_ShouldSupportAllEightTypesDynamicCreateBreakAndRemove()
         {
@@ -209,6 +228,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.Equal(0, world.Constraints.Count);
         }
 
+        /// <summary>
+        /// Tests that rope collisions should resolve against world bodies and other ropes
+        /// </summary>
         [Fact]
         public void RopeCollisions_ShouldResolveAgainstWorldBodiesAndOtherRopes()
         {
@@ -294,6 +316,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.True(Vec.Distance(r1.Particles[5].Position, r2.Particles[5].Position) > 0.5f);
         }
 
+        /// <summary>
+        /// Tests that grab system should grab climb swing and release without velocity loss
+        /// </summary>
         [Fact]
         public void GrabSystem_ShouldGrabClimbSwingAndReleaseWithoutVelocityLoss()
         {
@@ -375,6 +400,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.False(grab.Attach(player, rope, 0, 0f, Vec.Zero));
         }
 
+        /// <summary>
+        /// Tests that pendulums should swing double loaded push and obstruct
+        /// </summary>
         [Fact]
         public void Pendulums_ShouldSwingDoubleLoadedPushAndObstruct()
         {
@@ -482,6 +510,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.True(target.Position.X > startX + 0.2f, "Pendulum bob should strike/collide with crate");
         }
 
+        /// <summary>
+        /// Tests that pulleys should conserve path length and move loads by mass inverse relation
+        /// </summary>
         [Fact]
         public void Pulleys_ShouldConservePathLengthAndMoveLoadsByMassInverseRelation()
         {
@@ -564,6 +595,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.Equal(pulley.CurrentPathLength, pulley.TotalLength, 2);
         }
 
+        /// <summary>
+        /// Tests that bridges should deform under load swing dampen and clean up
+        /// </summary>
         [Fact]
         public void Bridges_ShouldDeformUnderLoadSwingDampenAndCleanUp()
         {
@@ -632,6 +666,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.Null(loadedBridge.GetPlankAt(0.5f));
         }
 
+        /// <summary>
+        /// Tests that anchors and mechanisms should break repair and trigger
+        /// </summary>
         [Fact]
         public void AnchorsAndMechanisms_ShouldBreakRepairAndTrigger()
         {

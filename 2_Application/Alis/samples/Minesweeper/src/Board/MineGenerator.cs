@@ -12,9 +12,20 @@ namespace Alis.Sample.Minesweeper
     /// <summary>Small deterministic SplitMix64 generator, stable across .NET versions.</summary>
     public sealed class DeterministicRandom
     {
+        /// <summary>
+        /// The state
+        /// </summary>
         private ulong _state;
+        /// <summary>
+        /// Initializes a new instance of the <see cref="DeterministicRandom"/> class
+        /// </summary>
+        /// <param name="seed">The seed</param>
         public DeterministicRandom(ulong seed) { _state = seed; }
 
+        /// <summary>
+        /// Nexts the u int 64
+        /// </summary>
+        /// <returns>The ulong</returns>
         public ulong NextUInt64()
         {
             _state += 0x9E3779B97F4A7C15UL;
@@ -24,6 +35,12 @@ namespace Alis.Sample.Minesweeper
             return z ^ (z >> 31);
         }
 
+        /// <summary>
+        /// Nexts the int using the specified max exclusive
+        /// </summary>
+        /// <param name="maxExclusive">The max exclusive</param>
+        /// <exception cref="ArgumentOutOfRangeException"></exception>
+        /// <returns>The int</returns>
         public int NextInt(int maxExclusive)
         {
             if (maxExclusive <= 0) throw new ArgumentOutOfRangeException(nameof(maxExclusive));

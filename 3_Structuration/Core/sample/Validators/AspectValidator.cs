@@ -27,6 +27,9 @@ namespace Alis.Core.Sample.Validators
                     ValidateContract));
         }
 
+        /// <summary>
+        /// Validates the manifest
+        /// </summary>
         private static void ValidateManifest()
         {
             AssertEx.Equal("Alis.Core.Sample", CoreModuleManifest.AssemblyName, "Unexpected manifest assembly name.");
@@ -59,6 +62,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.True(CoreModuleManifest.FindVersion(null) == null, "Null version lookup must return null.");
         }
 
+        /// <summary>
+        /// Validates the contract
+        /// </summary>
         private static void ValidateContract()
         {
             SampleAspectMarker marker = new SampleAspectMarker();

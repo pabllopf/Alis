@@ -125,6 +125,10 @@ namespace Alis.App.Engine.Test.Editor
             }
         }
 
+        /// <summary>
+        /// Creates the temp project
+        /// </summary>
+        /// <returns>The root</returns>
         private static string CreateTempProject()
         {
             string root = Path.Combine(Path.GetTempPath(), "alis_editor_import_" + Guid.NewGuid().ToString("N"));
@@ -132,6 +136,12 @@ namespace Alis.App.Engine.Test.Editor
             return root;
         }
 
+        /// <summary>
+        /// Writes the bmp using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
         private static void WriteBmp(string path, int width, int height)
         {
             int rowSize = (width * 3 + 3) & ~3;

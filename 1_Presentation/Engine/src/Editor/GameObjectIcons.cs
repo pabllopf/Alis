@@ -353,6 +353,13 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Draws the cube using the specified draw list
+        /// </summary>
+        /// <param name="drawList">The draw list</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <param name="baseColor">The base color</param>
         private static void DrawCube(ImDrawListPtr drawList, Vector2F min, Vector2F max, Vector4F baseColor)
         {
             uint color = ImGui.GetColorU32(baseColor);

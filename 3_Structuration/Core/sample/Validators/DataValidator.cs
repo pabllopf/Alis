@@ -39,6 +39,10 @@ namespace Alis.Core.Sample.Validators
                     ValidateFilesAndLocalization));
         }
 
+        /// <summary>
+        /// Creates the sample config
+        /// </summary>
+        /// <returns>The validation config</returns>
         private static ValidationConfig CreateSampleConfig()
         {
             Guid id = Guid.Parse("8f5b4c2d-6e75-4a0f-9c3a-2f8b1d4e6a70");
@@ -70,6 +74,9 @@ namespace Alis.Core.Sample.Validators
             };
         }
 
+        /// <summary>
+        /// Validates the round trip
+        /// </summary>
         private static void ValidateRoundTrip()
         {
             ValidationConfig config = CreateSampleConfig();
@@ -118,6 +125,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.True(serializable.GetSerializableProperties() != null, "Generated interface implementation mismatch.");
         }
 
+        /// <summary>
+        /// Validates the parsing and errors
+        /// </summary>
         private static void ValidateParsingAndErrors()
         {
             const string json = "{\"name\":\"Alis\",\"count\":42,\"flag\":true,\"nested\":{\"x\":1},\"items\":[1,2],\"escaped\":\"a\\n\\\"b\\\"\"}";
@@ -165,6 +175,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.Contains(serializationFailure.Message, "broken-properties", "Serialization exception must preserve the cause.");
         }
 
+        /// <summary>
+        /// Validates the files and localization
+        /// </summary>
         private static void ValidateFilesAndLocalization()
         {
             ValidationConfig config = CreateSampleConfig();

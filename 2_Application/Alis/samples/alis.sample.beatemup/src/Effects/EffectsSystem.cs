@@ -49,6 +49,9 @@ namespace Alis.Sample.BeatEmUp
     /// </summary>
     public sealed class EffectsSystem
     {
+        /// <summary>
+        /// The floating text entry
+        /// </summary>
         private readonly List<FloatingTextEntry> _texts = new List<FloatingTextEntry>();
 
         /// <summary>Initializes the effects system with a bounded particle capacity.</summary>

@@ -10,44 +10,144 @@ using System.Linq;
 
 namespace Alis.Sample.PoolLegends
 {
+    /// <summary>
+    /// The first collision prediction class
+    /// </summary>
     public sealed class FirstCollisionPrediction
     {
+        /// <summary>
+        /// The has object hit
+        /// </summary>
         public bool HasObjectHit;
+        /// <summary>
+        /// The object ball id
+        /// </summary>
         public int ObjectBallId = -1;
+        /// <summary>
+        /// The cue start
+        /// </summary>
         public float CueStartX, CueStartY;
+        /// <summary>
+        /// The cue contact
+        /// </summary>
         public float CueContactX, CueContactY;
+        /// <summary>
+        /// The object
+        /// </summary>
         public float ObjectX, ObjectY;
+        /// <summary>
+        /// The object dir
+        /// </summary>
         public float ObjectDirX, ObjectDirY;
+        /// <summary>
+        /// The cue deflect dir
+        /// </summary>
         public float CueDeflectDirX, CueDeflectDirY;
+        /// <summary>
+        /// The impact angle degrees
+        /// </summary>
         public float ImpactAngleDegrees;
+        /// <summary>
+        /// The distance
+        /// </summary>
         public float Distance;
+        /// <summary>
+        /// The has cushion
+        /// </summary>
         public bool HasCushion;
+        /// <summary>
+        /// The cushion
+        /// </summary>
         public float CushionX, CushionY;
+        /// <summary>
+        /// The end
+        /// </summary>
         public float EndX, EndY;
+        /// <summary>
+        /// The predicted object pocket
+        /// </summary>
         public int PredictedObjectPocket = -1;
     }
 
+    /// <summary>
+    /// The trajectory prediction class
+    /// </summary>
     public sealed class TrajectoryPrediction
     {
+        /// <summary>
+        /// The valid
+        /// </summary>
         public bool Valid;
+        /// <summary>
+        /// The aim angle
+        /// </summary>
         public float AimAngle;
+        /// <summary>
+        /// The power
+        /// </summary>
         public float Power;
+        /// <summary>
+        /// The masse
+        /// </summary>
         public float SideSpin, TopSpin, Masse;
+        /// <summary>
+        /// The first collision prediction
+        /// </summary>
         public FirstCollisionPrediction First = new FirstCollisionPrediction();
+        /// <summary>
+        /// The 
+        /// </summary>
         public List<(float x, float y)> CuePath = new List<(float x, float y)>();
+        /// <summary>
+        /// The 
+        /// </summary>
         public List<(float x, float y)> ObjectPath = new List<(float x, float y)>();
+        /// <summary>
+        /// The 
+        /// </summary>
         public List<(float x, float y)> BankPoints = new List<(float x, float y)>();
+        /// <summary>
+        /// The predicted cue pocket
+        /// </summary>
         public int PredictedCuePocket = -1;
+        /// <summary>
+        /// The predicted object pocket
+        /// </summary>
         public int PredictedObjectPocket = -1;
+        /// <summary>
+        /// The cue end
+        /// </summary>
         public float CueEndX, CueEndY;
+        /// <summary>
+        /// The object end
+        /// </summary>
         public float ObjectEndX, ObjectEndY;
+        /// <summary>
+        /// The cushion bounces
+        /// </summary>
         public int CushionBounces;
+        /// <summary>
+        /// The ball contacts
+        /// </summary>
         public int BallContacts;
+        /// <summary>
+        /// The simulation seconds
+        /// </summary>
         public float SimulationSeconds;
     }
 
+    /// <summary>
+    /// The trajectory predictor class
+    /// </summary>
     public static class TrajectoryPredictor
     {
+        /// <summary>
+        /// Predicts the first collision using the specified physics
+        /// </summary>
+        /// <param name="physics">The physics</param>
+        /// <param name="aimAngle">The aim angle</param>
+        /// <param name="cueBallId">The cue ball id</param>
+        /// <returns>The result</returns>
         public static FirstCollisionPrediction PredictFirstCollision(PoolPhysics physics, float aimAngle, int cueBallId = 0)
         {
             FirstCollisionPrediction result = new FirstCollisionPrediction();
@@ -126,6 +226,18 @@ namespace Alis.Sample.PoolLegends
             return result;
         }
 
+        /// <summary>
+        /// Predicts the full using the specified physics
+        /// </summary>
+        /// <param name="physics">The physics</param>
+        /// <param name="aimAngle">The aim angle</param>
+        /// <param name="power01">The power 01</param>
+        /// <param name="sideSpin">The side spin</param>
+        /// <param name="topSpin">The top spin</param>
+        /// <param name="masse">The masse</param>
+        /// <param name="cueBallId">The cue ball id</param>
+        /// <param name="maxSeconds">The max seconds</param>
+        /// <returns>The pred</returns>
         public static TrajectoryPrediction PredictFull(PoolPhysics physics, float aimAngle, float power01, float sideSpin = 0f, float topSpin = 0f, float masse = 0f, int cueBallId = 0, float maxSeconds = 7f)
         {
             TrajectoryPrediction pred = new TrajectoryPrediction { AimAngle = aimAngle, Power = power01, SideSpin = sideSpin, TopSpin = topSpin, Masse = masse };
@@ -223,6 +335,19 @@ namespace Alis.Sample.PoolLegends
             return pred;
         }
 
+        /// <summary>
+        /// Tries the build bank aim using the specified table
+        /// </summary>
+        /// <param name="table">The table</param>
+        /// <param name="targetX">The target</param>
+        /// <param name="targetY">The target</param>
+        /// <param name="pocketIndex">The pocket index</param>
+        /// <param name="railIndex">The rail index</param>
+        /// <param name="ghostX">The ghost</param>
+        /// <param name="ghostY">The ghost</param>
+        /// <param name="bounceX">The bounce</param>
+        /// <param name="bounceY">The bounce</param>
+        /// <returns>The bool</returns>
         public static bool TryBuildBankAim(PoolTable table, float targetX, float targetY, int pocketIndex, int railIndex, out float ghostX, out float ghostY, out float bounceX, out float bounceY)
         {
             ghostX = ghostY = bounceX = bounceY = 0f;
@@ -261,6 +386,18 @@ namespace Alis.Sample.PoolLegends
             return RackSystem.IsInsideTable(table, ghostX, ghostY, table.BallRadius);
         }
 
+        /// <summary>
+        /// Paths the clear using the specified physics
+        /// </summary>
+        /// <param name="physics">The physics</param>
+        /// <param name="fromX">The from</param>
+        /// <param name="fromY">The from</param>
+        /// <param name="toX">The to</param>
+        /// <param name="toY">The to</param>
+        /// <param name="clearanceRadius">The clearance radius</param>
+        /// <param name="ignoreBallA">The ignore ball</param>
+        /// <param name="ignoreBallB">The ignore ball</param>
+        /// <returns>The bool</returns>
         public static bool PathClear(PoolPhysics physics, float fromX, float fromY, float toX, float toY, float clearanceRadius, int ignoreBallA = -1, int ignoreBallB = -1)
         {
             float dx = toX - fromX, dy = toY - fromY;

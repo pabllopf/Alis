@@ -11,8 +11,18 @@ namespace Alis.Sample.PacMan
     /// <summary>Tile-center continuous coordinate helpers shared by Pac-Man and ghosts.</summary>
     public static class MazeMath
     {
+        /// <summary>
+        /// The center epsilon
+        /// </summary>
         public const float CenterEpsilon = 0.0005f;
 
+        /// <summary>
+        /// Distances the to next center using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="dir">The dir</param>
+        /// <returns>The float</returns>
         public static float DistanceToNextCenter(float x, float y, Direction dir)
         {
             switch (dir)
@@ -41,10 +51,26 @@ namespace Alis.Sample.PacMan
             }
         }
 
+        /// <summary>
+        /// Ises the integer using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The bool</returns>
         public static bool IsInteger(float value) => Math.Abs(value - (float)Math.Round(value)) < CenterEpsilon;
 
+        /// <summary>
+        /// Ats the center using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         public static bool AtCenter(float x, float y) => IsInteger(x) && IsInteger(y);
 
+        /// <summary>
+        /// Normalizes the x using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <returns>The </returns>
         public static float NormalizeX(float x)
         {
             while (x < -0.5f) x += MazeGrid.Width;
@@ -53,7 +79,18 @@ namespace Alis.Sample.PacMan
             return x;
         }
 
+        /// <summary>
+        /// Tiles the x using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <returns>The int</returns>
         public static int TileX(float x) => MazeGrid.WrapX((int)Math.Round(x));
+        /// <summary>
+        /// Tiles the y using the specified y
+        /// </summary>
+        /// <param name="y">The </param>
+        /// <param name="height">The height</param>
+        /// <returns>The int</returns>
         public static int TileY(float y, int height)
         {
             int yTile = (int)Math.Round(y);
@@ -69,6 +106,15 @@ namespace Alis.Sample.PacMan
             return (float)Math.Sqrt(dx * dx + dy * dy);
         }
 
+        /// <summary>
+        /// Periodics the distance squared using the specified x 1
+        /// </summary>
+        /// <param name="x1">The </param>
+        /// <param name="y1">The </param>
+        /// <param name="x2">The </param>
+        /// <param name="y2">The </param>
+        /// <param name="width">The width</param>
+        /// <returns>The float</returns>
         public static float PeriodicDistanceSquared(float x1, float y1, float x2, float y2, int width)
         {
             float dx = Math.Abs(x1 - x2);

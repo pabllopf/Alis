@@ -8,23 +8,86 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.Spherical
 {
-    public enum ChallengeRestriction { None = 0, NoJump = 1, TimeLimit = 2, HeavyOnly = 3, NoLostObjects = 4, ForbidMaterial = 5, NoRestart = 6, EnergyOnly = 7 }
+    /// <summary>
+    /// The challenge restriction enum
+    /// </summary>
+    public enum ChallengeRestriction { /// <summary>
+/// The none challenge restriction
+/// </summary>
+None = 0, /// <summary>
+/// The no jump challenge restriction
+/// </summary>
+NoJump = 1, /// <summary>
+/// The time limit challenge restriction
+/// </summary>
+TimeLimit = 2, /// <summary>
+/// The heavy only challenge restriction
+/// </summary>
+HeavyOnly = 3, /// <summary>
+/// The no lost objects challenge restriction
+/// </summary>
+NoLostObjects = 4, /// <summary>
+/// The forbid material challenge restriction
+/// </summary>
+ForbidMaterial = 5, /// <summary>
+/// The no restart challenge restriction
+/// </summary>
+NoRestart = 6, /// <summary>
+/// The energy only challenge restriction
+/// </summary>
+EnergyOnly = 7 }
 
+    /// <summary>
+    /// The challenge def class
+    /// </summary>
     public sealed class ChallengeDef
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Description = string.Empty;
+        /// <summary>
+        /// The level index
+        /// </summary>
         public int LevelIndex = 1;
+        /// <summary>
+        /// The none
+        /// </summary>
         public ChallengeRestriction Restriction = ChallengeRestriction.None;
+        /// <summary>
+        /// The time limit
+        /// </summary>
         public float TimeLimit = 45f;
+        /// <summary>
+        /// The ice
+        /// </summary>
         public MaterialType ForbiddenMaterial = MaterialType.Ice;
+        /// <summary>
+        /// The forced sphere
+        /// </summary>
         public SphereType? ForcedSphere;
+        /// <summary>
+        /// The level required
+        /// </summary>
         public int LevelRequired = 1;
     }
 
+    /// <summary>
+    /// The challenge catalog class
+    /// </summary>
     public static class ChallengeCatalog
     {
+        /// <summary>
+        /// The level required
+        /// </summary>
         public static readonly ChallengeDef[] All =
         {
             new ChallengeDef { Id = "ch_no_jump", Name = "No Jump Valley", Description = "Complete First Roll without jumping once.", LevelIndex = 1, Restriction = ChallengeRestriction.NoJump, LevelRequired = 1 },
@@ -39,6 +102,11 @@ namespace Alis.Sample.Spherical
             new ChallengeDef { Id = "ch_heavy_singularity", Name = "Heavy Singularity", Description = "Finish The Singularity using only the Heavy Ball.", LevelIndex = 50, Restriction = ChallengeRestriction.HeavyOnly, ForcedSphere = SphereType.Heavy, LevelRequired = 1 }
         };
 
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The challenge def</returns>
         public static ChallengeDef Get(string id)
         {
             for (int i = 0; i < All.Length; i++) if (All[i].Id == id) return All[i];

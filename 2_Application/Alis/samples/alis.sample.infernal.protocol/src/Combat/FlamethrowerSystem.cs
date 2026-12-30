@@ -8,19 +8,55 @@ using System;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The flamethrower system class
+    /// </summary>
     public sealed class FlamethrowerSystem
     {
+        /// <summary>
+        /// The range
+        /// </summary>
         public const float Range = 4.3f;
+        /// <summary>
+        /// The half angle radians
+        /// </summary>
         public const float HalfAngleRadians = 0.50f;
+        /// <summary>
+        /// Gets or sets the value of the equipped
+        /// </summary>
         public bool Equipped { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the held
+        /// </summary>
         public bool Held { get; private set; }
+        /// <summary>
+        /// Gets the value of the is active
+        /// </summary>
         public bool IsActive => Equipped && Held;
+        /// <summary>
+        /// The tick timer
+        /// </summary>
         public float TickTimer;
+        /// <summary>
+        /// The sound timer
+        /// </summary>
         public float SoundTimer;
+        /// <summary>
+        /// Gets or sets the value of the total ignitions
+        /// </summary>
         public int TotalIgnitions { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the damage dealt
+        /// </summary>
         public float DamageDealt { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the fuel burned
+        /// </summary>
         public float FuelBurned { get; private set; }
 
+        /// <summary>
+        /// Resets this instance
+        /// </summary>
         public void Reset()
         {
             Equipped = false;
@@ -32,8 +68,17 @@ namespace Alis.Sample.InfernalProtocol
             FuelBurned = 0f;
         }
 
+        /// <summary>
+        /// Sets the held using the specified held
+        /// </summary>
+        /// <param name="held">The held</param>
         public void SetHeld(bool held) => Held = held;
 
+        /// <summary>
+        /// Updates the game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="dt">The dt</param>
         public void Update(InfernalGame game, float dt)
         {
             if (game == null || dt <= 0f) return;
@@ -81,6 +126,10 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Applies the flame cone using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
         private void ApplyFlameCone(InfernalGame game)
         {
             PlayerController player = game.Player;

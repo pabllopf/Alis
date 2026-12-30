@@ -9,24 +9,96 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.GrandmasterChess
 {
+    /// <summary>
+    /// The puzzle category enum
+    /// </summary>
     public enum PuzzleCategory
     {
-        MateInOne, MateInTwo, MateInThree, Tactics, Pin, Fork, DiscoveredAttack,
-        Deflection, Attraction, Overload, Sacrifice, Endgame
+        /// <summary>
+        /// The mate in one puzzle category
+        /// </summary>
+        MateInOne, /// <summary>
+/// The mate in two puzzle category
+/// </summary>
+MateInTwo, /// <summary>
+/// The mate in three puzzle category
+/// </summary>
+MateInThree, /// <summary>
+/// The tactics puzzle category
+/// </summary>
+Tactics, /// <summary>
+/// The pin puzzle category
+/// </summary>
+Pin, /// <summary>
+/// The fork puzzle category
+/// </summary>
+Fork, /// <summary>
+/// The discovered attack puzzle category
+/// </summary>
+DiscoveredAttack,
+        /// <summary>
+        /// The deflection puzzle category
+        /// </summary>
+        Deflection, /// <summary>
+/// The attraction puzzle category
+/// </summary>
+Attraction, /// <summary>
+/// The overload puzzle category
+/// </summary>
+Overload, /// <summary>
+/// The sacrifice puzzle category
+/// </summary>
+Sacrifice, /// <summary>
+/// The endgame puzzle category
+/// </summary>
+Endgame
     }
 
+    /// <summary>
+    /// The puzzle definition class
+    /// </summary>
     public sealed class PuzzleDefinition
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Title = string.Empty;
+        /// <summary>
+        /// The category
+        /// </summary>
         public PuzzleCategory Category;
+        /// <summary>
+        /// The start fen
+        /// </summary>
         public string Fen = FENManager.StartFen;
+        /// <summary>
+        /// The list
+        /// </summary>
         public List<List<string>> AcceptedLines = new List<List<string>>();
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Explanation = string.Empty;
+        /// <summary>
+        /// The difficulty
+        /// </summary>
         public int Difficulty = 1;
+        /// <summary>
+        /// The points
+        /// </summary>
         public int Points = 100;
+        /// <summary>
+        /// Gets the value of the is mate
+        /// </summary>
         public bool IsMate => Category == PuzzleCategory.MateInOne || Category == PuzzleCategory.MateInTwo || Category == PuzzleCategory.MateInThree;
 
+        /// <summary>
+        /// Gets the value of the category name
+        /// </summary>
         public string CategoryName
         {
             get
@@ -50,17 +122,43 @@ namespace Alis.Sample.GrandmasterChess
         }
     }
 
+    /// <summary>
+    /// The puzzle manager class
+    /// </summary>
     public static class PuzzleManager
     {
+        /// <summary>
+        /// The build puzzles
+        /// </summary>
         private static readonly List<PuzzleDefinition> Puzzles = BuildPuzzles();
+        /// <summary>
+        /// Gets the value of the all
+        /// </summary>
         public static IReadOnlyList<PuzzleDefinition> All => Puzzles;
 
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The puzzle definition</returns>
         public static PuzzleDefinition Get(string id)
         {
             for (int i = 0; i < Puzzles.Count; i++) if (Puzzles[i].Id == id) return Puzzles[i];
             return Puzzles[0];
         }
 
+        /// <summary>
+        /// Makes the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="title">The title</param>
+        /// <param name="category">The category</param>
+        /// <param name="fen">The fen</param>
+        /// <param name="explanation">The explanation</param>
+        /// <param name="difficulty">The difficulty</param>
+        /// <param name="points">The points</param>
+        /// <param name="lines">The lines</param>
+        /// <returns>The </returns>
         private static PuzzleDefinition Make(string id, string title, PuzzleCategory category, string fen, string explanation,
             int difficulty, int points, params string[][] lines)
         {
@@ -73,6 +171,10 @@ namespace Alis.Sample.GrandmasterChess
             return p;
         }
 
+        /// <summary>
+        /// Builds the puzzles
+        /// </summary>
+        /// <returns>A list of puzzle definition</returns>
         private static List<PuzzleDefinition> BuildPuzzles()
         {
             return new List<PuzzleDefinition>
@@ -136,23 +238,61 @@ namespace Alis.Sample.GrandmasterChess
     /// <summary>Stateful puzzle attempt. Correctness is decided by legal moves matched against accepted lines.</summary>
     public sealed class PuzzleSession
     {
+        /// <summary>
+        /// Gets or sets the value of the puzzle
+        /// </summary>
         public PuzzleDefinition Puzzle { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the match
+        /// </summary>
         public ChessMatch Match { get; private set; }
+        /// <summary>
+        /// The list
+        /// </summary>
         private List<List<string>> _candidates = new List<List<string>>();
+        /// <summary>
+        /// The step
+        /// </summary>
         private int _step;
+        /// <summary>
+        /// Gets or sets the value of the solved
+        /// </summary>
         public bool Solved { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the failed
+        /// </summary>
         public bool Failed { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the hints used
+        /// </summary>
         public int HintsUsed { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the moves made
+        /// </summary>
         public int MovesMade { get; private set; }
+        /// <summary>
+        /// The feedback
+        /// </summary>
         public string Feedback = "Find the best move for the side to move.";
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string LastPlayedSan = string.Empty;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PuzzleSession"/> class
+        /// </summary>
+        /// <param name="puzzle">The puzzle</param>
+        /// <exception cref="ArgumentNullException"></exception>
         public PuzzleSession(PuzzleDefinition puzzle)
         {
             Puzzle = puzzle ?? throw new ArgumentNullException(nameof(puzzle));
             Restart();
         }
 
+        /// <summary>
+        /// Restarts this instance
+        /// </summary>
         public void Restart()
         {
             Match = ChessMatch.Create(GameMode.Puzzle, PieceColor.White, DifficultyLevel.Normal, TimeControl.None(), "You", "Opponent", Puzzle.Fen, Puzzle.Title);
@@ -166,8 +306,16 @@ namespace Alis.Sample.GrandmasterChess
             Feedback = "Find the best move for the side to move.";
         }
 
+        /// <summary>
+        /// Gets the value of the expected ply
+        /// </summary>
         public int ExpectedPly => _step;
 
+        /// <summary>
+        /// Tries the move using the specified move
+        /// </summary>
+        /// <param name="move">The move</param>
+        /// <returns>The bool</returns>
         public bool TryMove(ChessMove move)
         {
             if (Solved || Failed) return false;
@@ -177,6 +325,11 @@ namespace Alis.Sample.GrandmasterChess
             return AdvanceWithPlayerMove(san);
         }
 
+        /// <summary>
+        /// Advances the with player move using the specified san
+        /// </summary>
+        /// <param name="san">The san</param>
+        /// <returns>The bool</returns>
         private bool AdvanceWithPlayerMove(string san)
         {
             MovesMade++;
@@ -227,6 +380,10 @@ namespace Alis.Sample.GrandmasterChess
             return true;
         }
 
+        /// <summary>
+        /// Hints this instance
+        /// </summary>
+        /// <returns>The string</returns>
         public string Hint()
         {
             if (Solved || Failed || _candidates.Count == 0) return Feedback;
@@ -238,6 +395,10 @@ namespace Alis.Sample.GrandmasterChess
             return "Hint: " + side + " to move; the key move begins with " + expected.Substring(0, 1) + " (" + Puzzle.CategoryName + ").";
         }
 
+        /// <summary>
+        /// Earneds the points
+        /// </summary>
+        /// <returns>The int</returns>
         public int EarnedPoints()
         {
             if (!Solved) return 0;

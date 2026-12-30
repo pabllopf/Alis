@@ -220,6 +220,14 @@ namespace Alis.Sample.TowerDefense
             RouteProgress = Math.Max(0f, Math.Min(1f, 1f - remaining / RouteTotalLength));
         }
 
+        /// <summary>
+        /// Distances the x 1
+        /// </summary>
+        /// <param name="x1">The </param>
+        /// <param name="y1">The </param>
+        /// <param name="x2">The </param>
+        /// <param name="y2">The </param>
+        /// <returns>The float</returns>
         private static float Distance(float x1, float y1, float x2, float y2)
         {
             float dx = x2 - x1;

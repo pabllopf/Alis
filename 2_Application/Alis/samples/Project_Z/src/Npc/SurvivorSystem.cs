@@ -9,10 +9,29 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The survivor system class
+    /// </summary>
     public static class SurvivorSystem
     {
+        /// <summary>
+        /// The names
+        /// </summary>
         public static readonly string[] Names = { "Maya", "Daniel", "Iris", "Owen", "Nora", "Victor", "Lena", "Sam", "Rosa", "Theo", "June", "Miles" };
 
+        /// <summary>
+        /// Creates the survivor using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="name">The name</param>
+        /// <param name="age">The age</param>
+        /// <param name="profession">The profession</param>
+        /// <param name="personality">The personality</param>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <param name="groupId">The group id</param>
+        /// <param name="hostile">The hostile</param>
+        /// <returns>The sv</returns>
         public static Survivor CreateSurvivor(WorldState world, string name, int age, ProfessionType profession, SurvivorPersonality personality, int tileX, int tileY, int groupId = 0, bool hostile = false)
         {
             List<TraitType> traits = new List<TraitType>();
@@ -33,6 +52,11 @@ namespace Alis.Sample.ProjectZ
             return sv;
         }
 
+        /// <summary>
+        /// Randoms the name using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <returns>The string</returns>
         public static string RandomName(WorldState world)
         {
             int idx = world.Rng.NextInt(0, Names.Length);
@@ -46,6 +70,12 @@ namespace Alis.Sample.ProjectZ
             return "Survivor " + (world.Survivors.Count + 1);
         }
 
+        /// <summary>
+        /// Updates the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="deltaSeconds">The delta seconds</param>
+        /// <param name="events">The events</param>
         public static void Update(WorldState world, float deltaSeconds, List<GameEvent> events = null)
         {
             if (world == null || deltaSeconds <= 0f) return;
@@ -101,6 +131,11 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Drops the all items using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
         private static void DropAllItems(WorldState world, CharacterState c)
         {
             for (int i = c.Inventory.Items.Count - 1; i >= 0; i--)
@@ -117,6 +152,13 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Updates the idle using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="sv">The sv</param>
+        /// <param name="dt">The dt</param>
+        /// <param name="events">The events</param>
         private static void UpdateIdle(WorldState world, Survivor sv, float dt, List<GameEvent> events)
         {
             CharacterState c = sv.Character;
@@ -161,6 +203,13 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Finds the nearest zombie using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="maxTiles">The max tiles</param>
+        /// <returns>The found</returns>
         private static Zombie FindNearestZombie(WorldState world, CharacterState c, float maxTiles)
         {
             float best = maxTiles * ProjectZConstants.TileSize, bestDist = best;
@@ -176,6 +225,13 @@ namespace Alis.Sample.ProjectZ
             return found;
         }
 
+        /// <summary>
+        /// Updates the follow using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="sv">The sv</param>
+        /// <param name="dt">The dt</param>
+        /// <param name="events">The events</param>
         private static void UpdateFollow(WorldState world, Survivor sv, float dt, List<GameEvent> events)
         {
             CharacterState c = sv.Character, p = world.Player;
@@ -212,6 +268,12 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Shares the supplies using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="sv">The sv</param>
+        /// <param name="events">The events</param>
         private static void ShareSupplies(WorldState world, Survivor sv, List<GameEvent> events)
         {
             CharacterState c = sv.Character, p = world.Player;
@@ -239,12 +301,25 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Finds the stack by id using the specified inv
+        /// </summary>
+        /// <param name="inv">The inv</param>
+        /// <param name="id">The id</param>
+        /// <returns>The item stack</returns>
         private static ItemStack FindStackById(Inventory inv, string id)
         {
             for (int i = 0; i < inv.Items.Count; i++) if (inv.Items[i].ItemId == id) return inv.Items[i];
             return null;
         }
 
+        /// <summary>
+        /// Finds the best container using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="sv">The sv</param>
+        /// <param name="needsSuppliesOnly">The needs supplies only</param>
+        /// <returns>The best</returns>
         private static int FindBestContainer(WorldState world, Survivor sv, bool needsSuppliesOnly)
         {
             float ts = ProjectZConstants.TileSize;
@@ -268,6 +343,11 @@ namespace Alis.Sample.ProjectZ
             return best;
         }
 
+        /// <summary>
+        /// Containers the has needs using the specified container
+        /// </summary>
+        /// <param name="container">The container</param>
+        /// <returns>The bool</returns>
         private static bool ContainerHasNeeds(WorldContainer container)
         {
             for (int i = 0; i < container.Items.Count; i++)
@@ -279,6 +359,11 @@ namespace Alis.Sample.ProjectZ
             return false;
         }
 
+        /// <summary>
+        /// Ises the useful loot using the specified stack
+        /// </summary>
+        /// <param name="stack">The stack</param>
+        /// <returns>The bool</returns>
         private static bool IsUsefulLoot(ItemStack stack)
         {
             if (stack == null) return false;
@@ -287,6 +372,13 @@ namespace Alis.Sample.ProjectZ
             return def.IsFood || def.Category == ItemCategory.Medical || def.Category == ItemCategory.Ammo || def.Category == ItemCategory.Tool || def.IsMeleeWeapon || def.IsFirearm || def.Category == ItemCategory.Material || def.Category == ItemCategory.Electronic || def.Category == ItemCategory.Mechanical || def.Category == ItemCategory.Special;
         }
 
+        /// <summary>
+        /// Updates the scavenge using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="sv">The sv</param>
+        /// <param name="dt">The dt</param>
+        /// <param name="events">The events</param>
         private static void UpdateScavenge(WorldState world, Survivor sv, float dt, List<GameEvent> events)
         {
             CharacterState c = sv.Character;
@@ -345,6 +437,13 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Finds the stand spot near using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="tx">The tx</param>
+        /// <param name="ty">The ty</param>
+        /// <returns>The tile point</returns>
         private static TilePoint FindStandSpotNear(WorldState world, int tx, int ty)
         {
             int[] dx = { 0, -1, 1, 0, 0, -1, 1, -1, 1 };
@@ -357,6 +456,15 @@ namespace Alis.Sample.ProjectZ
             return new TilePoint(tx, ty + 1);
         }
 
+        /// <summary>
+        /// Finds the nearest water using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="maxTiles">The max tiles</param>
+        /// <param name="wx">The wx</param>
+        /// <param name="wy">The wy</param>
+        /// <returns>The found</returns>
         private static bool FindNearestWater(WorldState world, CharacterState c, float maxTiles, out float wx, out float wy)
         {
             float ts = ProjectZConstants.TileSize;
@@ -398,6 +506,13 @@ namespace Alis.Sample.ProjectZ
             return found;
         }
 
+        /// <summary>
+        /// Updates the gather water using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="sv">The sv</param>
+        /// <param name="dt">The dt</param>
+        /// <param name="events">The events</param>
         private static void UpdateGatherWater(WorldState world, Survivor sv, float dt, List<GameEvent> events)
         {
             CharacterState c = sv.Character;
@@ -463,6 +578,13 @@ namespace Alis.Sample.ProjectZ
             else if (sv.TaskTimer > 10f) { sv.Goal = "Cannot reach water cleanly"; }
         }
 
+        /// <summary>
+        /// Updates the rest using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="sv">The sv</param>
+        /// <param name="dt">The dt</param>
+        /// <param name="events">The events</param>
         private static void UpdateRest(WorldState world, Survivor sv, float dt, List<GameEvent> events)
         {
             CharacterState c = sv.Character;
@@ -492,6 +614,13 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Updates the defend using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="sv">The sv</param>
+        /// <param name="dt">The dt</param>
+        /// <param name="events">The events</param>
         private static void UpdateDefend(WorldState world, Survivor sv, float dt, List<GameEvent> events)
         {
             CharacterState c = sv.Character;
@@ -528,6 +657,16 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Finds the nearest damaged structure using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="rangeTiles">The range tiles</param>
+        /// <param name="tx">The tx</param>
+        /// <param name="ty">The ty</param>
+        /// <param name="tile">The tile</param>
+        /// <returns>The bool</returns>
         private static bool FindNearestDamagedStructure(WorldState world, CharacterState c, float rangeTiles, out int tx, out int ty, out Tile tile)
         {
             tx = ty = -1; tile = null;
@@ -548,6 +687,13 @@ namespace Alis.Sample.ProjectZ
             return tile != null;
         }
 
+        /// <summary>
+        /// Updates the build using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="sv">The sv</param>
+        /// <param name="dt">The dt</param>
+        /// <param name="events">The events</param>
         private static void UpdateBuild(WorldState world, Survivor sv, float dt, List<GameEvent> events)
         {
             CharacterState c = sv.Character;
@@ -585,6 +731,13 @@ namespace Alis.Sample.ProjectZ
             sv.Goal = "Fortifying the shelter";
         }
 
+        /// <summary>
+        /// Updates the repair using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="sv">The sv</param>
+        /// <param name="dt">The dt</param>
+        /// <param name="events">The events</param>
         private static void UpdateRepair(WorldState world, Survivor sv, float dt, List<GameEvent> events)
         {
             CharacterState c = sv.Character;
@@ -626,6 +779,13 @@ namespace Alis.Sample.ProjectZ
             else sv.Goal = "Needs wrench, metal parts and duct tape";
         }
 
+        /// <summary>
+        /// Updates the cook using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="sv">The sv</param>
+        /// <param name="dt">The dt</param>
+        /// <param name="events">The events</param>
         private static void UpdateCook(WorldState world, Survivor sv, float dt, List<GameEvent> events)
         {
             CharacterState c = sv.Character;
@@ -648,6 +808,13 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Updates the hostile using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="sv">The sv</param>
+        /// <param name="dt">The dt</param>
+        /// <param name="events">The events</param>
         private static void UpdateHostile(WorldState world, Survivor sv, float dt, List<GameEvent> events)
         {
             CharacterState c = sv.Character, p = world.Player;
@@ -695,6 +862,15 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Moves the toward using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="sv">The sv</param>
+        /// <param name="goalX">The goal</param>
+        /// <param name="goalY">The goal</param>
+        /// <param name="speedTiles">The speed tiles</param>
+        /// <param name="dt">The dt</param>
         private static void MoveToward(WorldState world, Survivor sv, float goalX, float goalY, float speedTiles, float dt)
         {
             CharacterState c = sv.Character;
@@ -756,6 +932,12 @@ namespace Alis.Sample.ProjectZ
             c.AnimTime += dt;
         }
 
+        /// <summary>
+        /// Separates the x using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <returns>The sep</returns>
         private static float SeparateX(WorldState world, CharacterState c)
         {
             float sep = 0f; float min = 0.8f * ProjectZConstants.TileSize;
@@ -775,6 +957,12 @@ namespace Alis.Sample.ProjectZ
             return sep;
         }
 
+        /// <summary>
+        /// Separates the y using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <returns>The sep</returns>
         private static float SeparateY(WorldState world, CharacterState c)
         {
             float sep = 0f; float min = 0.8f * ProjectZConstants.TileSize;
@@ -794,12 +982,26 @@ namespace Alis.Sample.ProjectZ
             return sep;
         }
 
+        /// <summary>
+        /// Faces the c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private static void Face(CharacterState c, float x, float y)
         {
             float dx = x - c.X, dy = y - c.Y; float len = (float)Math.Sqrt(dx * dx + dy * dy);
             if (len > 0.001f) { c.FacingX = dx / len; c.FacingY = dy / len; }
         }
 
+        /// <summary>
+        /// Assigns the task using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="survivor">The survivor</param>
+        /// <param name="task">The task</param>
+        /// <param name="events">The events</param>
+        /// <returns>The bool</returns>
         public static bool AssignTask(WorldState world, Survivor survivor, SurvivorTask task, List<GameEvent> events = null)
         {
             if (world == null || survivor == null || survivor.Character == null || survivor.Character.IsDead || survivor.Hostile) return false;
@@ -842,6 +1044,14 @@ namespace Alis.Sample.ProjectZ
             return survivor.LastDialogue;
         }
 
+        /// <summary>
+        /// Gives the item using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="survivor">The survivor</param>
+        /// <param name="itemId">The item id</param>
+        /// <param name="events">The events</param>
+        /// <returns>The bool</returns>
         public static bool GiveItem(WorldState world, Survivor survivor, string itemId, List<GameEvent> events = null)
         {
             if (world == null || survivor == null || survivor.Character == null || survivor.Character.IsDead || survivor.Hostile) return false;
@@ -866,6 +1076,11 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Communities the morale using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <returns>The float</returns>
         public static float CommunityMorale(WorldState world)
         {
             int count = 0; float sum = 0f;

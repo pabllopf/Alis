@@ -85,8 +85,17 @@ namespace Alis.Sample.RopePhysics
     /// </summary>
     public sealed class ConstraintSolver
     {
+        /// <summary>
+        /// The physics constraint
+        /// </summary>
         private readonly List<IPhysicsConstraint> _constraints = new List<IPhysicsConstraint>();
+        /// <summary>
+        /// The physics constraint
+        /// </summary>
         private readonly Dictionary<int, IPhysicsConstraint> _byId = new Dictionary<int, IPhysicsConstraint>();
+        /// <summary>
+        /// The next id
+        /// </summary>
         private int _nextId = 1;
 
         /// <summary>Gets all constraints in solve order.</summary>

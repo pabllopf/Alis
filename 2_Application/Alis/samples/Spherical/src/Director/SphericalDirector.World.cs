@@ -13,21 +13,75 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.Spherical
 {
+    /// <summary>
+    /// The spherical view
+    /// </summary>
     internal struct SphericalView
     {
+        /// <summary>
+        /// The zoom
+        /// </summary>
         public float X, Y, W, H, CamX, CamY, Zoom;
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SphericalView"/> class
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="camX">The cam</param>
+        /// <param name="camY">The cam</param>
+        /// <param name="zoom">The zoom</param>
         public SphericalView(float x, float y, float w, float h, float camX, float camY, float zoom) { X = x; Y = y; W = w; H = h; CamX = camX; CamY = camY; Zoom = zoom; }
+        /// <summary>
+        /// Sxes the wx
+        /// </summary>
+        /// <param name="wx">The wx</param>
+        /// <returns>The float</returns>
         public float SX(float wx) => X + (wx - CamX) * Zoom;
+        /// <summary>
+        /// Sys the wy
+        /// </summary>
+        /// <param name="wy">The wy</param>
+        /// <returns>The float</returns>
         public float SY(float wy) => Y + (wy - CamY) * Zoom;
+        /// <summary>
+        /// Sws the w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <returns>The float</returns>
         public float SW(float w) => w * Zoom;
+        /// <summary>
+        /// Shes the h
+        /// </summary>
+        /// <param name="h">The </param>
+        /// <returns>The float</returns>
         public float SH(float h) => h * Zoom;
+        /// <summary>
+        /// Ins the view using the specified wx
+        /// </summary>
+        /// <param name="wx">The wx</param>
+        /// <param name="wy">The wy</param>
+        /// <param name="margin">The margin</param>
+        /// <returns>The bool</returns>
         public bool InView(float wx, float wy, float margin = 80f) => wx >= CamX - margin / Zoom && wx <= CamX + W / Zoom + margin / Zoom && wy >= CamY - margin / Zoom && wy <= CamY + H / Zoom + margin / Zoom;
     }
 
+    /// <summary>
+    /// The spherical director class
+    /// </summary>
     public sealed partial class SphericalDirector
     {
+        /// <summary>
+        /// The material names
+        /// </summary>
         private static readonly string[] MaterialNames = { "stone", "metal", "ice", "rubber", "wood", "sand", "crystal", "magnetic", "gel", "adhesive" };
 
+        /// <summary>
+        /// Mats the color using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <returns>The color</returns>
         private static Color MatColor(MaterialType m)
         {
             switch (m)
@@ -45,6 +99,10 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Draws the game screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawGameScreen(UiBatch ui)
         {
             LevelRuntime rt = _game.Runtime;
@@ -65,6 +123,14 @@ namespace Alis.Sample.Spherical
             else if (_game.State == PlayState.Failed) DrawFailedOverlay(ui);
         }
 
+        /// <summary>
+        /// Draws the world view using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="rt">The rt</param>
+        /// <param name="v">The </param>
+        /// <param name="data">The data</param>
+        /// <param name="editorCanvas">The editor canvas</param>
         private void DrawWorldView(UiBatch ui, LevelRuntime rt, SphericalView v, SphericalLevelDef data, bool editorCanvas)
         {
             if (!editorCanvas)
@@ -194,6 +260,11 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Gravities the tint using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <returns>The color</returns>
         private static Color GravityTint(GravityZoneMode mode)
         {
             switch (mode)
@@ -209,6 +280,11 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Gravities the label using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <returns>The string</returns>
         private static string GravityLabel(GravityZoneMode mode)
         {
             switch (mode)
@@ -224,6 +300,18 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Draws the platform shape using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="rotation">The rotation</param>
+        /// <param name="mat">The mat</param>
+        /// <param name="v">The </param>
+        /// <param name="breakable">The breakable</param>
         private void DrawPlatformShape(UiBatch ui, float cx, float cy, float width, float height, float rotation, MaterialType mat, SphericalView v, bool breakable = false)
         {
             float sx = v.SX(cx), sy = v.SY(cy), sw = v.SW(width), sh = v.SH(height);
@@ -261,6 +349,13 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Draws the mechanism using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="m">The </param>
+        /// <param name="v">The </param>
+        /// <param name="data">The data</param>
         private void DrawMechanism(UiBatch ui, RuntimeMechanism m, SphericalView v, SphericalLevelDef data)
         {
             MechanismDef d = m.Def;
@@ -457,8 +552,19 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Mathfs the 01 using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <returns>The float</returns>
         private static float Mathf01(float x) => Math.Max(0f, Math.Min(1f, x));
 
+        /// <summary>
+        /// Draws the dynamic object using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="ro">The ro</param>
+        /// <param name="v">The </param>
         private void DrawDynamicObject(UiBatch ui, RuntimeObject ro, SphericalView v)
         {
             if (ro.Destroyed || ro.Body == null || !ro.Body.Enabled || !v.InView(ro.Body.X, ro.Body.Y, 70f)) return;
@@ -509,6 +615,12 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Draws the pickup using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="p">The </param>
+        /// <param name="v">The </param>
         private void DrawPickup(UiBatch ui, RuntimePickup p, SphericalView v)
         {
             if (p.Collected || !v.InView(p.Def.X, p.Def.Y, 50f)) return;
@@ -525,6 +637,13 @@ namespace Alis.Sample.Spherical
             else ui.Rect(sx - sw * 0.35f, sy - sh * 0.35f, sw * 0.7f, sh * 0.7f, new Color(255, 226, 120, 255));
         }
 
+        /// <summary>
+        /// Draws the goal using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="rt">The rt</param>
+        /// <param name="v">The </param>
+        /// <param name="data">The data</param>
         private void DrawGoal(UiBatch ui, LevelRuntime rt, SphericalView v, SphericalLevelDef data)
         {
             if (!v.InView(data.GoalX, data.GoalY, 110f)) return;
@@ -541,6 +660,12 @@ namespace Alis.Sample.Spherical
             if (data.GoalRequiredKeys > 0) ui.Text(locked ? "KEYS " + rt.KeysCollected + "/" + data.GoalRequiredKeys : "OPEN", sx, sy - 46f * v.Zoom, gc, 0.48f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the hazard using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="rh">The rh</param>
+        /// <param name="v">The </param>
         private void DrawHazard(UiBatch ui, RuntimeHazard rh, SphericalView v)
         {
             HazardDef d = rh.Def;
@@ -640,6 +765,13 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Draws the sphere using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="player">The player</param>
+        /// <param name="v">The </param>
+        /// <param name="ghost">The ghost</param>
         private void DrawSphere(UiBatch ui, SphereController player, SphericalView v, bool ghost)
         {
             PhysicsBody b = player.Body;
@@ -669,6 +801,12 @@ namespace Alis.Sample.Spherical
         //  HUD and overlays
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="rt">The rt</param>
+        /// <param name="data">The data</param>
         private void DrawHud(UiBatch ui, LevelRuntime rt, SphericalLevelDef data)
         {
             if (!_config.Settings.ShowHud) return;
@@ -750,6 +888,11 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Gravities the label short using the specified g
+        /// </summary>
+        /// <param name="g">The </param>
+        /// <returns>The string</returns>
         private static string GravityLabelShort(WorldVec g)
         {
             float l = (float)Math.Sqrt(g.X * g.X + g.Y * g.Y);
@@ -758,12 +901,25 @@ namespace Alis.Sample.Spherical
             return g.Y > 0 ? Math.Round(l / SphericalConstants.DefaultGravity * 100f) + "%" : "INVERTED";
         }
 
+        /// <summary>
+        /// Tests the dist using the specified ax
+        /// </summary>
+        /// <param name="ax">The ax</param>
+        /// <param name="ay">The ay</param>
+        /// <param name="bx">The bx</param>
+        /// <param name="by">The by</param>
+        /// <returns>The float</returns>
         private static float TestDist(float ax, float ay, float bx, float by) { float dx = ax - bx, dy = ay - by; return (float)Math.Sqrt(dx * dx + dy * dy); }
 
         // ------------------------------------------------------------------
         //  Editor & sandbox canvas
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the editor screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="sandbox">The sandbox</param>
         private void DrawEditorScreen(UiBatch ui, bool sandbox)
         {
             LevelEditor ed = sandbox ? _sandboxEditor : _editor;
@@ -926,12 +1082,24 @@ namespace Alis.Sample.Spherical
             if (!string.IsNullOrEmpty(_editorMessage)) Label(ui, _editorMessage, EditorCanvasX + 6f, EditorCanvasY + EditorCanvasH - 18f, ClAccent, 0.46f);
         }
 
+        /// <summary>
+        /// Marks the editor changed using the specified ed
+        /// </summary>
+        /// <param name="ed">The ed</param>
+        /// <param name="sandbox">The sandbox</param>
         private void MarkEditorChanged(LevelEditor ed, bool sandbox)
         {
             ed.Status = "Selection updated.";
             if (sandbox) _sandboxDirty = true; else _editorPreviewDirty = true;
         }
 
+        /// <summary>
+        /// Draws the editor selection using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="ed">The ed</param>
+        /// <param name="view">The view</param>
+        /// <param name="rt">The rt</param>
         private void DrawEditorSelection(UiBatch ui, LevelEditor ed, SphericalView view, LevelRuntime rt)
         {
             if (ed.SelectedKind == 0 || ed.SelectedIndex < 0) return;

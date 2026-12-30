@@ -10,28 +10,95 @@ using System.Linq;
 
 namespace Alis.Sample.PoolLegends
 {
+    /// <summary>
+    /// The pool stats class
+    /// </summary>
     public sealed class PoolStats
     {
+        /// <summary>
+        /// The matches played
+        /// </summary>
         public int MatchesPlayed;
+        /// <summary>
+        /// The wins
+        /// </summary>
         public int Wins;
+        /// <summary>
+        /// The losses
+        /// </summary>
         public int Losses;
+        /// <summary>
+        /// The balls pocketed
+        /// </summary>
         public int BallsPocketed;
+        /// <summary>
+        /// The fouls
+        /// </summary>
         public int Fouls;
+        /// <summary>
+        /// The shots
+        /// </summary>
         public int Shots;
+        /// <summary>
+        /// The best run
+        /// </summary>
         public int BestRun;
+        /// <summary>
+        /// The current win streak
+        /// </summary>
         public int CurrentWinStreak;
+        /// <summary>
+        /// The longest win streak
+        /// </summary>
         public int LongestWinStreak;
+        /// <summary>
+        /// The tournaments completed
+        /// </summary>
         public int TournamentsCompleted;
+        /// <summary>
+        /// The challenges completed
+        /// </summary>
         public int ChallengesCompleted;
+        /// <summary>
+        /// The training completed
+        /// </summary>
         public int TrainingCompleted;
+        /// <summary>
+        /// The total power
+        /// </summary>
         public double TotalPower;
+        /// <summary>
+        /// The total match seconds
+        /// </summary>
         public double TotalMatchSeconds;
 
+        /// <summary>
+        /// Gets the value of the win rate
+        /// </summary>
         public double WinRate => MatchesPlayed > 0 ? Wins * 100.0 / MatchesPlayed : 0.0;
+        /// <summary>
+        /// Gets the value of the average power
+        /// </summary>
         public double AveragePower => Shots > 0 ? TotalPower / Shots : 0.0;
+        /// <summary>
+        /// Gets the value of the accuracy
+        /// </summary>
         public double Accuracy => Shots > 0 ? Math.Max(0.0, Math.Min(100.0, (Shots - Fouls) * 100.0 / Shots)) : 0.0;
+        /// <summary>
+        /// Gets the value of the average match seconds
+        /// </summary>
         public double AverageMatchSeconds => MatchesPlayed > 0 ? TotalMatchSeconds / MatchesPlayed : 0.0;
 
+        /// <summary>
+        /// Records the match using the specified won
+        /// </summary>
+        /// <param name="won">The won</param>
+        /// <param name="ballsPocketed">The balls pocketed</param>
+        /// <param name="fouls">The fouls</param>
+        /// <param name="shots">The shots</param>
+        /// <param name="powerSum">The power sum</param>
+        /// <param name="seconds">The seconds</param>
+        /// <param name="bestRunInMatch">The best run in match</param>
         public void RecordMatch(bool won, int ballsPocketed, int fouls, int shots, double powerSum, double seconds, int bestRunInMatch)
         {
             MatchesPlayed++;
@@ -45,45 +112,139 @@ namespace Alis.Sample.PoolLegends
             if (bestRunInMatch > BestRun) BestRun = bestRunInMatch;
         }
 
+        /// <summary>
+        /// Clones this instance
+        /// </summary>
+        /// <returns>The pool stats</returns>
         public PoolStats Clone() => (PoolStats)MemberwiseClone();
     }
 
+    /// <summary>
+    /// The match history entry class
+    /// </summary>
     public sealed class MatchHistoryEntry
     {
+        /// <summary>
+        /// The index
+        /// </summary>
         public int Index;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Opponent = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Mode = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Rules = string.Empty;
+        /// <summary>
+        /// The won
+        /// </summary>
         public bool Won;
+        /// <summary>
+        /// The player score
+        /// </summary>
         public int PlayerScore;
+        /// <summary>
+        /// The opponent score
+        /// </summary>
         public int OpponentScore;
+        /// <summary>
+        /// The balls pocketed
+        /// </summary>
         public int BallsPocketed;
+        /// <summary>
+        /// The fouls
+        /// </summary>
         public int Fouls;
+        /// <summary>
+        /// The shots
+        /// </summary>
         public int Shots;
+        /// <summary>
+        /// The seconds
+        /// </summary>
         public double Seconds;
+        /// <summary>
+        /// The rating delta
+        /// </summary>
         public int RatingDelta;
+        /// <summary>
+        /// The coins earned
+        /// </summary>
         public int CoinsEarned;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Date = string.Empty;
     }
 
+    /// <summary>
+    /// The career stage def class
+    /// </summary>
     public sealed class CareerStageDef
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Title = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string OpponentName = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Description = string.Empty;
+        /// <summary>
+        /// The beginner
+        /// </summary>
         public AIDifficulty Difficulty = AIDifficulty.Beginner;
+        /// <summary>
+        /// The eight ball
+        /// </summary>
         public RulesMode Rules = RulesMode.EightBall;
+        /// <summary>
+        /// The race to racks
+        /// </summary>
         public int RaceToRacks = 1;
+        /// <summary>
+        /// The reward coins
+        /// </summary>
         public int RewardCoins = 300;
+        /// <summary>
+        /// The reward rating
+        /// </summary>
         public int RewardRating = 40;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string UnlockTableId = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string UnlockCueId = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string UnlockBallSetId = string.Empty;
     }
 
+    /// <summary>
+    /// The career catalog class
+    /// </summary>
     public static class CareerCatalog
     {
+        /// <summary>
+        /// The unlock ball set id
+        /// </summary>
         public static readonly CareerStageDef[] Stages =
         {
             new CareerStageDef { Id = "rookie", Title = "Rookie Night", OpponentName = "Danny Chalk", Description = "Your first public table. Learn the pace of competitive 8-ball.", Difficulty = AIDifficulty.Beginner, Rules = RulesMode.SimplifiedEightBall, RewardCoins = 250, RewardRating = 35 },
@@ -96,6 +257,11 @@ namespace Alis.Sample.PoolLegends
             new CareerStageDef { Id = "legend", Title = "Legend Final", OpponentName = "The Emperor", Description = "The final table. One pocket against the toughest player in the hall.", Difficulty = AIDifficulty.Professional, Rules = RulesMode.OnePocket, RewardCoins = 1800, RewardRating = 150, UnlockTableId = "luxury", UnlockCueId = "special", UnlockBallSetId = "custom" }
         };
 
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The career stage def</returns>
         public static CareerStageDef Get(string id)
         {
             for (int i = 0; i < Stages.Length; i++) if (Stages[i].Id == id) return Stages[i];
@@ -103,34 +269,106 @@ namespace Alis.Sample.PoolLegends
         }
     }
 
+    /// <summary>
+    /// The tournament participant class
+    /// </summary>
     public sealed class TournamentParticipant
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The is human
+        /// </summary>
         public bool IsHuman;
+        /// <summary>
+        /// The rating
+        /// </summary>
         public int Rating = 1000;
+        /// <summary>
+        /// The intermediate
+        /// </summary>
         public AIDifficulty Difficulty = AIDifficulty.Intermediate;
     }
 
+    /// <summary>
+    /// The tournament state class
+    /// </summary>
     public sealed class TournamentState
     {
+        /// <summary>
+        /// The id
+        /// </summary>
         public string Id = "tournament";
+        /// <summary>
+        /// The name
+        /// </summary>
         public string Name = "Club Knockout";
+        /// <summary>
+        /// The size
+        /// </summary>
         public int Size = 4;
+        /// <summary>
+        /// The seed
+        /// </summary>
         public int Seed = 777;
+        /// <summary>
+        /// The eight ball
+        /// </summary>
         public RulesMode Rules = RulesMode.EightBall;
+        /// <summary>
+        /// The round index
+        /// </summary>
         public int RoundIndex;
+        /// <summary>
+        /// The active
+        /// </summary>
         public bool Active;
+        /// <summary>
+        /// The completed
+        /// </summary>
         public bool Completed;
+        /// <summary>
+        /// The player eliminated
+        /// </summary>
         public bool PlayerEliminated;
+        /// <summary>
+        /// The player participant index
+        /// </summary>
         public int PlayerParticipantIndex;
+        /// <summary>
+        /// The champion index
+        /// </summary>
         public int ChampionIndex = -1;
+        /// <summary>
+        /// The reward coins
+        /// </summary>
         public int RewardCoins = 800;
+        /// <summary>
+        /// The reward rating
+        /// </summary>
         public int RewardRating = 80;
+        /// <summary>
+        /// The matches won
+        /// </summary>
         public int MatchesWon;
+        /// <summary>
+        /// The tournament participant
+        /// </summary>
         public List<TournamentParticipant> Participants = new List<TournamentParticipant>();
+        /// <summary>
+        /// The list
+        /// </summary>
         public List<int> Bracket = new List<int>();
 
+        /// <summary>
+        /// Gets the value of the remaining count
+        /// </summary>
         public int RemainingCount => Bracket.Count;
+        /// <summary>
+        /// Gets the value of the round name
+        /// </summary>
         public string RoundName
         {
             get
@@ -145,48 +383,164 @@ namespace Alis.Sample.PoolLegends
         }
     }
 
+    /// <summary>
+    /// The tournament report class
+    /// </summary>
     public sealed class TournamentReport
     {
+        /// <summary>
+        /// The player won match
+        /// </summary>
         public bool PlayerWonMatch;
+        /// <summary>
+        /// The player eliminated
+        /// </summary>
         public bool PlayerEliminated;
+        /// <summary>
+        /// The tournament completed
+        /// </summary>
         public bool TournamentCompleted;
+        /// <summary>
+        /// The player champion
+        /// </summary>
         public bool PlayerChampion;
+        /// <summary>
+        /// The champion participant index
+        /// </summary>
         public int ChampionParticipantIndex = -1;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string ChampionName = string.Empty;
+        /// <summary>
+        /// The next opponent participant index
+        /// </summary>
         public int NextOpponentParticipantIndex = -1;
+        /// <summary>
+        /// The coins earned
+        /// </summary>
         public int CoinsEarned;
+        /// <summary>
+        /// The rating earned
+        /// </summary>
         public int RatingEarned;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Message = string.Empty;
     }
 
+    /// <summary>
+    /// The pool profile class
+    /// </summary>
     public sealed class PoolProfile
     {
+        /// <summary>
+        /// The version
+        /// </summary>
         public int Version = PoolConstants.Version;
+        /// <summary>
+        /// The player name
+        /// </summary>
         public string PlayerName = "Player 1";
+        /// <summary>
+        /// The coins
+        /// </summary>
         public int Coins = 500;
+        /// <summary>
+        /// The rating
+        /// </summary>
         public int Rating = 1000;
+        /// <summary>
+        /// The career stage index
+        /// </summary>
         public int CareerStageIndex;
+        /// <summary>
+        /// The tournaments completed
+        /// </summary>
         public int TournamentsCompleted;
+        /// <summary>
+        /// The challenges completed
+        /// </summary>
         public int ChallengesCompleted;
+        /// <summary>
+        /// The training completed
+        /// </summary>
         public int TrainingCompleted;
+        /// <summary>
+        /// The pool stats
+        /// </summary>
         public PoolStats Stats = new PoolStats();
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         public Dictionary<string, PoolStats> ModeStats = new Dictionary<string, PoolStats>(StringComparer.Ordinal);
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         public Dictionary<string, int> ExerciseBestScores = new Dictionary<string, int>(StringComparer.Ordinal);
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         public Dictionary<string, int> ExerciseBestStars = new Dictionary<string, int>(StringComparer.Ordinal);
+        /// <summary>
+        /// The list
+        /// </summary>
         public List<string> CompletedChallenges = new List<string>();
+        /// <summary>
+        /// The list
+        /// </summary>
         public List<string> CompletedExercises = new List<string>();
+        /// <summary>
+        /// The list
+        /// </summary>
         public List<string> UnlockedTables = new List<string> { "classic" };
+        /// <summary>
+        /// The list
+        /// </summary>
         public List<string> UnlockedBallSets = new List<string> { "classic" };
+        /// <summary>
+        /// The list
+        /// </summary>
         public List<string> UnlockedCues = new List<string> { "traditional" };
+        /// <summary>
+        /// The selected table
+        /// </summary>
         public string SelectedTable = "classic";
+        /// <summary>
+        /// The selected ball set
+        /// </summary>
         public string SelectedBallSet = "classic";
+        /// <summary>
+        /// The selected cue
+        /// </summary>
         public string SelectedCue = "traditional";
+        /// <summary>
+        /// The list
+        /// </summary>
         public List<string> Achievements = new List<string>();
+        /// <summary>
+        /// The match history entry
+        /// </summary>
         public List<MatchHistoryEntry> MatchHistory = new List<MatchHistoryEntry>();
+        /// <summary>
+        /// The active tournament
+        /// </summary>
         public TournamentState ActiveTournament;
+        /// <summary>
+        /// The career completed
+        /// </summary>
         public bool CareerCompleted;
 
+        /// <summary>
+        /// Hases the achievement using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The bool</returns>
         public bool HasAchievement(string id) => Achievements.Contains(id);
+        /// <summary>
+        /// Ensures the defaults
+        /// </summary>
         public void EnsureDefaults()
         {
             if (Stats == null) Stats = new PoolStats();
@@ -214,27 +568,84 @@ namespace Alis.Sample.PoolLegends
         }
     }
 
+    /// <summary>
+    /// The match summary class
+    /// </summary>
     public sealed class MatchSummary
     {
+        /// <summary>
+        /// The won
+        /// </summary>
         public bool Won;
+        /// <summary>
+        /// The mode
+        /// </summary>
         public PoolGameMode Mode;
+        /// <summary>
+        /// The rules
+        /// </summary>
         public RulesMode Rules;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Opponent = string.Empty;
+        /// <summary>
+        /// The player score
+        /// </summary>
         public int PlayerScore;
+        /// <summary>
+        /// The opponent score
+        /// </summary>
         public int OpponentScore;
+        /// <summary>
+        /// The balls pocketed
+        /// </summary>
         public int BallsPocketed;
+        /// <summary>
+        /// The fouls
+        /// </summary>
         public int Fouls;
+        /// <summary>
+        /// The shots
+        /// </summary>
         public int Shots;
+        /// <summary>
+        /// The power sum
+        /// </summary>
         public double PowerSum;
+        /// <summary>
+        /// The seconds
+        /// </summary>
         public double Seconds;
+        /// <summary>
+        /// The best run
+        /// </summary>
         public int BestRun;
+        /// <summary>
+        /// The coins earned
+        /// </summary>
         public int CoinsEarned;
+        /// <summary>
+        /// The rating delta
+        /// </summary>
         public int RatingDelta;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Date = string.Empty;
     }
 
+    /// <summary>
+    /// The profile manager class
+    /// </summary>
     public static class ProfileManager
     {
+        /// <summary>
+        /// Gets the mode stats using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <param name="rules">The rules</param>
+        /// <returns>The stats</returns>
         public static PoolStats GetModeStats(PoolProfile profile, RulesMode rules)
         {
             profile.EnsureDefaults();
@@ -243,6 +654,11 @@ namespace Alis.Sample.PoolLegends
             return stats;
         }
 
+        /// <summary>
+        /// Records the match using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <param name="summary">The summary</param>
         public static void RecordMatch(PoolProfile profile, MatchSummary summary)
         {
             if (profile == null || summary == null) return;
@@ -263,6 +679,10 @@ namespace Alis.Sample.PoolLegends
             CheckAchievements(profile);
         }
 
+        /// <summary>
+        /// Checks the achievements using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
         public static void CheckAchievements(PoolProfile profile)
         {
             if (profile == null) return;
@@ -276,14 +696,28 @@ namespace Alis.Sample.PoolLegends
             AddAchievement(profile, "career_legend", profile.CareerCompleted);
         }
 
+        /// <summary>
+        /// Adds the achievement using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <param name="id">The id</param>
+        /// <param name="condition">The condition</param>
         private static void AddAchievement(PoolProfile profile, string id, bool condition)
         {
             if (condition && !profile.Achievements.Contains(id)) profile.Achievements.Add(id);
         }
     }
 
+    /// <summary>
+    /// The career manager class
+    /// </summary>
     public static class CareerManager
     {
+        /// <summary>
+        /// Currents the stage using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <returns>The career stage def</returns>
         public static CareerStageDef CurrentStage(PoolProfile profile)
         {
             profile.EnsureDefaults();
@@ -291,6 +725,12 @@ namespace Alis.Sample.PoolLegends
             return CareerCatalog.Stages[profile.CareerStageIndex];
         }
 
+        /// <summary>
+        /// Creates the setup using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <param name="stage">The stage</param>
+        /// <returns>The setup</returns>
         public static MatchSetup CreateSetup(PoolProfile profile, out CareerStageDef stage)
         {
             profile.EnsureDefaults();
@@ -308,6 +748,13 @@ namespace Alis.Sample.PoolLegends
             return setup;
         }
 
+        /// <summary>
+        /// Completes the stage using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <param name="won">The won</param>
+        /// <param name="summary">The summary</param>
+        /// <returns>The stage</returns>
         public static CareerStageDef CompleteStage(PoolProfile profile, bool won, out string summary)
         {
             profile.EnsureDefaults();
@@ -335,10 +782,26 @@ namespace Alis.Sample.PoolLegends
         }
     }
 
+    /// <summary>
+    /// The tournament manager class
+    /// </summary>
     public static class TournamentManager
     {
+        /// <summary>
+        /// The ai names
+        /// </summary>
         private static readonly string[] AiNames = { "Alex Stone", "Mia Vector", "Rafa Break", "Nina Frost", "Owen Rail", "Luna Spin", "Theo Draw", "Kira Ace" };
 
+        /// <summary>
+        /// Creates the profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <param name="size">The size</param>
+        /// <param name="difficulty">The difficulty</param>
+        /// <param name="rules">The rules</param>
+        /// <param name="name">The name</param>
+        /// <param name="seed">The seed</param>
+        /// <returns>The </returns>
         public static TournamentState Create(PoolProfile profile, int size = 4, AIDifficulty difficulty = AIDifficulty.Intermediate, RulesMode rules = RulesMode.EightBall, string name = null, int seed = 777)
         {
             profile.EnsureDefaults();
@@ -361,6 +824,11 @@ namespace Alis.Sample.PoolLegends
             return t;
         }
 
+        /// <summary>
+        /// Finds the player match pair using the specified t
+        /// </summary>
+        /// <param name="t">The </param>
+        /// <returns>The int</returns>
         public static int FindPlayerMatchPair(TournamentState t)
         {
             if (t == null || !t.Active || t.Completed) return -1;
@@ -370,6 +838,11 @@ namespace Alis.Sample.PoolLegends
             return -1;
         }
 
+        /// <summary>
+        /// Currents the opponent using the specified t
+        /// </summary>
+        /// <param name="t">The </param>
+        /// <returns>The int</returns>
         public static int CurrentOpponent(TournamentState t)
         {
             if (t == null || !t.Active || t.Completed) return -1;
@@ -382,6 +855,12 @@ namespace Alis.Sample.PoolLegends
             return -1;
         }
 
+        /// <summary>
+        /// Creates the match setup using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <param name="state">The state</param>
+        /// <returns>The setup</returns>
         public static MatchSetup CreateMatchSetup(PoolProfile profile, TournamentState state)
         {
             if (profile == null || state == null || !state.Active || state.Completed) return null;
@@ -400,6 +879,15 @@ namespace Alis.Sample.PoolLegends
             return setup;
         }
 
+        /// <summary>
+        /// Simulates the winner using the specified t
+        /// </summary>
+        /// <param name="t">The </param>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="roundIndex">The round index</param>
+        /// <param name="matchIndex">The match index</param>
+        /// <returns>The int</returns>
         private static int SimulateWinner(TournamentState t, int a, int b, int roundIndex, int matchIndex)
         {
             TournamentParticipant pa = t.Participants[a], pb = t.Participants[b];
@@ -410,6 +898,13 @@ namespace Alis.Sample.PoolLegends
             return rng.NextDouble() < chanceA ? a : b;
         }
 
+        /// <summary>
+        /// Completes the player match using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <param name="state">The state</param>
+        /// <param name="playerWon">The player won</param>
+        /// <returns>The report</returns>
         public static TournamentReport CompletePlayerMatch(PoolProfile profile, TournamentState state, bool playerWon)
         {
             TournamentReport report = new TournamentReport();
@@ -470,12 +965,40 @@ namespace Alis.Sample.PoolLegends
         }
     }
 
+    /// <summary>
+    /// The customization manager class
+    /// </summary>
     public static class CustomizationManager
     {
+        /// <summary>
+        /// Ises the table unlocked using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <param name="id">The id</param>
+        /// <returns>The bool</returns>
         public static bool IsTableUnlocked(PoolProfile profile, string id) { profile.EnsureDefaults(); return profile.UnlockedTables.Contains(id); }
+        /// <summary>
+        /// Ises the ball set unlocked using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <param name="id">The id</param>
+        /// <returns>The bool</returns>
         public static bool IsBallSetUnlocked(PoolProfile profile, string id) { profile.EnsureDefaults(); return profile.UnlockedBallSets.Contains(id); }
+        /// <summary>
+        /// Ises the cue unlocked using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <param name="id">The id</param>
+        /// <returns>The bool</returns>
         public static bool IsCueUnlocked(PoolProfile profile, string id) { profile.EnsureDefaults(); return profile.UnlockedCues.Contains(id); }
 
+        /// <summary>
+        /// Unlocks the table using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <param name="id">The id</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool UnlockTable(PoolProfile profile, string id, out string msg)
         {
             TableDef d = TableCatalog.Get(id); profile.EnsureDefaults();
@@ -486,6 +1009,13 @@ namespace Alis.Sample.PoolLegends
             msg = "Unlocked " + d.Name + "!"; return true;
         }
 
+        /// <summary>
+        /// Unlocks the ball set using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <param name="id">The id</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool UnlockBallSet(PoolProfile profile, string id, out string msg)
         {
             BallSetDef d = BallSetCatalog.Get(id); profile.EnsureDefaults();
@@ -496,6 +1026,13 @@ namespace Alis.Sample.PoolLegends
             msg = "Unlocked " + d.Name + " ball set!"; return true;
         }
 
+        /// <summary>
+        /// Unlocks the cue using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <param name="id">The id</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool UnlockCue(PoolProfile profile, string id, out string msg)
         {
             CueDef d = CueCatalog.Get(id); profile.EnsureDefaults();
@@ -506,6 +1043,13 @@ namespace Alis.Sample.PoolLegends
             msg = "Unlocked " + d.Name + " cue!"; return true;
         }
 
+        /// <summary>
+        /// Selects the table using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <param name="id">The id</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool SelectTable(PoolProfile profile, string id, out string msg)
         {
             profile.EnsureDefaults(); TableDef d = TableCatalog.Get(id);
@@ -513,6 +1057,13 @@ namespace Alis.Sample.PoolLegends
             profile.SelectedTable = d.Id; msg = "Table selected: " + d.Name + " (visual only)."; return true;
         }
 
+        /// <summary>
+        /// Selects the ball set using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <param name="id">The id</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool SelectBallSet(PoolProfile profile, string id, out string msg)
         {
             profile.EnsureDefaults(); BallSetDef d = BallSetCatalog.Get(id);
@@ -520,6 +1071,13 @@ namespace Alis.Sample.PoolLegends
             profile.SelectedBallSet = d.Id; msg = "Ball set selected: " + d.Name + " (visual only)."; return true;
         }
 
+        /// <summary>
+        /// Selects the cue using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <param name="id">The id</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool SelectCue(PoolProfile profile, string id, out string msg)
         {
             profile.EnsureDefaults(); CueDef d = CueCatalog.Get(id);

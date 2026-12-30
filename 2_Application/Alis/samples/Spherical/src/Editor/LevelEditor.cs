@@ -9,45 +9,246 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.Spherical
 {
+    /// <summary>
+    /// The editor tool enum
+    /// </summary>
     public enum EditorTool
     {
-        Select, Platform, Ramp, Crate, Barrel, Weight, MetalBox, FrozenBlock, Boulder, SecondarySphere,
-        PressurePlate, Lever, Door, MovingPlatform, Hydraulic, Spring, Fan, Magnet, Gear, Conveyor, Pulley,
-        Spikes, Saw, Laser, Crusher, ElectricZone, Water, GravityZone, Orb, HiddenKey, GoldenSphere, Checkpoint, Secret, Erase
+        /// <summary>
+        /// The select editor tool
+        /// </summary>
+        Select, /// <summary>
+/// The platform editor tool
+/// </summary>
+Platform, /// <summary>
+/// The ramp editor tool
+/// </summary>
+Ramp, /// <summary>
+/// The crate editor tool
+/// </summary>
+Crate, /// <summary>
+/// The barrel editor tool
+/// </summary>
+Barrel, /// <summary>
+/// The weight editor tool
+/// </summary>
+Weight, /// <summary>
+/// The metal box editor tool
+/// </summary>
+MetalBox, /// <summary>
+/// The frozen block editor tool
+/// </summary>
+FrozenBlock, /// <summary>
+/// The boulder editor tool
+/// </summary>
+Boulder, /// <summary>
+/// The secondary sphere editor tool
+/// </summary>
+SecondarySphere,
+        /// <summary>
+        /// The pressure plate editor tool
+        /// </summary>
+        PressurePlate, /// <summary>
+/// The lever editor tool
+/// </summary>
+Lever, /// <summary>
+/// The door editor tool
+/// </summary>
+Door, /// <summary>
+/// The moving platform editor tool
+/// </summary>
+MovingPlatform, /// <summary>
+/// The hydraulic editor tool
+/// </summary>
+Hydraulic, /// <summary>
+/// The spring editor tool
+/// </summary>
+Spring, /// <summary>
+/// The fan editor tool
+/// </summary>
+Fan, /// <summary>
+/// The magnet editor tool
+/// </summary>
+Magnet, /// <summary>
+/// The gear editor tool
+/// </summary>
+Gear, /// <summary>
+/// The conveyor editor tool
+/// </summary>
+Conveyor, /// <summary>
+/// The pulley editor tool
+/// </summary>
+Pulley,
+        /// <summary>
+        /// The spikes editor tool
+        /// </summary>
+        Spikes, /// <summary>
+/// The saw editor tool
+/// </summary>
+Saw, /// <summary>
+/// The laser editor tool
+/// </summary>
+Laser, /// <summary>
+/// The crusher editor tool
+/// </summary>
+Crusher, /// <summary>
+/// The electric zone editor tool
+/// </summary>
+ElectricZone, /// <summary>
+/// The water editor tool
+/// </summary>
+Water, /// <summary>
+/// The gravity zone editor tool
+/// </summary>
+GravityZone, /// <summary>
+/// The orb editor tool
+/// </summary>
+Orb, /// <summary>
+/// The hidden key editor tool
+/// </summary>
+HiddenKey, /// <summary>
+/// The golden sphere editor tool
+/// </summary>
+GoldenSphere, /// <summary>
+/// The checkpoint editor tool
+/// </summary>
+Checkpoint, /// <summary>
+/// The secret editor tool
+/// </summary>
+Secret, /// <summary>
+/// The erase editor tool
+/// </summary>
+Erase
     }
 
-    public enum EditorLayer { All, Geometry, Objects, Mechanisms, Hazards, Collectibles }
+    /// <summary>
+    /// The editor layer enum
+    /// </summary>
+    public enum EditorLayer { /// <summary>
+/// The all editor layer
+/// </summary>
+All, /// <summary>
+/// The geometry editor layer
+/// </summary>
+Geometry, /// <summary>
+/// The objects editor layer
+/// </summary>
+Objects, /// <summary>
+/// The mechanisms editor layer
+/// </summary>
+Mechanisms, /// <summary>
+/// The hazards editor layer
+/// </summary>
+Hazards, /// <summary>
+/// The collectibles editor layer
+/// </summary>
+Collectibles }
 
+    /// <summary>
+    /// The level editor class
+    /// </summary>
     public sealed class LevelEditor
     {
+        /// <summary>
+        /// The level
+        /// </summary>
         public SphericalLevelDef Level;
+        /// <summary>
+        /// The select
+        /// </summary>
         public EditorTool Tool = EditorTool.Select;
+        /// <summary>
+        /// The all
+        /// </summary>
         public EditorLayer Layer = EditorLayer.All;
+        /// <summary>
+        /// The grid snap
+        /// </summary>
         public bool GridSnap = true;
+        /// <summary>
+        /// The grid size
+        /// </summary>
         public float GridSize = 32f;
+        /// <summary>
+        /// The zoom
+        /// </summary>
         public float Zoom = 1f;
+        /// <summary>
+        /// The pan
+        /// </summary>
         public float PanX, PanY;
+        /// <summary>
+        /// The stone
+        /// </summary>
         public MaterialType Material = MaterialType.Stone;
+        /// <summary>
+        /// The wood
+        /// </summary>
         public MaterialType ObjectMaterial = MaterialType.Wood;
+        /// <summary>
+        /// The normal
+        /// </summary>
         public SphereType Sphere = SphereType.Normal;
+        /// <summary>
+        /// The default width
+        /// </summary>
         public float DefaultWidth = 128f;
+        /// <summary>
+        /// The default height
+        /// </summary>
         public float DefaultHeight = 18f;
+        /// <summary>
+        /// The rotation deg
+        /// </summary>
         public float RotationDeg;
+        /// <summary>
+        /// The channel
+        /// </summary>
         public string Channel = "gate";
+        /// <summary>
+        /// The target channel
+        /// </summary>
         public string TargetChannel = "gate";
+        /// <summary>
+        /// The move
+        /// </summary>
         public float MoveX = 120f, MoveY = 0f;
+        /// <summary>
+        /// The period
+        /// </summary>
         public float Period = 4f;
+        /// <summary>
+        /// The strength
+        /// </summary>
         public float Strength = 1f;
+        /// <summary>
+        /// The selected kind
+        /// </summary>
         public int SelectedKind; // 0 none, 1 platform, 2 object, 3 mechanism, 4 hazard, 5 pickup
+        /// <summary>
+        /// The selected index
+        /// </summary>
         public int SelectedIndex = -1;
+        /// <summary>
+        /// The status
+        /// </summary>
         public string Status = "Select a tool and click the canvas.";
+        /// <summary>
+        /// The layer filter mask
+        /// </summary>
         public int LayerFilterMask = 31;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="LevelEditor"/> class
+        /// </summary>
         public LevelEditor()
         {
             NewLevel();
         }
 
+        /// <summary>
+        /// News the level
+        /// </summary>
         public void NewLevel()
         {
             Level = LevelBuild.New("custom_" + Guid.NewGuid().ToString("N").Substring(0, 8), "Custom Puzzle", 0, WorldTheme.GreenValley, 1400f, 800f, 45f, 32f, "Custom level built in the Spherical editor.");
@@ -62,6 +263,10 @@ namespace Alis.Sample.Spherical
             Status = "New blank level ready.";
         }
 
+        /// <summary>
+        /// Loads the def
+        /// </summary>
+        /// <param name="def">The def</param>
         public void Load(SphericalLevelDef def)
         {
             Level = LevelSerializer.Clone(def) ?? LevelCatalog.CreateSandbox();
@@ -70,8 +275,20 @@ namespace Alis.Sample.Spherical
             Status = "Loaded " + Level.Name + ".";
         }
 
+        /// <summary>
+        /// Snaps the v
+        /// </summary>
+        /// <param name="v">The </param>
+        /// <returns>The float</returns>
         public float Snap(float v) => GridSnap ? (float)Math.Round(v / Math.Max(4f, GridSize)) * Math.Max(4f, GridSize) : v;
 
+        /// <summary>
+        /// Clicks the world x
+        /// </summary>
+        /// <param name="worldX">The world</param>
+        /// <param name="worldY">The world</param>
+        /// <param name="erase">The erase</param>
+        /// <returns>The bool</returns>
         public bool Click(float worldX, float worldY, bool erase = false)
         {
             float x = Snap(worldX), y = Snap(worldY);
@@ -149,6 +366,13 @@ namespace Alis.Sample.Spherical
             return false;
         }
 
+        /// <summary>
+        /// Adds the obj using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="mat">The mat</param>
         private void AddObj(DynamicObjectKind kind, float x, float y, MaterialType mat)
         {
             int id = 1; foreach (DynamicObjectDef o in Level.Objects) if (o.Id >= id) id = o.Id + 1;
@@ -158,18 +382,34 @@ namespace Alis.Sample.Spherical
             Status = kind + " placed.";
         }
 
+        /// <summary>
+        /// Adds the pickup using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private void AddPickup(PickupKind kind, float x, float y)
         {
             int id = 1; foreach (PickupDef p in Level.Pickups) if (p.Id >= id) id = p.Id + 1;
             Level.Pickups.Add(new PickupDef { Id = id, Kind = kind, X = x, Y = y }); Status = kind + " placed.";
         }
 
+        /// <summary>
+        /// Nexts the hazard id
+        /// </summary>
+        /// <returns>The id</returns>
         private int NextHazardId()
         {
             int id = 1; foreach (HazardDef h in Level.Hazards) if (h.Id >= id) id = h.Id + 1;
             return id;
         }
 
+        /// <summary>
+        /// Selects the at using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         public bool SelectAt(float x, float y)
         {
             float best = 44f; SelectedKind = 0; SelectedIndex = -1;
@@ -221,8 +461,20 @@ namespace Alis.Sample.Spherical
             Status = "Nothing selected."; return false;
         }
 
+        /// <summary>
+        /// Dists the ax
+        /// </summary>
+        /// <param name="ax">The ax</param>
+        /// <param name="ay">The ay</param>
+        /// <param name="bx">The bx</param>
+        /// <param name="by">The by</param>
+        /// <returns>The float</returns>
         private static float Dist(float ax, float ay, float bx, float by) { float dx = ax - bx, dy = ay - by; return (float)Math.Sqrt(dx * dx + dy * dy); }
 
+        /// <summary>
+        /// Selecteds the name
+        /// </summary>
+        /// <returns>The string</returns>
         public string SelectedName()
         {
             switch (SelectedKind)
@@ -236,6 +488,11 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Moves the selected using the specified dx
+        /// </summary>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
         public void MoveSelected(float dx, float dy)
         {
             if (SelectedKind == 0) return;
@@ -248,6 +505,10 @@ namespace Alis.Sample.Spherical
             Status = "Moved " + SelectedName() + ".";
         }
 
+        /// <summary>
+        /// Rotates the selected using the specified delta deg
+        /// </summary>
+        /// <param name="deltaDeg">The delta deg</param>
         public void RotateSelected(float deltaDeg)
         {
             if (SelectedKind == 1 && SelectedIndex >= 0 && SelectedIndex < Level.Platforms.Count) Level.Platforms[SelectedIndex].Rotation += deltaDeg * (float)Math.PI / 180f;
@@ -258,6 +519,10 @@ namespace Alis.Sample.Spherical
             Status = "Rotated " + SelectedName() + " by " + deltaDeg + " deg.";
         }
 
+        /// <summary>
+        /// Scales the selected using the specified delta
+        /// </summary>
+        /// <param name="delta">The delta</param>
         public void ScaleSelected(float delta)
         {
             if (SelectedKind == 1 && SelectedIndex >= 0 && SelectedIndex < Level.Platforms.Count)
@@ -282,6 +547,9 @@ namespace Alis.Sample.Spherical
             Status = "Scaled " + SelectedName() + ".";
         }
 
+        /// <summary>
+        /// Duplicates the selected
+        /// </summary>
         public void DuplicateSelected()
         {
             if (SelectedKind == 0) return;
@@ -293,6 +561,9 @@ namespace Alis.Sample.Spherical
             Status = "Duplicated " + SelectedName() + ".";
         }
 
+        /// <summary>
+        /// Deletes the selected
+        /// </summary>
         public void DeleteSelected()
         {
             if (SelectedKind == 1 && SelectedIndex >= 0 && SelectedIndex < Level.Platforms.Count) Level.Platforms.RemoveAt(SelectedIndex);
@@ -304,18 +575,34 @@ namespace Alis.Sample.Spherical
             SelectedKind = 0; SelectedIndex = -1; Status = "Deleted selection.";
         }
 
+        /// <summary>
+        /// Erases the at using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         private bool EraseAt(float x, float y)
         {
             if (SelectAt(x, y)) { DeleteSelected(); Status = "Erased element."; return true; }
             return false;
         }
 
+        /// <summary>
+        /// Layers the allows using the specified layer
+        /// </summary>
+        /// <param name="layer">The layer</param>
+        /// <returns>The bool</returns>
         private bool LayerAllows(EditorLayer layer)
         {
             if (Layer == EditorLayer.All) return true;
             return Layer == layer;
         }
 
+        /// <summary>
+        /// Cycles the material using the specified dir
+        /// </summary>
+        /// <param name="dir">The dir</param>
+        /// <returns>The bool</returns>
         public bool CycleMaterial(int dir = 1)
         {
             if (SelectedKind == 1 && SelectedIndex >= 0 && SelectedIndex < Level.Platforms.Count)
@@ -333,6 +620,12 @@ namespace Alis.Sample.Spherical
             return false;
         }
 
+        /// <summary>
+        /// Cycles the current
+        /// </summary>
+        /// <param name="current">The current</param>
+        /// <param name="dir">The dir</param>
+        /// <returns>The material type</returns>
         private static MaterialType Cycle(MaterialType current, int dir)
         {
             int count = 10;
@@ -341,6 +634,12 @@ namespace Alis.Sample.Spherical
             return (MaterialType)idx;
         }
 
+        /// <summary>
+        /// Saves the custom using the specified config
+        /// </summary>
+        /// <param name="config">The config</param>
+        /// <param name="error">The error</param>
+        /// <returns>The ok</returns>
         public bool SaveCustom(SphericalConfiguration config, out string error)
         {
             error = string.Empty;
@@ -361,6 +660,11 @@ namespace Alis.Sample.Spherical
             return ok;
         }
 
+        /// <summary>
+        /// Validates the error
+        /// </summary>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         public bool Validate(out string error) => LevelValidator.Validate(Level, out error);
     }
 }

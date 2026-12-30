@@ -17,10 +17,28 @@ namespace Alis.Sample.RopePhysics
     /// </summary>
     public sealed class Bridge
     {
+        /// <summary>
+        /// The world
+        /// </summary>
         private readonly PhysicsWorld _world;
+        /// <summary>
+        /// The solver
+        /// </summary>
         private readonly ConstraintSolver _solver;
+        /// <summary>
+        /// The physics constraint
+        /// </summary>
         private readonly List<IPhysicsConstraint> _constraints = new List<IPhysicsConstraint>();
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="Bridge"/> class
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="world">The world</param>
+        /// <param name="solver">The solver</param>
+        /// <param name="leftAnchor">The left anchor</param>
+        /// <param name="rightAnchor">The right anchor</param>
+        /// <param name="name">The name</param>
         private Bridge(int id, PhysicsWorld world, ConstraintSolver solver, AnchorPoint leftAnchor,
             AnchorPoint rightAnchor, string name)
         {
@@ -262,6 +280,10 @@ namespace Alis.Sample.RopePhysics
             Planks.Clear();
         }
 
+        /// <summary>
+        /// Adds the constraint using the specified constraint
+        /// </summary>
+        /// <param name="constraint">The constraint</param>
         private void AddConstraint(IPhysicsConstraint constraint)
         {
             int id = _solver.Add(constraint);

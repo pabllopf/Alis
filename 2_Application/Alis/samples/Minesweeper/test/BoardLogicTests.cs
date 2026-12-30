@@ -7,11 +7,30 @@ using Xunit;
 
 namespace Alis.Sample.Minesweeper.Tests
 {
+    /// <summary>
+    /// The board logic tests class
+    /// </summary>
     public sealed class BoardLogicTests
     {
+        /// <summary>
+        /// Configs the w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="mines">The mines</param>
+        /// <param name="protectNeighbors">The protect neighbors</param>
+        /// <param name="questions">The questions</param>
+        /// <returns>The board config</returns>
         private static BoardConfig Config(int w, int h, int mines, bool protectNeighbors = true, bool questions = true)
             => new BoardConfig { Width = w, Height = h, Mines = mines, ProtectNeighbors = protectNeighbors, AllowQuestionMarks = questions };
 
+        /// <summary>
+        /// Mineses the width
+        /// </summary>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="indices">The indices</param>
+        /// <returns>The mines</returns>
         private static bool[] Mines(int width, int height, params int[] indices)
         {
             bool[] mines = new bool[width * height];
@@ -19,9 +38,19 @@ namespace Alis.Sample.Minesweeper.Tests
             return mines;
         }
 
+        /// <summary>
+        /// Presets the width
+        /// </summary>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="mineIndices">The mine indices</param>
+        /// <returns>The minesweeper board</returns>
         private static MinesweeperBoard Preset(int width, int height, params int[] mineIndices)
             => MinesweeperBoard.CreatePreset(Config(width, height, mineIndices.Length), 1, Mines(width, height, mineIndices));
 
+        /// <summary>
+        /// Tests that generator should place exact mine count without duplicates or out of bounds cells
+        /// </summary>
         [Fact]
         public void Generator_ShouldPlaceExactMineCountWithoutDuplicatesOrOutOfBoundsCells()
         {
@@ -39,6 +68,9 @@ namespace Alis.Sample.Minesweeper.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that generator should keep protected cells mine free
+        /// </summary>
         [Fact]
         public void Generator_ShouldKeepProtectedCellsMineFree()
         {
@@ -51,6 +83,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.Equal(10, mines.Count(m => m));
         }
 
+        /// <summary>
+        /// Tests that generator should be deterministic for the same seed
+        /// </summary>
         [Fact]
         public void Generator_ShouldBeDeterministicForTheSameSeed()
         {
@@ -63,6 +98,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.NotEqual(a, c);
         }
 
+        /// <summary>
+        /// Tests that first reveal should never hit a mine even on tiny dense boards
+        /// </summary>
         [Fact]
         public void FirstReveal_ShouldNeverHitAMine_EvenOnTinyDenseBoards()
         {
@@ -89,6 +127,9 @@ namespace Alis.Sample.Minesweeper.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that first reveal should protect neighbours when capacity allows and fallback on dense boards
+        /// </summary>
         [Fact]
         public void FirstReveal_ShouldProtectNeighboursWhenCapacityAllowsAndFallbackOnDenseBoards()
         {
@@ -111,6 +152,9 @@ namespace Alis.Sample.Minesweeper.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that adjacency should count all eight neighbours and handle edges corner and isolated mines
+        /// </summary>
         [Fact]
         public void Adjacency_ShouldCountAllEightNeighboursAndHandleEdgesCornerAndIsolatedMines()
         {
@@ -144,6 +188,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.Equal(0, isolated.AdjacentAt(6)); // the mine cell itself does not count itself
         }
 
+        /// <summary>
+        /// Tests that empty expansion should reveal all connected zeros and their numbered frontier
+        /// </summary>
         [Fact]
         public void EmptyExpansion_ShouldRevealAllConnectedZerosAndTheirNumberedFrontier()
         {
@@ -161,6 +208,9 @@ namespace Alis.Sample.Minesweeper.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that expansion should be iterative and reveal large empty areas in stable time
+        /// </summary>
         [Fact]
         public void Expansion_ShouldBeIterativeAndRevealLargeEmptyAreasInStableTime()
         {
@@ -175,6 +225,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.Equal(30, board.Height);
         }
 
+        /// <summary>
+        /// Tests that flags and question marks should cycle without revealing or changing mines
+        /// </summary>
         [Fact]
         public void FlagsAndQuestionMarks_ShouldCycleWithoutRevealingOrChangingMines()
         {
@@ -210,6 +263,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.Equal(MarkState.None, board.MarkAt(2));
         }
 
+        /// <summary>
+        /// Tests that flags only configuration should not allow questions
+        /// </summary>
         [Fact]
         public void FlagsOnlyConfiguration_ShouldNotAllowQuestions()
         {
@@ -224,6 +280,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.Equal(MarkState.None, board.MarkAt(1));
         }
 
+        /// <summary>
+        /// Tests that revealed cells should not accept marks and flagged cells must not auto reveal
+        /// </summary>
         [Fact]
         public void RevealedCells_ShouldNotAcceptMarksAndFlaggedCellsMustNotAutoReveal()
         {
@@ -247,6 +306,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.Equal(MarkState.None, board.MarkAt(0));
         }
 
+        /// <summary>
+        /// Tests that flag counter should track placement removal and surplus
+        /// </summary>
         [Fact]
         public void FlagCounter_ShouldTrackPlacementRemovalAndSurplus()
         {
@@ -268,6 +330,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.Equal(2, board.FlagsPlaced);
         }
 
+        /// <summary>
+        /// Tests that chord should open unflagged neighbours only when flag count matches
+        /// </summary>
         [Fact]
         public void Chord_ShouldOpenUnflaggedNeighboursOnlyWhenFlagCountMatches()
         {
@@ -290,6 +355,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.False(board.Chord(8).Changed); // chord on unrevealed cell does nothing
         }
 
+        /// <summary>
+        /// Tests that chord with incorrect flag placement can detonate a mine
+        /// </summary>
         [Fact]
         public void Chord_WithIncorrectFlagPlacementCanDetonateAMine()
         {
@@ -306,6 +374,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.False(board.Chord(0).Changed);
         }
 
+        /// <summary>
+        /// Tests that victory should only trigger when every safe cell is revealed
+        /// </summary>
         [Fact]
         public void Victory_ShouldOnlyTriggerWhenEverySafeCellIsRevealed()
         {
@@ -332,6 +403,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.Equal(BoardStatus.Won, flagged.Status);
         }
 
+        /// <summary>
+        /// Tests that player loss should expose detonated mine and keep counts for presentation
+        /// </summary>
         [Fact]
         public void PlayerLoss_ShouldExposeDetonatedMineAndKeepCountsForPresentation()
         {
@@ -352,6 +426,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.False(board.Reveal(2).Changed);
         }
 
+        /// <summary>
+        /// Tests that restart and reset should produce fresh valid boards
+        /// </summary>
         [Fact]
         public void RestartAndReset_ShouldProduceFreshValidBoards()
         {
@@ -372,6 +449,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.Equal(10, Enumerable.Range(0, 81).Count(i => board.IsMineAt(i)));
         }
 
+        /// <summary>
+        /// Tests that large board should keep generation and expansion responsive
+        /// </summary>
         [Fact]
         public void LargeBoard_ShouldKeepGenerationAndExpansionResponsive()
         {
@@ -387,6 +467,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.Equal(40, board.Width);
         }
 
+        /// <summary>
+        /// Tests that validation should reject impossible configurations
+        /// </summary>
         [Fact]
         public void Validation_ShouldRejectImpossibleConfigurations()
         {

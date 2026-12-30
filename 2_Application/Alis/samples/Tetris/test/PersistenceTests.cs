@@ -9,8 +9,15 @@ using Xunit;
 
 namespace Alis.Sample.Tetris.Tests
 {
+    /// <summary>
+    /// The persistence tests class
+    /// </summary>
     public sealed class PersistenceTests
     {
+        /// <summary>
+        /// News the temp directory
+        /// </summary>
+        /// <returns>The dir</returns>
         private static string NewTempDirectory()
         {
             string dir = Path.Combine(Path.GetTempPath(), "alis_tetris_tests_" + Guid.NewGuid().ToString("N"));
@@ -18,11 +25,19 @@ namespace Alis.Sample.Tetris.Tests
             return dir;
         }
 
+        /// <summary>
+        /// Cleanups the dir
+        /// </summary>
+        /// <param name="dir">The dir</param>
         private static void Cleanup(string dir)
         {
             try { if (Directory.Exists(dir)) Directory.Delete(dir, true); } catch (Exception) { }
         }
 
+        /// <summary>
+        /// Finishes the marathon tetris run
+        /// </summary>
+        /// <returns>The game</returns>
         private static TetrisGame FinishMarathonTetrisRun()
         {
             TetrisGameOptions options = TetrisModeCatalog.CreateOptions(GameMode.Marathon);
@@ -39,6 +54,9 @@ namespace Alis.Sample.Tetris.Tests
             return game;
         }
 
+        /// <summary>
+        /// Tests that settings all customisations survive save and reload
+        /// </summary>
         [Fact]
         public void Settings_AllCustomisationsSurviveSaveAndReload()
         {
@@ -125,6 +143,9 @@ namespace Alis.Sample.Tetris.Tests
             finally { Cleanup(dir); }
         }
 
+        /// <summary>
+        /// Tests that persistence records finished run exactly once with stats leaderboard achievements and history
+        /// </summary>
         [Fact]
         public void Persistence_RecordsFinishedRunExactlyOnceWithStatsLeaderboardAchievementsAndHistory()
         {
@@ -265,6 +286,9 @@ namespace Alis.Sample.Tetris.Tests
             finally { Cleanup(dir); }
         }
 
+        /// <summary>
+        /// Tests that persistence challenge progress and achievements survive and update on replay
+        /// </summary>
         [Fact]
         public void Persistence_ChallengeProgressAndAchievementsSurviveAndUpdateOnReplay()
         {
@@ -364,6 +388,9 @@ namespace Alis.Sample.Tetris.Tests
             finally { Cleanup(dir); }
         }
 
+        /// <summary>
+        /// Tests that persistence corrupted truncated and unknown files return clean defaults
+        /// </summary>
         [Fact]
         public void Persistence_CorruptedTruncatedAndUnknownFilesReturnCleanDefaults()
         {
@@ -438,6 +465,9 @@ namespace Alis.Sample.Tetris.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that persistence load retains top ten per mode and only recent thirty history entries
+        /// </summary>
         [Fact]
         public void Persistence_LoadRetainsTopTenPerModeAndOnlyRecentThirtyHistoryEntries()
         {
@@ -478,6 +508,9 @@ namespace Alis.Sample.Tetris.Tests
             finally { Cleanup(dir); }
         }
 
+        /// <summary>
+        /// Tests that achievements catalog has nine distinct conditions that match run facts
+        /// </summary>
         [Fact]
         public void Achievements_CatalogHasNineDistinctConditionsThatMatchRunFacts()
         {
@@ -503,6 +536,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.True(check("perfect_clear", new TetrisRunResult { PerfectClears = 1 }));
         }
 
+        /// <summary>
+        /// Tests that embedded assets contain logo three backgrounds all audio and valid formats
+        /// </summary>
         [Fact]
         public void EmbeddedAssets_ContainLogoThreeBackgroundsAllAudioAndValidFormats()
         {

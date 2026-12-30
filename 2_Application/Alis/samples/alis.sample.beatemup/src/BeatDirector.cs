@@ -20,31 +20,100 @@ namespace Alis.Sample.BeatEmUp
     /// </summary>
     public sealed partial class BeatDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The title menu center
+        /// </summary>
         private const float TitleMenuCenterX = 640f;
+        /// <summary>
+        /// The title menu top
+        /// </summary>
         private const float TitleMenuTopY = 348f;
+        /// <summary>
+        /// The character menu center
+        /// </summary>
         private const float CharacterMenuCenterX = 930f;
+        /// <summary>
+        /// The character menu top
+        /// </summary>
         private const float CharacterMenuTopY = 260f;
+        /// <summary>
+        /// The pause menu top
+        /// </summary>
         private const float PauseMenuTopY = 240f;
+        /// <summary>
+        /// The result menu top
+        /// </summary>
         private const float ResultMenuTopY = 390f;
+        /// <summary>
+        /// The options panel
+        /// </summary>
         private const float OptionsPanelX = 250f;
+        /// <summary>
+        /// The options panel
+        /// </summary>
         private const float OptionsPanelY = 16f;
+        /// <summary>
+        /// The options panel
+        /// </summary>
         private const float OptionsPanelW = 780f;
+        /// <summary>
+        /// The options panel
+        /// </summary>
         private const float OptionsPanelH = 650f;
+        /// <summary>
+        /// The options row start
+        /// </summary>
         private const float OptionsRowStartY = 96f;
+        /// <summary>
+        /// The options row height
+        /// </summary>
         private const float OptionsRowHeight = 38f;
         /// <summary>Theme shared by all custom widgets in NEON RAMPAGE.</summary>
         private readonly UiWidgetTheme _theme = BeatUi.CreateTheme();
 
+        /// <summary>
+        /// The beat game
+        /// </summary>
         private readonly BeatGame _game = new BeatGame();
+        /// <summary>
+        /// The beat input collector
+        /// </summary>
         private readonly BeatInputCollector _input = new BeatInputCollector();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, Image> _images = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The depth entry
+        /// </summary>
         private readonly List<DepthEntry> _drawEntries = new List<DepthEntry>();
+        /// <summary>
+        /// The audio
+        /// </summary>
         private BeatAudio _audio;
+        /// <summary>
+        /// The time
+        /// </summary>
         private float _time;
+        /// <summary>
+        /// The smoothed fps
+        /// </summary>
         private float _smoothedFps = 60f;
+        /// <summary>
+        /// The title
+        /// </summary>
         private BeatScreen _lastScreen = BeatScreen.Title;
+        /// <summary>
+        /// The last master
+        /// </summary>
         private float _lastMaster = -1f;
+        /// <summary>
+        /// The last music
+        /// </summary>
         private float _lastMusic = -1f;
+        /// <summary>
+        /// The last sfx
+        /// </summary>
         private float _lastSfx = -1f;
         /// <summary>Logical pointer position for hover feedback.</summary>
         private Vector2F _pointer;
@@ -234,6 +303,9 @@ namespace Alis.Sample.BeatEmUp
             return loaded;
         }
 
+        /// <summary>
+        /// Toggles the fullscreen
+        /// </summary>
         private void ToggleFullscreen()
         {
             if (Context?.GraphicManager == null)
@@ -244,6 +316,9 @@ namespace Alis.Sample.BeatEmUp
             Context.GraphicManager.SetFullscreen(!Context.GraphicManager.IsFullscreen);
         }
 
+        /// <summary>
+        /// Caches the volumes
+        /// </summary>
         private void CacheVolumes()
         {
             _lastMaster = _game.Settings.MasterVolume;
@@ -251,6 +326,9 @@ namespace Alis.Sample.BeatEmUp
             _lastSfx = _game.Settings.SfxVolume;
         }
 
+        /// <summary>
+        /// Syncs the audio settings
+        /// </summary>
         private void SyncAudioSettings()
         {
             BeatSettings settings = _game.Settings;
@@ -263,6 +341,9 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Updates the music
+        /// </summary>
         private void UpdateMusic()
         {
             if (_audio == null)
@@ -277,6 +358,10 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Desireds the music id
+        /// </summary>
+        /// <returns>The string</returns>
         private string DesiredMusicId()
         {
             switch (_game.Screen)
@@ -294,6 +379,9 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Handles the pointer
+        /// </summary>
         private void HandlePointer()
         {
             _hasPointer = Context?.Pointer != null && Context.Pointer.HasData;
@@ -353,6 +441,10 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Handles the options pointer using the specified point
+        /// </summary>
+        /// <param name="point">The point</param>
         private void HandleOptionsPointer(Vector2F point)
         {
             if (point.X < OptionsPanelX || point.X > OptionsPanelX + OptionsPanelW ||

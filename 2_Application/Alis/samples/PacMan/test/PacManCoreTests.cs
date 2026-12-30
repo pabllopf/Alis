@@ -6,8 +6,16 @@ using Xunit;
 
 namespace Alis.Sample.PacMan.Tests
 {
+    /// <summary>
+    /// The pac man core tests class
+    /// </summary>
     public sealed class PacManCoreTests
     {
+        /// <summary>
+        /// News the game using the specified configure
+        /// </summary>
+        /// <param name="configure">The configure</param>
+        /// <returns>The pac man game</returns>
         private static PacManGame NewGame(Action<PacManGameOptions> configure = null)
         {
             PacManGameOptions options = new PacManGameOptions
@@ -19,22 +27,46 @@ namespace Alis.Sample.PacMan.Tests
             return PacManGame.Create(options);
         }
 
+        /// <summary>
+        /// Ticks the game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="ticks">The ticks</param>
         private static void Tick(PacManGame game, int ticks)
         {
             for (int i = 0; i < ticks; i++) game.TickFixed(PacManGame.FixedStep);
         }
 
+        /// <summary>
+        /// Sets the pac using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="current">The current</param>
+        /// <param name="desired">The desired</param>
         private static void SetPac(PacManGame game, float x, float y, Direction current, Direction desired)
         {
             game.PacMan.X = x; game.PacMan.Y = y; game.PacMan.CurrentDir = current; game.PacMan.DesiredDir = desired;
         }
 
+        /// <summary>
+        /// Places the ghost using the specified ghost
+        /// </summary>
+        /// <param name="ghost">The ghost</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="state">The state</param>
+        /// <param name="dir">The dir</param>
         private static void PlaceGhost(Ghost ghost, float x, float y, GhostState state, Direction dir = Direction.None)
         {
             ghost.Active = true;
             ghost.X = x; ghost.Y = y; ghost.State = state; ghost.CurrentDir = dir; ghost.IgnoreFrightened = false;
         }
 
+        /// <summary>
+        /// Tests that maze should parse classic and variants with exact types connections tunnels and reachable pellets
+        /// </summary>
         [Fact]
         public void Maze_ShouldParseClassicAndVariantsWithExactTypesConnectionsTunnelsAndReachablePellets()
         {
@@ -114,6 +146,9 @@ namespace Alis.Sample.PacMan.Tests
             Assert.Equal(4, twin.PowerPelletTotal);
         }
 
+        /// <summary>
+        /// Tests that pac man should not cross walls and should stay aligned
+        /// </summary>
         [Fact]
         public void PacMan_ShouldNotCrossWallsAndShouldStayAligned()
         {
@@ -143,6 +178,9 @@ namespace Alis.Sample.PacMan.Tests
             Assert.Equal(Direction.None, pac.CurrentDir);
         }
 
+        /// <summary>
+        /// Tests that pac man should buffer turns at intersections and reverse immediately
+        /// </summary>
         [Fact]
         public void PacMan_ShouldBufferTurnsAtIntersectionsAndReverseImmediately()
         {
@@ -183,6 +221,9 @@ namespace Alis.Sample.PacMan.Tests
             Assert.Equal(previousX, pac.X, 3);
         }
 
+        /// <summary>
+        /// Tests that tunnel should wrap pac man and ghosts consistently
+        /// </summary>
         [Fact]
         public void Tunnel_ShouldWrapPacManAndGhostsConsistently()
         {
@@ -222,6 +263,9 @@ namespace Alis.Sample.PacMan.Tests
             Assert.True(maze.IsTunnel(0, 14) && maze.IsTunnel(27, 14));
         }
 
+        /// <summary>
+        /// Tests that pellets should be collected once and score updated
+        /// </summary>
         [Fact]
         public void Pellets_ShouldBeCollectedOnceAndScoreUpdated()
         {
@@ -243,6 +287,9 @@ namespace Alis.Sample.PacMan.Tests
             Assert.Equal(245, game.PelletsRemaining);
         }
 
+        /// <summary>
+        /// Tests that power pellet should activate frightened mode score 50 and expire
+        /// </summary>
         [Fact]
         public void PowerPellet_ShouldActivateFrightenedModeScore50AndExpire()
         {
@@ -268,6 +315,9 @@ namespace Alis.Sample.PacMan.Tests
             Assert.Equal(0, game.GhostChain);
         }
 
+        /// <summary>
+        /// Tests that ghosts should be eaten with classic chain scores and return to house
+        /// </summary>
         [Fact]
         public void Ghosts_ShouldBeEatenWithClassicChainScoresAndReturnToHouse()
         {
@@ -311,6 +361,9 @@ namespace Alis.Sample.PacMan.Tests
             Assert.False(game.GameEnded);
         }
 
+        /// <summary>
+        /// Tests that ghost ai should use distinct classic targets and tie ordering
+        /// </summary>
         [Fact]
         public void GhostAI_ShouldUseDistinctClassicTargetsAndTieOrdering()
         {
@@ -363,6 +416,9 @@ namespace Alis.Sample.PacMan.Tests
             Assert.Equal(Direction.None, MazeNavigation.NextDirectionBfs(maze, 13, 11, 13, 11, true));
         }
 
+        /// <summary>
+        /// Tests that ghosts should release exit house and follow scatter chase transitions
+        /// </summary>
         [Fact]
         public void Ghosts_ShouldReleaseExitHouseAndFollowScatterChaseTransitions()
         {
@@ -401,6 +457,9 @@ namespace Alis.Sample.PacMan.Tests
             Assert.False(timed.GameEnded);
         }
 
+        /// <summary>
+        /// Tests that collision should use real overlap and ignore harmless ghost states
+        /// </summary>
         [Fact]
         public void Collision_ShouldUseRealOverlapAndIgnoreHarmlessGhostStates()
         {
@@ -433,6 +492,9 @@ namespace Alis.Sample.PacMan.Tests
             if (game.State == GameState.Playing) Assert.Equal(livesBefore - 1, game.Lives);
         }
 
+        /// <summary>
+        /// Tests that lives should decrement respawn then end in game over
+        /// </summary>
         [Fact]
         public void Lives_ShouldDecrementRespawnThenEndInGameOver()
         {
@@ -453,6 +515,9 @@ namespace Alis.Sample.PacMan.Tests
             Assert.False(game.IsDying);
         }
 
+        /// <summary>
+        /// Tests that level clear should transition reset pellets and advance level
+        /// </summary>
         [Fact]
         public void LevelClear_ShouldTransitionResetPelletsAndAdvanceLevel()
         {
@@ -479,6 +544,10 @@ namespace Alis.Sample.PacMan.Tests
             Assert.True(game.Maze.Cells.Any(c => c.HasActivePellet));
         }
 
+        /// <summary>
+        /// Collects the all remaining pellets using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
         private static void CollectAllRemainingPellets(PacManGame game)
         {
             foreach (MazeCell cell in game.Maze.Cells)
@@ -488,6 +557,9 @@ namespace Alis.Sample.PacMan.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that time attack should count down add bonus on clear and end at zero
+        /// </summary>
         [Fact]
         public void TimeAttack_ShouldCountDownAddBonusOnClearAndEndAtZero()
         {
@@ -515,6 +587,9 @@ namespace Alis.Sample.PacMan.Tests
             Assert.True(timeout.CreateResult().TimeUp);
         }
 
+        /// <summary>
+        /// Tests that pause should freeze simulation timer and actors
+        /// </summary>
         [Fact]
         public void Pause_ShouldFreezeSimulationTimerAndActors()
         {
@@ -539,6 +614,9 @@ namespace Alis.Sample.PacMan.Tests
             Assert.True(game.PacMan.X < x);
         }
 
+        /// <summary>
+        /// Tests that extra life should be awarded once at configured score
+        /// </summary>
         [Fact]
         public void ExtraLife_ShouldBeAwardedOnceAtConfiguredScore()
         {
@@ -555,6 +633,9 @@ namespace Alis.Sample.PacMan.Tests
             Assert.Equal(4, game.Lives);
         }
 
+        /// <summary>
+        /// Tests that fruit should spawn at thresholds expire and award value
+        /// </summary>
         [Fact]
         public void Fruit_ShouldSpawnAtThresholdsExpireAndAwardValue()
         {
@@ -595,6 +676,9 @@ namespace Alis.Sample.PacMan.Tests
             Assert.Contains(events, e => e.Type == GameEventType.FruitEaten && e.Points == 100);
         }
 
+        /// <summary>
+        /// Tests that fruit catalog should match the requested value progression
+        /// </summary>
         [Fact]
         public void FruitCatalog_ShouldMatchTheRequestedValueProgression()
         {
@@ -623,6 +707,9 @@ namespace Alis.Sample.PacMan.Tests
             Assert.Equal(1600, FruitCatalog.GhostEatScore(9));
         }
 
+        /// <summary>
+        /// Tests that custom maze should respect variant lives starting level and difficulty preset
+        /// </summary>
         [Fact]
         public void CustomMaze_ShouldRespectVariantLivesStartingLevelAndDifficultyPreset()
         {
@@ -642,6 +729,9 @@ namespace Alis.Sample.PacMan.Tests
             Assert.Equal(CellType.Empty, new MazeGrid(MazeVariant.OpenCore).TypeAt(4, 2));
         }
 
+        /// <summary>
+        /// Tests that ghost challenge first feast and double trouble should win only when objectives are met
+        /// </summary>
         [Fact]
         public void GhostChallenge_FirstFeastAndDoubleTroubleShouldWinOnlyWhenObjectivesAreMet()
         {
@@ -691,6 +781,9 @@ namespace Alis.Sample.PacMan.Tests
             Assert.Equal(50 + 200 + 400, doubleGame.Score);
         }
 
+        /// <summary>
+        /// Tests that ghost challenge survival maze sweep and timeout should follow their rules
+        /// </summary>
         [Fact]
         public void GhostChallenge_SurvivalMazeSweepAndTimeoutShouldFollowTheirRules()
         {
@@ -745,6 +838,9 @@ namespace Alis.Sample.PacMan.Tests
             Assert.True(timeoutGame.CreateResult().ChallengeFailed);
         }
 
+        /// <summary>
+        /// Tests that restart should reset all transient state
+        /// </summary>
         [Fact]
         public void Restart_ShouldResetAllTransientState()
         {
@@ -780,6 +876,9 @@ namespace Alis.Sample.PacMan.Tests
             Assert.Equal(Direction.None, game.PacMan.CurrentDir);
         }
 
+        /// <summary>
+        /// Tests that update should be independent of frame rate
+        /// </summary>
         [Fact]
         public void Update_ShouldBeIndependentOfFrameRate()
         {
@@ -797,6 +896,9 @@ namespace Alis.Sample.PacMan.Tests
             Assert.InRange(Math.Abs(a.ElapsedTime - b.ElapsedTime), 0.0, 0.02);
         }
 
+        /// <summary>
+        /// Tests that large update should be clamped and stable
+        /// </summary>
         [Fact]
         public void LargeUpdate_ShouldBeClampedAndStable()
         {

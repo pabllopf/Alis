@@ -27,6 +27,9 @@ namespace Alis.Core.Sample.Validators
                     ValidateMeasurement));
         }
 
+        /// <summary>
+        /// Validates the lifecycle
+        /// </summary>
         private static void ValidateLifecycle()
         {
             Clock clock = new Clock();
@@ -55,6 +58,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.Equal(TimeSpan.Zero, clock.Elapsed, "Reset must clear accumulated elapsed time.");
         }
 
+        /// <summary>
+        /// Validates the measurement
+        /// </summary>
         private static void ValidateMeasurement()
         {
             Clock clock = Clock.Create();

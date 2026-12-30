@@ -24,31 +24,100 @@ namespace Alis.App.Engine.Windows
     /// </summary>
     public static class AssetPackageDialogs
     {
+        /// <summary>
+        /// The export popup id
+        /// </summary>
         private const string ExportPopupId = "Export Package##AssetPackageExportPopup";
+        /// <summary>
+        /// The import popup id
+        /// </summary>
         private const string ImportPopupId = "Import Package##AssetPackageImportPopup";
+        /// <summary>
+        /// The max rendered import assets
+        /// </summary>
         private const int MaxRenderedImportAssets = 200;
 
+        /// <summary>
+        /// The request export
+        /// </summary>
         private static bool _requestExport;
+        /// <summary>
+        /// The request import
+        /// </summary>
         private static bool _requestImport;
+        /// <summary>
+        /// The export dialog open
+        /// </summary>
         private static bool _exportDialogOpen;
+        /// <summary>
+        /// The import dialog open
+        /// </summary>
         private static bool _importDialogOpen;
 
+        /// <summary>
+        /// The empty
+        /// </summary>
         private static string _exportName = string.Empty;
+        /// <summary>
+        /// The export version
+        /// </summary>
         private static string _exportVersion = "1.0.0";
+        /// <summary>
+        /// The empty
+        /// </summary>
         private static string _exportAuthor = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private static string _exportDescription = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private static string _exportOutputDirectory = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private static string _exportFileName = string.Empty;
+        /// <summary>
+        /// The export file name auto
+        /// </summary>
         private static bool _exportFileNameAuto = true;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private static string _exportError = string.Empty;
+        /// <summary>
+        /// The export asset choice
+        /// </summary>
         private static readonly List<ExportAssetChoice> ExportChoices = new List<ExportAssetChoice>();
 
+        /// <summary>
+        /// The empty
+        /// </summary>
         private static string _importPath = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private static string _importError = string.Empty;
+        /// <summary>
+        /// The import manifest
+        /// </summary>
         private static AssetPackageManifest _importManifest;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private static string _importLoadedPath = string.Empty;
+        /// <summary>
+        /// The skip existing
+        /// </summary>
         private static AssetPackageImportConflictPolicy _importPolicy = AssetPackageImportConflictPolicy.SkipExisting;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private static string _lastExportDirectory = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private static string _lastImportDirectory = string.Empty;
 
         /// <summary>Gets whether the export dialog is currently active.</summary>
@@ -267,6 +336,10 @@ namespace Alis.App.Engine.Windows
             _lastImportDirectory = string.Empty;
         }
 
+        /// <summary>
+        /// Renders the export popup using the specified space work
+        /// </summary>
+        /// <param name="spaceWork">The space work</param>
         private static void RenderExportPopup(SpaceWork spaceWork)
         {
             bool open = _exportDialogOpen;
@@ -431,6 +504,10 @@ namespace Alis.App.Engine.Windows
             _exportDialogOpen = open && !closeRequested;
         }
 
+        /// <summary>
+        /// Renders the import popup using the specified space work
+        /// </summary>
+        /// <param name="spaceWork">The space work</param>
         private static void RenderImportPopup(SpaceWork spaceWork)
         {
             bool open = _importDialogOpen;
@@ -677,6 +754,10 @@ namespace Alis.App.Engine.Windows
             return true;
         }
 
+        /// <summary>
+        /// Browses the export directory using the specified space work
+        /// </summary>
+        /// <param name="spaceWork">The space work</param>
         private static void BrowseExportDirectory(SpaceWork spaceWork)
         {
 #if ALIS_EXTENSION_IO_FILEDIALOG
@@ -711,6 +792,10 @@ namespace Alis.App.Engine.Windows
 #endif
         }
 
+        /// <summary>
+        /// Browses the import file using the specified space work
+        /// </summary>
+        /// <param name="spaceWork">The space work</param>
         private static void BrowseImportFile(SpaceWork spaceWork)
         {
 #if ALIS_EXTENSION_IO_FILEDIALOG
@@ -754,11 +839,18 @@ namespace Alis.App.Engine.Windows
 #endif
         }
 
+        /// <summary>
+        /// Cans the use file dialog
+        /// </summary>
+        /// <returns>The bool</returns>
         private static bool CanUseFileDialog()
         {
             return !OperatingSystem.IsBrowser() && !Engine2DPlatform.IsBrowser();
         }
 
+        /// <summary>
+        /// Resets the export state
+        /// </summary>
         private static void ResetExportState()
         {
             _requestExport = false;
@@ -774,6 +866,9 @@ namespace Alis.App.Engine.Windows
             ExportChoices.Clear();
         }
 
+        /// <summary>
+        /// Resets the import state
+        /// </summary>
         private static void ResetImportState()
         {
             _requestImport = false;
@@ -785,6 +880,12 @@ namespace Alis.App.Engine.Windows
             _importPolicy = AssetPackageImportConflictPolicy.SkipExisting;
         }
 
+        /// <summary>
+        /// Builds the default package name using the specified space work
+        /// </summary>
+        /// <param name="spaceWork">The space work</param>
+        /// <param name="singleAssetPath">The single asset path</param>
+        /// <returns>The string</returns>
         private static string BuildDefaultPackageName(SpaceWork spaceWork, string singleAssetPath)
         {
             if (!string.IsNullOrEmpty(singleAssetPath))
@@ -817,6 +918,12 @@ namespace Alis.App.Engine.Windows
             return string.IsNullOrWhiteSpace(folderName) ? "AssetPackage" : folderName;
         }
 
+        /// <summary>
+        /// Reads the file size using the specified project root
+        /// </summary>
+        /// <param name="projectRoot">The project root</param>
+        /// <param name="relativePath">The relative path</param>
+        /// <returns>The long</returns>
         private static long ReadFileSize(string projectRoot, string relativePath)
         {
             try
@@ -830,6 +937,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Formats the file size using the specified bytes
+        /// </summary>
+        /// <param name="bytes">The bytes</param>
+        /// <returns>The string</returns>
         private static string FormatFileSize(long bytes)
         {
             if (bytes < 1024)
@@ -850,6 +962,12 @@ namespace Alis.App.Engine.Windows
             return (bytes / (1024f * 1024f * 1024f)).ToString("0.0", CultureInfo.InvariantCulture) + " GB";
         }
 
+        /// <summary>
+        /// Reports the status using the specified space work
+        /// </summary>
+        /// <param name="spaceWork">The space work</param>
+        /// <param name="message">The message</param>
+        /// <param name="error">The error</param>
         private static void ReportStatus(SpaceWork spaceWork, string message, bool error)
         {
             spaceWork?.Editor?.SetStatus(message);
@@ -857,10 +975,22 @@ namespace Alis.App.Engine.Windows
                 message, "Assets", NotificationTarget.Console);
         }
 
+        /// <summary>
+        /// The export asset choice class
+        /// </summary>
         private sealed class ExportAssetChoice
         {
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string RelativePath = string.Empty;
+            /// <summary>
+            /// The size
+            /// </summary>
             public long Size;
+            /// <summary>
+            /// The selected
+            /// </summary>
             public bool Selected;
         }
     }

@@ -10,36 +10,84 @@ using System.Linq;
 
 namespace Alis.Sample.CircuitMaster
 {
+    /// <summary>
+    /// The tutorial step class
+    /// </summary>
     public sealed class TutorialStep
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Title = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Instruction = string.Empty;
     }
 
+    /// <summary>
+    /// The tutorial definition class
+    /// </summary>
     public sealed class TutorialDefinition
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Title = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Description = string.Empty;
+        /// <summary>
+        /// The tutorial step
+        /// </summary>
         public List<TutorialStep> Steps = new List<TutorialStep>();
     }
 
+    /// <summary>
+    /// The tutorial system class
+    /// </summary>
     public static class TutorialSystem
     {
+        /// <summary>
+        /// The build
+        /// </summary>
         private static readonly List<TutorialDefinition> Tutorials = Build();
+        /// <summary>
+        /// Gets the value of the all
+        /// </summary>
         public static IReadOnlyList<TutorialDefinition> All => Tutorials;
 
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The tutorial definition</returns>
         public static TutorialDefinition Get(string id)
         {
             for (int i = 0; i < Tutorials.Count; i++) if (Tutorials[i].Id == id) return Tutorials[i];
             return null;
         }
 
+        /// <summary>
+        /// Steps the title
+        /// </summary>
+        /// <param name="title">The title</param>
+        /// <param name="instruction">The instruction</param>
+        /// <returns>The tutorial step</returns>
         private static TutorialStep Step(string title, string instruction)
         {
             return new TutorialStep { Title = title, Instruction = instruction };
         }
 
+        /// <summary>
+        /// Builds
+        /// </summary>
+        /// <returns>A list of tutorial definition</returns>
         private static List<TutorialDefinition> Build()
         {
             return new List<TutorialDefinition>
@@ -93,6 +141,13 @@ namespace Alis.Sample.CircuitMaster
             };
         }
 
+        /// <summary>
+        /// Checks the step using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="def">The def</param>
+        /// <param name="stepIndex">The step index</param>
+        /// <returns>The bool</returns>
         public static bool CheckStep(CircuitMasterGame game, TutorialDefinition def, int stepIndex)
         {
             if (game == null || def == null || game.Project == null || game.Simulation == null) return false;
@@ -171,6 +226,15 @@ namespace Alis.Sample.CircuitMaster
             return false;
         }
 
+        /// <summary>
+        /// Ises the wire between using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <param name="compA">The comp</param>
+        /// <param name="pinA">The pin</param>
+        /// <param name="compB">The comp</param>
+        /// <param name="pinB">The pin</param>
+        /// <returns>The bool</returns>
         private static bool IsWireBetween(CircuitProject p, string compA, string pinA, string compB, string pinB)
         {
             string a = compA + "." + pinA;
@@ -183,6 +247,14 @@ namespace Alis.Sample.CircuitMaster
             return false;
         }
 
+        /// <summary>
+        /// Inputs the driven by source using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <param name="sim">The sim</param>
+        /// <param name="compId">The comp id</param>
+        /// <param name="pin">The pin</param>
+        /// <returns>The bool</returns>
         private static bool InputDrivenBySource(CircuitProject p, CircuitSimulation sim, string compId, string pin)
         {
             string termId = compId + "." + pin;
@@ -200,6 +272,13 @@ namespace Alis.Sample.CircuitMaster
             return false;
         }
 
+        /// <summary>
+        /// Ises the input high using the specified sim
+        /// </summary>
+        /// <param name="sim">The sim</param>
+        /// <param name="compId">The comp id</param>
+        /// <param name="pin">The pin</param>
+        /// <returns>The bool</returns>
         private static bool IsInputHigh(CircuitSimulation sim, string compId, string pin)
         {
             int? bit = SignalMath.AsBit(sim.GetTerminalSignal(compId + "." + pin));

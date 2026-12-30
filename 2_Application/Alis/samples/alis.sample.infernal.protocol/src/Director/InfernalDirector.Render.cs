@@ -11,21 +11,64 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The infernal director class
+    /// </summary>
     public sealed partial class InfernalDirector
     {
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color TextMain = new Color(244, 236, 218, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color TextDim = new Color(178, 190, 206, 245);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color Gold = new Color(255, 208, 112, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color BloodRed = new Color(235, 76, 58, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color GoodGreen = new Color(120, 238, 164, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color PanelDark = new Color(9, 11, 16, 236);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color PanelMid = new Color(20, 22, 30, 232);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color BorderGold = new Color(208, 164, 88, 232);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ArmorBlue = new Color(112, 194, 255, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color EnergyCyan = new Color(96, 236, 255, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color EmberOrange = new Color(255, 132, 54, 255);
+        /// <summary>
+        /// The create industrial theme
+        /// </summary>
         private static readonly UiWidgetTheme IndustrialTheme = CreateIndustrialTheme();
 
+        /// <summary>
+        /// Creates the industrial theme
+        /// </summary>
+        /// <returns>The ui widget theme</returns>
         private static UiWidgetTheme CreateIndustrialTheme()
         {
             return new UiWidgetTheme
@@ -50,6 +93,11 @@ namespace Alis.Sample.InfernalProtocol
             };
         }
 
+        /// <summary>
+        /// Draws the game using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="viewport">The viewport</param>
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
             switch (_game.Screen)
@@ -97,6 +145,10 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Draws the world pass using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawWorldPass(UiBatch ui)
         {
             if (_game.Level == null) return;
@@ -106,6 +158,10 @@ namespace Alis.Sample.InfernalProtocol
             DrawCrosshair(ui);
         }
 
+        /// <summary>
+        /// Draws the frozen world using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawFrozenWorld(UiBatch ui)
         {
             if (_game.Level != null)
@@ -115,6 +171,11 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Draws the menu backdrop using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="dimAlpha">The dim alpha</param>
         private void DrawMenuBackdrop(UiBatch ui, float dimAlpha = 0f)
         {
             Image bg = GetImage("UI/bg_title.bmp");
@@ -123,6 +184,15 @@ namespace Alis.Sample.InfernalProtocol
             if (dimAlpha > 0f) Solid(ui, 0f, 0f, GameConfig.DesignWidth, GameConfig.DesignHeight, new Color(4, 3, 6, (int)dimAlpha));
         }
 
+        /// <summary>
+        /// Solids the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="color">The color</param>
         private void Solid(UiBatch ui, float x, float y, float width, float height, Color color)
         {
             if (width <= 0f || height <= 0f || color.A == 0) return;
@@ -131,12 +201,38 @@ namespace Alis.Sample.InfernalProtocol
             else ui.Rect(x, y, width, height, color);
         }
 
+        /// <summary>
+        /// Sprites the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="resource">The resource</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="tint">The tint</param>
+        /// <param name="rotation">The rotation</param>
         private void Sprite(UiBatch ui, string resource, float x, float y, float width, float height, Color? tint = null, float rotation = 0f)
         {
             Image image = GetImage(resource);
             if (image != null) ui.Image(image, x, y, width, height, tint, rotation);
         }
 
+        /// <summary>
+        /// Sprites the region using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="resource">The resource</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="sx">The sx</param>
+        /// <param name="sy">The sy</param>
+        /// <param name="sw">The sw</param>
+        /// <param name="sh">The sh</param>
+        /// <param name="tint">The tint</param>
+        /// <param name="rotation">The rotation</param>
         private void SpriteRegion(UiBatch ui, string resource, float x, float y, float width, float height,
             float sx, float sy, float sw, float sh, Color? tint = null, float rotation = 0f)
         {
@@ -144,6 +240,17 @@ namespace Alis.Sample.InfernalProtocol
             if (image != null) ui.ImageRegion(image, x, y, width, height, sx, sy, sw, sh, tint, rotation);
         }
 
+        /// <summary>
+        /// Widgets the panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="modal">The modal</param>
+        /// <param name="overWorld">The over world</param>
         private void WidgetPanel(UiBatch ui, float x, float y, float width, float height,
             bool selected = false, bool modal = false, bool overWorld = false)
         {
@@ -151,18 +258,45 @@ namespace Alis.Sample.InfernalProtocol
             else UiWidgets.Panel(ui, x, y, width, height, IndustrialTheme, selected, modal);
         }
 
+        /// <summary>
+        /// Widgets the panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="rect">The rect</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="modal">The modal</param>
+        /// <param name="overWorld">The over world</param>
         private void WidgetPanel(UiBatch ui, InfernalRect rect, bool selected = false, bool modal = false,
             bool overWorld = false)
         {
             WidgetPanel(ui, rect.X, rect.Y, rect.Width, rect.Height, selected, modal, overWorld);
         }
 
+        /// <summary>
+        /// Draws the modal scrim using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="alpha">The alpha</param>
+        /// <param name="tint">The tint</param>
+        /// <param name="overWorld">The over world</param>
         private void DrawModalScrim(UiBatch ui, int alpha, Color tint, bool overWorld)
         {
             if (overWorld) OverlayScrim(ui, alpha, tint);
             else UiWidgets.ModalScrim(ui, GameConfig.DesignWidth, GameConfig.DesignHeight, alpha, tint);
         }
 
+        /// <summary>
+        /// Draws the bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="value">The value</param>
+        /// <param name="fill">The fill</param>
+        /// <param name="ticks">The ticks</param>
+        /// <param name="overWorld">The over world</param>
         private void DrawBar(UiBatch ui, float x, float y, float width, float height, float value, Color fill,
             int ticks, bool overWorld)
         {
@@ -170,6 +304,18 @@ namespace Alis.Sample.InfernalProtocol
             else UiWidgets.ProgressBar(ui, x, y, width, height, value, fill, IndustrialTheme, ticks);
         }
 
+        /// <summary>
+        /// Draws the chip using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="label">The label</param>
+        /// <param name="accent">The accent</param>
+        /// <param name="textScale">The text scale</param>
+        /// <param name="overWorld">The over world</param>
         private void DrawChip(UiBatch ui, float x, float y, float width, float height, string label, Color accent,
             float textScale, bool overWorld = false)
         {
@@ -177,6 +323,19 @@ namespace Alis.Sample.InfernalProtocol
             else UiWidgets.Chip(ui, x, y, width, height, label, IndustrialTheme, accent, textScale);
         }
 
+        /// <summary>
+        /// Draws the slider using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="valueText">The value text</param>
+        /// <param name="focused">The focused</param>
+        /// <param name="labelScale">The label scale</param>
+        /// <param name="overWorld">The over world</param>
         private void DrawSlider(UiBatch ui, float x, float y, float width, string label, float value,
             string valueText, bool focused, float labelScale, bool overWorld)
         {
@@ -184,6 +343,19 @@ namespace Alis.Sample.InfernalProtocol
             else UiWidgets.Slider(ui, x, y, width, label, value, valueText, IndustrialTheme, focused, labelScale);
         }
 
+        /// <summary>
+        /// Draws the toggle using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="label">The label</param>
+        /// <param name="on">The on</param>
+        /// <param name="focused">The focused</param>
+        /// <param name="textScale">The text scale</param>
+        /// <param name="overWorld">The over world</param>
         private void DrawToggle(UiBatch ui, float x, float y, float width, float height, string label, bool on,
             bool focused, float textScale, bool overWorld)
         {
@@ -191,6 +363,14 @@ namespace Alis.Sample.InfernalProtocol
             else UiWidgets.Toggle(ui, x, y, width, height, label, on, focused, IndustrialTheme, textScale);
         }
 
+        /// <summary>
+        /// Hazards the stripe using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
         private void HazardStripe(UiBatch ui, float x, float y, float width, float height)
         {
             if (width <= 0f || height <= 0f) return;
@@ -204,6 +384,15 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Corners the ticks using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="color">The color</param>
         private void CornerTicks(UiBatch ui, float x, float y, float width, float height, Color color)
         {
             const float length = 14f;
@@ -218,6 +407,14 @@ namespace Alis.Sample.InfernalProtocol
             Solid(ui, x + width - thickness, y + height - length, thickness, length, color);
         }
 
+        /// <summary>
+        /// Rivets the row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="color">The color</param>
         private void RivetRow(UiBatch ui, float x, float y, float width, Color color)
         {
             const float spacing = 26f;
@@ -227,6 +424,16 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Outlines the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="thickness">The thickness</param>
+        /// <param name="color">The color</param>
         private void Outline(UiBatch ui, float x, float y, float width, float height, float thickness, Color color)
         {
             Solid(ui, x, y, width, thickness, color);
@@ -236,13 +443,40 @@ namespace Alis.Sample.InfernalProtocol
         }
 
 
+        /// <summary>
+        /// Hovers the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="rect">The rect</param>
+        /// <returns>The bool</returns>
         private bool Hover(float x, float y, InfernalRect rect) => _mouseValid && rect.Contains(x, y);
 
+        /// <summary>
+        /// Draws the text using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="align">The align</param>
         private void DrawText(UiBatch ui, string text, float x, float y, Color color, float scale = 0.6f, UiTextAlign align = UiTextAlign.Left)
         {
             ui.Text(text, x, y, color, scale, align);
         }
 
+        /// <summary>
+        /// Draws the button using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="rect">The rect</param>
+        /// <param name="label">The label</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="textScale">The text scale</param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="overWorld">The over world</param>
         private void DrawButton(UiBatch ui, InfernalRect rect, string label, bool selected, float textScale = 0.68f,
             bool enabled = true, bool overWorld = false)
         {
@@ -257,6 +491,10 @@ namespace Alis.Sample.InfernalProtocol
                 IndustrialTheme, textScale, enabled);
         }
 
+        /// <summary>
+        /// Draws the screen effects using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawScreenEffects(UiBatch ui)
         {
             if (_game.Effects == null) return;
@@ -301,6 +539,10 @@ namespace Alis.Sample.InfernalProtocol
             if (vignette != null) ui.Image(vignette, 0f, 0f, GameConfig.DesignWidth, GameConfig.DesignHeight, new Color(255, 255, 255, 150));
         }
 
+        /// <summary>
+        /// Draws the crosshair using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawCrosshair(UiBatch ui)
         {
             if (_game.Player == null || _game.Player.IsDead || _game.Glory.Active) return;

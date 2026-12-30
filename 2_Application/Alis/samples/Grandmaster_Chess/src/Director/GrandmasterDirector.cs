@@ -22,134 +22,457 @@ using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.GrandmasterChess
 {
+    /// <summary>
+    /// The grandmaster director class
+    /// </summary>
+    /// <seealso cref="ImmediateModeGame"/>
     public sealed partial class GrandmasterDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The board
+        /// </summary>
         public const float BoardX = 32f;
+        /// <summary>
+        /// The board
+        /// </summary>
         public const float BoardY = 72f;
+        /// <summary>
+        /// The cell
+        /// </summary>
         public const float Cell = 74f;
+        /// <summary>
+        /// The board size
+        /// </summary>
         public const float BoardSize = 592f;
+        /// <summary>
+        /// The panel
+        /// </summary>
         public const float PanelX = 650f;
+        /// <summary>
+        /// The panel
+        /// </summary>
         public const float PanelY = 68f;
+        /// <summary>
+        /// The panel
+        /// </summary>
         public const float PanelW = 610f;
+        /// <summary>
+        /// The panel
+        /// </summary>
         public const float PanelH = 640f;
+        /// <summary>
+        /// The eval
+        /// </summary>
         public const float EvalX = 632f;
 
-        private enum TextFocus { None, SetupFen, EditorFen, Import }
-        private enum SliderDrag { None, Music, Sfx }
+        /// <summary>
+        /// The text focus enum
+        /// </summary>
+        private enum TextFocus { /// <summary>
+/// The none text focus
+/// </summary>
+None, /// <summary>
+/// The setup fen text focus
+/// </summary>
+SetupFen, /// <summary>
+/// The editor fen text focus
+/// </summary>
+EditorFen, /// <summary>
+/// The import text focus
+/// </summary>
+Import }
+        /// <summary>
+        /// The slider drag enum
+        /// </summary>
+        private enum SliderDrag { /// <summary>
+/// The none slider drag
+/// </summary>
+None, /// <summary>
+/// The music slider drag
+/// </summary>
+Music, /// <summary>
+/// The sfx slider drag
+/// </summary>
+Sfx }
 
+        /// <summary>
+        /// The move animation class
+        /// </summary>
         private sealed class MoveAnimation
         {
+            /// <summary>
+            /// The move
+            /// </summary>
             public ChessMove Move;
+            /// <summary>
+            /// The moved
+            /// </summary>
             public Piece Moved;
+            /// <summary>
+            /// The captured
+            /// </summary>
             public Piece Captured;
+            /// <summary>
+            /// The captured square
+            /// </summary>
             public int CapturedSquare;
+            /// <summary>
+            /// The elapsed
+            /// </summary>
             public float Elapsed;
+            /// <summary>
+            /// The duration
+            /// </summary>
             public float Duration = 0.2f;
+            /// <summary>
+            /// The delay
+            /// </summary>
             public float Delay;
+            /// <summary>
+            /// The is castle
+            /// </summary>
             public bool IsCastle;
+            /// <summary>
+            /// The rook to
+            /// </summary>
             public int RookFrom, RookTo;
+            /// <summary>
+            /// The rook piece
+            /// </summary>
             public Piece RookPiece;
         }
 
+        /// <summary>
+        /// The anim duration
+        /// </summary>
         private const float AnimDuration = 0.19f;
 
+        /// <summary>
+        /// The game configuration
+        /// </summary>
         private readonly GameConfiguration _config = new GameConfiguration();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, Image> _images = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The move animation
+        /// </summary>
         private readonly List<MoveAnimation> _animations = new List<MoveAnimation>();
+        /// <summary>
+        /// The chess move
+        /// </summary>
         private readonly List<ChessMove> _selectedMoves = new List<ChessMove>();
+        /// <summary>
+        /// The chess move
+        /// </summary>
         private readonly List<ChessMove> _promotionMoves = new List<ChessMove>();
 
+        /// <summary>
+        /// The time
+        /// </summary>
         private float _time;
+        /// <summary>
+        /// The screen fade
+        /// </summary>
         private float _screenFade;
+        /// <summary>
+        /// The mouse
+        /// </summary>
         private float _mouseX, _mouseY;
+        /// <summary>
+        /// The mouse valid
+        /// </summary>
         private bool _mouseValid;
+        /// <summary>
+        /// The left down
+        /// </summary>
         private bool _leftPressed, _leftReleased, _leftDown;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _toastText = string.Empty;
+        /// <summary>
+        /// The toast timer
+        /// </summary>
         private float _toastTimer;
+        /// <summary>
+        /// The block ui input
+        /// </summary>
         private bool _blockUiInput;
 
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private ChessScreen _screen = ChessScreen.MainMenu;
+        /// <summary>
+        /// The play vs ai
+        /// </summary>
         private GameSetupMode _setupMode = GameSetupMode.PlayVsAI;
+        /// <summary>
+        /// The white
+        /// </summary>
         private PieceColor _setupColor = PieceColor.White;
+        /// <summary>
+        /// The normal
+        /// </summary>
         private DifficultyLevel _setupDifficulty = DifficultyLevel.Normal;
+        /// <summary>
+        /// The setup time index
+        /// </summary>
         private int _setupTimeIndex = 4;
+        /// <summary>
+        /// The custom minutes
+        /// </summary>
         private int _customMinutes = 10;
+        /// <summary>
+        /// The custom increment
+        /// </summary>
         private int _customIncrement = 0;
+        /// <summary>
+        /// The start fen
+        /// </summary>
         private string _setupFen = FENManager.StartFen;
+        /// <summary>
+        /// The setup custom fen
+        /// </summary>
         private bool _setupCustomFen;
 
+        /// <summary>
+        /// The match
+        /// </summary>
         private ChessMatch _match;
+        /// <summary>
+        /// The paused
+        /// </summary>
         private bool _paused;
+        /// <summary>
+        /// The result dismissed
+        /// </summary>
         private bool _resultDismissed;
+        /// <summary>
+        /// The flip board
+        /// </summary>
         private bool _flipBoard;
+        /// <summary>
+        /// The selected square
+        /// </summary>
         private int _selectedSquare = -1;
+        /// <summary>
+        /// The dragging
+        /// </summary>
         private bool _dragging;
+        /// <summary>
+        /// The drag origin
+        /// </summary>
         private float _dragOriginX, _dragOriginY;
+        /// <summary>
+        /// The promotion to
+        /// </summary>
         private int _promotionFrom = -1, _promotionTo = -1;
 
+        /// <summary>
+        /// The ai cts
+        /// </summary>
         private CancellationTokenSource _aiCts;
+        /// <summary>
+        /// The ai task
+        /// </summary>
         private Task<SearchResult> _aiTask;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _aiFen = string.Empty;
+        /// <summary>
+        /// The ai think time
+        /// </summary>
         private float _aiThinkTime;
+        /// <summary>
+        /// The last clock tick second
+        /// </summary>
         private int _lastClockTickSecond = -1;
+        /// <summary>
+        /// The ai thinking
+        /// </summary>
         private bool _aiThinking;
+        /// <summary>
+        /// The last ai result
+        /// </summary>
         private SearchResult _lastAiResult;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _lastAiFen = string.Empty;
 
+        /// <summary>
+        /// The analysis cts
+        /// </summary>
         private CancellationTokenSource _analysisCts;
+        /// <summary>
+        /// The analysis task
+        /// </summary>
         private Task<SearchResult> _analysisTask;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _analysisFen = string.Empty;
+        /// <summary>
+        /// The analysis result
+        /// </summary>
         private SearchResult _analysisResult;
+        /// <summary>
+        /// The analysis running
+        /// </summary>
         private bool _analysisRunning;
+        /// <summary>
+        /// The move analysis cts
+        /// </summary>
         private CancellationTokenSource _moveAnalysisCts;
+        /// <summary>
+        /// The move analysis task
+        /// </summary>
         private Task<MoveAnalysis> _moveAnalysisTask;
+        /// <summary>
+        /// The move analysis ply
+        /// </summary>
         private int _moveAnalysisPly;
 
+        /// <summary>
+        /// The puzzle
+        /// </summary>
         private PuzzleSession _puzzle;
+        /// <summary>
+        /// The puzzle index
+        /// </summary>
         private int _puzzleIndex;
+        /// <summary>
+        /// The lesson mode
+        /// </summary>
         private bool _lessonMode;
+        /// <summary>
+        /// The active lesson
+        /// </summary>
         private TrainingLesson _activeLesson;
+        /// <summary>
+        /// The opening
+        /// </summary>
         private OpeningDefinition _opening;
 
+        /// <summary>
+        /// The none
+        /// </summary>
         private TextFocus _textFocus = TextFocus.None;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _textBuffer = string.Empty;
+        /// <summary>
+        /// The shift
+        /// </summary>
         private bool _shift;
+        /// <summary>
+        /// The slider drag
+        /// </summary>
         private SliderDrag _sliderDrag;
+        /// <summary>
+        /// The slider
+        /// </summary>
         private float _sliderX = 62f, _sliderW = 456f;
 
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The music ready
+        /// </summary>
         private bool _musicReady;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _musicTrack = string.Empty;
+        /// <summary>
+        /// The last music volume
+        /// </summary>
         private float _lastMusicVolume = -1f;
 
+        /// <summary>
+        /// The start position
+        /// </summary>
         private ChessPosition _editorPosition = ChessPosition.StartPosition();
+        /// <summary>
+        /// The white
+        /// </summary>
         private Piece _editorBrush = new Piece(PieceType.Pawn, PieceColor.White);
+        /// <summary>
+        /// The editor erase
+        /// </summary>
         private bool _editorErase;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _editorMessage = string.Empty;
 
+        /// <summary>
+        /// The analysis auto play
+        /// </summary>
         private bool _analysisAutoPlay;
+        /// <summary>
+        /// The analysis auto timer
+        /// </summary>
         private float _analysisAutoTimer;
 
+        /// <summary>
+        /// The preset time names
+        /// </summary>
         private static readonly string[] PresetTimeNames =
         {
             "No clock", "Bullet 1+0", "Blitz 3+2", "Blitz 5+0", "Rapid 10+5", "Rapid 15+10", "Classical 30+0", "Custom"
         };
+        /// <summary>
+        /// The preset seconds
+        /// </summary>
         private static readonly int[] PresetSeconds = { 0, 60, 180, 300, 600, 900, 1800, -1 };
+        /// <summary>
+        /// The preset increments
+        /// </summary>
         private static readonly int[] PresetIncrements = { 0, 0, 2, 0, 5, 10, 0, -1 };
 
+        /// <summary>
+        /// The create theme
+        /// </summary>
         private static readonly UiWidgetTheme Theme = CreateTheme();
 
+        /// <summary>
+        /// Gets the value of the configuration
+        /// </summary>
         public GameConfiguration Configuration => _config;
+        /// <summary>
+        /// Gets the value of the match
+        /// </summary>
         public ChessMatch Match => _match;
+        /// <summary>
+        /// Gets the value of the design width
+        /// </summary>
         protected override float DesignWidth => 1280f;
+        /// <summary>
+        /// Gets the value of the design height
+        /// </summary>
         protected override float DesignHeight => 720f;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="GrandmasterDirector"/> class
+        /// </summary>
         static GrandmasterDirector()
         {
             SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 
+        /// <summary>
+        /// Creates the theme
+        /// </summary>
+        /// <returns>The ui widget theme</returns>
         private static UiWidgetTheme CreateTheme()
         {
             return new UiWidgetTheme
@@ -174,12 +497,18 @@ namespace Alis.Sample.GrandmasterChess
             };
         }
 
+        /// <summary>
+        /// Ons the game start
+        /// </summary>
         protected override void OnGameStart()
         {
             FENManager.TryParse(_setupFen, out _, out _);
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Ons the game exit
+        /// </summary>
         protected override void OnGameExit()
         {
             CancelAi();
@@ -187,8 +516,18 @@ namespace Alis.Sample.GrandmasterChess
             try { if (_musicReady) _music.Stop(); } catch (Exception) { }
         }
 
+        /// <summary>
+        /// Ts the text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <returns>The string</returns>
         private string T(string text) => SampleLocalization.Translate(text);
 
+        /// <summary>
+        /// Gets the image using the specified file name
+        /// </summary>
+        /// <param name="fileName">The file name</param>
+        /// <returns>The loaded</returns>
         private Image GetImage(string fileName)
         {
             if (string.IsNullOrWhiteSpace(fileName)) return null;
@@ -198,6 +537,11 @@ namespace Alis.Sample.GrandmasterChess
             return loaded;
         }
 
+        /// <summary>
+        /// Sfxes the file
+        /// </summary>
+        /// <param name="file">The file</param>
+        /// <param name="scale">The scale</param>
         private void Sfx(string file, float scale = 1f)
         {
             if (string.IsNullOrEmpty(file) || _config.Settings.SfxVolume <= 0) return;
@@ -205,17 +549,32 @@ namespace Alis.Sample.GrandmasterChess
             catch (Exception) { }
         }
 
+        /// <summary>
+        /// Toasts the message
+        /// </summary>
+        /// <param name="message">The message</param>
         private void Toast(string message)
         {
             _toastText = message ?? string.Empty;
             _toastTimer = 3.0f;
         }
 
+        /// <summary>
+        /// Hovers the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <returns>The bool</returns>
         private bool Hover(float x, float y, float w, float h)
         {
             return _mouseValid && _mouseX >= x && _mouseX <= x + w && _mouseY >= y && _mouseY <= y + h;
         }
 
+        /// <summary>
+        /// Updates the music track
+        /// </summary>
         private void UpdateMusicTrack()
         {
             string wanted = string.Empty;
@@ -255,6 +614,10 @@ namespace Alis.Sample.GrandmasterChess
             catch (Exception) { }
         }
 
+        /// <summary>
+        /// Updates the game using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         protected override void UpdateGame(float deltaTime)
         {
             _time += deltaTime;
@@ -295,6 +658,9 @@ namespace Alis.Sample.GrandmasterChess
                 _animations.Clear();
         }
 
+        /// <summary>
+        /// Reads the pointer
+        /// </summary>
         private void ReadPointer()
         {
             PointerState pointer = Context?.Pointer;
@@ -313,6 +679,10 @@ namespace Alis.Sample.GrandmasterChess
             else _mouseValid = false;
         }
 
+        /// <summary>
+        /// Updates the animations using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateAnimations(float deltaTime)
         {
             for (int i = _animations.Count - 1; i >= 0; i--)
@@ -324,6 +694,9 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Updates the text and slider
+        /// </summary>
         private void UpdateTextAndSlider()
         {
             if (_sliderDrag != SliderDrag.None)
@@ -338,10 +711,22 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Ons the game key held using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyHeld(ConsoleKey key) { }
 
+        /// <summary>
+        /// Ons the game key released using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyReleased(ConsoleKey key) { }
 
+        /// <summary>
+        /// Ons the game key pressed using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
             if (_textFocus != TextFocus.None) { HandleTextKey(key); return; }
@@ -418,6 +803,10 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Goes the to screen using the specified screen
+        /// </summary>
+        /// <param name="screen">The screen</param>
         private void GoToScreen(ChessScreen screen)
         {
             CancelAi();
@@ -437,6 +826,10 @@ namespace Alis.Sample.GrandmasterChess
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Starts the setup using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
         private void StartSetup(GameSetupMode mode)
         {
             _setupMode = mode;
@@ -448,6 +841,10 @@ namespace Alis.Sample.GrandmasterChess
             GoToScreen(ChessScreen.PlaySetup);
         }
 
+        /// <summary>
+        /// Selecteds the time control
+        /// </summary>
+        /// <returns>The time control</returns>
         private TimeControl SelectedTimeControl()
         {
             int idx = Math.Max(0, Math.Min(PresetTimeNames.Length - 1, _setupTimeIndex));
@@ -467,6 +864,9 @@ namespace Alis.Sample.GrandmasterChess
             return TimeControl.Preset(kind, PresetTimeNames[idx], sec, PresetIncrements[idx]);
         }
 
+        /// <summary>
+        /// Starts the setup game
+        /// </summary>
         private void StartSetupGame()
         {
             if (_textFocus == TextFocus.SetupFen && !string.IsNullOrWhiteSpace(_textBuffer))
@@ -484,6 +884,16 @@ namespace Alis.Sample.GrandmasterChess
             StartNewMatch(_setupMode, _setupColor, _setupDifficulty, SelectedTimeControl(), fen, null, null);
         }
 
+        /// <summary>
+        /// Starts the new match using the specified setup
+        /// </summary>
+        /// <param name="setup">The setup</param>
+        /// <param name="color">The color</param>
+        /// <param name="difficulty">The difficulty</param>
+        /// <param name="timeControl">The time control</param>
+        /// <param name="fen">The fen</param>
+        /// <param name="whiteName">The white name</param>
+        /// <param name="blackName">The black name</param>
         private void StartNewMatch(GameSetupMode setup, PieceColor color, DifficultyLevel difficulty, TimeControl timeControl, string fen, string whiteName, string blackName)
         {
             CancelAi();
@@ -514,6 +924,9 @@ namespace Alis.Sample.GrandmasterChess
             if (_screen == ChessScreen.Analysis) ScheduleAnalysis();
         }
 
+        /// <summary>
+        /// Restarts the match
+        /// </summary>
         private void RestartMatch()
         {
             if (_match == null) return;
@@ -534,11 +947,21 @@ namespace Alis.Sample.GrandmasterChess
                 StartOpening(_opening, 0);
         }
 
+        /// <summary>
+        /// The match setup snapshot class
+        /// </summary>
         private sealed class MatchSetupSnapshot
         {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="MatchSetupSnapshot"/> class
+            /// </summary>
+            /// <param name="m">The </param>
             public MatchSetupSnapshot(ChessMatch m) { }
         }
 
+        /// <summary>
+        /// Clears the selection
+        /// </summary>
         private void ClearSelection()
         {
             _selectedSquare = -1;
@@ -546,6 +969,12 @@ namespace Alis.Sample.GrandmasterChess
             _dragging = false;
         }
 
+        /// <summary>
+        /// Points the to square using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The int</returns>
         private int PointToSquare(float x, float y)
         {
             if (x < BoardX || y < BoardY || x >= BoardX + BoardSize || y >= BoardY + BoardSize) return -1;
@@ -557,6 +986,10 @@ namespace Alis.Sample.GrandmasterChess
             return row * 8 + col;
         }
 
+        /// <summary>
+        /// Cans the interact with board
+        /// </summary>
+        /// <returns>The bool</returns>
         private bool CanInteractWithBoard()
         {
             if (_match == null || _paused || _match.IsFinished) return false;
@@ -569,6 +1002,10 @@ namespace Alis.Sample.GrandmasterChess
             return false;
         }
 
+        /// <summary>
+        /// Selects the square using the specified square
+        /// </summary>
+        /// <param name="square">The square</param>
         private void SelectSquare(int square)
         {
             _selectedSquare = square;
@@ -581,6 +1018,9 @@ namespace Alis.Sample.GrandmasterChess
             Sfx("Audio/sfx_select.wav", 0.55f);
         }
 
+        /// <summary>
+        /// Handles the board press
+        /// </summary>
         private void HandleBoardPress()
         {
             if (_leftPressed && _mouseValid && _mouseX >= BoardX && _mouseX <= BoardX + BoardSize && _mouseY >= BoardY && _mouseY <= BoardY + BoardSize)
@@ -638,6 +1078,10 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Attempts the move to using the specified move
+        /// </summary>
+        /// <param name="move">The move</param>
         private void AttemptMoveTo(ChessMove move)
         {
             if (_match == null) return;
@@ -665,6 +1109,10 @@ namespace Alis.Sample.GrandmasterChess
             ExecutePlayerMove(move);
         }
 
+        /// <summary>
+        /// Completes the promotion using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
         private void CompletePromotion(PieceType type)
         {
             if (_promotionMoves.Count == 0) return;
@@ -676,6 +1124,10 @@ namespace Alis.Sample.GrandmasterChess
             if (found) ExecutePlayerMove(chosen);
         }
 
+        /// <summary>
+        /// Executes the player move using the specified move
+        /// </summary>
+        /// <param name="move">The move</param>
         private void ExecutePlayerMove(ChessMove move)
         {
             if (_match == null) return;
@@ -687,6 +1139,10 @@ namespace Alis.Sample.GrandmasterChess
             ExecuteMoveInternal(move, false);
         }
 
+        /// <summary>
+        /// Executes the puzzle move using the specified move
+        /// </summary>
+        /// <param name="move">The move</param>
         private void ExecutePuzzleMove(ChessMove move)
         {
             if (_puzzle == null) return;
@@ -707,6 +1163,11 @@ namespace Alis.Sample.GrandmasterChess
             else Sfx("Audio/sfx_move.wav", 0.75f);
         }
 
+        /// <summary>
+        /// Executes the move internal using the specified move
+        /// </summary>
+        /// <param name="move">The move</param>
+        /// <param name="fromAi">The from ai</param>
         private void ExecuteMoveInternal(ChessMove move, bool fromAi)
         {
             if (_match == null) return;
@@ -739,6 +1200,12 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Animates the new records using the specified match
+        /// </summary>
+        /// <param name="match">The match</param>
+        /// <param name="fromIndex">The from index</param>
+        /// <param name="initialDelay">The initial delay</param>
         private void AnimateNewRecords(ChessMatch match, int fromIndex, float initialDelay)
         {
             if (match == null) return;
@@ -751,6 +1218,11 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Adds the animation using the specified rec
+        /// </summary>
+        /// <param name="rec">The rec</param>
+        /// <param name="delay">The delay</param>
         private void AddAnimation(MoveRecord rec, float delay)
         {
             Piece moved = rec.MovedColor == PieceColor.None ? Piece.None : new Piece(rec.MovedType, rec.MovedColor);
@@ -782,6 +1254,9 @@ namespace Alis.Sample.GrandmasterChess
             _animations.Add(anim);
         }
 
+        /// <summary>
+        /// Handles the match finished
+        /// </summary>
         private void HandleMatchFinished()
         {
             if (_match == null || _match.Outcome == null) return;
@@ -807,6 +1282,9 @@ namespace Alis.Sample.GrandmasterChess
             Sfx(playerLost ? "Audio/sfx_defeat.wav" : "Audio/sfx_victory.wav", 0.9f);
         }
 
+        /// <summary>
+        /// Starts the ai if needed
+        /// </summary>
         private void StartAiIfNeeded()
         {
             if (_match == null || _aiTask != null || _screen != ChessScreen.Game || _paused) return;
@@ -822,6 +1300,10 @@ namespace Alis.Sample.GrandmasterChess
             _aiTask = Task.Run(() => ChessEngine.FindBestMove(snapshot, level, 0, token), token);
         }
 
+        /// <summary>
+        /// Polls the ai using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void PollAi(float deltaTime)
         {
             if (_aiThinking) _aiThinkTime += deltaTime;
@@ -842,6 +1324,9 @@ namespace Alis.Sample.GrandmasterChess
             ExecuteMoveInternal(result.BestMove, true);
         }
 
+        /// <summary>
+        /// Cancels the ai
+        /// </summary>
         private void CancelAi()
         {
             try { _aiCts?.Cancel(); } catch (Exception) { }
@@ -850,6 +1335,9 @@ namespace Alis.Sample.GrandmasterChess
             _aiThinking = false;
         }
 
+        /// <summary>
+        /// Schedules the analysis
+        /// </summary>
         private void ScheduleAnalysis()
         {
             if (_screen != ChessScreen.Analysis || _match == null) return;
@@ -866,6 +1354,9 @@ namespace Alis.Sample.GrandmasterChess
             _analysisTask = Task.Run(() => ChessEngine.FindBestMove(snapshot, DifficultyLevel.Hard, 280, token), token);
         }
 
+        /// <summary>
+        /// Polls the analysis
+        /// </summary>
         private void PollAnalysis()
         {
             if (_analysisTask != null && _analysisTask.IsCompleted)
@@ -890,6 +1381,9 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Cancels the analysis
+        /// </summary>
         private void CancelAnalysis()
         {
             try { _analysisCts?.Cancel(); _moveAnalysisCts?.Cancel(); } catch (Exception) { }
@@ -900,6 +1394,10 @@ namespace Alis.Sample.GrandmasterChess
             _analysisRunning = false;
         }
 
+        /// <summary>
+        /// Schedules the move analysis using the specified ply
+        /// </summary>
+        /// <param name="ply">The ply</param>
         private void ScheduleMoveAnalysis(int ply)
         {
             if (_match == null || ply < 1 || ply > _match.History.TotalPlies) return;
@@ -914,6 +1412,10 @@ namespace Alis.Sample.GrandmasterChess
             _moveAnalysisTask = Task.Run(() => ChessEngine.AnalyzeMove(before, move, 90), token);
         }
 
+        /// <summary>
+        /// Updates the analysis auto play using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateAnalysisAutoPlay(float deltaTime)
         {
             if (!_analysisAutoPlay || _match == null || _screen != ChessScreen.Analysis) return;
@@ -929,6 +1431,10 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Jumps the to ply using the specified ply
+        /// </summary>
+        /// <param name="ply">The ply</param>
         private void JumpToPly(int ply)
         {
             if (_match == null) return;
@@ -945,6 +1451,9 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Undoes the move
+        /// </summary>
         private void UndoMove()
         {
             if (_match == null || _screen == ChessScreen.Puzzles || _screen == ChessScreen.Training) return;
@@ -974,6 +1483,9 @@ namespace Alis.Sample.GrandmasterChess
             StartAiIfNeeded();
         }
 
+        /// <summary>
+        /// Resigns the game
+        /// </summary>
         private void ResignGame()
         {
             if (_match == null || _match.IsFinished) return;
@@ -983,6 +1495,9 @@ namespace Alis.Sample.GrandmasterChess
             HandleMatchFinished();
         }
 
+        /// <summary>
+        /// Offers the or claim draw
+        /// </summary>
         private void OfferOrClaimDraw()
         {
             if (_match == null || _match.IsFinished || _screen != ChessScreen.Game) return;
@@ -1012,6 +1527,9 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Saves the current game
+        /// </summary>
         private void SaveCurrentGame()
         {
             if (_match == null || _match.IsFinished || _match.Mode == GameMode.Analysis || _match.Mode == GameMode.Opening ||
@@ -1030,6 +1548,11 @@ namespace Alis.Sample.GrandmasterChess
             else Toast("Save failed: " + _config.LastError);
         }
 
+        /// <summary>
+        /// Exports the current using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The bool</returns>
         private bool ExportCurrent(string kind)
         {
             if (_match == null) return false;
@@ -1047,6 +1570,10 @@ namespace Alis.Sample.GrandmasterChess
             return false;
         }
 
+        /// <summary>
+        /// Loads the saved game using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
         private void LoadSavedGame(string id)
         {
             if (!_config.LoadSaved(id, out ChessMatch match))
@@ -1069,6 +1596,11 @@ namespace Alis.Sample.GrandmasterChess
             Toast("Game loaded.");
         }
 
+        /// <summary>
+        /// Starts the puzzle using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <param name="lessonMode">The lesson mode</param>
         private void StartPuzzle(int index, bool lessonMode)
         {
             CancelAi(); CancelAnalysis();
@@ -1099,6 +1631,9 @@ namespace Alis.Sample.GrandmasterChess
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Restarts the puzzle
+        /// </summary>
         private void RestartPuzzle()
         {
             if (_puzzle == null) return;
@@ -1108,12 +1643,18 @@ namespace Alis.Sample.GrandmasterChess
             ClearSelection(); _promotionMoves.Clear(); _animations.Clear();
         }
 
+        /// <summary>
+        /// Nexts the puzzle
+        /// </summary>
         private void NextPuzzle()
         {
             if (_lessonMode) StartPuzzle((_puzzleIndex + 1) % TrainingManager.All.Count, true);
             else StartPuzzle((_puzzleIndex + 1) % PuzzleManager.All.Count, false);
         }
 
+        /// <summary>
+        /// Shows the puzzle hint
+        /// </summary>
         private void ShowPuzzleHint()
         {
             if (_puzzle == null) return;
@@ -1122,6 +1663,11 @@ namespace Alis.Sample.GrandmasterChess
             Sfx("Audio/sfx_toggle.wav", 0.55f);
         }
 
+        /// <summary>
+        /// Starts the opening using the specified opening
+        /// </summary>
+        /// <param name="opening">The opening</param>
+        /// <param name="initialPlies">The initial plies</param>
         private void StartOpening(OpeningDefinition opening, int initialPlies)
         {
             CancelAi(); CancelAnalysis();
@@ -1138,6 +1684,10 @@ namespace Alis.Sample.GrandmasterChess
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Openings the step using the specified direction
+        /// </summary>
+        /// <param name="direction">The direction</param>
         private void OpeningStep(int direction)
         {
             if (_match == null || _opening == null) return;
@@ -1154,6 +1704,9 @@ namespace Alis.Sample.GrandmasterChess
             else JumpToPly(current - 1);
         }
 
+        /// <summary>
+        /// Opens the import screen
+        /// </summary>
         private void OpenImportScreen()
         {
             GoToScreen(ChessScreen.SavedGames);
@@ -1161,6 +1714,10 @@ namespace Alis.Sample.GrandmasterChess
             _textFocus = TextFocus.None;
         }
 
+        /// <summary>
+        /// Imports the from text using the specified pgn
+        /// </summary>
+        /// <param name="pgn">The pgn</param>
         private void ImportFromText(bool pgn)
         {
             string text = _textBuffer ?? string.Empty;
@@ -1192,6 +1749,10 @@ namespace Alis.Sample.GrandmasterChess
             Toast("Imported PGN: " + game.Moves.Count + " moves. Use arrows to replay.");
         }
 
+        /// <summary>
+        /// Imports the file using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
         private void ImportFile(string path)
         {
             if (!SaveManager.TryReadText(path, out string content, out string error)) { Toast("Import failed: " + error); return; }
@@ -1200,6 +1761,10 @@ namespace Alis.Sample.GrandmasterChess
             else ImportFromText(false);
         }
 
+        /// <summary>
+        /// Handles the editor click using the specified sq
+        /// </summary>
+        /// <param name="sq">The sq</param>
         private void HandleEditorClick(int sq)
         {
             if (_editorErase) _editorPosition.Set(sq, Piece.None);
@@ -1209,12 +1774,20 @@ namespace Alis.Sample.GrandmasterChess
             Sfx("Audio/sfx_select.wav", 0.45f);
         }
 
+        /// <summary>
+        /// Editors the validation text
+        /// </summary>
+        /// <returns>The string</returns>
         private string EditorValidationText()
         {
             List<string> issues = GameValidator.Validate(_editorPosition, _editorPosition.SideToMove);
             return issues.Count == 0 ? "Position is valid. Ready to play or analyse." : string.Join(" ", issues.ToArray());
         }
 
+        /// <summary>
+        /// Editors the apply fen using the specified fen
+        /// </summary>
+        /// <param name="fen">The fen</param>
         private void EditorApplyFen(string fen)
         {
             if (!FENManager.TryParse(fen, out ChessPosition pos, out string error))
@@ -1228,6 +1801,10 @@ namespace Alis.Sample.GrandmasterChess
             Sfx("Audio/sfx_toggle.wav", 0.6f);
         }
 
+        /// <summary>
+        /// Editors the start using the specified analysis
+        /// </summary>
+        /// <param name="analysis">The analysis</param>
         private void EditorStart(bool analysis)
         {
             string fen = FENManager.ToFen(_editorPosition);
@@ -1240,6 +1817,10 @@ namespace Alis.Sample.GrandmasterChess
             StartNewMatch(analysis ? GameSetupMode.AnalysisBoard : GameSetupMode.FreePlay, PieceColor.White, DifficultyLevel.Normal, TimeControl.None(), fen, null, null);
         }
 
+        /// <summary>
+        /// Handles the text key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleTextKey(ConsoleKey key)
         {
             if (key == ConsoleKey.Escape) { _textFocus = TextFocus.None; return; }
@@ -1268,6 +1849,12 @@ namespace Alis.Sample.GrandmasterChess
             if (c != '\0' && _textBuffer.Length < 4096) _textBuffer += c;
         }
 
+        /// <summary>
+        /// Keys the to char using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="shift">The shift</param>
+        /// <returns>The char</returns>
         private static char KeyToChar(ConsoleKey key, bool shift)
         {
             if (key == ConsoleKey.Spacebar) return ' ';

@@ -19,6 +19,9 @@ namespace Alis.Sample.RopePhysics
     /// </summary>
     public static class RopeRenderer
     {
+        /// <summary>
+        /// The vector
+        /// </summary>
         private static readonly List<Vector2F> ScreenPoints = new List<Vector2F>(64);
 
         /// <summary>Draws all ropes in the manager.</summary>
@@ -170,6 +173,13 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Mixes the a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="t">The </param>
+        /// <returns>The color</returns>
         private static Color Mix(Color a, Color b, float t)
         {
             t = Vec.Clamp(t, 0f, 1f);

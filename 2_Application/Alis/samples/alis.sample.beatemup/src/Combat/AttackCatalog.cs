@@ -12,6 +12,9 @@ namespace Alis.Sample.BeatEmUp
     /// <summary>Static catalog of every attack in the game.</summary>
     public static class AttackCatalog
     {
+        /// <summary>
+        /// The build
+        /// </summary>
         private static readonly Dictionary<AttackId, AttackDefinition> Attacks = Build();
 
         /// <summary>Gets an attack definition by identifier.</summary>
@@ -25,6 +28,10 @@ namespace Alis.Sample.BeatEmUp
         /// <summary>Gets every attack definition.</summary>
         public static IEnumerable<AttackDefinition> All => Attacks.Values;
 
+        /// <summary>
+        /// Builds
+        /// </summary>
+        /// <returns>The map</returns>
         private static Dictionary<AttackId, AttackDefinition> Build()
         {
             Dictionary<AttackId, AttackDefinition> map = new Dictionary<AttackId, AttackDefinition>();
@@ -156,6 +163,11 @@ namespace Alis.Sample.BeatEmUp
             return map;
         }
 
+        /// <summary>
+        /// Adds the map
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <param name="definition">The definition</param>
         private static void Add(Dictionary<AttackId, AttackDefinition> map, AttackDefinition definition)
         {
             map[definition.Id] = definition;

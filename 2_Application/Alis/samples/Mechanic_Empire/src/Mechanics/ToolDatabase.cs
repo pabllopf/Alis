@@ -9,24 +9,54 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.MechanicEmpire
 {
+    /// <summary>
+    /// The tool database class
+    /// </summary>
     public static class ToolDatabase
     {
+        /// <summary>
+        /// The build tools
+        /// </summary>
         private static readonly Dictionary<string, ToolDefinition> Tools = BuildTools();
+        /// <summary>
+        /// The build repairs
+        /// </summary>
         private static readonly Dictionary<string, RepairOptionDefinition> Repairs = BuildRepairs();
 
+        /// <summary>
+        /// Gets the value of the all
+        /// </summary>
         public static IReadOnlyDictionary<string, ToolDefinition> All => Tools;
+        /// <summary>
+        /// Gets the value of the repair options
+        /// </summary>
         public static IReadOnlyDictionary<string, RepairOptionDefinition> RepairOptions => Repairs;
 
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The tool definition</returns>
         public static ToolDefinition Get(string id)
         {
             return Tools.TryGetValue(id ?? string.Empty, out ToolDefinition tool) ? tool : null;
         }
 
+        /// <summary>
+        /// Gets the repair using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The repair option definition</returns>
         public static RepairOptionDefinition GetRepair(string id)
         {
             return Repairs.TryGetValue(id ?? string.Empty, out RepairOptionDefinition repair) ? repair : null;
         }
 
+        /// <summary>
+        /// Fors the action using the specified action
+        /// </summary>
+        /// <param name="action">The action</param>
+        /// <returns>An enumerable of tool definition</returns>
         public static IEnumerable<ToolDefinition> ForAction(string action)
         {
             foreach (KeyValuePair<string, ToolDefinition> pair in Tools)
@@ -35,6 +65,12 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Tools the can perform using the specified tool id
+        /// </summary>
+        /// <param name="toolId">The tool id</param>
+        /// <param name="action">The action</param>
+        /// <returns>The bool</returns>
         public static bool ToolCanPerform(string toolId, string action)
         {
             if (string.IsNullOrEmpty(action)) return true;
@@ -60,6 +96,10 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Builds the tools
+        /// </summary>
+        /// <returns>The </returns>
         private static Dictionary<string, ToolDefinition> BuildTools()
         {
             Dictionary<string, ToolDefinition> d = new Dictionary<string, ToolDefinition>(StringComparer.OrdinalIgnoreCase);
@@ -97,6 +137,10 @@ namespace Alis.Sample.MechanicEmpire
             return d;
         }
 
+        /// <summary>
+        /// Builds the repairs
+        /// </summary>
+        /// <returns>The </returns>
         private static Dictionary<string, RepairOptionDefinition> BuildRepairs()
         {
             Dictionary<string, RepairOptionDefinition> d = new Dictionary<string, RepairOptionDefinition>(StringComparer.OrdinalIgnoreCase);

@@ -8,15 +8,43 @@ using System;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The chunk manager class
+    /// </summary>
     public sealed class ChunkManager
     {
+        /// <summary>
+        /// The radius
+        /// </summary>
         public const int Radius = 2;
+        /// <summary>
+        /// The blocks per side
+        /// </summary>
         private readonly bool[] _loaded = new bool[ProjectZConstants.BlocksPerSide * ProjectZConstants.BlocksPerSide];
+        /// <summary>
+        /// Gets or sets the value of the center chunk x
+        /// </summary>
         public int CenterChunkX { get; private set; } = -1;
+        /// <summary>
+        /// Gets or sets the value of the center chunk y
+        /// </summary>
         public int CenterChunkY { get; private set; } = -1;
+        /// <summary>
+        /// Gets or sets the value of the loaded count
+        /// </summary>
         public int LoadedCount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last transition count
+        /// </summary>
         public int LastTransitionCount { get; private set; }
 
+        /// <summary>
+        /// Updates the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="focusTileX">The focus tile</param>
+        /// <param name="focusTileY">The focus tile</param>
+        /// <param name="radius">The radius</param>
         public void Update(WorldState world, int focusTileX, int focusTileY, int radius = Radius)
         {
             if (world == null) return;
@@ -43,18 +71,37 @@ namespace Alis.Sample.ProjectZ
             LoadedCount = count;
         }
 
+        /// <summary>
+        /// Ises the chunk loaded using the specified cx
+        /// </summary>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <returns>The bool</returns>
         public bool IsChunkLoaded(int cx, int cy)
         {
             if (cx < 0 || cy < 0 || cx >= ProjectZConstants.BlocksPerSide || cy >= ProjectZConstants.BlocksPerSide) return false;
             return _loaded[cy * ProjectZConstants.BlocksPerSide + cx];
         }
 
+        /// <summary>
+        /// Ises the tile loaded using the specified tile x
+        /// </summary>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <returns>The bool</returns>
         public bool IsTileLoaded(int tileX, int tileY)
         {
             if (tileX < 0 || tileY < 0) return false;
             return IsChunkLoaded(tileX / ProjectZConstants.ChunkSize, tileY / ProjectZConstants.ChunkSize);
         }
 
+        /// <summary>
+        /// Wases the chunk explored using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <returns>The bool</returns>
         public bool WasChunkExplored(WorldState world, int cx, int cy)
         {
             if (world?.ChunkExplored == null || cx < 0 || cy < 0 || cx >= ProjectZConstants.BlocksPerSide || cy >= ProjectZConstants.BlocksPerSide) return false;

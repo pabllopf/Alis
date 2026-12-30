@@ -12,6 +12,9 @@ namespace Alis.Sample.Rogue
     /// </summary>
     public struct RogueRandom
     {
+        /// <summary>
+        /// The state
+        /// </summary>
         private uint _state;
 
         /// <summary>Initializes the generator with a seed.</summary>

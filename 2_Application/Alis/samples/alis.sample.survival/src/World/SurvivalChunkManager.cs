@@ -39,12 +39,33 @@ namespace Alis.Sample.Survival
     /// </summary>
     public sealed class SurvivalChunkManager
     {
+        /// <summary>
+        /// The chunk state
+        /// </summary>
         private readonly Dictionary<int, ChunkState> _chunks = new Dictionary<int, ChunkState>();
+        /// <summary>
+        /// The chunk state
+        /// </summary>
         private readonly List<ChunkState> _activeChunks = new List<ChunkState>();
+        /// <summary>
+        /// The chunk state
+        /// </summary>
         private readonly List<ChunkState> _neededScratch = new List<ChunkState>();
+        /// <summary>
+        /// The hash set
+        /// </summary>
         private readonly HashSet<int> _neededKeys = new HashSet<int>();
+        /// <summary>
+        /// The next animal id
+        /// </summary>
         private int _nextAnimalId = 1;
+        /// <summary>
+        /// The min value
+        /// </summary>
         private int _lastPlayerCx = int.MinValue;
+        /// <summary>
+        /// The min value
+        /// </summary>
         private int _lastPlayerCy = int.MinValue;
 
         /// <summary>Initializes the chunk manager.</summary>
@@ -265,6 +286,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Generates the chunk using the specified chunk
+        /// </summary>
+        /// <param name="chunk">The chunk</param>
         private void GenerateChunk(ChunkState chunk)
         {
             chunk.Generated = true;
@@ -363,6 +388,16 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Adds the resource using the specified chunk
+        /// </summary>
+        /// <param name="chunk">The chunk</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <param name="offX">The off</param>
+        /// <param name="offY">The off</param>
+        /// <param name="rng">The rng</param>
         private void AddResource(ChunkState chunk, ResourceKind kind, int tileX, int tileY, float offX, float offY,
             SurvivalRandom rng)
         {
@@ -382,6 +417,14 @@ namespace Alis.Sample.Survival
             chunk.Resources.Add(node);
         }
 
+        /// <summary>
+        /// Adds the animal using the specified chunk
+        /// </summary>
+        /// <param name="chunk">The chunk</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="rng">The rng</param>
         private void AddAnimal(ChunkState chunk, AnimalKind kind, float x, float y, SurvivalRandom rng)
         {
             AnimalDef def = AnimalCatalog.Get(kind);
@@ -407,6 +450,14 @@ namespace Alis.Sample.Survival
             chunk.Animals.Add(animal);
         }
 
+        /// <summary>
+        /// Tries the find land tile using the specified chunk
+        /// </summary>
+        /// <param name="chunk">The chunk</param>
+        /// <param name="rng">The rng</param>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <returns>The bool</returns>
         private bool TryFindLandTile(ChunkState chunk, ref SurvivalRandom rng, out int tileX, out int tileY)
         {
             int minX = chunk.Cx * ChunkSize;
@@ -429,6 +480,14 @@ namespace Alis.Sample.Survival
             return false;
         }
 
+        /// <summary>
+        /// Tries the find water tile using the specified chunk
+        /// </summary>
+        /// <param name="chunk">The chunk</param>
+        /// <param name="rng">The rng</param>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <returns>The bool</returns>
         private bool TryFindWaterTile(ChunkState chunk, ref SurvivalRandom rng, out int tileX, out int tileY)
         {
             int minX = chunk.Cx * ChunkSize;
@@ -451,6 +510,14 @@ namespace Alis.Sample.Survival
             return false;
         }
 
+        /// <summary>
+        /// Tooes the close to resource using the specified chunk
+        /// </summary>
+        /// <param name="chunk">The chunk</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="minDistance">The min distance</param>
+        /// <returns>The bool</returns>
         private static bool TooCloseToResource(ChunkState chunk, float x, float y, float minDistance)
         {
             float minSq = minDistance * minDistance;
@@ -466,6 +533,12 @@ namespace Alis.Sample.Survival
             return false;
         }
 
+        /// <summary>
+        /// Chooses the resource kind using the specified biome
+        /// </summary>
+        /// <param name="biome">The biome</param>
+        /// <param name="rng">The rng</param>
+        /// <returns>The resource kind</returns>
         private static ResourceKind ChooseResourceKind(BiomeType biome, ref SurvivalRandom rng)
         {
             float r = rng.NextFloat();
@@ -515,6 +588,12 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Chooses the animal kind using the specified biome
+        /// </summary>
+        /// <param name="biome">The biome</param>
+        /// <param name="rng">The rng</param>
+        /// <returns>The animal kind</returns>
         private static AnimalKind ChooseAnimalKind(BiomeType biome, ref SurvivalRandom rng)
         {
             float r = rng.NextFloat();
@@ -545,6 +624,14 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Distances the sq using the specified x 1
+        /// </summary>
+        /// <param name="x1">The </param>
+        /// <param name="y1">The </param>
+        /// <param name="x2">The </param>
+        /// <param name="y2">The </param>
+        /// <returns>The float</returns>
         private static float DistanceSq(float x1, float y1, float x2, float y2)
         {
             float dx = x1 - x2;

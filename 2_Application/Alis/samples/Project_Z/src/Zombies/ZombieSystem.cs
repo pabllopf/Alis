@@ -9,32 +9,91 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The zombie stats class
+    /// </summary>
     public sealed class ZombieStats
     {
+        /// <summary>
+        /// The type
+        /// </summary>
         public ZombieType Type;
+        /// <summary>
+        /// The max health
+        /// </summary>
         public float MaxHealth;
+        /// <summary>
+        /// The speed
+        /// </summary>
         public float Speed;
+        /// <summary>
+        /// The damage
+        /// </summary>
         public float Damage;
+        /// <summary>
+        /// The attack interval
+        /// </summary>
         public float AttackInterval;
+        /// <summary>
+        /// The vision range tiles
+        /// </summary>
         public float VisionRangeTiles;
+        /// <summary>
+        /// The vision fov degrees
+        /// </summary>
         public float VisionFovDegrees;
+        /// <summary>
+        /// The hearing range tiles
+        /// </summary>
         public float HearingRangeTiles;
+        /// <summary>
+        /// The aggression
+        /// </summary>
         public float Aggression;
+        /// <summary>
+        /// The radius
+        /// </summary>
         public float Radius;
+        /// <summary>
+        /// The memory duration
+        /// </summary>
         public float MemoryDuration;
+        /// <summary>
+        /// The stagger multiplier
+        /// </summary>
         public float StaggerMultiplier;
+        /// <summary>
+        /// The leg hp
+        /// </summary>
         public float HeadHp, ArmHp, LegHp;
+        /// <summary>
+        /// The starts crawling
+        /// </summary>
         public bool StartsCrawling;
+        /// <summary>
+        /// The attack injury multiplier
+        /// </summary>
         public float AttackInjuryMultiplier;
     }
 
+    /// <summary>
+    /// The zombie catalog class
+    /// </summary>
     public static class ZombieCatalog
     {
+        /// <summary>
+        /// The deteriorated
+        /// </summary>
         public static readonly ZombieType[] AllTypes =
         {
             ZombieType.Standard, ZombieType.Runner, ZombieType.Brute, ZombieType.Crawler, ZombieType.RecentlyInfected, ZombieType.Deteriorated
         };
 
+        /// <summary>
+        /// Gets the type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The zombie stats</returns>
         public static ZombieStats Get(ZombieType type)
         {
             switch (type)
@@ -55,14 +114,29 @@ namespace Alis.Sample.ProjectZ
         }
     }
 
+    /// <summary>
+    /// The zombie system class
+    /// </summary>
     public static class ZombieSystem
     {
+        /// <summary>
+        /// The right foot
+        /// </summary>
         private static readonly BodyPart[] BodyParts =
         {
             BodyPart.Head, BodyPart.Neck, BodyPart.Torso, BodyPart.LeftArm, BodyPart.RightArm, BodyPart.LeftHand,
             BodyPart.RightHand, BodyPart.LeftLeg, BodyPart.RightLeg, BodyPart.LeftFoot, BodyPart.RightFoot
         };
 
+        /// <summary>
+        /// Creates the zombie using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="type">The type</param>
+        /// <param name="worldX">The world</param>
+        /// <param name="worldY">The world</param>
+        /// <param name="homeBuildingId">The home building id</param>
+        /// <returns>The </returns>
         public static Zombie CreateZombie(WorldState world, ZombieType type, float worldX, float worldY, int homeBuildingId = -1)
         {
             ZombieStats stats = ZombieCatalog.Get(type);
@@ -84,12 +158,29 @@ namespace Alis.Sample.ProjectZ
             return z;
         }
 
+        /// <summary>
+        /// Distances the tiles using the specified x 0
+        /// </summary>
+        /// <param name="x0">The </param>
+        /// <param name="y0">The </param>
+        /// <param name="x1">The </param>
+        /// <param name="y1">The </param>
+        /// <returns>The float</returns>
         private static float DistanceTiles(float x0, float y0, float x1, float y1)
         {
             float dx = x1 - x0, dy = y1 - y0;
             return (float)Math.Sqrt(dx * dx + dy * dy);
         }
 
+        /// <summary>
+        /// Spawns the zombie using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="type">The type</param>
+        /// <param name="worldX">The world</param>
+        /// <param name="worldY">The world</param>
+        /// <param name="homeBuildingId">The home building id</param>
+        /// <param name="events">The events</param>
         public static void SpawnZombie(WorldState world, ZombieType type, float worldX, float worldY, int homeBuildingId = -1, List<GameEvent> events = null)
         {
             Zombie z = CreateZombie(world, type, worldX, worldY, homeBuildingId);
@@ -97,6 +188,14 @@ namespace Alis.Sample.ProjectZ
             if (events != null) events.Add(new GameEvent { Type = GameEventType.Warning, Message = EnumNames.ZombieTypeName(type) + " zombie appeared", X = worldX, Y = worldY, Radius = 6f });
         }
 
+        /// <summary>
+        /// Updates the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="gameHours">The game hours</param>
+        /// <param name="deltaSeconds">The delta seconds</param>
+        /// <param name="events">The events</param>
+        /// <param name="playerDead">The player dead</param>
         public static void Update(WorldState world, float gameHours, float deltaSeconds, List<GameEvent> events = null, bool playerDead = false)
         {
             if (world == null || world.Player == null || deltaSeconds <= 0f) return;
@@ -141,6 +240,11 @@ namespace Alis.Sample.ProjectZ
             if (events != null) TrimNoises(world);
         }
 
+        /// <summary>
+        /// Updates the timers using the specified z
+        /// </summary>
+        /// <param name="z">The </param>
+        /// <param name="dt">The dt</param>
         private static void UpdateTimers(Zombie z, float dt)
         {
             if (z.AttackCooldown > 0f) z.AttackCooldown = Math.Max(0f, z.AttackCooldown - dt);
@@ -168,6 +272,16 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Emits the noise using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="radiusTiles">The radius tiles</param>
+        /// <param name="intensity">The intensity</param>
+        /// <param name="type">The type</param>
+        /// <param name="duration">The duration</param>
         public static void EmitNoise(WorldState world, float x, float y, float radiusTiles, float intensity, NoiseType type, float duration = 0.25f)
         {
             if (world == null || radiusTiles <= 0f) return;
@@ -175,6 +289,11 @@ namespace Alis.Sample.ProjectZ
             if (world.Noises.Count > 48) world.Noises.RemoveAt(0);
         }
 
+        /// <summary>
+        /// Updates the noises using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="dt">The dt</param>
         private static void UpdateNoises(WorldState world, float dt)
         {
             for (int i = world.Noises.Count - 1; i >= 0; i--)
@@ -185,11 +304,21 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Trims the noises using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
         private static void TrimNoises(WorldState world)
         {
             while (world.Noises.Count > 48) world.Noises.RemoveAt(0);
         }
 
+        /// <summary>
+        /// Updates the noises reaction using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="noise">The noise</param>
+        /// <param name="events">The events</param>
         private static void UpdateNoisesReaction(WorldState world, NoiseStimulus noise, List<GameEvent> events)
         {
             float hearingWeather = WeatherSystem.GetHearingMultiplier(world);
@@ -217,11 +346,22 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Hearings the factor using the specified z
+        /// </summary>
+        /// <param name="z">The </param>
+        /// <returns>The float</returns>
         private static float HearingFactor(Zombie z)
         {
             return Math.Max(0.45f, Math.Min(1.45f, z.HearingRangeTiles / 12f));
         }
 
+        /// <summary>
+        /// Faces the toward using the specified z
+        /// </summary>
+        /// <param name="z">The </param>
+        /// <param name="px">The px</param>
+        /// <param name="py">The py</param>
         private static void FaceToward(Zombie z, float px, float py)
         {
             float dx = px - z.X, dy = py - z.Y;
@@ -229,6 +369,14 @@ namespace Alis.Sample.ProjectZ
             if (len > 0.001f) { z.FacingX = dx / len; z.FacingY = dy / len; }
         }
 
+        /// <summary>
+        /// Updates the state machine using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="z">The </param>
+        /// <param name="player">The player</param>
+        /// <param name="dt">The dt</param>
+        /// <param name="events">The events</param>
         private static void UpdateStateMachine(WorldState world, Zombie z, CharacterState player, float dt, List<GameEvent> events)
         {
             switch (z.State)
@@ -329,6 +477,12 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Updates the down state using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="z">The </param>
+        /// <param name="dt">The dt</param>
         private static void UpdateDownState(WorldState world, Zombie z, float dt)
         {
             if (z.State == ZombieState.Stagger)
@@ -351,6 +505,11 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Triggers the stagger using the specified z
+        /// </summary>
+        /// <param name="z">The </param>
+        /// <param name="seconds">The seconds</param>
         public static void TriggerStagger(Zombie z, float seconds)
         {
             if (z == null || z.IsDead || z.State == ZombieState.Fallen) return;
@@ -359,6 +518,11 @@ namespace Alis.Sample.ProjectZ
             z.AttackCooldown = Math.Max(z.AttackCooldown, z.StaggerTimer);
         }
 
+        /// <summary>
+        /// Knocks the down using the specified z
+        /// </summary>
+        /// <param name="z">The </param>
+        /// <param name="seconds">The seconds</param>
         public static void KnockDown(Zombie z, float seconds)
         {
             if (z == null || z.IsDead) return;
@@ -366,6 +530,13 @@ namespace Alis.Sample.ProjectZ
             z.AttackCooldown = Math.Max(z.AttackCooldown, z.KnockedTimer);
         }
 
+        /// <summary>
+        /// Targets the still valid using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="z">The </param>
+        /// <param name="player">The player</param>
+        /// <returns>The bool</returns>
         private static bool TargetStillValid(WorldState world, Zombie z, CharacterState player)
         {
             if (z.TargetSurvivorId < 0) return false;
@@ -374,6 +545,13 @@ namespace Alis.Sample.ProjectZ
             return s != null && s.Character != null && !s.Character.IsDead;
         }
 
+        /// <summary>
+        /// Targets the x using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="z">The </param>
+        /// <param name="player">The player</param>
+        /// <returns>The float</returns>
         private static float TargetX(WorldState world, Zombie z, CharacterState player)
         {
             if (z.TargetSurvivorId == 0) return player != null ? player.X : z.LastKnownX;
@@ -381,6 +559,13 @@ namespace Alis.Sample.ProjectZ
             return s != null ? s.Character.X : z.LastKnownX;
         }
 
+        /// <summary>
+        /// Targets the y using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="z">The </param>
+        /// <param name="player">The player</param>
+        /// <returns>The float</returns>
         private static float TargetY(WorldState world, Zombie z, CharacterState player)
         {
             if (z.TargetSurvivorId == 0) return player != null ? player.Y : z.LastKnownY;
@@ -388,11 +573,25 @@ namespace Alis.Sample.ProjectZ
             return s != null ? s.Character.Y : z.LastKnownY;
         }
 
+        /// <summary>
+        /// Faces the target using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="z">The </param>
+        /// <param name="player">The player</param>
         private static void FaceTarget(WorldState world, Zombie z, CharacterState player)
         {
             FaceToward(z, TargetX(world, z, player), TargetY(world, z, player));
         }
 
+        /// <summary>
+        /// Sets the target using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="z">The </param>
+        /// <param name="survivorId">The survivor id</param>
+        /// <param name="tx">The tx</param>
+        /// <param name="ty">The ty</param>
         private static void SetTarget(WorldState world, Zombie z, int survivorId, float tx, float ty)
         {
             bool wasChasing = z.HasTarget && z.TargetSurvivorId == survivorId;
@@ -408,6 +607,14 @@ namespace Alis.Sample.ProjectZ
             else if (z.State == ZombieState.Alert && z.StateTimer > 0.3f) z.State = ZombieState.Chase;
         }
 
+        /// <summary>
+        /// Shares the alert using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="source">The source</param>
+        /// <param name="survivorId">The survivor id</param>
+        /// <param name="tx">The tx</param>
+        /// <param name="ty">The ty</param>
         private static void ShareAlert(WorldState world, Zombie source, int survivorId, float tx, float ty)
         {
             float maxDist = 6.5f * ProjectZConstants.TileSize;
@@ -426,6 +633,14 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Hases the vision using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="z">The </param>
+        /// <param name="target">The target</param>
+        /// <param name="baseRange">The base range</param>
+        /// <returns>The bool</returns>
         private static bool HasVision(WorldState world, Zombie z, CharacterState target, float baseRange = -1f)
         {
             float ts = ProjectZConstants.TileSize;
@@ -448,12 +663,27 @@ namespace Alis.Sample.ProjectZ
             return GridNavigation.HasLineOfSight(world, z.X, z.Y, target.X, target.Y);
         }
 
+        /// <summary>
+        /// Cans the see using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="z">The </param>
+        /// <param name="target">The target</param>
+        /// <param name="baseRange">The base range</param>
+        /// <returns>The bool</returns>
         public static bool CanSee(WorldState world, Zombie z, CharacterState target, float baseRange = -1f)
         {
             if (world == null || z == null || target == null || target.IsDead || z.IsDead) return false;
             return HasVision(world, z, target, baseRange);
         }
 
+        /// <summary>
+        /// Perceives the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="z">The </param>
+        /// <param name="player">The player</param>
+        /// <param name="events">The events</param>
         private static void Perceive(WorldState world, Zombie z, CharacterState player, List<GameEvent> events)
         {
             if (z.IsDead || !HasVision(world, z, player)) return;
@@ -466,6 +696,13 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Perceives the survivor using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="z">The </param>
+        /// <param name="survivor">The survivor</param>
+        /// <param name="events">The events</param>
         private static void PerceiveSurvivor(WorldState world, Zombie z, Survivor survivor, List<GameEvent> events)
         {
             if (z.IsDead || z.TargetSurvivorId == 0) return;
@@ -475,6 +712,13 @@ namespace Alis.Sample.ProjectZ
             SetTarget(world, z, survivor.Id, target.X, target.Y);
         }
 
+        /// <summary>
+        /// Chooses the wander target using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="z">The </param>
+        /// <param name="wx">The wx</param>
+        /// <param name="wy">The wy</param>
         private static void ChooseWanderTarget(WorldState world, Zombie z, out float wx, out float wy)
         {
             float ts = ProjectZConstants.TileSize;
@@ -493,6 +737,14 @@ namespace Alis.Sample.ProjectZ
             wx = z.X; wy = z.Y;
         }
 
+        /// <summary>
+        /// Cans the reach melee using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="z">The </param>
+        /// <param name="tx">The tx</param>
+        /// <param name="ty">The ty</param>
+        /// <returns>The bool</returns>
         private static bool CanReachMelee(WorldState world, Zombie z, float tx, float ty)
         {
             float dist = DistanceTiles(z.X, z.Y, tx, ty);
@@ -500,6 +752,15 @@ namespace Alis.Sample.ProjectZ
             return dist <= ts * (0.55f + z.Radius + 0.45f);
         }
 
+        /// <summary>
+        /// Moves the toward using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="z">The </param>
+        /// <param name="goalX">The goal</param>
+        /// <param name="goalY">The goal</param>
+        /// <param name="dt">The dt</param>
+        /// <returns>The bool</returns>
         private static bool MoveToward(WorldState world, Zombie z, float goalX, float goalY, float dt)
         {
             float ts = ProjectZConstants.TileSize;
@@ -568,6 +829,11 @@ namespace Alis.Sample.ProjectZ
             return false;
         }
 
+        /// <summary>
+        /// Ises the breakable obstacle using the specified tile
+        /// </summary>
+        /// <param name="tile">The tile</param>
+        /// <returns>The bool</returns>
         public static bool IsBreakableObstacle(Tile tile)
         {
             if (tile == null) return false;
@@ -579,6 +845,14 @@ namespace Alis.Sample.ProjectZ
             return false;
         }
 
+        /// <summary>
+        /// Tries the move circle using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="z">The </param>
+        /// <param name="moveX">The move</param>
+        /// <param name="moveY">The move</param>
+        /// <returns>The bool</returns>
         private static bool TryMoveCircle(WorldState world, Zombie z, float moveX, float moveY)
         {
             float nx = z.X + moveX, ny = z.Y + moveY;
@@ -587,6 +861,14 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Circles the fits for zombie using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="px">The px</param>
+        /// <param name="py">The py</param>
+        /// <param name="radiusTiles">The radius tiles</param>
+        /// <returns>The bool</returns>
         private static bool CircleFitsForZombie(WorldState world, float px, float py, float radiusTiles)
         {
             float ts = ProjectZConstants.TileSize;
@@ -629,6 +911,11 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Tries the enter feed using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="z">The </param>
         private static void TryEnterFeed(WorldState world, Zombie z)
         {
             if (world.Corpses == null || world.Corpses.Count == 0) return;
@@ -645,6 +932,13 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Executes the zombie attack using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="z">The </param>
+        /// <param name="player">The player</param>
+        /// <param name="events">The events</param>
         private static void ExecuteZombieAttack(WorldState world, Zombie z, CharacterState player, List<GameEvent> events)
         {
             CharacterState target;
@@ -704,6 +998,12 @@ namespace Alis.Sample.ProjectZ
             target.AttackCooldown = Math.Max(target.AttackCooldown, 0.1f);
         }
 
+        /// <summary>
+        /// Gets the armor using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="part">The part</param>
+        /// <returns>The float</returns>
         private static float GetArmor(CharacterState c, BodyPart part)
         {
             ItemStack item = null;
@@ -715,6 +1015,11 @@ namespace Alis.Sample.ProjectZ
             return def?.Armor ?? 0f;
         }
 
+        /// <summary>
+        /// Rolls the body part using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <returns>The body part</returns>
         private static BodyPart RollBodyPart(WorldState world)
         {
             double r = world.Rng.NextDouble();
@@ -731,6 +1036,11 @@ namespace Alis.Sample.ProjectZ
             return BodyPart.RightFoot;
         }
 
+        /// <summary>
+        /// Rolls the injury type using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <returns>The injury type</returns>
         private static InjuryType RollInjuryType(WorldState world)
         {
             double r = world.Rng.NextDouble();
@@ -750,6 +1060,12 @@ namespace Alis.Sample.ProjectZ
             return 1;
         }
 
+        /// <summary>
+        /// Counts the zombies in state using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="state">The state</param>
+        /// <returns>The count</returns>
         public static int CountZombiesInState(WorldState world, ZombieState state)
         {
             int count = 0;

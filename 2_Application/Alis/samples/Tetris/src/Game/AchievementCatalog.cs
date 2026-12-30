@@ -9,21 +9,55 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.Tetris
 {
+    /// <summary>
+    /// The tetris achievement definition class
+    /// </summary>
     public sealed class TetrisAchievementDefinition
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Description = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string ConditionText = string.Empty;
+        /// <summary>
+        /// The badge
+        /// </summary>
         public string Badge = "*";
+        /// <summary>
+        /// The 
+        /// </summary>
         public Func<TetrisRunResult, bool> Condition = _ => false;
     }
 
+    /// <summary>
+    /// The tetris achievement catalog class
+    /// </summary>
     public static class TetrisAchievementCatalog
     {
+        /// <summary>
+        /// The build
+        /// </summary>
         public static readonly IReadOnlyList<TetrisAchievementDefinition> All = Build();
+        /// <summary>
+        /// The count
+        /// </summary>
         public const int Count = 9;
 
+        /// <summary>
+        /// Builds
+        /// </summary>
+        /// <returns>A read only list of tetris achievement definition</returns>
         private static IReadOnlyList<TetrisAchievementDefinition> Build()
         {
             return new List<TetrisAchievementDefinition>
@@ -85,6 +119,11 @@ namespace Alis.Sample.Tetris
             };
         }
 
+        /// <summary>
+        /// Finds the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The tetris achievement definition</returns>
         public static TetrisAchievementDefinition Find(string id)
         {
             for (int i = 0; i < All.Count; i++) if (All[i].Id == id) return All[i];

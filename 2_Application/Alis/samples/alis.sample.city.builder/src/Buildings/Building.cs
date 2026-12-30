@@ -13,6 +13,13 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Placed building instance with upgrades, occupancy, service states and emergency state.</summary>
     public sealed class Building
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="Building"/> class
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="definition">The definition</param>
+        /// <param name="originX">The origin</param>
+        /// <param name="originY">The origin</param>
         public Building(int id, BuildingDefinition definition, int originX, int originY)
         {
             Id = id;
@@ -35,42 +42,153 @@ namespace Alis.Sample.CityBuilder
             FireNotified = false;
         }
 
+        /// <summary>
+        /// Gets the value of the id
+        /// </summary>
         public int Id { get; }
+        /// <summary>
+        /// Gets the value of the definition id
+        /// </summary>
         public string DefinitionId { get; }
+        /// <summary>
+        /// Gets the value of the definition
+        /// </summary>
         public BuildingDefinition Definition { get; }
+        /// <summary>
+        /// Gets the value of the origin x
+        /// </summary>
         public int OriginX { get; }
+        /// <summary>
+        /// Gets the value of the origin y
+        /// </summary>
         public int OriginY { get; }
+        /// <summary>
+        /// Gets the value of the width
+        /// </summary>
         public int Width => Definition.Width;
+        /// <summary>
+        /// Gets the value of the height
+        /// </summary>
         public int Height => Definition.Height;
+        /// <summary>
+        /// Gets or sets the value of the level
+        /// </summary>
         public int Level { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the enabled
+        /// </summary>
         public bool Enabled { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the state
+        /// </summary>
         public BuildingState State { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the is upgrading
+        /// </summary>
         public bool IsUpgrading { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the upgrade hours remaining
+        /// </summary>
         public float UpgradeHoursRemaining { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the upgrade hours total
+        /// </summary>
         public float UpgradeHoursTotal { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the occupants
+        /// </summary>
         public int Occupants { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the workers
+        /// </summary>
         public int Workers { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the students
+        /// </summary>
         public int Students { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the patients
+        /// </summary>
         public int Patients { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the efficiency
+        /// </summary>
         public float Efficiency { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the power state
+        /// </summary>
         public PowerState PowerState { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the water state
+        /// </summary>
         public WaterState WaterState { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the power supply ratio
+        /// </summary>
         public float PowerSupplyRatio { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the water supply ratio
+        /// </summary>
         public float WaterSupplyRatio { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the has road access
+        /// </summary>
         public bool HasRoadAccess { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the has power coverage
+        /// </summary>
         public bool HasPowerCoverage { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the has water coverage
+        /// </summary>
         public bool HasWaterCoverage { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the service coverage
+        /// </summary>
         public float ServiceCoverage { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the security coverage
+        /// </summary>
         public float SecurityCoverage { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the fire coverage
+        /// </summary>
         public float FireCoverage { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the transport coverage
+        /// </summary>
         public float TransportCoverage { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the revenue last hour
+        /// </summary>
         public float RevenueLastHour { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the maintenance ratio
+        /// </summary>
         public float MaintenanceRatio { get; set; } = 1f;
+        /// <summary>
+        /// Gets or sets the value of the fire burn hours
+        /// </summary>
         public float FireBurnHours { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the fire response hours
+        /// </summary>
         public float FireResponseHours { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the fire notified
+        /// </summary>
         public bool FireNotified { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the fire count
+        /// </summary>
         public int FireCount { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the damage events
+        /// </summary>
         public int DamageEvents { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the construction progress
+        /// </summary>
         public float ConstructionProgress { get; set; } = 1f;
 
         /// <summary>Gets whether the building can operate right now.</summary>

@@ -9,8 +9,22 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.CircuitMaster
 {
+    /// <summary>
+    /// The component factory class
+    /// </summary>
     public static class ComponentFactory
     {
+        /// <summary>
+        /// Creates the kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="id">The id</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="project">The project</param>
+        /// <param name="catalogKey">The catalog key</param>
+        /// <param name="extraProperties">The extra properties</param>
+        /// <returns>The </returns>
         public static CircuitComponent Create(ComponentKind kind, string id, float x, float y, CircuitProject project = null,
             string catalogKey = null, Dictionary<string, string> extraProperties = null)
         {
@@ -26,6 +40,11 @@ namespace Alis.Sample.CircuitMaster
             return c;
         }
 
+        /// <summary>
+        /// Applies the defaults using the specified component
+        /// </summary>
+        /// <param name="component">The component</param>
+        /// <param name="entry">The entry</param>
         public static void ApplyDefaults(CircuitComponent component, ComponentCatalogEntry entry = null)
         {
             if (entry == null) entry = ComponentCatalog.Get(component.Kind);
@@ -37,6 +56,11 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Rebuilds the terminals using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="project">The project</param>
         public static void RebuildTerminals(CircuitComponent c, CircuitProject project = null)
         {
             ComponentCatalogEntry entry = ComponentCatalog.Get(c.Kind);
@@ -356,6 +380,11 @@ namespace Alis.Sample.CircuitMaster
             c.Terminals = terms;
         }
 
+        /// <summary>
+        /// Builds the definition terminal list using the specified def
+        /// </summary>
+        /// <param name="def">The def</param>
+        /// <returns>The terms</returns>
         public static List<TerminalDefinition> BuildDefinitionTerminalList(SubcircuitDefinition def)
         {
             List<TerminalDefinition> terms = new List<TerminalDefinition>();
@@ -373,8 +402,19 @@ namespace Alis.Sample.CircuitMaster
         }
     }
 
+    /// <summary>
+    /// The circuit geometry class
+    /// </summary>
     public static class CircuitGeometry
     {
+        /// <summary>
+        /// Rotates the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="rotation">The rotation</param>
+        /// <param name="rx">The rx</param>
+        /// <param name="ry">The ry</param>
         public static void Rotate(float x, float y, int rotation, out float rx, out float ry)
         {
             int r = ((rotation % 4) + 4) % 4;
@@ -387,6 +427,13 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Terminals the world position using the specified component
+        /// </summary>
+        /// <param name="component">The component</param>
+        /// <param name="terminal">The terminal</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         public static void TerminalWorldPosition(CircuitComponent component, TerminalDefinition terminal, out float x, out float y)
         {
             Rotate(terminal.OffsetX, terminal.OffsetY, component.Rotation, out float ox, out float oy);
@@ -394,18 +441,35 @@ namespace Alis.Sample.CircuitMaster
             y = component.Y + oy;
         }
 
+        /// <summary>
+        /// Rotateds the width using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The float</returns>
         public static float RotatedWidth(CircuitComponent c)
         {
             int r = ((c.Rotation % 4) + 4) % 4;
             return r % 2 == 0 ? c.Width : c.Height;
         }
 
+        /// <summary>
+        /// Rotateds the height using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The float</returns>
         public static float RotatedHeight(CircuitComponent c)
         {
             int r = ((c.Rotation % 4) + 4) % 4;
             return r % 2 == 0 ? c.Height : c.Width;
         }
 
+        /// <summary>
+        /// Containses the point using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         public static bool ContainsPoint(CircuitComponent c, float x, float y)
         {
             float halfW = RotatedWidth(c) * 0.5f + 4f;
@@ -413,6 +477,15 @@ namespace Alis.Sample.CircuitMaster
             return x >= c.X - halfW && x <= c.X + halfW && y >= c.Y - halfH && y <= c.Y + halfH;
         }
 
+        /// <summary>
+        /// Builds the orthogonal route using the specified x 1
+        /// </summary>
+        /// <param name="x1">The </param>
+        /// <param name="y1">The </param>
+        /// <param name="waypoints">The waypoints</param>
+        /// <param name="x2">The </param>
+        /// <param name="y2">The </param>
+        /// <returns>The ortho</returns>
         public static List<WirePoint> BuildOrthogonalRoute(float x1, float y1, List<WirePoint> waypoints, float x2, float y2)
         {
             List<WirePoint> pts = new List<WirePoint> { new WirePoint(x1, y1) };

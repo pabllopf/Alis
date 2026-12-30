@@ -88,6 +88,12 @@ namespace Alis.Core.Sample
             return report.Passed ? 0 : 1;
         }
 
+        /// <summary>
+        /// Selects the modules using the specified modules
+        /// </summary>
+        /// <param name="modules">The modules</param>
+        /// <param name="ids">The ids</param>
+        /// <returns>The selected</returns>
         private static List<ValidationModule> SelectModules(ValidationModule[] modules, HashSet<string> ids)
         {
             List<ValidationModule> selected = new List<ValidationModule>();
@@ -108,6 +114,11 @@ namespace Alis.Core.Sample
             return selected;
         }
 
+        /// <summary>
+        /// Counts the checks using the specified modules
+        /// </summary>
+        /// <param name="modules">The modules</param>
+        /// <returns>The count</returns>
         private static int CountChecks(List<ValidationModule> modules)
         {
             int count = 0;
@@ -119,6 +130,11 @@ namespace Alis.Core.Sample
             return count;
         }
 
+        /// <summary>
+        /// Prints the check result using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
+        /// <param name="options">The options</param>
         private static void PrintCheckResult(ValidationCheckResult result, Options options)
         {
             if (options.Quiet && result.Passed)
@@ -149,6 +165,11 @@ namespace Alis.Core.Sample
             }
         }
 
+        /// <summary>
+        /// Flattens the message using the specified exception
+        /// </summary>
+        /// <param name="exception">The exception</param>
+        /// <returns>The string</returns>
         private static string FlattenMessage(Exception exception)
         {
             if (exception == null)
@@ -168,6 +189,12 @@ namespace Alis.Core.Sample
             return builder.ToString();
         }
 
+        /// <summary>
+        /// Prints the summary using the specified report
+        /// </summary>
+        /// <param name="report">The report</param>
+        /// <param name="modules">The modules</param>
+        /// <param name="options">The options</param>
         private static void PrintSummary(ValidationReport report, List<ValidationModule> modules, Options options)
         {
             int passedModules = 0;
@@ -206,6 +233,10 @@ namespace Alis.Core.Sample
             _ = options;
         }
 
+        /// <summary>
+        /// Prints the catalog using the specified modules
+        /// </summary>
+        /// <param name="modules">The modules</param>
         private static void PrintCatalog(ValidationModule[] modules)
         {
             Console.WriteLine("Available validation modules:");
@@ -221,6 +252,9 @@ namespace Alis.Core.Sample
             }
         }
 
+        /// <summary>
+        /// Prints the usage
+        /// </summary>
         private static void PrintUsage()
         {
             Console.WriteLine("Alis.Core.Sample - Core Systems Validation Lab");
@@ -239,15 +273,44 @@ namespace Alis.Core.Sample
             Console.WriteLine("Exit codes: 0 = all checks passed, 1 = check failure or export failure, 2 = usage error.");
         }
 
+        /// <summary>
+        /// The options class
+        /// </summary>
         private sealed class Options
         {
+            /// <summary>
+            /// Gets or sets the value of the show help
+            /// </summary>
             internal bool ShowHelp { get; private set; }
+            /// <summary>
+            /// Gets or sets the value of the show list
+            /// </summary>
             internal bool ShowList { get; private set; }
+            /// <summary>
+            /// Gets or sets the value of the quiet
+            /// </summary>
             internal bool Quiet { get; private set; }
+            /// <summary>
+            /// Gets or sets the value of the verbose
+            /// </summary>
             internal bool Verbose { get; private set; }
+            /// <summary>
+            /// Gets or sets the value of the export path
+            /// </summary>
             internal string ExportPath { get; private set; }
+            /// <summary>
+            /// Gets the value of the module ids
+            /// </summary>
             internal HashSet<string> ModuleIds { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
+            /// <summary>
+            /// Parses the args
+            /// </summary>
+            /// <param name="args">The args</param>
+            /// <exception cref="ArgumentException"></exception>
+            /// <exception cref="ArgumentException"></exception>
+            /// <exception cref="ArgumentException">Missing path for --export.</exception>
+            /// <returns>The options</returns>
             internal static Options Parse(string[] args)
             {
                 Options options = new Options();
@@ -314,6 +377,11 @@ namespace Alis.Core.Sample
                 return options;
             }
 
+            /// <summary>
+            /// Adds the module ids using the specified options
+            /// </summary>
+            /// <param name="options">The options</param>
+            /// <param name="raw">The raw</param>
             private static void AddModuleIds(Options options, string raw)
             {
                 string[] parts = raw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);

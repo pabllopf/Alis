@@ -9,35 +9,80 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.Tetris
 {
+    /// <summary>
+    /// The board cell class
+    /// </summary>
     public sealed class BoardCell
     {
+        /// <summary>
+        /// The occupied
+        /// </summary>
         public bool Occupied;
+        /// <summary>
+        /// The type
+        /// </summary>
         public TetrominoType Type;
+        /// <summary>
+        /// The visual state
+        /// </summary>
         public int VisualState;
     }
 
     /// <summary>Pure playfield matrix: 10 columns, 20 visible rows plus 2 hidden spawn rows.</summary>
     public sealed class TetrisBoard
     {
+        /// <summary>
+        /// The width
+        /// </summary>
         public const int Width = 10;
+        /// <summary>
+        /// The visible height
+        /// </summary>
         public const int VisibleHeight = 20;
+        /// <summary>
+        /// The hidden rows
+        /// </summary>
         public const int HiddenRows = 2;
+        /// <summary>
+        /// The hidden rows
+        /// </summary>
         public const int TotalHeight = VisibleHeight + HiddenRows;
+        /// <summary>
+        /// The total height
+        /// </summary>
         public const int CellCount = Width * TotalHeight;
 
+        /// <summary>
+        /// The cell count
+        /// </summary>
         private readonly BoardCell[] _cells = new BoardCell[CellCount];
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="TetrisBoard"/> class
+        /// </summary>
         public TetrisBoard()
         {
             for (int i = 0; i < _cells.Length; i++) _cells[i] = new BoardCell();
         }
 
+        /// <summary>
+        /// Cells the at using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The board cell</returns>
         public BoardCell CellAt(int x, int y)
         {
             if (x < 0 || x >= Width || y < 0 || y >= TotalHeight) return null;
             return _cells[y * Width + x];
         }
 
+        /// <summary>
+        /// Ises the occupied using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         public bool IsOccupied(int x, int y)
         {
             if (y < 0) return false;
@@ -45,6 +90,12 @@ namespace Alis.Sample.Tetris
             return cell != null && cell.Occupied;
         }
 
+        /// <summary>
+        /// Sets the cell using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="type">The type</param>
         public void SetCell(int x, int y, TetrominoType type)
         {
             if (x < 0 || x >= Width || y < 0 || y >= TotalHeight) return;
@@ -54,6 +105,11 @@ namespace Alis.Sample.Tetris
             cell.VisualState = 0;
         }
 
+        /// <summary>
+        /// Clears the cell using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         public void ClearCell(int x, int y)
         {
             BoardCell cell = CellAt(x, y);
@@ -63,6 +119,9 @@ namespace Alis.Sample.Tetris
             cell.VisualState = 0;
         }
 
+        /// <summary>
+        /// Clears this instance
+        /// </summary>
         public void Clear()
         {
             for (int i = 0; i < _cells.Length; i++)
@@ -89,6 +148,11 @@ namespace Alis.Sample.Tetris
             return true;
         }
 
+        /// <summary>
+        /// Ises the valid using the specified piece
+        /// </summary>
+        /// <param name="piece">The piece</param>
+        /// <returns>The bool</returns>
         public bool IsValid(ActivePiece piece) => piece != null && IsValid(piece.Type, piece.Rotation, piece.X, piece.Y);
 
         /// <summary>Maximum number of rows a piece can fall before colliding.</summary>
@@ -99,6 +163,11 @@ namespace Alis.Sample.Tetris
             return distance;
         }
 
+        /// <summary>
+        /// Gets the drop y using the specified piece
+        /// </summary>
+        /// <param name="piece">The piece</param>
+        /// <returns>The int</returns>
         public int GetDropY(ActivePiece piece) => piece.Y + GetDropDistance(piece.Type, piece.Rotation, piece.X, piece.Y);
 
         /// <summary>Copies the active piece into the matrix. Returns true when every block locked above the visible playfield (lock out).</summary>
@@ -120,6 +189,11 @@ namespace Alis.Sample.Tetris
             return allAboveVisible;
         }
 
+        /// <summary>
+        /// Ises the row full using the specified y
+        /// </summary>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         private bool IsRowFull(int y)
         {
             if (y < 0 || y >= TotalHeight) return false;
@@ -128,6 +202,11 @@ namespace Alis.Sample.Tetris
             return true;
         }
 
+        /// <summary>
+        /// Ises the row empty using the specified y
+        /// </summary>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         private bool IsRowEmpty(int y)
         {
             if (y < 0 || y >= TotalHeight) return true;
@@ -173,12 +252,20 @@ namespace Alis.Sample.Tetris
             return clearedRows.Count;
         }
 
+        /// <summary>
+        /// Ises the empty
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool IsEmpty()
         {
             for (int i = 0; i < _cells.Length; i++) if (_cells[i].Occupied) return false;
             return true;
         }
 
+        /// <summary>
+        /// Counts the occupied cells
+        /// </summary>
+        /// <returns>The count</returns>
         public int CountOccupiedCells()
         {
             int count = 0;
@@ -186,6 +273,10 @@ namespace Alis.Sample.Tetris
             return count;
         }
 
+        /// <summary>
+        /// Highests the occupied row
+        /// </summary>
+        /// <returns>The total height</returns>
         public int HighestOccupiedRow()
         {
             for (int y = 0; y < TotalHeight; y++)
@@ -194,6 +285,10 @@ namespace Alis.Sample.Tetris
             return TotalHeight;
         }
 
+        /// <summary>
+        /// Clones this instance
+        /// </summary>
+        /// <returns>The copy</returns>
         public TetrisBoard Clone()
         {
             TetrisBoard copy = new TetrisBoard();
@@ -214,6 +309,12 @@ namespace Alis.Sample.Tetris
             return new string(data);
         }
 
+        /// <summary>
+        /// Decodes the cells using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         public bool DecodeCells(string data, out string error)
         {
             error = string.Empty;

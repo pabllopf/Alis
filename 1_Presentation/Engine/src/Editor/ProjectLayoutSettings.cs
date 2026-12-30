@@ -182,6 +182,13 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Appends the array using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="name">The name</param>
+        /// <param name="values">The values</param>
+        /// <param name="comma">The comma</param>
         private static void AppendArray(StringBuilder builder, string name, List<string> values, bool comma)
         {
             builder.Append("    \"").Append(name).Append("\": [");
@@ -199,6 +206,12 @@ namespace Alis.App.Engine.Editor
             builder.Append("]").Append(comma ? ",\n" : "\n");
         }
 
+        /// <summary>
+        /// Reads the string array using the specified parent
+        /// </summary>
+        /// <param name="parent">The parent</param>
+        /// <param name="name">The name</param>
+        /// <param name="target">The target</param>
         private static void ReadStringArray(JsonElement parent, string name, List<string> target)
         {
             target.Clear();
@@ -220,6 +233,11 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Escapes the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string Escape(string value)
         {
             string source = value ?? string.Empty;
@@ -263,8 +281,17 @@ namespace Alis.App.Engine.Editor
         /// <summary>Project-relative layout file name inside the Settings folder.</summary>
         public const string FileName = "editor-layout.json";
 
+        /// <summary>
+        /// The settings folder
+        /// </summary>
         private const string SettingsFolder = "Settings";
+        /// <summary>
+        /// The browser prefix
+        /// </summary>
         private const string BrowserPrefix = "project.layout.";
+        /// <summary>
+        /// The utf encoding
+        /// </summary>
         private static readonly UTF8Encoding Utf8NoBom = new UTF8Encoding(false);
 
         /// <summary>Resolves the layout file path for a project root.</summary>
@@ -378,6 +405,11 @@ namespace Alis.App.Engine.Editor
             return BrowserPrefix + scope;
         }
 
+        /// <summary>
+        /// Resolves the project root using the specified project root
+        /// </summary>
+        /// <param name="projectRoot">The project root</param>
+        /// <returns>The project root</returns>
         private static string ResolveProjectRoot(string projectRoot)
         {
             if (string.IsNullOrWhiteSpace(projectRoot) ||

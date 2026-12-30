@@ -6,8 +6,14 @@ using Xunit;
 
 namespace Alis.Sample.ProjectZ.Tests
 {
+    /// <summary>
+    /// The project vehicle npc tests class
+    /// </summary>
     public sealed class ProjectZVehicleNpcTests
     {
+        /// <summary>
+        /// Tests that vehicles enter start drive steer brake burn fuel and exit
+        /// </summary>
         [Fact]
         public void Vehicles_EnterStartDriveSteerBrakeBurnFuelAndExit()
         {
@@ -61,6 +67,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.False(car.EngineOn);
         }
 
+        /// <summary>
+        /// Tests that vehicles fail conditions hotwire refuel repair tyre and battery replacement
+        /// </summary>
         [Fact]
         public void Vehicles_FailConditionsHotwireRefuelRepairTyreAndBatteryReplacement()
         {
@@ -134,6 +143,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.False(double.IsNaN(car.Fuel)); Assert.False(double.IsNaN(car.X));
         }
 
+        /// <summary>
+        /// Tests that vehicles hit zombies lose durability and stop at walls
+        /// </summary>
         [Fact]
         public void Vehicles_HitZombiesLoseDurabilityAndStopAtWalls()
         {
@@ -172,6 +184,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.NotEqual(TileKind.Furniture, barrier.Kind);
         }
 
+        /// <summary>
+        /// Tests that npc talk gift recruit follow share and community morale
+        /// </summary>
         [Fact]
         public void Npc_TalkGiftRecruitFollowShareAndCommunityMorale()
         {
@@ -217,6 +232,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.False(SurvivorSystem.AssignTask(w, sv, SurvivorTask.Follow, null) == false);
         }
 
+        /// <summary>
+        /// Tests that npc autonomously scavenges gathers water rests defends repairs and cooks
+        /// </summary>
         [Fact]
         public void Npc_AutonomouslyScavengesGathersWaterRestsDefendsRepairsAndCooks()
         {
@@ -296,6 +314,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.Equal(SurvivorTask.Rest, tired.Task);
         }
 
+        /// <summary>
+        /// Tests that npc hostile survivors attack and dropped gear creates corpse
+        /// </summary>
         [Fact]
         public void Npc_HostileSurvivorsAttackAndDroppedGearCreatesCorpse()
         {
@@ -325,6 +346,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.False(SurvivorSystem.AssignTask(w, hostile, SurvivorTask.Follow, null));
         }
 
+        /// <summary>
+        /// Tests that events trigger real consequences for alarm fire horde power cut storm contamination plane and hostile camp
+        /// </summary>
         [Fact]
         public void Events_TriggerRealConsequencesForAlarmFireHordePowerCutStormContaminationPlaneAndHostileCamp()
         {
@@ -416,6 +440,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.True(EventSystem.AllKinds.Length == 11);
         }
 
+        /// <summary>
+        /// Tests that radio broadcasts emergency and weather reveals locations and walkie talkie contacts survivors
+        /// </summary>
         [Fact]
         public void Radio_BroadcastsEmergencyAndWeatherRevealsLocationsAndWalkieTalkieContactsSurvivors()
         {

@@ -10,8 +10,15 @@ using Alis.Core.Aspect.Math.Shapes.Rectangle;
 
 namespace Alis.Sample.BeatEmUp
 {
+    /// <summary>
+    /// The beat game class
+    /// </summary>
     public sealed partial class BeatGame
     {
+        /// <summary>
+        /// Resolves the combat using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void ResolveCombat(float deltaTime)
         {
             ResolvePlayerAttack();
@@ -19,6 +26,9 @@ namespace Alis.Sample.BeatEmUp
             ResolveEnemyAttacks();
         }
 
+        /// <summary>
+        /// Resolves the player attack
+        /// </summary>
         private void ResolvePlayerAttack()
         {
             if (!Player.HitboxActive || Player.CurrentAttack == null || Player.State != FighterState.Attacking)
@@ -83,6 +93,11 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Applies the player attack to enemy using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="attack">The attack</param>
         private void ApplyPlayerAttackToEnemy(Enemy enemy, AttackDefinition attack)
         {
             int rawDamage = Math.Max(1, attack.BaseDamage + (int) Math.Round(Player.Strength * 0.5f));
@@ -142,6 +157,16 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Applies the player hit using the specified raw damage
+        /// </summary>
+        /// <param name="rawDamage">The raw damage</param>
+        /// <param name="knockback">The knockback</param>
+        /// <param name="force">The force</param>
+        /// <param name="launchForce">The launch force</param>
+        /// <param name="attackerFacing">The attacker facing</param>
+        /// <param name="isHeavy">The is heavy</param>
+        /// <param name="label">The label</param>
         private void ApplyPlayerHit(int rawDamage, KnockbackType knockback, float force, float launchForce,
             int attackerFacing, bool isHeavy, string label)
         {
@@ -186,6 +211,9 @@ namespace Alis.Sample.BeatEmUp
             Camera.Shake(isHeavy ? 6.5f : 3.2f, 0.2f);
         }
 
+        /// <summary>
+        /// Resolves the enemy attacks
+        /// </summary>
         private void ResolveEnemyAttacks()
         {
             if (!Player.IsAlive || Player.State == FighterState.Dead || Player.State == FighterState.Grabbed)
@@ -227,6 +255,11 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Begins the player grab using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="attack">The attack</param>
         private void BeginPlayerGrab(Enemy enemy, AttackDefinition attack)
         {
             if (!Player.IsAlive || Player.IsInvulnerable || Player.State == FighterState.Dead || Player.State == FighterState.Grabbed)
@@ -261,6 +294,9 @@ namespace Alis.Sample.BeatEmUp
             Effects.EmitHitSpark(Player.X, Player.Y, 64f, enemy.Facing, 1.1f, new Color(255, 190, 120, 255));
         }
 
+        /// <summary>
+        /// Resolves the thrown props
+        /// </summary>
         private void ResolveThrownProps()
         {
             for (int i = 0; i < _props.Count; i++)
@@ -319,6 +355,10 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Updates the props using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateProps(float deltaTime)
         {
             for (int i = 0; i < _props.Count; i++)
@@ -366,6 +406,11 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Handles the prop broken using the specified prop
+        /// </summary>
+        /// <param name="prop">The prop</param>
+        /// <param name="byPlayer">The by player</param>
         private void HandlePropBroken(Prop prop, bool byPlayer)
         {
             if (prop == null || prop.DeathHandled)
@@ -412,6 +457,10 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Updates the pickups using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdatePickups(float deltaTime)
         {
             for (int i = 0; i < _pickups.Count; i++)
@@ -458,6 +507,10 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Handles the enemy defeated using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
         private void HandleEnemyDefeated(Enemy enemy)
         {
             if (enemy == null || enemy.DeathProcessed)

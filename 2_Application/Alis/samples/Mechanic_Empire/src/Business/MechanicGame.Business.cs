@@ -9,8 +9,14 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.MechanicEmpire
 {
+    /// <summary>
+    /// The mechanic game class
+    /// </summary>
     public sealed partial class MechanicGame
     {
+        /// <summary>
+        /// Creates the prototype order
+        /// </summary>
         private void CreatePrototypeOrder()
         {
             VehicleModelDefinition model = VehicleDatabase.Get("vesper_c1");
@@ -33,6 +39,9 @@ namespace Alis.Sample.MechanicEmpire
             Orders.Add(order);
         }
 
+        /// <summary>
+        /// Creates the secondary order
+        /// </summary>
         private void CreateSecondaryOrder()
         {
             VehicleModelDefinition model = VehicleDatabase.Get("alder_240");
@@ -54,6 +63,9 @@ namespace Alis.Sample.MechanicEmpire
             });
         }
 
+        /// <summary>
+        /// Seeds the employees
+        /// </summary>
         private void SeedEmployees()
         {
             Employee[] candidates =
@@ -69,6 +81,11 @@ namespace Alis.Sample.MechanicEmpire
             foreach (Employee e in candidates) Employees.Add(e);
         }
 
+        /// <summary>
+        /// Accepts the order using the specified order id
+        /// </summary>
+        /// <param name="orderId">The order id</param>
+        /// <returns>The service result</returns>
         public ServiceResult AcceptOrder(string orderId)
         {
             WorkOrder order = FindOrder(orderId);
@@ -83,6 +100,11 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(order.Id);
         }
 
+        /// <summary>
+        /// Sends the quote using the specified order id
+        /// </summary>
+        /// <param name="orderId">The order id</param>
+        /// <returns>The service result</returns>
         public ServiceResult SendQuote(string orderId)
         {
             WorkOrder order = FindOrder(orderId);
@@ -124,6 +146,11 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(quote.ToString());
         }
 
+        /// <summary>
+        /// Partses the available for order using the specified vehicle
+        /// </summary>
+        /// <param name="vehicle">The vehicle</param>
+        /// <returns>The bool</returns>
         public bool PartsAvailableForOrder(VehicleRecord vehicle)
         {
             if (vehicle == null) return false;
@@ -142,6 +169,11 @@ namespace Alis.Sample.MechanicEmpire
             return true;
         }
 
+        /// <summary>
+        /// Warehouses the quantity using the specified template id
+        /// </summary>
+        /// <param name="templateId">The template id</param>
+        /// <returns>The total</returns>
         public int WarehouseQuantity(string templateId)
         {
             int total = 0;
@@ -152,6 +184,11 @@ namespace Alis.Sample.MechanicEmpire
             return total;
         }
 
+        /// <summary>
+        /// Delivers the order using the specified order id
+        /// </summary>
+        /// <param name="orderId">The order id</param>
+        /// <returns>The service result</returns>
         public ServiceResult DeliverOrder(string orderId)
         {
             WorkOrder order = FindOrder(orderId);
@@ -187,6 +224,13 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(reward.ToString());
         }
 
+        /// <summary>
+        /// Buys the part using the specified template id
+        /// </summary>
+        /// <param name="templateId">The template id</param>
+        /// <param name="quantity">The quantity</param>
+        /// <param name="supplierId">The supplier id</param>
+        /// <returns>The service result</returns>
         public ServiceResult BuyPart(string templateId, int quantity, string supplierId)
         {
             ComponentTemplate template = ComponentDatabase.Get(templateId);
@@ -226,12 +270,20 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(total.ToString());
         }
 
+        /// <summary>
+        /// Hases the active event using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The bool</returns>
         public bool HasActiveEvent(MechanicEventKind kind)
         {
             foreach (MechanicEventInstance e in Events) if (e.Active && e.Kind == kind) return true;
             return false;
         }
 
+        /// <summary>
+        /// Refreshes the waiting orders
+        /// </summary>
         private void RefreshWaitingOrders()
         {
             foreach (WorkOrder order in Orders)
@@ -242,6 +294,12 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Consumes the warehouse part using the specified template id
+        /// </summary>
+        /// <param name="templateId">The template id</param>
+        /// <param name="consumed">The consumed</param>
+        /// <returns>The bool</returns>
         public bool ConsumeWarehousePart(string templateId, out WarehouseItem consumed)
         {
             consumed = null;
@@ -260,6 +318,11 @@ namespace Alis.Sample.MechanicEmpire
             return false;
         }
 
+        /// <summary>
+        /// Buys the tool using the specified tool id
+        /// </summary>
+        /// <param name="toolId">The tool id</param>
+        /// <returns>The service result</returns>
         public ServiceResult BuyTool(string toolId)
         {
             ToolDefinition tool = Tool(toolId);
@@ -274,6 +337,10 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(tool.Name);
         }
 
+        /// <summary>
+        /// Repairs the workshop tools
+        /// </summary>
+        /// <returns>The service result</returns>
         public ServiceResult RepairWorkshopTools()
         {
             int broken = 0;
@@ -287,6 +354,11 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok();
         }
 
+        /// <summary>
+        /// Buys the upgrade using the specified upgrade id
+        /// </summary>
+        /// <param name="upgradeId">The upgrade id</param>
+        /// <returns>The service result</returns>
         public ServiceResult BuyUpgrade(string upgradeId)
         {
             WorkshopUpgradeDefinition def = BusinessDatabase.GetUpgrade(upgradeId);
@@ -303,6 +375,10 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(def.Name);
         }
 
+        /// <summary>
+        /// Grants the upgrade tools using the specified upgrade id
+        /// </summary>
+        /// <param name="upgradeId">The upgrade id</param>
         private void GrantUpgradeTools(string upgradeId)
         {
             void Grant(params string[] ids)
@@ -323,6 +399,11 @@ namespace Alis.Sample.MechanicEmpire
             else if (upgradeId == "restoration_bay") Grant("puller", "press");
         }
 
+        /// <summary>
+        /// Hires the employee using the specified employee id
+        /// </summary>
+        /// <param name="employeeId">The employee id</param>
+        /// <returns>The service result</returns>
         public ServiceResult HireEmployee(string employeeId)
         {
             Employee employee = null;
@@ -339,6 +420,12 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(employee.Name);
         }
 
+        /// <summary>
+        /// Assigns the employee using the specified order id
+        /// </summary>
+        /// <param name="orderId">The order id</param>
+        /// <param name="employeeId">The employee id</param>
+        /// <returns>The service result</returns>
         public ServiceResult AssignEmployee(string orderId, string employeeId)
         {
             Employee employee = null;
@@ -363,6 +450,10 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(employee.Id);
         }
 
+        /// <summary>
+        /// Releases the employee using the specified order id
+        /// </summary>
+        /// <param name="orderId">The order id</param>
         private void ReleaseEmployee(string orderId)
         {
             WorkOrder order = FindOrder(orderId);
@@ -377,6 +468,10 @@ namespace Alis.Sample.MechanicEmpire
             order.AssignedEmployeeId = string.Empty;
         }
 
+        /// <summary>
+        /// Updates the employees using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateEmployees(float dt)
         {
             foreach (Employee employee in Employees)
@@ -409,6 +504,12 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Employees the repair step using the specified order
+        /// </summary>
+        /// <param name="order">The order</param>
+        /// <param name="employee">The employee</param>
+        /// <returns>The bool</returns>
         private bool EmployeeRepairStep(WorkOrder order, Employee employee)
         {
             VehicleRecord vehicle = FindVehicle(order.VehicleId);
@@ -449,6 +550,10 @@ namespace Alis.Sample.MechanicEmpire
             return false;
         }
 
+        /// <summary>
+        /// Triggers the event using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
         public void TriggerEvent(MechanicEventKind kind)
         {
             MechanicEventInstance evt = new MechanicEventInstance
@@ -559,6 +664,10 @@ namespace Alis.Sample.MechanicEmpire
             if (!string.IsNullOrEmpty(evt.Title)) ShowNotice(evt.Title + ": " + evt.Description);
         }
 
+        /// <summary>
+        /// Updates the event timer using the specified hours
+        /// </summary>
+        /// <param name="hours">The hours</param>
         private void UpdateEventTimer(float hours)
         {
             foreach (MechanicEventInstance evt in Events)
@@ -579,6 +688,11 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Buys the classic offer using the specified event id
+        /// </summary>
+        /// <param name="eventId">The event id</param>
+        /// <returns>The service result</returns>
         public ServiceResult BuyClassicOffer(string eventId)
         {
             MechanicEventInstance evt = null;
@@ -597,6 +711,13 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(id);
         }
 
+        /// <summary>
+        /// Applies the paint using the specified vehicle id
+        /// </summary>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <param name="colorHex">The color hex</param>
+        /// <param name="finish">The finish</param>
+        /// <returns>The service result</returns>
         public ServiceResult ApplyPaint(string vehicleId, string colorHex, PaintFinish finish)
         {
             VehicleRecord vehicle = FindVehicle(vehicleId);
@@ -619,6 +740,12 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(finish.ToString());
         }
 
+        /// <summary>
+        /// Applies the rims using the specified vehicle id
+        /// </summary>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <param name="rimStyle">The rim style</param>
+        /// <returns>The service result</returns>
         public ServiceResult ApplyRims(string vehicleId, string rimStyle)
         {
             VehicleRecord vehicle = FindVehicle(vehicleId);
@@ -635,6 +762,12 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(rimStyle);
         }
 
+        /// <summary>
+        /// Applies the vinyl using the specified vehicle id
+        /// </summary>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <param name="vinylId">The vinyl id</param>
+        /// <returns>The service result</returns>
         public ServiceResult ApplyVinyl(string vehicleId, string vinylId)
         {
             VehicleRecord vehicle = FindVehicle(vehicleId);
@@ -649,6 +782,12 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(vehicle.Vinyl);
         }
 
+        /// <summary>
+        /// Installs the mod using the specified vehicle id
+        /// </summary>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <param name="modId">The mod id</param>
+        /// <returns>The service result</returns>
         public ServiceResult InstallMod(string vehicleId, string modId)
         {
             VehicleRecord vehicle = FindVehicle(vehicleId);
@@ -665,6 +804,11 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(def.Id);
         }
 
+        /// <summary>
+        /// Calculates the vehicle value using the specified vehicle id
+        /// </summary>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <returns>The int</returns>
         public int CalculateVehicleValue(string vehicleId)
         {
             VehicleRecord vehicle = FindVehicle(vehicleId);
@@ -685,6 +829,11 @@ namespace Alis.Sample.MechanicEmpire
             return (int)Math.Round(value);
         }
 
+        /// <summary>
+        /// Buys the restoration project using the specified model id
+        /// </summary>
+        /// <param name="modelId">The model id</param>
+        /// <returns>The service result</returns>
         public ServiceResult BuyRestorationProject(string modelId)
         {
             VehicleModelDefinition model = VehicleDatabase.Get(modelId);
@@ -701,6 +850,11 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(id);
         }
 
+        /// <summary>
+        /// Completes the restoration using the specified vehicle id
+        /// </summary>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <returns>The service result</returns>
         public ServiceResult CompleteRestoration(string vehicleId)
         {
             VehicleRecord vehicle = FindVehicle(vehicleId);
@@ -715,6 +869,11 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(CalculateVehicleValue(vehicleId).ToString());
         }
 
+        /// <summary>
+        /// Sells the restored vehicle using the specified vehicle id
+        /// </summary>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <returns>The service result</returns>
         public ServiceResult SellRestoredVehicle(string vehicleId)
         {
             VehicleRecord vehicle = FindVehicle(vehicleId);
@@ -731,6 +890,11 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(value.ToString());
         }
 
+        /// <summary>
+        /// Vehicles the display name using the specified vehicle
+        /// </summary>
+        /// <param name="vehicle">The vehicle</param>
+        /// <returns>The string</returns>
         public static string VehicleDisplayName(VehicleRecord vehicle)
         {
             VehicleModelDefinition model = VehicleDatabase.Get(vehicle.ModelId);

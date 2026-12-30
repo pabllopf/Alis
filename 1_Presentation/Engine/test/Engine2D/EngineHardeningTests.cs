@@ -288,6 +288,15 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Contains(validation.Messages, m => m.Message.Contains("audio clip list"));
         }
 
+        /// <summary>
+        /// Writes the bmp using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="r">The </param>
+        /// <param name="g">The </param>
+        /// <param name="b">The </param>
         private static void WriteBmp(string path, int width, int height, byte r, byte g, byte b)
         {
             int rowSize = (width * 3 + 3) & ~3;

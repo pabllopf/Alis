@@ -13,20 +13,43 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Adjacent pipe/node connection used by the water overlay.</summary>
     public sealed class WaterLink
     {
+        /// <summary>
+        /// Gets or sets the value of the from
+        /// </summary>
         public Vector2F From { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the to
+        /// </summary>
         public Vector2F To { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the active
+        /// </summary>
         public bool Active { get; set; }
     }
 
+    /// <summary>
+    /// The water network cell
+    /// </summary>
     internal readonly struct WaterNetworkCell
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="WaterNetworkCell"/> class
+        /// </summary>
+        /// <param name="pos">The pos</param>
+        /// <param name="component">The component</param>
         public WaterNetworkCell(GridPos pos, int component)
         {
             Pos = pos;
             Component = component;
         }
 
+        /// <summary>
+        /// Gets the value of the pos
+        /// </summary>
         public GridPos Pos { get; }
+        /// <summary>
+        /// Gets the value of the component
+        /// </summary>
         public int Component { get; }
     }
 
@@ -37,31 +60,106 @@ namespace Alis.Sample.CityBuilder
     /// </summary>
     public sealed class WaterSystem
     {
+        /// <summary>
+        /// The dx
+        /// </summary>
         private static readonly int[] Dx = { 0, 1, 0, -1 };
+        /// <summary>
+        /// The dy
+        /// </summary>
         private static readonly int[] Dy = { -1, 0, 1, 0 };
+        /// <summary>
+        /// The water link
+        /// </summary>
         private readonly List<WaterLink> _links = new List<WaterLink>();
+        /// <summary>
+        /// The dictionary
+        /// </summary>
         private readonly Dictionary<int, float> _componentStorage = new Dictionary<int, float>();
+        /// <summary>
+        /// The dictionary
+        /// </summary>
         private readonly Dictionary<int, int> _cellComponent = new Dictionary<int, int>();
+        /// <summary>
+        /// The dictionary
+        /// </summary>
         private readonly Dictionary<int, float> _componentProduction = new Dictionary<int, float>();
+        /// <summary>
+        /// The dictionary
+        /// </summary>
         private readonly Dictionary<int, float> _componentDemand = new Dictionary<int, float>();
+        /// <summary>
+        /// The dictionary
+        /// </summary>
         private readonly Dictionary<int, float> _componentEffective = new Dictionary<int, float>();
+        /// <summary>
+        /// The dictionary
+        /// </summary>
         private readonly Dictionary<int, float> _componentStorageCap = new Dictionary<int, float>();
+        /// <summary>
+        /// The dictionary
+        /// </summary>
         private readonly Dictionary<int, float> _componentStored = new Dictionary<int, float>();
+        /// <summary>
+        /// The dictionary
+        /// </summary>
         private readonly Dictionary<int, int> _componentRoot = new Dictionary<int, int>();
+        /// <summary>
+        /// The dictionary
+        /// </summary>
         private readonly Dictionary<int, bool> _componentHasPump = new Dictionary<int, bool>();
+        /// <summary>
+        /// The water network cell
+        /// </summary>
         private readonly List<WaterNetworkCell> _networkCells = new List<WaterNetworkCell>();
 
+        /// <summary>
+        /// Gets the value of the links
+        /// </summary>
         public IReadOnlyList<WaterLink> Links => _links;
+        /// <summary>
+        /// Gets or sets the value of the total production
+        /// </summary>
         public float TotalProduction { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the total demand
+        /// </summary>
         public float TotalDemand { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the total consumption
+        /// </summary>
         public float TotalConsumption { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the total storage capacity
+        /// </summary>
         public float TotalStorageCapacity { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the stored water
+        /// </summary>
         public float StoredWater { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the is low supply
+        /// </summary>
         public bool IsLowSupply { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the connected building count
+        /// </summary>
         public int ConnectedBuildingCount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the disconnected building count
+        /// </summary>
         public int DisconnectedBuildingCount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the network cell count
+        /// </summary>
         public int NetworkCellCount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the pump count
+        /// </summary>
         public int PumpCount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last update minute
+        /// </summary>
         public double LastUpdateMinute { get; private set; } = -1;
 
         /// <summary>Resets all water network diagnostics.</summary>
@@ -604,6 +702,15 @@ namespace Alis.Sample.CityBuilder
             return false;
         }
 
+        /// <summary>
+        /// Hases the nearby water using the specified map
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <param name="originX">The origin</param>
+        /// <param name="originY">The origin</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <returns>The bool</returns>
         private bool HasNearbyWater(CityMap map, int originX, int originY, int width, int height)
         {
             int radius = Math.Max(1, (int)CityConfig.WaterSourceSearchRange);
@@ -622,6 +729,13 @@ namespace Alis.Sample.CityBuilder
             return false;
         }
 
+        /// <summary>
+        /// Components the for building using the specified b
+        /// </summary>
+        /// <param name="b">The </param>
+        /// <param name="componentMap">The component map</param>
+        /// <param name="width">The width</param>
+        /// <returns>The int</returns>
         private int ComponentForBuilding(Building b, Dictionary<int, int> componentMap, int width)
         {
             foreach (GridPos pos in b.Cells())

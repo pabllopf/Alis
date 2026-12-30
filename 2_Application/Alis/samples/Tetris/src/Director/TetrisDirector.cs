@@ -16,140 +16,473 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.Tetris
 {
-    public enum TetrisScreen { MainMenu, GameModes, Challenges, CustomSetup, HighScores, Statistics, Achievements, Settings, Game }
-    public enum SettingsTab { Gameplay, Visuals, Audio, Controls }
+    /// <summary>
+    /// The tetris screen enum
+    /// </summary>
+    public enum TetrisScreen { /// <summary>
+/// The main menu tetris screen
+/// </summary>
+MainMenu, /// <summary>
+/// The game modes tetris screen
+/// </summary>
+GameModes, /// <summary>
+/// The challenges tetris screen
+/// </summary>
+Challenges, /// <summary>
+/// The custom setup tetris screen
+/// </summary>
+CustomSetup, /// <summary>
+/// The high scores tetris screen
+/// </summary>
+HighScores, /// <summary>
+/// The statistics tetris screen
+/// </summary>
+Statistics, /// <summary>
+/// The achievements tetris screen
+/// </summary>
+Achievements, /// <summary>
+/// The settings tetris screen
+/// </summary>
+Settings, /// <summary>
+/// The game tetris screen
+/// </summary>
+Game }
+    /// <summary>
+    /// The settings tab enum
+    /// </summary>
+    public enum SettingsTab { /// <summary>
+/// The gameplay settings tab
+/// </summary>
+Gameplay, /// <summary>
+/// The visuals settings tab
+/// </summary>
+Visuals, /// <summary>
+/// The audio settings tab
+/// </summary>
+Audio, /// <summary>
+/// The controls settings tab
+/// </summary>
+Controls }
 
+    /// <summary>
+    /// The floating text class
+    /// </summary>
     internal sealed class FloatingText
     {
+        /// <summary>
+        /// The vy
+        /// </summary>
         public float X, Y, VX, VY;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Text = string.Empty;
+        /// <summary>
+        /// The scale
+        /// </summary>
         public float Life, MaxLife, Scale;
+        /// <summary>
+        /// The color
+        /// </summary>
         public Rgba Color;
     }
 
+    /// <summary>
+    /// The effect particle class
+    /// </summary>
     internal sealed class EffectParticle
     {
+        /// <summary>
+        /// The vy
+        /// </summary>
         public float X, Y, VX, VY;
+        /// <summary>
+        /// The size
+        /// </summary>
         public float Life, MaxLife, Size;
+        /// <summary>
+        /// The color
+        /// </summary>
         public Rgba Color;
     }
 
+    /// <summary>
+    /// The line flash class
+    /// </summary>
     internal sealed class LineFlash
     {
+        /// <summary>
+        /// The row
+        /// </summary>
         public int Row;
+        /// <summary>
+        /// The max life
+        /// </summary>
         public float Life, MaxLife;
+        /// <summary>
+        /// The color
+        /// </summary>
         public Rgba Color;
     }
 
+    /// <summary>
+    /// The drop trail class
+    /// </summary>
     internal sealed class DropTrail
     {
+        /// <summary>
+        /// The end
+        /// </summary>
         public float X, YStart, YEnd;
+        /// <summary>
+        /// The max life
+        /// </summary>
         public float Life, MaxLife;
+        /// <summary>
+        /// The color
+        /// </summary>
         public Rgba Color;
     }
 
+    /// <summary>
+    /// The tetris director class
+    /// </summary>
+    /// <seealso cref="ImmediateModeGame"/>
     public sealed partial class TetrisDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The design
+        /// </summary>
         public const float DesignW = 1280f;
+        /// <summary>
+        /// The design
+        /// </summary>
         public const float DesignH = 720f;
+        /// <summary>
+        /// The top bar height
+        /// </summary>
         private const float TopBarHeight = 52f;
 
+        /// <summary>
+        /// The custom gravity speeds
+        /// </summary>
         private static readonly double[] CustomGravitySpeeds = { 0.5, 0.75, 1.0, 1.25, 1.5, 2.0 };
+        /// <summary>
+        /// The custom lines per level options
+        /// </summary>
         private static readonly int[] CustomLinesPerLevelOptions = { 5, 10, 15, 20 };
+        /// <summary>
+        /// The custom color cycle
+        /// </summary>
         private static readonly int[] CustomColorCycle =
         {
             -1, 0x22D4FC, 0xFAD02E, 0xAA58F6, 0x46D66E, 0xF4424E, 0x3A70F6, 0xFC8C2A, 0xFFFFFF, 0x7A8498
         };
 
+        /// <summary>
+        /// The game configuration
+        /// </summary>
         private readonly GameConfiguration _config = new GameConfiguration();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, Image> _images = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The game event
+        /// </summary>
         private readonly List<GameEvent> _eventBuffer = new List<GameEvent>();
+        /// <summary>
+        /// The floating text
+        /// </summary>
         private readonly List<FloatingText> _floating = new List<FloatingText>();
+        /// <summary>
+        /// The effect particle
+        /// </summary>
         private readonly List<EffectParticle> _particles = new List<EffectParticle>();
+        /// <summary>
+        /// The line flash
+        /// </summary>
         private readonly List<LineFlash> _lineFlashes = new List<LineFlash>();
+        /// <summary>
+        /// The drop trail
+        /// </summary>
         private readonly List<DropTrail> _dropTrails = new List<DropTrail>();
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<string> _newAchievementsThisRun = new List<string>();
+        /// <summary>
+        /// The random
+        /// </summary>
         private readonly Random _rng = new Random(2026);
 
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private TetrisScreen _screen = TetrisScreen.MainMenu;
+        /// <summary>
+        /// The gameplay
+        /// </summary>
         private SettingsTab _settingsTab = SettingsTab.Gameplay;
+        /// <summary>
+        /// The game
+        /// </summary>
         private TetrisGame _game;
+        /// <summary>
+        /// The paused
+        /// </summary>
         private bool _paused;
+        /// <summary>
+        /// The handled result
+        /// </summary>
         private bool _handledResult;
+        /// <summary>
+        /// The last result
+        /// </summary>
         private TetrisRunResult _lastResult;
+        /// <summary>
+        /// The last new high score
+        /// </summary>
         private bool _lastNewHighScore;
+        /// <summary>
+        /// The block ui input
+        /// </summary>
         private bool _blockUiInput;
+        /// <summary>
+        /// The soft drop held physical
+        /// </summary>
         private bool _leftHeld, _rightHeld, _softDropHeldPhysical;
+        /// <summary>
+        /// The score filter
+        /// </summary>
         private int _scoreFilter = -1;
+        /// <summary>
+        /// The stats filter
+        /// </summary>
         private int _statsFilter = -1;
 
+        /// <summary>
+        /// The time
+        /// </summary>
         private float _time;
+        /// <summary>
+        /// The screen fade
+        /// </summary>
         private float _screenFade;
+        /// <summary>
+        /// The toast timer
+        /// </summary>
         private float _toastTimer;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _toastText = string.Empty;
+        /// <summary>
+        /// The flash
+        /// </summary>
         private float _flash;
+        /// <summary>
+        /// The board shake
+        /// </summary>
         private float _boardShake;
+        /// <summary>
+        /// The result delay
+        /// </summary>
         private float _resultDelay;
+        /// <summary>
+        /// The result reveal
+        /// </summary>
         private float _resultReveal;
+        /// <summary>
+        /// The hold flash
+        /// </summary>
         private float _holdFlash;
+        /// <summary>
+        /// The next flash
+        /// </summary>
         private float _nextFlash;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _bannerTitle = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _bannerSub = string.Empty;
+        /// <summary>
+        /// The banner max
+        /// </summary>
         private float _bannerTimer, _bannerMax;
+        /// <summary>
+        /// The banner color
+        /// </summary>
         private Rgba _bannerColor;
+        /// <summary>
+        /// The banner scale
+        /// </summary>
         private float _bannerScale = 1f;
 
+        /// <summary>
+        /// The mouse
+        /// </summary>
         private float _mouseX, _mouseY;
+        /// <summary>
+        /// The mouse valid
+        /// </summary>
         private bool _mouseValid;
+        /// <summary>
+        /// The left down
+        /// </summary>
         private bool _leftPressed, _leftDown;
+        /// <summary>
+        /// The slider id
+        /// </summary>
         private int _sliderId;
+        /// <summary>
+        /// The slider
+        /// </summary>
         private float _sliderX, _sliderW;
+        /// <summary>
+        /// The slider max
+        /// </summary>
         private double _sliderMin, _sliderMax;
 
+        /// <summary>
+        /// The rebind action
+        /// </summary>
         private int _rebindAction = -1;
 
+        /// <summary>
+        /// The custom start level
+        /// </summary>
         private int _customStartLevel = 1;
+        /// <summary>
+        /// The custom gravity index
+        /// </summary>
         private int _customGravityIndex = 2;
+        /// <summary>
+        /// The custom goal lines
+        /// </summary>
         private int _customGoalLines;
+        /// <summary>
+        /// The custom time limit
+        /// </summary>
         private int _customTimeLimit;
+        /// <summary>
+        /// The custom lpl index
+        /// </summary>
         private int _customLplIndex = 1;
+        /// <summary>
+        /// The custom hold
+        /// </summary>
         private bool _customHold = true;
+        /// <summary>
+        /// The custom ghost
+        /// </summary>
         private bool _customGhost = true;
+        /// <summary>
+        /// The custom modern scoring
+        /// </summary>
         private bool _customModernScoring = true;
+        /// <summary>
+        /// The custom srs
+        /// </summary>
         private bool _customSrs = true;
 
+        /// <summary>
+        /// The 
+        /// </summary>
         private TetrominoType _prevType = TetrominoType.T;
+        /// <summary>
+        /// The spawn
+        /// </summary>
         private RotationState _prevRotation = RotationState.Spawn;
+        /// <summary>
+        /// The prev ghost
+        /// </summary>
         private int _prevX, _prevY, _prevGhostY;
+        /// <summary>
+        /// The 
+        /// </summary>
         private TetrominoType _pendingDropType = TetrominoType.T;
+        /// <summary>
+        /// The spawn
+        /// </summary>
         private RotationState _pendingDropRotation = RotationState.Spawn;
+        /// <summary>
+        /// The pending drop ghost
+        /// </summary>
         private int _pendingDropX, _pendingDropY, _pendingDropGhostY;
+        /// <summary>
+        /// The pending drop valid
+        /// </summary>
         private bool _pendingDropValid;
 
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The music ready
+        /// </summary>
         private bool _musicReady;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _musicTrack = string.Empty;
+        /// <summary>
+        /// The last music volume
+        /// </summary>
         private float _lastMusicVolume = -1f;
 
+        /// <summary>
+        /// Gets the value of the configuration
+        /// </summary>
         public GameConfiguration Configuration => _config;
+        /// <summary>
+        /// Gets the value of the game
+        /// </summary>
         public TetrisGame Game => _game;
+        /// <summary>
+        /// Gets the value of the screen
+        /// </summary>
         public TetrisScreen Screen => _screen;
+        /// <summary>
+        /// Gets the value of the current settings tab
+        /// </summary>
         public SettingsTab CurrentSettingsTab => _settingsTab;
+        /// <summary>
+        /// Gets the value of the design width
+        /// </summary>
         protected override float DesignWidth => DesignW;
+        /// <summary>
+        /// Gets the value of the design height
+        /// </summary>
         protected override float DesignHeight => DesignH;
 
+        /// <summary>
+        /// Ons the game start
+        /// </summary>
         protected override void OnGameStart()
         {
             _config.Settings.Sanitize();
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Ons the game exit
+        /// </summary>
         protected override void OnGameExit()
         {
             try { _config.Save(); } catch (Exception) { }
             try { if (_musicReady) _music.Stop(); } catch (Exception) { }
         }
 
+        /// <summary>
+        /// Gets the image using the specified file name
+        /// </summary>
+        /// <param name="fileName">The file name</param>
+        /// <returns>The loaded</returns>
         private Image GetImage(string fileName)
         {
             if (string.IsNullOrWhiteSpace(fileName)) return null;
@@ -159,12 +492,21 @@ namespace Alis.Sample.Tetris
             return loaded;
         }
 
+        /// <summary>
+        /// Toasts the text
+        /// </summary>
+        /// <param name="text">The text</param>
         private void Toast(string text)
         {
             _toastText = text ?? string.Empty;
             _toastTimer = 2.4f;
         }
 
+        /// <summary>
+        /// Sfxes the file
+        /// </summary>
+        /// <param name="file">The file</param>
+        /// <param name="scale">The scale</param>
         private void Sfx(string file, float scale = 1f)
         {
             if (string.IsNullOrEmpty(file)) return;
@@ -173,6 +515,9 @@ namespace Alis.Sample.Tetris
             catch (Exception) { }
         }
 
+        /// <summary>
+        /// Updates the music track
+        /// </summary>
         private void UpdateMusicTrack()
         {
             bool inGame = _screen == TetrisScreen.Game && _game != null && !_game.GameEnded;
@@ -210,6 +555,9 @@ namespace Alis.Sample.Tetris
             catch (Exception) { }
         }
 
+        /// <summary>
+        /// Reads the pointer
+        /// </summary>
         private void ReadPointer()
         {
             PointerState pointer = Context?.Pointer;
@@ -227,6 +575,10 @@ namespace Alis.Sample.Tetris
             else _mouseValid = false;
         }
 
+        /// <summary>
+        /// Updates the game using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         protected override void UpdateGame(float deltaTime)
         {
             _time += deltaTime;
@@ -256,6 +608,9 @@ namespace Alis.Sample.Tetris
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Updates the slider drag
+        /// </summary>
         private void UpdateSliderDrag()
         {
             if (_sliderId == 0) return;
@@ -270,6 +625,11 @@ namespace Alis.Sample.Tetris
             ApplySliderValue(_sliderId, _sliderMin + (_sliderMax - _sliderMin) * fraction);
         }
 
+        /// <summary>
+        /// Applies the slider value using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="value">The value</param>
         private void ApplySliderValue(int id, double value)
         {
             TetrisSettings s = _config.Settings;
@@ -284,6 +644,9 @@ namespace Alis.Sample.Tetris
             }
         }
 
+        /// <summary>
+        /// Captures the previous piece
+        /// </summary>
         private void CapturePreviousPiece()
         {
             ActivePiece p = _game.Current;
@@ -295,6 +658,9 @@ namespace Alis.Sample.Tetris
             _prevGhostY = _game.GhostY;
         }
 
+        /// <summary>
+        /// Processes the game events
+        /// </summary>
         private void ProcessGameEvents()
         {
             if (_game == null) return;
@@ -374,6 +740,10 @@ namespace Alis.Sample.Tetris
             }
         }
 
+        /// <summary>
+        /// Updates the effects using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateEffects(float deltaTime)
         {
             for (int i = _floating.Count - 1; i >= 0; i--)
@@ -409,6 +779,9 @@ namespace Alis.Sample.Tetris
             if (_nextFlash > 0f) _nextFlash = Math.Max(0f, _nextFlash - deltaTime * 4.2f);
         }
 
+        /// <summary>
+        /// Clears the effects
+        /// </summary>
         private void ClearEffects()
         {
             _leftHeld = false;
@@ -430,6 +803,14 @@ namespace Alis.Sample.Tetris
             _resultReveal = 0f;
         }
 
+        /// <summary>
+        /// Shows the banner using the specified title
+        /// </summary>
+        /// <param name="title">The title</param>
+        /// <param name="subtitle">The subtitle</param>
+        /// <param name="color">The color</param>
+        /// <param name="seconds">The seconds</param>
+        /// <param name="scale">The scale</param>
         private void ShowBanner(string title, string subtitle, Rgba color, float seconds, float scale)
         {
             _bannerTitle = title ?? string.Empty;
@@ -440,6 +821,17 @@ namespace Alis.Sample.Tetris
             _bannerScale = scale;
         }
 
+        /// <summary>
+        /// Adds the floating using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="text">The text</param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="life">The life</param>
+        /// <param name="vx">The vx</param>
+        /// <param name="vy">The vy</param>
         private void AddFloating(float x, float y, string text, Rgba color, float scale = 0.9f, float life = 1.0f, float vx = 0f, float vy = -34f)
         {
             _floating.Add(new FloatingText
@@ -449,6 +841,15 @@ namespace Alis.Sample.Tetris
             });
         }
 
+        /// <summary>
+        /// Spawns the burst using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="colors">The colors</param>
+        /// <param name="count">The count</param>
+        /// <param name="speedMin">The speed min</param>
+        /// <param name="speedMax">The speed max</param>
         private void SpawnBurst(float x, float y, Rgba[] colors, int count, float speedMin = 50f, float speedMax = 190f)
         {
             if (colors == null || colors.Length == 0) return;
@@ -466,6 +867,9 @@ namespace Alis.Sample.Tetris
             }
         }
 
+        /// <summary>
+        /// Spawns the lock dust
+        /// </summary>
         private void SpawnLockDust()
         {
             BoardMetrics(out float bx, out float by, out float tile);
@@ -484,6 +888,9 @@ namespace Alis.Sample.Tetris
             }
         }
 
+        /// <summary>
+        /// Spawns the drop trail
+        /// </summary>
         private void SpawnDropTrail()
         {
             BoardMetrics(out float bx, out float by, out float tile);
@@ -512,6 +919,10 @@ namespace Alis.Sample.Tetris
             }
         }
 
+        /// <summary>
+        /// Handles the line clear event using the specified e
+        /// </summary>
+        /// <param name="e">The </param>
         private void HandleLineClearEvent(GameEvent e)
         {
             Rgba color = e.TSpin != TSpinKind.None ? Palette.AccentSoft : e.Lines >= 4 ? Palette.Accent : e.Lines == 3 ? new Rgba(255, 156, 220) : e.Lines == 2 ? new Rgba(102, 232, 158) : new Rgba(86, 214, 255);
@@ -561,6 +972,10 @@ namespace Alis.Sample.Tetris
             _flash = Math.Max(_flash, e.Lines >= 4 ? 0.55f : 0.16f + e.Lines * 0.03f);
         }
 
+        /// <summary>
+        /// Handles the t spin no line using the specified e
+        /// </summary>
+        /// <param name="e">The </param>
         private void HandleTSpinNoLine(GameEvent e)
         {
             Sfx("Audio/sfx_tspin.wav", 0.86f);
@@ -575,6 +990,10 @@ namespace Alis.Sample.Tetris
             _flash = Math.Max(_flash, 0.2f);
         }
 
+        /// <summary>
+        /// Handles the perfect clear using the specified e
+        /// </summary>
+        /// <param name="e">The </param>
         private void HandlePerfectClear(GameEvent e)
         {
             BoardMetrics(out float bx, out float by, out float tile);
@@ -588,6 +1007,10 @@ namespace Alis.Sample.Tetris
             _boardShake = Math.Max(_boardShake, 7f);
         }
 
+        /// <summary>
+        /// Spawns the tetris sparkles using the specified e
+        /// </summary>
+        /// <param name="e">The </param>
         private void SpawnTetrisSparkles(GameEvent e)
         {
             BoardMetrics(out float bx, out float by, out float tile);
@@ -605,6 +1028,11 @@ namespace Alis.Sample.Tetris
             }
         }
 
+        /// <summary>
+        /// Lines the name using the specified lines
+        /// </summary>
+        /// <param name="lines">The lines</param>
+        /// <returns>The string</returns>
         private static string LineName(int lines)
         {
             switch (lines)
@@ -617,6 +1045,10 @@ namespace Alis.Sample.Tetris
             }
         }
 
+        /// <summary>
+        /// Goes the to screen using the specified screen
+        /// </summary>
+        /// <param name="screen">The screen</param>
         private void GoToScreen(TetrisScreen screen)
         {
             if (screen != TetrisScreen.Game)
@@ -635,6 +1067,11 @@ namespace Alis.Sample.Tetris
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Applies the settings to options using the specified options
+        /// </summary>
+        /// <param name="options">The options</param>
+        /// <param name="mode">The mode</param>
         private void ApplySettingsToOptions(TetrisGameOptions options, GameMode mode)
         {
             if (options == null) return;
@@ -649,6 +1086,10 @@ namespace Alis.Sample.Tetris
             if (options.Challenge != null) options.Challenge = options.Challenge.Clone();
         }
 
+        /// <summary>
+        /// Starts the mode using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
         private void StartMode(GameMode mode)
         {
             TetrisGameOptions options = TetrisModeCatalog.CreateOptions(mode, _config.Settings.DefaultStartLevel);
@@ -656,6 +1097,10 @@ namespace Alis.Sample.Tetris
             StartGame(options, "Audio/sfx_complete.wav");
         }
 
+        /// <summary>
+        /// Starts the challenge using the specified definition
+        /// </summary>
+        /// <param name="definition">The definition</param>
         private void StartChallenge(TetrisChallengeDefinition definition)
         {
             if (definition == null) return;
@@ -664,6 +1109,10 @@ namespace Alis.Sample.Tetris
             StartGame(options, "Audio/sfx_complete.wav");
         }
 
+        /// <summary>
+        /// Builds the custom options
+        /// </summary>
+        /// <returns>The options</returns>
         private TetrisGameOptions BuildCustomOptions()
         {
             TetrisGameOptions options = TetrisModeCatalog.CreateOptions(GameMode.Custom, _customStartLevel);
@@ -680,6 +1129,9 @@ namespace Alis.Sample.Tetris
             return options;
         }
 
+        /// <summary>
+        /// Starts the custom game
+        /// </summary>
         private void StartCustomGame()
         {
             TetrisGameOptions options = BuildCustomOptions();
@@ -687,6 +1139,11 @@ namespace Alis.Sample.Tetris
             StartGame(options, "Audio/sfx_complete.wav");
         }
 
+        /// <summary>
+        /// Starts the game using the specified options
+        /// </summary>
+        /// <param name="options">The options</param>
+        /// <param name="startSound">The start sound</param>
         private void StartGame(TetrisGameOptions options, string startSound = null)
         {
             _game = TetrisGame.Create(options);
@@ -703,6 +1160,9 @@ namespace Alis.Sample.Tetris
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Handles the result
+        /// </summary>
         private void HandleResult()
         {
             if (_game == null || !_game.GameEnded || _handledResult) return;
@@ -715,6 +1175,9 @@ namespace Alis.Sample.Tetris
             _resultReveal = 0f;
         }
 
+        /// <summary>
+        /// Toggles the pause
+        /// </summary>
         private void TogglePause()
         {
             if (_game == null || _game.GameEnded) return;
@@ -724,6 +1187,9 @@ namespace Alis.Sample.Tetris
             Sfx("Audio/sfx_button.wav", 0.55f);
         }
 
+        /// <summary>
+        /// Resumes the game
+        /// </summary>
         private void ResumeGame()
         {
             if (_game == null) return;
@@ -732,6 +1198,9 @@ namespace Alis.Sample.Tetris
             Sfx("Audio/sfx_button.wav", 0.55f);
         }
 
+        /// <summary>
+        /// Restarts the current
+        /// </summary>
         private void RestartCurrent()
         {
             if (_game == null) return;
@@ -753,6 +1222,9 @@ namespace Alis.Sample.Tetris
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Leaves the game to menu
+        /// </summary>
         private void LeaveGameToMenu()
         {
             if (_game != null)
@@ -767,6 +1239,10 @@ namespace Alis.Sample.Tetris
             GoToScreen(TetrisScreen.MainMenu);
         }
 
+        /// <summary>
+        /// Toggles the quick setting using the specified setting
+        /// </summary>
+        /// <param name="setting">The setting</param>
         private void ToggleQuickSetting(string setting)
         {
             TetrisSettings s = _config.Settings;
@@ -781,6 +1257,9 @@ namespace Alis.Sample.Tetris
             Sfx("Audio/sfx_button.wav", 0.5f);
         }
 
+        /// <summary>
+        /// Cycles the theme
+        /// </summary>
         private void CycleTheme()
         {
             TetrisSettings s = _config.Settings;
@@ -789,6 +1268,9 @@ namespace Alis.Sample.Tetris
             Sfx("Audio/sfx_button.wav", 0.5f);
         }
 
+        /// <summary>
+        /// Restores the default settings
+        /// </summary>
         private void RestoreDefaultSettings()
         {
             _config.Data.Settings = new TetrisSettings();
@@ -798,6 +1280,10 @@ namespace Alis.Sample.Tetris
             Toast("Default settings restored.");
         }
 
+        /// <summary>
+        /// Applies the captured key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void ApplyCapturedKey(ConsoleKey key)
         {
             if (_rebindAction < 0) return;
@@ -822,6 +1308,11 @@ namespace Alis.Sample.Tetris
         }
 
 
+        /// <summary>
+        /// Actions the name using the specified action
+        /// </summary>
+        /// <param name="action">The action</param>
+        /// <returns>The string</returns>
         private static string ActionName(TetrisAction action)
         {
             switch (action)
@@ -837,6 +1328,11 @@ namespace Alis.Sample.Tetris
             }
         }
 
+        /// <summary>
+        /// Keys the label using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <returns>The string</returns>
         private static string KeyLabel(ConsoleKey key)
         {
             switch (key)
@@ -862,6 +1358,10 @@ namespace Alis.Sample.Tetris
             }
         }
 
+        /// <summary>
+        /// Ups the arrow available for clockwise
+        /// </summary>
+        /// <returns>The bool</returns>
         private bool UpArrowAvailableForClockwise()
         {
             TetrisSettings s = _config.Settings;
@@ -870,6 +1370,10 @@ namespace Alis.Sample.Tetris
             return true;
         }
 
+        /// <summary>
+        /// Ons the game key held using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyHeld(ConsoleKey key)
         {
             if (_screen != TetrisScreen.Game || _game == null || _paused || _game.State != TetrisGameState.Playing) return;
@@ -889,6 +1393,10 @@ namespace Alis.Sample.Tetris
             }
         }
 
+        /// <summary>
+        /// Ons the game key released using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyReleased(ConsoleKey key)
         {
             if (_screen != TetrisScreen.Game || _game == null) return;
@@ -910,6 +1418,10 @@ namespace Alis.Sample.Tetris
             }
         }
 
+        /// <summary>
+        /// Ons the game key pressed using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
             if (_rebindAction >= 0)
@@ -932,6 +1444,10 @@ namespace Alis.Sample.Tetris
             }
         }
 
+        /// <summary>
+        /// Handles the game key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleGameKey(ConsoleKey key)
         {
             if (_game == null) return;

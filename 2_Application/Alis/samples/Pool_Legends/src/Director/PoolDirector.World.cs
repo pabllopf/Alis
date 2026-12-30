@@ -13,25 +13,88 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.PoolLegends
 {
+    /// <summary>
+    /// The table layout class
+    /// </summary>
     internal sealed class TableLayout
     {
+        /// <summary>
+        /// The scale
+        /// </summary>
         public float PlayX, PlayY, Scale;
+        /// <summary>
+        /// The radius
+        /// </summary>
         public float Width, Height, Radius;
+        /// <summary>
+        /// The outer
+        /// </summary>
         public float OuterX, OuterY, OuterW, OuterH;
+        /// <summary>
+        /// The rail width
+        /// </summary>
         public float RailWidth;
+        /// <summary>
+        /// Xes the world x
+        /// </summary>
+        /// <param name="worldX">The world</param>
+        /// <returns>The float</returns>
         public float X(float worldX) => PlayX + worldX * Scale;
+        /// <summary>
+        /// Ys the world y
+        /// </summary>
+        /// <param name="worldY">The world</param>
+        /// <returns>The float</returns>
         public float Y(float worldY) => PlayY + worldY * Scale;
+        /// <summary>
+        /// Ses the world length
+        /// </summary>
+        /// <param name="worldLength">The world length</param>
+        /// <returns>The float</returns>
         public float S(float worldLength) => worldLength * Scale;
+        /// <summary>
+        /// Worlds the x using the specified screen x
+        /// </summary>
+        /// <param name="screenX">The screen</param>
+        /// <returns>The float</returns>
         public float WorldX(float screenX) => (screenX - PlayX) / Scale;
+        /// <summary>
+        /// Worlds the y using the specified screen y
+        /// </summary>
+        /// <param name="screenY">The screen</param>
+        /// <returns>The float</returns>
         public float WorldY(float screenY) => (screenY - PlayY) / Scale;
+        /// <summary>
+        /// Gets the value of the px diameter
+        /// </summary>
         public float PxDiameter => 2f * Radius * Scale / 0.84375f;
     }
 
+    /// <summary>
+    /// The pool director class
+    /// </summary>
     public sealed partial class PoolDirector
     {
+        /// <summary>
+        /// The table frame world
+        /// </summary>
         private const float TableFrameWorld = 0.13f;
+        /// <summary>
+        /// The cushion world
+        /// </summary>
         private const float CushionWorld = 0.038f;
 
+        /// <summary>
+        /// Builds the table layout using the specified table
+        /// </summary>
+        /// <param name="table">The table</param>
+        /// <param name="areaX">The area</param>
+        /// <param name="areaY">The area</param>
+        /// <param name="areaW">The area</param>
+        /// <param name="areaH">The area</param>
+        /// <param name="offX">The off</param>
+        /// <param name="offY">The off</param>
+        /// <returns>The table layout</returns>
         private TableLayout BuildTableLayout(PoolTable table, float areaX, float areaY, float areaW, float areaH, float offX = 0f, float offY = 0f)
         {
             float frame = TableFrameWorld;
@@ -48,28 +111,69 @@ namespace Alis.Sample.PoolLegends
             };
         }
 
+        /// <summary>
+        /// Gets the table layout
+        /// </summary>
+        /// <returns>The table layout</returns>
         private TableLayout GetTableLayout()
         {
             PoolTable table = _game.Physics != null ? _game.Physics.Table : new PoolTable();
             return BuildTableLayout(table, 16f, 74f, 1002f, 580f, _shakeX, _shakeY);
         }
 
+        /// <summary>
+        /// Gets the editor layout
+        /// </summary>
+        /// <returns>The table layout</returns>
         private TableLayout GetEditorLayout()
         {
             return BuildTableLayout(new PoolTable(), 24f, 86f, 790f, 540f);
         }
 
+        /// <summary>
+        /// Gets the value of the current table def
+        /// </summary>
         private TableDef CurrentTableDef => TableCatalog.Get(_config.Profile != null ? _config.Profile.SelectedTable : "classic");
+        /// <summary>
+        /// Gets the value of the current ball set def
+        /// </summary>
         private BallSetDef CurrentBallSetDef => BallSetCatalog.Get(_config.Profile != null ? _config.Profile.SelectedBallSet : "classic");
+        /// <summary>
+        /// Gets the value of the current cue def
+        /// </summary>
         private CueDef CurrentCueDef => CueCatalog.Get(_config.Profile != null ? _config.Profile.SelectedCue : "traditional");
 
+        /// <summary>
+        /// Rgbs the r
+        /// </summary>
+        /// <param name="r">The </param>
+        /// <param name="g">The </param>
+        /// <param name="b">The </param>
+        /// <param name="a">The </param>
+        /// <returns>The color</returns>
         private static Color Rgb(int r, int g, int b, int a = 255) => new Color(r, g, b, a);
+        /// <summary>
+        /// Rgbs the mul using the specified r
+        /// </summary>
+        /// <param name="r">The </param>
+        /// <param name="g">The </param>
+        /// <param name="b">The </param>
+        /// <param name="k">The </param>
+        /// <param name="a">The </param>
+        /// <returns>The color</returns>
         private static Color RgbMul(int r, int g, int b, float k, int a = 255) => new Color((int)Math.Max(0, Math.Min(255, r * k)), (int)Math.Max(0, Math.Min(255, g * k)), (int)Math.Max(0, Math.Min(255, b * k)), a);
 
         // ------------------------------------------------------------------
         //  Table, cushions, pockets, rails and markings
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the table base using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="l">The </param>
+        /// <param name="def">The def</param>
+        /// <param name="drawLighting">The draw lighting</param>
         private void DrawTableBase(UiBatch ui, TableLayout l, TableDef def, bool drawLighting = true)
         {
             float outerX = l.OuterX, outerY = l.OuterY, outerW = l.OuterW, outerH = l.OuterH;
@@ -186,6 +290,10 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Ls the count pockets
+        /// </summary>
+        /// <returns>The int</returns>
         private int l_CountPockets()
         {
             if (_screen == PoolScreen.Editor)
@@ -196,6 +304,11 @@ namespace Alis.Sample.PoolLegends
             return _game.Physics != null ? _game.Physics.Table.Pockets.Length : 6;
         }
 
+        /// <summary>
+        /// Pockets the world using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The float float</returns>
         private (float x, float y) PocketWorld(int index)
         {
             PoolTable t = _screen == PoolScreen.Editor && _editorPreviewPhysics != null ? _editorPreviewPhysics.Table : (_game.Physics != null ? _game.Physics.Table : new PoolTable());
@@ -207,6 +320,15 @@ namespace Alis.Sample.PoolLegends
         //  Balls, cue and prediction rendering
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the table scene using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="l">The </param>
+        /// <param name="physics">The physics</param>
+        /// <param name="liveGame">The live game</param>
+        /// <param name="drawAimAndCue">The draw aim and cue</param>
+        /// <param name="selectedEditorBall">The selected editor ball</param>
         private void DrawTableScene(UiBatch ui, TableLayout l, PoolPhysics physics, bool liveGame, bool drawAimAndCue, int selectedEditorBall = -1)
         {
             TableDef tdef = CurrentTableDef; BallSetDef bdef = CurrentBallSetDef; CueDef cdef = CurrentCueDef;
@@ -216,6 +338,14 @@ namespace Alis.Sample.PoolLegends
             if (liveGame && drawAimAndCue) DrawCueStick(ui, l, cdef);
         }
 
+        /// <summary>
+        /// Draws the balls using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="l">The </param>
+        /// <param name="physics">The physics</param>
+        /// <param name="bdef">The bdef</param>
+        /// <param name="selectedEditorBall">The selected editor ball</param>
         private void DrawBalls(UiBatch ui, TableLayout l, PoolPhysics physics, BallSetDef bdef, int selectedEditorBall = -1)
         {
             if (physics == null) return;
@@ -247,6 +377,19 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Draws the ball sprite using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="l">The </param>
+        /// <param name="b">The </param>
+        /// <param name="bdef">The bdef</param>
+        /// <param name="screenX">The screen</param>
+        /// <param name="screenY">The screen</param>
+        /// <param name="size">The size</param>
+        /// <param name="alpha">The alpha</param>
+        /// <param name="showNumber">The show number</param>
+        /// <param name="selected">The selected</param>
         private void DrawBallSprite(UiBatch ui, TableLayout l, PoolBall b, BallSetDef bdef, float screenX, float screenY, float size, int alpha, bool showNumber, bool selected)
         {
             Image img = GetImage("Balls/ball_" + b.Id + ".bmp");
@@ -275,6 +418,12 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Draws the cue stick using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="l">The </param>
+        /// <param name="cdef">The cdef</param>
         private void DrawCueStick(UiBatch ui, TableLayout l, CueDef cdef)
         {
             if (_game.Physics == null || _game.Match == null || _game.Match.GameOver) return;
@@ -308,6 +457,11 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Draws the aim helpers using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="l">The </param>
         private void DrawAimHelpers(UiBatch ui, TableLayout l)
         {
             if (_game.Physics == null || _game.Match == null || _game.Match.GameOver || _game.IsAiTurn || _game.IsShotInProgress) return;
@@ -395,6 +549,11 @@ namespace Alis.Sample.PoolLegends
             if (help == AimHelpMode.TrainingAssistant) DrawTrainingOverlay(ui, l);
         }
 
+        /// <summary>
+        /// Draws the training overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="l">The </param>
         private void DrawTrainingOverlay(UiBatch ui, TableLayout l)
         {
             ExerciseDef def = null;
@@ -429,12 +588,30 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Draws the pocket marker using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="text">The text</param>
+        /// <param name="color">The color</param>
         private void DrawPocketMarker(UiBatch ui, float x, float y, string text, Color color)
         {
             ui.Outline(x - 20f, y - 20f, 40f, 40f, 2f, color);
             Label(ui, text, x, y - 34f, color, 0.38f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the line dots using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x1">The </param>
+        /// <param name="y1">The </param>
+        /// <param name="x2">The </param>
+        /// <param name="y2">The </param>
+        /// <param name="dash">The dash</param>
+        /// <param name="color">The color</param>
         private void DrawLineDots(UiBatch ui, float x1, float y1, float x2, float y2, float dash, Color color)
         {
             float dx = x2 - x1, dy = y2 - y1;
@@ -445,6 +622,14 @@ namespace Alis.Sample.PoolLegends
                 ui.Rect(x1 + nx * t - 1.5f, y1 + ny * t - 1.5f, 3f, 3f, color);
         }
 
+        /// <summary>
+        /// Draws the polyline using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="l">The </param>
+        /// <param name="points">The points</param>
+        /// <param name="color">The color</param>
+        /// <param name="width">The width</param>
         private void DrawPolyline(UiBatch ui, TableLayout l, List<(float x, float y)> points, Color color, float width)
         {
             if (points == null || points.Count < 2) return;
@@ -452,6 +637,16 @@ namespace Alis.Sample.PoolLegends
                 ui.Line(l.X(points[i - 1].x), l.Y(points[i - 1].y), l.X(points[i].x), l.Y(points[i].y), width, color);
         }
 
+        /// <summary>
+        /// Draws the arrow using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x1">The </param>
+        /// <param name="y1">The </param>
+        /// <param name="x2">The </param>
+        /// <param name="y2">The </param>
+        /// <param name="color">The color</param>
+        /// <param name="width">The width</param>
         private void DrawArrow(UiBatch ui, float x1, float y1, float x2, float y2, Color color, float width)
         {
             ui.Line(x1, y1, x2, y2, width, color);
@@ -464,6 +659,10 @@ namespace Alis.Sample.PoolLegends
             ui.Line(x2, y2, ax + ny * 6f, ay - nx * 6f, width, color);
         }
 
+        /// <summary>
+        /// Gets the cached prediction
+        /// </summary>
+        /// <returns>The cached prediction</returns>
         private TrajectoryPrediction GetCachedPrediction()
         {
             if (_game.Physics == null || _game.Match == null) return null;
@@ -478,11 +677,24 @@ namespace Alis.Sample.PoolLegends
         //  Scenario editor screen
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// The editor preview physics
+        /// </summary>
         private PoolPhysics _editorPreviewPhysics;
+        /// <summary>
+        /// The editor preview dirty
+        /// </summary>
         private bool _editorPreviewDirty = true;
 
+        /// <summary>
+        /// Marks the editor preview dirty
+        /// </summary>
         private void MarkEditorPreviewDirty() { _editorPreviewDirty = true; }
 
+        /// <summary>
+        /// Gets the editor preview
+        /// </summary>
+        /// <returns>The editor preview physics</returns>
         private PoolPhysics GetEditorPreview()
         {
             if (_editorPreviewPhysics == null || _editorPreviewDirty)
@@ -494,6 +706,13 @@ namespace Alis.Sample.PoolLegends
             return _editorPreviewPhysics;
         }
 
+        /// <summary>
+        /// Editors the ball at using the specified preview
+        /// </summary>
+        /// <param name="preview">The preview</param>
+        /// <param name="wx">The wx</param>
+        /// <param name="wy">The wy</param>
+        /// <returns>The best</returns>
         private ScenarioBallDef EditorBallAt(PoolPhysics preview, float wx, float wy)
         {
             ScenarioBallDef best = null; float bestD = 0.048f;
@@ -505,6 +724,10 @@ namespace Alis.Sample.PoolLegends
             return best;
         }
 
+        /// <summary>
+        /// Draws the editor using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawEditor(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_practice.bmp", 164);
@@ -642,6 +865,10 @@ namespace Alis.Sample.PoolLegends
             DrawWrapped(ui, _game.Editor.Status + "  |  Balls: " + _game.Editor.Scenario.Balls.Count + "  -  Play mode: " + _game.Editor.Scenario.PlayMode, cx, cy, cw, ClMuted, 0.38f, 2);
         }
 
+        /// <summary>
+        /// Scenarioes the rules for play
+        /// </summary>
+        /// <returns>The rules mode</returns>
         private RulesMode ScenarioRulesForPlay()
         {
             PoolScenario s = _game.Editor.Scenario;
@@ -655,11 +882,21 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Editors the tool name using the specified tool
+        /// </summary>
+        /// <param name="tool">The tool</param>
+        /// <returns>The string</returns>
         private static string EditorToolName(int tool)
         {
             switch (tool) { case 1: return "Add Ball"; case 2: return "Place Cue"; case 3: return "Remove"; default: return "Select / Move"; }
         }
 
+        /// <summary>
+        /// Editors the tool hint using the specified tool
+        /// </summary>
+        /// <param name="tool">The tool</param>
+        /// <returns>The string</returns>
         private static string EditorToolHint(int tool)
         {
             switch (tool)

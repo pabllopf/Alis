@@ -10,12 +10,30 @@ using Alis.Core.Aspect.Math.Definition;
 
 namespace Alis.Sample.Survival
 {
+    /// <summary>
+    /// The survival game class
+    /// </summary>
     public sealed partial class SurvivalGame
     {
+        /// <summary>
+        /// The hash set
+        /// </summary>
         private readonly HashSet<int> _dynamicBlockedTiles = new HashSet<int>();
+        /// <summary>
+        /// The input move
+        /// </summary>
         private float _inputMoveX;
+        /// <summary>
+        /// The input move
+        /// </summary>
         private float _inputMoveY;
+        /// <summary>
+        /// The input run
+        /// </summary>
         private bool _inputRun;
+        /// <summary>
+        /// The interact key down
+        /// </summary>
         private bool _interactKeyDown;
 
         /// <summary>Sets movement axis input in [-1, 1].</summary>
@@ -189,12 +207,20 @@ namespace Alis.Sample.Survival
             return true;
         }
 
+        /// <summary>
+        /// Cans the act in world
+        /// </summary>
+        /// <returns>The bool</returns>
         private bool CanActInWorld()
         {
             return _screen == SurvivalScreen.Playing && _panel == SurvivalPanel.None && !_placementKind.HasValue &&
                    !_player.Dead && !_player.Sleeping;
         }
 
+        /// <summary>
+        /// Updates the player using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdatePlayer(float deltaTime)
         {
             SurvivalPlayer p = _player;
@@ -343,6 +369,10 @@ namespace Alis.Sample.Survival
             UpdateCamera(deltaTime);
         }
 
+        /// <summary>
+        /// Updates the player vitals using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdatePlayerVitals(float deltaTime)
         {
             SurvivalPlayer p = _player;
@@ -403,6 +433,13 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Ises the near lit fire using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="radius">The radius</param>
+        /// <returns>The bool</returns>
         private bool IsNearLitFire(float x, float y, float radius)
         {
             float r2 = radius * radius;
@@ -425,6 +462,13 @@ namespace Alis.Sample.Survival
             return false;
         }
 
+        /// <summary>
+        /// Updates the footsteps using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
+        /// <param name="moving">The moving</param>
+        /// <param name="running">The running</param>
+        /// <param name="tile">The tile</param>
         private void UpdateFootsteps(float deltaTime, bool moving, bool running, TileType tile)
         {
             if (!moving)
@@ -474,6 +518,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Updates the camera using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateCamera(float deltaTime)
         {
             float halfW = SurvivalConfig.DesignWidth * 0.5f;
@@ -712,6 +760,11 @@ namespace Alis.Sample.Survival
             return dot >= 0.35f;
         }
 
+        /// <summary>
+        /// Facings the vector x using the specified facing
+        /// </summary>
+        /// <param name="facing">The facing</param>
+        /// <returns>The float</returns>
         internal static float FacingVectorX(FacingDirection facing)
         {
             switch (facing)
@@ -725,6 +778,11 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Facings the vector y using the specified facing
+        /// </summary>
+        /// <param name="facing">The facing</param>
+        /// <returns>The float</returns>
         internal static float FacingVectorY(FacingDirection facing)
         {
             switch (facing)
@@ -738,6 +796,11 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Facings the from vector using the specified dx
+        /// </summary>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
         internal void FacingFromVector(float dx, float dy)
         {
             if (Math.Abs(dx) > Math.Abs(dy))
@@ -750,6 +813,13 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Facings the from delta using the specified dx
+        /// </summary>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The facing direction</returns>
         internal static FacingDirection FacingFromDelta(float dx, float dy, FacingDirection fallback)
         {
             if (Math.Abs(dx) < 0.001f && Math.Abs(dy) < 0.001f)
@@ -765,6 +835,9 @@ namespace Alis.Sample.Survival
             return dy < 0f ? FacingDirection.Up : FacingDirection.Down;
         }
 
+        /// <summary>
+        /// Kills the player
+        /// </summary>
         private void KillPlayer()
         {
             if (_player.Dead)

@@ -11,61 +11,757 @@ using System.Text.Json.Serialization;
 
 namespace Alis.Sample.FarmingSimulator
 {
+    /// <summary>
+    /// The farm constants class
+    /// </summary>
     public static class FarmConstants
     {
+        /// <summary>
+        /// The version
+        /// </summary>
         public const int Version = 1;
+        /// <summary>
+        /// The save header
+        /// </summary>
         public const string SaveHeader = "FARMING_SAVE_V1";
+        /// <summary>
+        /// The save end
+        /// </summary>
         public const string SaveEnd = "END";
+        /// <summary>
+        /// The tile size
+        /// </summary>
         public const float TileSize = 32f;
+        /// <summary>
+        /// The map width
+        /// </summary>
         public const int MapWidth = 96;
+        /// <summary>
+        /// The map height
+        /// </summary>
         public const int MapHeight = 64;
     }
 
-    public enum Season { Spring = 0, Summer = 1, Autumn = 2, Winter = 3 }
-    public enum WeatherKind { Clear = 0, Cloudy = 1, Rain = 2, Storm = 3, Wind = 4, Fog = 5, Drought = 6, Frost = 7, Hail = 8, Snow = 9 }
-    public enum FarmMode { Career = 0, Sandbox = 1, Challenge = 2, Realistic = 3, Custom = 4 }
-    public enum CropStage { Unprepared = 0, Plowed = 1, Cultivated = 2, Seeded = 3, Germinating = 4, Sprout = 5, EarlyGrowth = 6, MidGrowth = 7, AdvancedGrowth = 8, Mature = 9, ReadyHarvest = 10, Harvested = 11 }
-    public enum CropHarvestClass { Grain = 0, Corn = 1, Potato = 2, Beet = 3, Cotton = 4, Fruit = 5, Vegetable = 6, Vine = 7 }
-    public enum ToolOperation { None = 0, RemoveResidue = 1, Plow = 2, Subsoil = 3, Cultivate = 4, Level = 5, Seed = 6, Fertilize = 7, Spray = 8, Harvest = 9 }
-    public enum VehicleCategory { Tractor = 0, Harvester = 1, Truck = 2 }
-    public enum ImplementCategory { Plow = 0, Cultivator = 1, Subsoiler = 2, Leveler = 3, Seeder = 4, Fertilizer = 5, Sprayer = 6, Trailer = 7, Tanker = 8, Baler = 9, Mower = 10, Rake = 11, Loader = 12, Misc = 13 }
-    public enum AnimalSpecies { Cow = 0, Sheep = 1, Pig = 2, Chicken = 3, Goat = 4, Horse = 5 }
-    public enum BuildingType { Farmhouse = 0, Garage = 1, Barn = 2, Silo = 3, Stable = 4, Coop = 5, Pigsty = 6, Sheepfold = 7, Workshop = 8, Mill = 9, Bakery = 10, Dairy = 11, Creamery = 12, FeedFactory = 13, OilPlant = 14, Packaging = 15, Winery = 16, Sawmill = 17, Warehouse = 18, FuelTank = 19, WaterTank = 20, Market = 21, ColdRoom = 22 }
-    public enum ProductCategory { Crop = 0, Seed = 1, Fertilizer = 2, Fuel = 3, AnimalProduct = 4, Processed = 5, AnimalFeed = 6, Material = 7, Pesticide = 8, Water = 9 }
-    public enum WorkerRole { TractorOperator = 0, HarvesterOperator = 1, Herder = 2, Mechanic = 3, Driver = 4, ProductionManager = 5, Administrator = 6 }
-    public enum JobType { Plow = 0, Cultivate = 1, Seed = 2, Fertilize = 3, Spray = 4, Harvest = 5, Transport = 6, FeedAnimals = 7, CleanFacilities = 8, Process = 9, Repair = 10 }
-    public enum ContractStatus { Offered = 0, Active = 1, Completed = 2, Failed = 3 }
-    public enum IrrigationType { None = 0, Manual = 1, Sprinkler = 2, Drip = 3 }
-    public enum FertilizerType { Organic = 0, Mineral = 1, Nitrogen = 2, Phosphorus = 3, Potassium = 4, Liquid = 5 }
-    public enum PlotOwner { Unclaimed = 0, Player = 1, Leased = 2, Npc = 3, Locked = 4 }
-    public enum LandType { Farmland = 0, Pasture = 1, Orchard = 2, Paddy = 3 }
-    public enum FarmViewMode { FarmView = 0, FieldView = 1, VehicleView = 2, AnimalView = 3, ManagementView = 4 }
-    public enum FarmScreen { MainMenu, NewGame, LoadGame, Settings, Credits, Game, Management, Map, Market, VehicleShop, AnimalsUI, ProductionUI, WorkersUI, ContractsUI, BuildMode, Statistics }
-    public enum FarmEventType { Menu, Purchase, Sell, Build, FieldWork, Harvest, Plant, Animal, Product, Weather, Contract, Mission, Error, Hire, Repair, Save, LevelUp }
+    /// <summary>
+    /// The season enum
+    /// </summary>
+    public enum Season { /// <summary>
+/// The spring season
+/// </summary>
+Spring = 0, /// <summary>
+/// The summer season
+/// </summary>
+Summer = 1, /// <summary>
+/// The autumn season
+/// </summary>
+Autumn = 2, /// <summary>
+/// The winter season
+/// </summary>
+Winter = 3 }
+    /// <summary>
+    /// The weather kind enum
+    /// </summary>
+    public enum WeatherKind { /// <summary>
+/// The clear weather kind
+/// </summary>
+Clear = 0, /// <summary>
+/// The cloudy weather kind
+/// </summary>
+Cloudy = 1, /// <summary>
+/// The rain weather kind
+/// </summary>
+Rain = 2, /// <summary>
+/// The storm weather kind
+/// </summary>
+Storm = 3, /// <summary>
+/// The wind weather kind
+/// </summary>
+Wind = 4, /// <summary>
+/// The fog weather kind
+/// </summary>
+Fog = 5, /// <summary>
+/// The drought weather kind
+/// </summary>
+Drought = 6, /// <summary>
+/// The frost weather kind
+/// </summary>
+Frost = 7, /// <summary>
+/// The hail weather kind
+/// </summary>
+Hail = 8, /// <summary>
+/// The snow weather kind
+/// </summary>
+Snow = 9 }
+    /// <summary>
+    /// The farm mode enum
+    /// </summary>
+    public enum FarmMode { /// <summary>
+/// The career farm mode
+/// </summary>
+Career = 0, /// <summary>
+/// The sandbox farm mode
+/// </summary>
+Sandbox = 1, /// <summary>
+/// The challenge farm mode
+/// </summary>
+Challenge = 2, /// <summary>
+/// The realistic farm mode
+/// </summary>
+Realistic = 3, /// <summary>
+/// The custom farm mode
+/// </summary>
+Custom = 4 }
+    /// <summary>
+    /// The crop stage enum
+    /// </summary>
+    public enum CropStage { /// <summary>
+/// The unprepared crop stage
+/// </summary>
+Unprepared = 0, /// <summary>
+/// The plowed crop stage
+/// </summary>
+Plowed = 1, /// <summary>
+/// The cultivated crop stage
+/// </summary>
+Cultivated = 2, /// <summary>
+/// The seeded crop stage
+/// </summary>
+Seeded = 3, /// <summary>
+/// The germinating crop stage
+/// </summary>
+Germinating = 4, /// <summary>
+/// The sprout crop stage
+/// </summary>
+Sprout = 5, /// <summary>
+/// The early growth crop stage
+/// </summary>
+EarlyGrowth = 6, /// <summary>
+/// The mid growth crop stage
+/// </summary>
+MidGrowth = 7, /// <summary>
+/// The advanced growth crop stage
+/// </summary>
+AdvancedGrowth = 8, /// <summary>
+/// The mature crop stage
+/// </summary>
+Mature = 9, /// <summary>
+/// The ready harvest crop stage
+/// </summary>
+ReadyHarvest = 10, /// <summary>
+/// The harvested crop stage
+/// </summary>
+Harvested = 11 }
+    /// <summary>
+    /// The crop harvest enum
+    /// </summary>
+    public enum CropHarvestClass { /// <summary>
+/// The grain crop harvest
+/// </summary>
+Grain = 0, /// <summary>
+/// The corn crop harvest
+/// </summary>
+Corn = 1, /// <summary>
+/// The potato crop harvest
+/// </summary>
+Potato = 2, /// <summary>
+/// The beet crop harvest
+/// </summary>
+Beet = 3, /// <summary>
+/// The cotton crop harvest
+/// </summary>
+Cotton = 4, /// <summary>
+/// The fruit crop harvest
+/// </summary>
+Fruit = 5, /// <summary>
+/// The vegetable crop harvest
+/// </summary>
+Vegetable = 6, /// <summary>
+/// The vine crop harvest
+/// </summary>
+Vine = 7 }
+    /// <summary>
+    /// The tool operation enum
+    /// </summary>
+    public enum ToolOperation { /// <summary>
+/// The none tool operation
+/// </summary>
+None = 0, /// <summary>
+/// The remove residue tool operation
+/// </summary>
+RemoveResidue = 1, /// <summary>
+/// The plow tool operation
+/// </summary>
+Plow = 2, /// <summary>
+/// The subsoil tool operation
+/// </summary>
+Subsoil = 3, /// <summary>
+/// The cultivate tool operation
+/// </summary>
+Cultivate = 4, /// <summary>
+/// The level tool operation
+/// </summary>
+Level = 5, /// <summary>
+/// The seed tool operation
+/// </summary>
+Seed = 6, /// <summary>
+/// The fertilize tool operation
+/// </summary>
+Fertilize = 7, /// <summary>
+/// The spray tool operation
+/// </summary>
+Spray = 8, /// <summary>
+/// The harvest tool operation
+/// </summary>
+Harvest = 9 }
+    /// <summary>
+    /// The vehicle category enum
+    /// </summary>
+    public enum VehicleCategory { /// <summary>
+/// The tractor vehicle category
+/// </summary>
+Tractor = 0, /// <summary>
+/// The harvester vehicle category
+/// </summary>
+Harvester = 1, /// <summary>
+/// The truck vehicle category
+/// </summary>
+Truck = 2 }
+    /// <summary>
+    /// The implement category enum
+    /// </summary>
+    public enum ImplementCategory { /// <summary>
+/// The plow implement category
+/// </summary>
+Plow = 0, /// <summary>
+/// The cultivator implement category
+/// </summary>
+Cultivator = 1, /// <summary>
+/// The subsoiler implement category
+/// </summary>
+Subsoiler = 2, /// <summary>
+/// The leveler implement category
+/// </summary>
+Leveler = 3, /// <summary>
+/// The seeder implement category
+/// </summary>
+Seeder = 4, /// <summary>
+/// The fertilizer implement category
+/// </summary>
+Fertilizer = 5, /// <summary>
+/// The sprayer implement category
+/// </summary>
+Sprayer = 6, /// <summary>
+/// The trailer implement category
+/// </summary>
+Trailer = 7, /// <summary>
+/// The tanker implement category
+/// </summary>
+Tanker = 8, /// <summary>
+/// The baler implement category
+/// </summary>
+Baler = 9, /// <summary>
+/// The mower implement category
+/// </summary>
+Mower = 10, /// <summary>
+/// The rake implement category
+/// </summary>
+Rake = 11, /// <summary>
+/// The loader implement category
+/// </summary>
+Loader = 12, /// <summary>
+/// The misc implement category
+/// </summary>
+Misc = 13 }
+    /// <summary>
+    /// The animal species enum
+    /// </summary>
+    public enum AnimalSpecies { /// <summary>
+/// The cow animal species
+/// </summary>
+Cow = 0, /// <summary>
+/// The sheep animal species
+/// </summary>
+Sheep = 1, /// <summary>
+/// The pig animal species
+/// </summary>
+Pig = 2, /// <summary>
+/// The chicken animal species
+/// </summary>
+Chicken = 3, /// <summary>
+/// The goat animal species
+/// </summary>
+Goat = 4, /// <summary>
+/// The horse animal species
+/// </summary>
+Horse = 5 }
+    /// <summary>
+    /// The building type enum
+    /// </summary>
+    public enum BuildingType { /// <summary>
+/// The farmhouse building type
+/// </summary>
+Farmhouse = 0, /// <summary>
+/// The garage building type
+/// </summary>
+Garage = 1, /// <summary>
+/// The barn building type
+/// </summary>
+Barn = 2, /// <summary>
+/// The silo building type
+/// </summary>
+Silo = 3, /// <summary>
+/// The stable building type
+/// </summary>
+Stable = 4, /// <summary>
+/// The coop building type
+/// </summary>
+Coop = 5, /// <summary>
+/// The pigsty building type
+/// </summary>
+Pigsty = 6, /// <summary>
+/// The sheepfold building type
+/// </summary>
+Sheepfold = 7, /// <summary>
+/// The workshop building type
+/// </summary>
+Workshop = 8, /// <summary>
+/// The mill building type
+/// </summary>
+Mill = 9, /// <summary>
+/// The bakery building type
+/// </summary>
+Bakery = 10, /// <summary>
+/// The dairy building type
+/// </summary>
+Dairy = 11, /// <summary>
+/// The creamery building type
+/// </summary>
+Creamery = 12, /// <summary>
+/// The feed factory building type
+/// </summary>
+FeedFactory = 13, /// <summary>
+/// The oil plant building type
+/// </summary>
+OilPlant = 14, /// <summary>
+/// The packaging building type
+/// </summary>
+Packaging = 15, /// <summary>
+/// The winery building type
+/// </summary>
+Winery = 16, /// <summary>
+/// The sawmill building type
+/// </summary>
+Sawmill = 17, /// <summary>
+/// The warehouse building type
+/// </summary>
+Warehouse = 18, /// <summary>
+/// The fuel tank building type
+/// </summary>
+FuelTank = 19, /// <summary>
+/// The water tank building type
+/// </summary>
+WaterTank = 20, /// <summary>
+/// The market building type
+/// </summary>
+Market = 21, /// <summary>
+/// The cold room building type
+/// </summary>
+ColdRoom = 22 }
+    /// <summary>
+    /// The product category enum
+    /// </summary>
+    public enum ProductCategory { /// <summary>
+/// The crop product category
+/// </summary>
+Crop = 0, /// <summary>
+/// The seed product category
+/// </summary>
+Seed = 1, /// <summary>
+/// The fertilizer product category
+/// </summary>
+Fertilizer = 2, /// <summary>
+/// The fuel product category
+/// </summary>
+Fuel = 3, /// <summary>
+/// The animal product product category
+/// </summary>
+AnimalProduct = 4, /// <summary>
+/// The processed product category
+/// </summary>
+Processed = 5, /// <summary>
+/// The animal feed product category
+/// </summary>
+AnimalFeed = 6, /// <summary>
+/// The material product category
+/// </summary>
+Material = 7, /// <summary>
+/// The pesticide product category
+/// </summary>
+Pesticide = 8, /// <summary>
+/// The water product category
+/// </summary>
+Water = 9 }
+    /// <summary>
+    /// The worker role enum
+    /// </summary>
+    public enum WorkerRole { /// <summary>
+/// The tractor operator worker role
+/// </summary>
+TractorOperator = 0, /// <summary>
+/// The harvester operator worker role
+/// </summary>
+HarvesterOperator = 1, /// <summary>
+/// The herder worker role
+/// </summary>
+Herder = 2, /// <summary>
+/// The mechanic worker role
+/// </summary>
+Mechanic = 3, /// <summary>
+/// The driver worker role
+/// </summary>
+Driver = 4, /// <summary>
+/// The production manager worker role
+/// </summary>
+ProductionManager = 5, /// <summary>
+/// The administrator worker role
+/// </summary>
+Administrator = 6 }
+    /// <summary>
+    /// The job type enum
+    /// </summary>
+    public enum JobType { /// <summary>
+/// The plow job type
+/// </summary>
+Plow = 0, /// <summary>
+/// The cultivate job type
+/// </summary>
+Cultivate = 1, /// <summary>
+/// The seed job type
+/// </summary>
+Seed = 2, /// <summary>
+/// The fertilize job type
+/// </summary>
+Fertilize = 3, /// <summary>
+/// The spray job type
+/// </summary>
+Spray = 4, /// <summary>
+/// The harvest job type
+/// </summary>
+Harvest = 5, /// <summary>
+/// The transport job type
+/// </summary>
+Transport = 6, /// <summary>
+/// The feed animals job type
+/// </summary>
+FeedAnimals = 7, /// <summary>
+/// The clean facilities job type
+/// </summary>
+CleanFacilities = 8, /// <summary>
+/// The process job type
+/// </summary>
+Process = 9, /// <summary>
+/// The repair job type
+/// </summary>
+Repair = 10 }
+    /// <summary>
+    /// The contract status enum
+    /// </summary>
+    public enum ContractStatus { /// <summary>
+/// The offered contract status
+/// </summary>
+Offered = 0, /// <summary>
+/// The active contract status
+/// </summary>
+Active = 1, /// <summary>
+/// The completed contract status
+/// </summary>
+Completed = 2, /// <summary>
+/// The failed contract status
+/// </summary>
+Failed = 3 }
+    /// <summary>
+    /// The irrigation type enum
+    /// </summary>
+    public enum IrrigationType { /// <summary>
+/// The none irrigation type
+/// </summary>
+None = 0, /// <summary>
+/// The manual irrigation type
+/// </summary>
+Manual = 1, /// <summary>
+/// The sprinkler irrigation type
+/// </summary>
+Sprinkler = 2, /// <summary>
+/// The drip irrigation type
+/// </summary>
+Drip = 3 }
+    /// <summary>
+    /// The fertilizer type enum
+    /// </summary>
+    public enum FertilizerType { /// <summary>
+/// The organic fertilizer type
+/// </summary>
+Organic = 0, /// <summary>
+/// The mineral fertilizer type
+/// </summary>
+Mineral = 1, /// <summary>
+/// The nitrogen fertilizer type
+/// </summary>
+Nitrogen = 2, /// <summary>
+/// The phosphorus fertilizer type
+/// </summary>
+Phosphorus = 3, /// <summary>
+/// The potassium fertilizer type
+/// </summary>
+Potassium = 4, /// <summary>
+/// The liquid fertilizer type
+/// </summary>
+Liquid = 5 }
+    /// <summary>
+    /// The plot owner enum
+    /// </summary>
+    public enum PlotOwner { /// <summary>
+/// The unclaimed plot owner
+/// </summary>
+Unclaimed = 0, /// <summary>
+/// The player plot owner
+/// </summary>
+Player = 1, /// <summary>
+/// The leased plot owner
+/// </summary>
+Leased = 2, /// <summary>
+/// The npc plot owner
+/// </summary>
+Npc = 3, /// <summary>
+/// The locked plot owner
+/// </summary>
+Locked = 4 }
+    /// <summary>
+    /// The land type enum
+    /// </summary>
+    public enum LandType { /// <summary>
+/// The farmland land type
+/// </summary>
+Farmland = 0, /// <summary>
+/// The pasture land type
+/// </summary>
+Pasture = 1, /// <summary>
+/// The orchard land type
+/// </summary>
+Orchard = 2, /// <summary>
+/// The paddy land type
+/// </summary>
+Paddy = 3 }
+    /// <summary>
+    /// The farm view mode enum
+    /// </summary>
+    public enum FarmViewMode { /// <summary>
+/// The farm view farm view mode
+/// </summary>
+FarmView = 0, /// <summary>
+/// The field view farm view mode
+/// </summary>
+FieldView = 1, /// <summary>
+/// The vehicle view farm view mode
+/// </summary>
+VehicleView = 2, /// <summary>
+/// The animal view farm view mode
+/// </summary>
+AnimalView = 3, /// <summary>
+/// The management view farm view mode
+/// </summary>
+ManagementView = 4 }
+    /// <summary>
+    /// The farm screen enum
+    /// </summary>
+    public enum FarmScreen { /// <summary>
+/// The main menu farm screen
+/// </summary>
+MainMenu, /// <summary>
+/// The new game farm screen
+/// </summary>
+NewGame, /// <summary>
+/// The load game farm screen
+/// </summary>
+LoadGame, /// <summary>
+/// The settings farm screen
+/// </summary>
+Settings, /// <summary>
+/// The credits farm screen
+/// </summary>
+Credits, /// <summary>
+/// The game farm screen
+/// </summary>
+Game, /// <summary>
+/// The management farm screen
+/// </summary>
+Management, /// <summary>
+/// The map farm screen
+/// </summary>
+Map, /// <summary>
+/// The market farm screen
+/// </summary>
+Market, /// <summary>
+/// The vehicle shop farm screen
+/// </summary>
+VehicleShop, /// <summary>
+/// The animals ui farm screen
+/// </summary>
+AnimalsUI, /// <summary>
+/// The production ui farm screen
+/// </summary>
+ProductionUI, /// <summary>
+/// The workers ui farm screen
+/// </summary>
+WorkersUI, /// <summary>
+/// The contracts ui farm screen
+/// </summary>
+ContractsUI, /// <summary>
+/// The build mode farm screen
+/// </summary>
+BuildMode, /// <summary>
+/// The statistics farm screen
+/// </summary>
+Statistics }
+    /// <summary>
+    /// The farm event type enum
+    /// </summary>
+    public enum FarmEventType { /// <summary>
+/// The menu farm event type
+/// </summary>
+Menu, /// <summary>
+/// The purchase farm event type
+/// </summary>
+Purchase, /// <summary>
+/// The sell farm event type
+/// </summary>
+Sell, /// <summary>
+/// The build farm event type
+/// </summary>
+Build, /// <summary>
+/// The field work farm event type
+/// </summary>
+FieldWork, /// <summary>
+/// The harvest farm event type
+/// </summary>
+Harvest, /// <summary>
+/// The plant farm event type
+/// </summary>
+Plant, /// <summary>
+/// The animal farm event type
+/// </summary>
+Animal, /// <summary>
+/// The product farm event type
+/// </summary>
+Product, /// <summary>
+/// The weather farm event type
+/// </summary>
+Weather, /// <summary>
+/// The contract farm event type
+/// </summary>
+Contract, /// <summary>
+/// The mission farm event type
+/// </summary>
+Mission, /// <summary>
+/// The error farm event type
+/// </summary>
+Error, /// <summary>
+/// The hire farm event type
+/// </summary>
+Hire, /// <summary>
+/// The repair farm event type
+/// </summary>
+Repair, /// <summary>
+/// The save farm event type
+/// </summary>
+Save, /// <summary>
+/// The level up farm event type
+/// </summary>
+LevelUp }
 
+    /// <summary>
+    /// The crop def class
+    /// </summary>
     public sealed class CropDef
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The germination hours
+        /// </summary>
         public float GerminationHours = 12f;
+        /// <summary>
+        /// The growth hours
+        /// </summary>
         public float GrowthHours = 120f;
+        /// <summary>
+        /// The optimal temp min
+        /// </summary>
         public float OptimalTempMin = 12f;
+        /// <summary>
+        /// The optimal temp max
+        /// </summary>
         public float OptimalTempMax = 26f;
+        /// <summary>
+        /// The water need
+        /// </summary>
         public float WaterNeed = 0.5f;
+        /// <summary>
+        /// The nutrient need
+        /// </summary>
         public float NutrientNeed = 0.5f;
+        /// <summary>
+        /// The disease resistance
+        /// </summary>
         public float DiseaseResistance = 0.5f;
+        /// <summary>
+        /// The weather resistance
+        /// </summary>
         public float WeatherResistance = 0.5f;
+        /// <summary>
+        /// The base yield
+        /// </summary>
         public float BaseYield = 120f;
+        /// <summary>
+        /// The sale price
+        /// </summary>
         public float SalePrice = 8f;
+        /// <summary>
+        /// The seed cost
+        /// </summary>
         public float SeedCost = 2.4f;
+        /// <summary>
+        /// The seed rate
+        /// </summary>
         public float SeedRate = 0.25f; // kg seeds per area unit
+        /// <summary>
+        /// The summer
+        /// </summary>
         public Season[] Seasons = { Season.Spring, Season.Summer };
+        /// <summary>
+        /// The grain
+        /// </summary>
         public CropHarvestClass HarvestClass = CropHarvestClass.Grain;
+        /// <summary>
+        /// The unlock level
+        /// </summary>
         public int UnlockLevel = 1;
     }
 
+    /// <summary>
+    /// The crop catalog class
+    /// </summary>
     public static class CropCatalog
     {
+        /// <summary>
+        /// The vine
+        /// </summary>
         public static readonly CropDef[] All =
         {
             C("wheat", "Wheat", 10f, 110f, 8f, 24f, 0.45f, 0.55f, 0.65f, 0.70f, 130f, 7.5f, 2.2f, Season.Spring, Season.Summer, CropHarvestClass.Grain, 1),
@@ -84,10 +780,36 @@ namespace Alis.Sample.FarmingSimulator
             C("strawberry", "Strawberry", 14f, 105f, 14f, 27f, 0.72f, 0.62f, 0.34f, 0.36f, 125f, 16.5f, 5.5f, Season.Spring, Season.Summer, CropHarvestClass.Fruit, 2),
             C("grape", "Grape", 18f, 170f, 17f, 32f, 0.55f, 0.60f, 0.50f, 0.55f, 155f, 17.0f, 5.0f, Season.Spring, Season.Autumn, CropHarvestClass.Vine, 3)
         };
+        /// <summary>
+        /// Cs the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="germ">The germ</param>
+        /// <param name="grow">The grow</param>
+        /// <param name="tmin">The tmin</param>
+        /// <param name="tmax">The tmax</param>
+        /// <param name="water">The water</param>
+        /// <param name="nut">The nut</param>
+        /// <param name="disease">The disease</param>
+        /// <param name="weather">The weather</param>
+        /// <param name="yield">The yield</param>
+        /// <param name="price">The price</param>
+        /// <param name="seedCost">The seed cost</param>
+        /// <param name="s1">The </param>
+        /// <param name="s2">The </param>
+        /// <param name="hc">The hc</param>
+        /// <param name="unlock">The unlock</param>
+        /// <returns>The crop def</returns>
         private static CropDef C(string id, string name, float germ, float grow, float tmin, float tmax, float water, float nut, float disease, float weather, float yield, float price, float seedCost, Season s1, Season s2, CropHarvestClass hc, int unlock)
         {
             return new CropDef { Id = id, Name = name, GerminationHours = germ, GrowthHours = grow, OptimalTempMin = tmin, OptimalTempMax = tmax, WaterNeed = water, NutrientNeed = nut, DiseaseResistance = disease, WeatherResistance = weather, BaseYield = yield, SalePrice = price, SeedCost = seedCost, Seasons = new[] { s1, s2 }, HarvestClass = hc, UnlockLevel = unlock };
         }
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The crop def</returns>
         public static CropDef Get(string id)
         {
             for (int i = 0; i < All.Length; i++) if (All[i].Id == id) return All[i];
@@ -95,26 +817,84 @@ namespace Alis.Sample.FarmingSimulator
         }
     }
 
+    /// <summary>
+    /// The product def class
+    /// </summary>
     public sealed class ProductDef
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The crop
+        /// </summary>
         public ProductCategory Category = ProductCategory.Crop;
+        /// <summary>
+        /// The base price
+        /// </summary>
         public float BasePrice = 1f;
+        /// <summary>
+        /// The weight kg
+        /// </summary>
         public float WeightKg = 1f;
+        /// <summary>
+        /// The spoil hours
+        /// </summary>
         public float SpoilHours = -1f;
+        /// <summary>
+        /// The feed value
+        /// </summary>
         public float FeedValue;
+        /// <summary>
+        /// The stored in cold
+        /// </summary>
         public bool StoredInCold;
+        /// <summary>
+        /// The organic eligible
+        /// </summary>
         public bool OrganicEligible;
     }
 
+    /// <summary>
+    /// The product catalog class
+    /// </summary>
     public static class ProductCatalog
     {
+        /// <summary>
+        /// The build
+        /// </summary>
         private static readonly Dictionary<string, ProductDef> Map = Build();
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The product def</returns>
         public static ProductDef Get(string id) => id != null && Map.TryGetValue(id, out ProductDef d) ? d : null;
+        /// <summary>
+        /// Existses the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The bool</returns>
         public static bool Exists(string id) => id != null && Map.ContainsKey(id);
+        /// <summary>
+        /// Gets the value of the all
+        /// </summary>
         public static IEnumerable<ProductDef> All => Map.Values;
+        /// <summary>
+        /// Adds the m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="d">The </param>
         private static void Add(Dictionary<string, ProductDef> m, ProductDef d) => m[d.Id] = d;
+        /// <summary>
+        /// Builds
+        /// </summary>
+        /// <returns>The </returns>
         private static Dictionary<string, ProductDef> Build()
         {
             Dictionary<string, ProductDef> m = new Dictionary<string, ProductDef>(StringComparer.Ordinal);
@@ -152,26 +932,77 @@ namespace Alis.Sample.FarmingSimulator
         }
     }
 
+    /// <summary>
+    /// The vehicle def class
+    /// </summary>
     public sealed class VehicleDef
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The tractor
+        /// </summary>
         public VehicleCategory Category = VehicleCategory.Tractor;
+        /// <summary>
+        /// The power hp
+        /// </summary>
         public float PowerHp = 60f;
+        /// <summary>
+        /// The max speed
+        /// </summary>
         public float MaxSpeed = 8f;
+        /// <summary>
+        /// The weight kg
+        /// </summary>
         public float WeightKg = 1800f;
+        /// <summary>
+        /// The fuel capacity
+        /// </summary>
         public float FuelCapacity = 80f;
+        /// <summary>
+        /// The fuel use per hour
+        /// </summary>
         public float FuelUsePerHour = 6f;
+        /// <summary>
+        /// The turn rate
+        /// </summary>
         public float TurnRate = 1.7f;
+        /// <summary>
+        /// The cargo capacity kg
+        /// </summary>
         public float CargoCapacityKg = 0f;
+        /// <summary>
+        /// The price
+        /// </summary>
         public float Price = 20000f;
+        /// <summary>
+        /// The work speed
+        /// </summary>
         public float WorkSpeed = 1.0f;
+        /// <summary>
+        /// The harvest
+        /// </summary>
         public CropHarvestClass? HarvestClass;
+        /// <summary>
+        /// The maintenance cost
+        /// </summary>
         public float MaintenanceCost = 600f;
     }
 
+    /// <summary>
+    /// The vehicle catalog class
+    /// </summary>
     public static class VehicleCatalog
     {
+        /// <summary>
+        /// The 
+        /// </summary>
         public static readonly VehicleDef[] All =
         {
             V("tractor_compact", "Compact Tractor", 0, 42f, 7.3f, 1300f, 55f, 4.2f, 2.1f, 0f, 15500f, 0.85f, null),
@@ -186,8 +1017,30 @@ namespace Alis.Sample.FarmingSimulator
             V("harvester_cotton", "Cotton Harvester", 1, 210f, 6.9f, 7200f, 300f, 12.5f, 1.4f, 3000f, 108000f, 1.4f, CropHarvestClass.Cotton),
             V("truck", "Farm Delivery Truck", 2, 170f, 11.0f, 6200f, 200f, 13.0f, 1.6f, 8000f, 64000f, 1.2f, null)
         };
+        /// <summary>
+        /// Vs the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="cat">The cat</param>
+        /// <param name="power">The power</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="weight">The weight</param>
+        /// <param name="fuel">The fuel</param>
+        /// <param name="use">The use</param>
+        /// <param name="turn">The turn</param>
+        /// <param name="cargo">The cargo</param>
+        /// <param name="price">The price</param>
+        /// <param name="work">The work</param>
+        /// <param name="hc">The hc</param>
+        /// <returns>The vehicle def</returns>
         private static VehicleDef V(string id, string name, int cat, float power, float speed, float weight, float fuel, float use, float turn, float cargo, float price, float work, CropHarvestClass? hc)
             => new VehicleDef { Id = id, Name = name, Category = (VehicleCategory)cat, PowerHp = power, MaxSpeed = speed, WeightKg = weight, FuelCapacity = fuel, FuelUsePerHour = use, TurnRate = turn, CargoCapacityKg = cargo, Price = price, WorkSpeed = work, HarvestClass = hc, MaintenanceCost = price * 0.018f };
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The vehicle def</returns>
         public static VehicleDef Get(string id)
         {
             for (int i = 0; i < All.Length; i++) if (All[i].Id == id) return All[i];
@@ -195,26 +1048,77 @@ namespace Alis.Sample.FarmingSimulator
         }
     }
 
+    /// <summary>
+    /// The implement def class
+    /// </summary>
     public sealed class ImplementDef
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The plow
+        /// </summary>
         public ImplementCategory Category = ImplementCategory.Plow;
+        /// <summary>
+        /// The required power
+        /// </summary>
         public float RequiredPower = 30f;
+        /// <summary>
+        /// The working width
+        /// </summary>
         public float WorkingWidth = 3f;
+        /// <summary>
+        /// The work speed
+        /// </summary>
         public float WorkSpeed = 1f;
+        /// <summary>
+        /// The capacity kg
+        /// </summary>
         public float CapacityKg = 0f;
+        /// <summary>
+        /// The price
+        /// </summary>
         public float Price = 5000f;
+        /// <summary>
+        /// The plow
+        /// </summary>
         public ToolOperation Operation = ToolOperation.Plow;
+        /// <summary>
+        /// The accepts seed
+        /// </summary>
         public bool AcceptsSeed;
+        /// <summary>
+        /// The accepts fertilizer
+        /// </summary>
         public bool AcceptsFertilizer;
+        /// <summary>
+        /// The accepts spray
+        /// </summary>
         public bool AcceptsSpray;
+        /// <summary>
+        /// The accepts water
+        /// </summary>
         public bool AcceptsWater;
+        /// <summary>
+        /// The road legal
+        /// </summary>
         public bool RoadLegal = true;
     }
 
+    /// <summary>
+    /// The implement catalog class
+    /// </summary>
     public static class ImplementCatalog
     {
+        /// <summary>
+        /// The none
+        /// </summary>
         public static readonly ImplementDef[] All =
         {
             I("plow", "Mouldboard Plow", ImplementCategory.Plow, 45f, 3.0f, 1.0f, 0f, 6200f, ToolOperation.Plow),
@@ -238,8 +1142,31 @@ namespace Alis.Sample.FarmingSimulator
             I("excavator", "Backhoe Excavator", ImplementCategory.Loader, 70f, 0f, 1f, 0f, 12400f, ToolOperation.None),
             I("telehandler", "Telehandler", ImplementCategory.Loader, 80f, 0f, 1f, 1200f, 16800f, ToolOperation.None)
         };
+        /// <summary>
+        /// Is the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="cat">The cat</param>
+        /// <param name="power">The power</param>
+        /// <param name="width">The width</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="cap">The cap</param>
+        /// <param name="price">The price</param>
+        /// <param name="op">The op</param>
+        /// <param name="seed">The seed</param>
+        /// <param name="fert">The fert</param>
+        /// <param name="spray">The spray</param>
+        /// <param name="water">The water</param>
+        /// <param name="road">The road</param>
+        /// <returns>The implement def</returns>
         private static ImplementDef I(string id, string name, ImplementCategory cat, float power, float width, float speed, float cap, float price, ToolOperation op, bool seed = false, bool fert = false, bool spray = false, bool water = false, bool road = true)
             => new ImplementDef { Id = id, Name = name, Category = cat, RequiredPower = power, WorkingWidth = width, WorkSpeed = speed, CapacityKg = cap, Price = price, Operation = op, AcceptsSeed = seed, AcceptsFertilizer = fert, AcceptsSpray = spray, AcceptsWater = water, RoadLegal = road };
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The implement def</returns>
         public static ImplementDef Get(string id)
         {
             for (int i = 0; i < All.Length; i++) if (All[i].Id == id) return All[i];
@@ -247,28 +1174,85 @@ namespace Alis.Sample.FarmingSimulator
         }
     }
 
+    /// <summary>
+    /// The animal def class
+    /// </summary>
     public sealed class AnimalDef
     {
+        /// <summary>
+        /// The species
+        /// </summary>
         public AnimalSpecies Species;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Breed = string.Empty;
+        /// <summary>
+        /// The feed per day kg
+        /// </summary>
         public float FeedPerDayKg = 12f;
+        /// <summary>
+        /// The water per day
+        /// </summary>
         public float WaterPerDayL = 30f;
+        /// <summary>
+        /// The preferred feed
+        /// </summary>
         public string PreferredFeed = "hay";
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string ProductId = string.Empty;
+        /// <summary>
+        /// The product per day
+        /// </summary>
         public float ProductPerDay = 0f;
+        /// <summary>
+        /// The maturity days
+        /// </summary>
         public int MaturityDays = 60;
+        /// <summary>
+        /// The gestation hours
+        /// </summary>
         public float GestationHours = 100f;
+        /// <summary>
+        /// The buy price
+        /// </summary>
         public float BuyPrice = 1200f;
+        /// <summary>
+        /// The sale price
+        /// </summary>
         public float SalePrice = 900f;
+        /// <summary>
+        /// The space required
+        /// </summary>
         public float SpaceRequired = 1f;
+        /// <summary>
+        /// The barn
+        /// </summary>
         public BuildingType Housing = BuildingType.Barn;
+        /// <summary>
+        /// The lifespan days
+        /// </summary>
         public float LifespanDays = 3000f;
     }
 
+    /// <summary>
+    /// The animal catalog class
+    /// </summary>
     public static class AnimalCatalog
     {
+        /// <summary>
+        /// The stable
+        /// </summary>
         public static readonly AnimalDef[] All =
         {
             A(AnimalSpecies.Cow, "cow", "Cow", "Holstein", 14f, 40f, "hay", "milk", 14f, 70, 240f, 1500f, 1100f, 1.0f, BuildingType.Stable, 3650f),
@@ -278,30 +1262,105 @@ namespace Alis.Sample.FarmingSimulator
             A(AnimalSpecies.Goat, "goat", "Goat", "Alpine", 3.5f, 8f, "hay", "milk", 6f, 40, 140f, 320f, 240f, 0.5f, BuildingType.Stable, 2400f),
             A(AnimalSpecies.Horse, "horse", "Horse", "Quarter Horse", 7f, 18f, "hay", "", 0f, 90, 160f, 1800f, 1200f, 1.2f, BuildingType.Stable, 5000f)
         };
+        /// <summary>
+        /// As the sp
+        /// </summary>
+        /// <param name="sp">The sp</param>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="breed">The breed</param>
+        /// <param name="feed">The feed</param>
+        /// <param name="water">The water</param>
+        /// <param name="pref">The pref</param>
+        /// <param name="prod">The prod</param>
+        /// <param name="perDay">The per day</param>
+        /// <param name="mature">The mature</param>
+        /// <param name="gestation">The gestation</param>
+        /// <param name="buy">The buy</param>
+        /// <param name="sell">The sell</param>
+        /// <param name="space">The space</param>
+        /// <param name="housing">The housing</param>
+        /// <param name="life">The life</param>
+        /// <returns>The animal def</returns>
         private static AnimalDef A(AnimalSpecies sp, string id, string name, string breed, float feed, float water, string pref, string prod, float perDay, int mature, float gestation, float buy, float sell, float space, BuildingType housing, float life)
             => new AnimalDef { Species = sp, Id = id, Name = name, Breed = breed, FeedPerDayKg = feed, WaterPerDayL = water, PreferredFeed = pref, ProductId = prod, ProductPerDay = perDay, MaturityDays = mature, GestationHours = gestation, BuyPrice = buy, SalePrice = sell, SpaceRequired = space, Housing = housing, LifespanDays = life };
+        /// <summary>
+        /// Gets the sp
+        /// </summary>
+        /// <param name="sp">The sp</param>
+        /// <returns>The animal def</returns>
         public static AnimalDef Get(AnimalSpecies sp) => All.First(a => a.Species == sp);
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The animal def</returns>
         public static AnimalDef Get(string id) => All.FirstOrDefault(a => a.Id == id);
     }
 
+    /// <summary>
+    /// The building def class
+    /// </summary>
     public sealed class BuildingDef
     {
+        /// <summary>
+        /// The type
+        /// </summary>
         public BuildingType Type;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The category
+        /// </summary>
         public string Category = "Facility";
+        /// <summary>
+        /// The cost
+        /// </summary>
         public float Cost = 10000f;
+        /// <summary>
+        /// The build hours
+        /// </summary>
         public float BuildHours = 24f;
+        /// <summary>
+        /// The storage kg
+        /// </summary>
         public float StorageKg = 0f;
+        /// <summary>
+        /// The refrigerated
+        /// </summary>
         public bool Refrigerated;
+        /// <summary>
+        /// The animal capacity
+        /// </summary>
         public int AnimalCapacity;
+        /// <summary>
+        /// The houses species
+        /// </summary>
         public AnimalSpecies? HousesSpecies;
+        /// <summary>
+        /// The is facility
+        /// </summary>
         public bool IsFacility;
+        /// <summary>
+        /// The daily upkeep
+        /// </summary>
         public float DailyUpkeep = 0f;
     }
 
+    /// <summary>
+    /// The building catalog class
+    /// </summary>
     public static class BuildingCatalog
     {
+        /// <summary>
+        /// The cold
+        /// </summary>
         public static readonly BuildingDef[] All =
         {
             B(BuildingType.Farmhouse, "farmhouse", "Farmhouse", "Housing", 0f, 0f, 0f, 0, null, 0f),
@@ -328,25 +1387,78 @@ namespace Alis.Sample.FarmingSimulator
             B(BuildingType.Market, "market", "Farm Shop", "Facility", 30000f, 42f, 4000f, 0, null, 26f),
             B(BuildingType.ColdRoom, "cold_room", "Refrigerated Cold Room", "Storage", 16000f, 20f, 3500f, 0, null, 12f, cold: true)
         };
+        /// <summary>
+        /// Bs the t
+        /// </summary>
+        /// <param name="t">The </param>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="cat">The cat</param>
+        /// <param name="cost">The cost</param>
+        /// <param name="hours">The hours</param>
+        /// <param name="storage">The storage</param>
+        /// <param name="animals">The animals</param>
+        /// <param name="species">The species</param>
+        /// <param name="upkeep">The upkeep</param>
+        /// <param name="cold">The cold</param>
+        /// <returns>The building def</returns>
         private static BuildingDef B(BuildingType t, string id, string name, string cat, float cost, float hours, float storage, int animals, AnimalSpecies? species, float upkeep, bool cold = false)
             => new BuildingDef { Type = t, Id = id, Name = name, Category = cat, Cost = cost, BuildHours = hours, StorageKg = storage, AnimalCapacity = animals, HousesSpecies = species, IsFacility = cat == "Industry" || cat == "Facility", DailyUpkeep = upkeep, Refrigerated = cold || t == BuildingType.Dairy || t == BuildingType.Creamery };
+        /// <summary>
+        /// Gets the t
+        /// </summary>
+        /// <param name="t">The </param>
+        /// <returns>The building def</returns>
         public static BuildingDef Get(BuildingType t) => All.First(b => b.Type == t);
     }
 
+    /// <summary>
+    /// The recipe def class
+    /// </summary>
     public sealed class RecipeDef
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The building
+        /// </summary>
         public BuildingType Building;
+        /// <summary>
+        /// The dictionary
+        /// </summary>
         public Dictionary<string, double> Inputs = new Dictionary<string, double>();
+        /// <summary>
+        /// The dictionary
+        /// </summary>
         public Dictionary<string, double> Outputs = new Dictionary<string, double>();
+        /// <summary>
+        /// The hours
+        /// </summary>
         public float Hours = 2f;
+        /// <summary>
+        /// The cost per batch
+        /// </summary>
         public float CostPerBatch = 20f;
+        /// <summary>
+        /// The energy per hour
+        /// </summary>
         public float EnergyPerHour = 2f;
     }
 
+    /// <summary>
+    /// The recipe catalog class
+    /// </summary>
     public static class RecipeCatalog
     {
+        /// <summary>
+        /// The 
+        /// </summary>
         public static readonly RecipeDef[] All =
         {
             R("flour", "Mill Wheat into Flour", BuildingType.Mill, H("wheat", 4), H("flour", 3), 2f, 12f),
@@ -359,30 +1471,92 @@ namespace Alis.Sample.FarmingSimulator
             R("wine", "Ferment Wine", BuildingType.Winery, H("grape", 5), H("wine", 3), 12f, 26f),
             R("packaged_goods", "Package Finished Goods", BuildingType.Packaging, H2("bread", 2, "cheese", 2), H("packaged_goods", 4), 2f, 12f)
         };
+        /// <summary>
+        /// Hs the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="q">The </param>
+        /// <returns>A dictionary of string and double</returns>
         private static Dictionary<string, double> H(string id, double q) => new Dictionary<string, double> { [id] = q };
+        /// <summary>
+        /// Hs the 2 using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="qa">The qa</param>
+        /// <param name="b">The </param>
+        /// <param name="qb">The qb</param>
+        /// <returns>A dictionary of string and double</returns>
         private static Dictionary<string, double> H2(string a, double qa, string b, double qb) => new Dictionary<string, double> { [a] = qa, [b] = qb };
+        /// <summary>
+        /// Rs the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="b">The </param>
+        /// <param name="input">The input</param>
+        /// <param name="output">The output</param>
+        /// <param name="hours">The hours</param>
+        /// <param name="cost">The cost</param>
+        /// <returns>The recipe def</returns>
         private static RecipeDef R(string id, string name, BuildingType b, Dictionary<string, double> input, Dictionary<string, double> output, float hours, float cost)
             => new RecipeDef { Id = id, Name = name, Building = b, Inputs = input, Outputs = output, Hours = hours, CostPerBatch = cost };
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The recipe def</returns>
         public static RecipeDef Get(string id)
         {
             for (int i = 0; i < All.Length; i++) if (All[i].Id == id) return All[i];
             return null;
         }
+        /// <summary>
+        /// Fors the building using the specified b
+        /// </summary>
+        /// <param name="b">The </param>
+        /// <returns>A list of recipe def</returns>
         public static List<RecipeDef> ForBuilding(BuildingType b) => All.Where(r => r.Building == b).ToList();
     }
 
+    /// <summary>
+    /// The buyer def class
+    /// </summary>
     public sealed class BuyerDef
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The price multiplier
+        /// </summary>
         public float PriceMultiplier = 1f;
+        /// <summary>
+        /// The crop
+        /// </summary>
         public ProductCategory Preferred = ProductCategory.Crop;
+        /// <summary>
+        /// The demand bias
+        /// </summary>
         public float DemandBias = 1f;
+        /// <summary>
+        /// The reputation start
+        /// </summary>
         public float ReputationStart = 20f;
     }
 
+    /// <summary>
+    /// The buyer catalog class
+    /// </summary>
     public static class BuyerCatalog
     {
+        /// <summary>
+        /// The demand bias
+        /// </summary>
         public static readonly BuyerDef[] All =
         {
             new BuyerDef { Id = "coop", Name = "Valley Cooperative", PriceMultiplier = 0.98f, Preferred = ProductCategory.Crop, DemandBias = 1.1f },
@@ -393,6 +1567,11 @@ namespace Alis.Sample.FarmingSimulator
             new BuyerDef { Id = "shop", Name = "Village Shops", PriceMultiplier = 1.06f, Preferred = ProductCategory.AnimalFeed, DemandBias = 0.9f },
             new BuyerDef { Id = "export", Name = "Export Trader", PriceMultiplier = 1.15f, Preferred = ProductCategory.Crop, DemandBias = 0.75f }
         };
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The buyer def</returns>
         public static BuyerDef Get(string id)
         {
             for (int i = 0; i < All.Length; i++) if (All[i].Id == id) return All[i];
@@ -400,23 +1579,65 @@ namespace Alis.Sample.FarmingSimulator
         }
     }
 
+    /// <summary>
+    /// The challenge def class
+    /// </summary>
     public sealed class ChallengeDef
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Description = string.Empty;
+        /// <summary>
+        /// The days
+        /// </summary>
         public int Days = 360;
+        /// <summary>
+        /// The target profit
+        /// </summary>
         public double TargetProfit = 50000;
+        /// <summary>
+        /// The target animals
+        /// </summary>
         public int TargetAnimals = 0;
+        /// <summary>
+        /// The target product
+        /// </summary>
         public double TargetProduct = 0;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string TargetProductId = string.Empty;
+        /// <summary>
+        /// The organic required
+        /// </summary>
         public bool OrganicRequired;
+        /// <summary>
+        /// The limited machinery
+        /// </summary>
         public bool LimitedMachinery;
+        /// <summary>
+        /// The drought
+        /// </summary>
         public bool Drought;
     }
 
+    /// <summary>
+    /// The challenge catalog class
+    /// </summary>
     public static class ChallengeCatalog
     {
+        /// <summary>
+        /// The organic required
+        /// </summary>
         public static readonly ChallengeDef[] All =
         {
             new ChallengeDef { Id = "profit_year", Name = "Profitable Year", Description = "End the year with a positive net profit of at least 50,000.", Days = 360, TargetProfit = 50000 },
@@ -428,17 +1649,50 @@ namespace Alis.Sample.FarmingSimulator
         };
     }
 
+    /// <summary>
+    /// The farm settings class
+    /// </summary>
     public sealed class FarmSettings
     {
+        /// <summary>
+        /// The music volume
+        /// </summary>
         public int MusicVolume = 55;
+        /// <summary>
+        /// The sfx volume
+        /// </summary>
         public int SfxVolume = 72;
+        /// <summary>
+        /// The music enabled
+        /// </summary>
         public bool MusicEnabled = true;
+        /// <summary>
+        /// The sfx enabled
+        /// </summary>
         public bool SfxEnabled = true;
+        /// <summary>
+        /// The time scale
+        /// </summary>
         public float TimeScale = 1f;
+        /// <summary>
+        /// The show hud
+        /// </summary>
         public bool ShowHud = true;
+        /// <summary>
+        /// The show particles
+        /// </summary>
         public bool ShowParticles = true;
+        /// <summary>
+        /// The auto save
+        /// </summary>
         public bool AutoSave = true;
+        /// <summary>
+        /// The edge pan
+        /// </summary>
         public bool EdgePan = true;
+        /// <summary>
+        /// Sanitizes this instance
+        /// </summary>
         public void Sanitize()
         {
             MusicVolume = Math.Max(0, Math.Min(100, MusicVolume));
@@ -447,20 +1701,60 @@ namespace Alis.Sample.FarmingSimulator
         }
     }
 
+    /// <summary>
+    /// The farm options class
+    /// </summary>
     public sealed class FarmOptions
     {
+        /// <summary>
+        /// The farm name
+        /// </summary>
         public string FarmName = "Oak Valley Farm";
+        /// <summary>
+        /// The career
+        /// </summary>
         public FarmMode Mode = FarmMode.Career;
+        /// <summary>
+        /// The starting money
+        /// </summary>
         public double StartingMoney = 30000;
+        /// <summary>
+        /// The time minutes per second
+        /// </summary>
         public float TimeMinutesPerSecond = 4f;
+        /// <summary>
+        /// The difficulty
+        /// </summary>
         public float Difficulty = 1f;
+        /// <summary>
+        /// The animals enabled
+        /// </summary>
         public bool AnimalsEnabled = true;
+        /// <summary>
+        /// The weather enabled
+        /// </summary>
         public bool WeatherEnabled = true;
+        /// <summary>
+        /// The realistic rules
+        /// </summary>
         public bool RealisticRules;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string ChallengeId = string.Empty;
+        /// <summary>
+        /// The custom map size
+        /// </summary>
         public int CustomMapSize = 96;
+        /// <summary>
+        /// The list
+        /// </summary>
         public List<string> StartingCrops = new List<string> { "wheat", "corn" };
 
+        /// <summary>
+        /// Clones this instance
+        /// </summary>
+        /// <returns>The farm options</returns>
         public FarmOptions Clone()
         {
             return new FarmOptions
@@ -472,19 +1766,63 @@ namespace Alis.Sample.FarmingSimulator
         }
     }
 
+    /// <summary>
+    /// The farm event class
+    /// </summary>
     public sealed class FarmEvent
     {
+        /// <summary>
+        /// The type
+        /// </summary>
         public FarmEventType Type;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Text = string.Empty;
+        /// <summary>
+        /// The 
+        /// </summary>
         public float X, Y;
+        /// <summary>
+        /// The value
+        /// </summary>
         public double Value;
     }
 
+    /// <summary>
+    /// The farm math class
+    /// </summary>
     public static class FarmMath
     {
+        /// <summary>
+        /// Clamps the v
+        /// </summary>
+        /// <param name="v">The </param>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The float</returns>
         public static float Clamp(float v, float a, float b) => Math.Max(a, Math.Min(b, v));
+        /// <summary>
+        /// Clamps the v
+        /// </summary>
+        /// <param name="v">The </param>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The double</returns>
         public static double Clamp(double v, double a, double b) => Math.Max(a, Math.Min(b, v));
+        /// <summary>
+        /// Clamps the 01 using the specified v
+        /// </summary>
+        /// <param name="v">The </param>
+        /// <returns>The float</returns>
         public static float Clamp01(float v) => Math.Max(0f, Math.Min(1f, v));
+        /// <summary>
+        /// Moves the towards using the specified cur
+        /// </summary>
+        /// <param name="cur">The cur</param>
+        /// <param name="target">The target</param>
+        /// <param name="delta">The delta</param>
+        /// <returns>The float</returns>
         public static float MoveTowards(float cur, float target, float delta) => Math.Abs(target - cur) <= delta ? target : cur + Math.Sign(target - cur) * delta;
     }
 }

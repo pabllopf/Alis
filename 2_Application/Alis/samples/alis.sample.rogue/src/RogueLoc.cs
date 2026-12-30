@@ -25,10 +25,25 @@ namespace Alis.Sample.Rogue
     /// </summary>
     public static class RogueLoc
     {
+        /// <summary>
+        /// The sync
+        /// </summary>
         private static readonly object Sync = new object();
+        /// <summary>
+        /// The provider
+        /// </summary>
         private static JsonTranslationProvider _provider;
+        /// <summary>
+        /// The manager
+        /// </summary>
         private static TranslationManager _manager;
+        /// <summary>
+        /// The english
+        /// </summary>
         private static Language _current = Language.English;
+        /// <summary>
+        /// The loaded
+        /// </summary>
         private static bool _loaded;
 
         /// <summary>Gets the active language.</summary>
@@ -236,6 +251,13 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Reads the text using the specified file name
+        /// </summary>
+        /// <param name="fileName">The file name</param>
+        /// <exception cref="FileNotFoundException">Embedded localization file '{fileName}' was not found.</exception>
+        /// <exception cref="FileNotFoundException">Embedded localization file '{fileName}' was not found.</exception>
+        /// <returns>The string</returns>
         private static string ReadText(string fileName)
         {
             try

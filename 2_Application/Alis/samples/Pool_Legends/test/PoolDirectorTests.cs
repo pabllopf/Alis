@@ -6,14 +6,43 @@ using Xunit;
 
 namespace Alis.Sample.PoolLegends.Tests
 {
+    /// <summary>
+    /// The pool director tests class
+    /// </summary>
     public sealed class PoolDirectorTests
     {
+        /// <summary>
+        /// The non public
+        /// </summary>
         private const BindingFlags PrivateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
 
+        /// <summary>
+        /// Sets the field using the specified d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void SetField(PoolDirector d, string name, object value) => typeof(PoolDirector).GetField(name, PrivateInstance).SetValue(d, value);
+        /// <summary>
+        /// Gets the field using the specified d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <param name="name">The name</param>
+        /// <returns>The object</returns>
         private static object GetField(PoolDirector d, string name) => typeof(PoolDirector).GetField(name, PrivateInstance).GetValue(d);
+        /// <summary>
+        /// Invokes the d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <param name="method">The method</param>
+        /// <param name="args">The args</param>
+        /// <returns>The object</returns>
         private static object Invoke(PoolDirector d, string method, params object[] args) => typeof(PoolDirector).GetMethod(method, PrivateInstance).Invoke(d, args);
 
+        /// <summary>
+        /// Draws the d
+        /// </summary>
+        /// <param name="d">The </param>
         private static void Draw(PoolDirector d)
         {
             UiBatch ui = new UiBatch();
@@ -21,8 +50,16 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.True(ui.Count > 0, "Screen " + d.Screen + " drew nothing");
         }
 
+        /// <summary>
+        /// Frames the d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <param name="dt">The dt</param>
         private static void Frame(PoolDirector d, float dt = 1f / 60f) => Invoke(d, "UpdateGame", dt);
 
+        /// <summary>
+        /// Tests that director renders every screen menu view and overlay without exceptions
+        /// </summary>
         [Fact]
         public void Director_RendersEveryScreenMenuViewAndOverlayWithoutExceptions()
         {
@@ -128,8 +165,16 @@ namespace Alis.Sample.PoolLegends.Tests
         }
     }
 
+    /// <summary>
+    /// The pool director test extensions class
+    /// </summary>
     internal static class PoolDirectorTestExtensions
     {
+        /// <summary>
+        /// Worlds the d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <returns>The object</returns>
         public static object World(this PoolDirector d) => d.Game.Physics;
     }
 }

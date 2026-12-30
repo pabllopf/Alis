@@ -35,6 +35,9 @@ namespace Alis.Core.Sample.Validators
                     ValidateErrors));
         }
 
+        /// <summary>
+        /// Validates the embedded assets
+        /// </summary>
         private static void ValidateEmbeddedAssets()
         {
             string[] names = AssetRegistry.GetResourceNames();
@@ -75,6 +78,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.Equal(path, AssetRegistry.GetResourcePathByName("tile000.bmp"), "Extracted resource path must be cached.");
         }
 
+        /// <summary>
+        /// Validates the registration invalidation
+        /// </summary>
         private static void ValidateRegistrationInvalidation()
         {
             string assemblyName = CoreModuleManifest.AssemblyName;
@@ -126,6 +132,9 @@ namespace Alis.Core.Sample.Validators
                 "Original embedded assets must be restored after the probe.");
         }
 
+        /// <summary>
+        /// Validates the errors
+        /// </summary>
         private static void ValidateErrors()
         {
             AssertEx.Throws<ArgumentException>(() => AssetRegistry.GetResourceMemoryStreamByName(null),
@@ -145,6 +154,11 @@ namespace Alis.Core.Sample.Validators
             AssertEx.Contains(notFound.Message, "assets.pack", "Missing resource message must reference assets.pack.");
         }
 
+        /// <summary>
+        /// Creates the zip using the specified entries
+        /// </summary>
+        /// <param name="entries">The entries</param>
+        /// <returns>The byte array</returns>
         private static byte[] CreateZip(Dictionary<string, string> entries)
         {
             using MemoryStream memory = new MemoryStream();

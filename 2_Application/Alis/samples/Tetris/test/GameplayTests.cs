@@ -6,8 +6,14 @@ using Xunit;
 
 namespace Alis.Sample.Tetris.Tests
 {
+    /// <summary>
+    /// The gameplay tests class
+    /// </summary>
     public sealed class GameplayTests
     {
+        /// <summary>
+        /// Tests that lines single line clears and upper rows descend
+        /// </summary>
         [Fact]
         public void Lines_SingleLineClearsAndUpperRowsDescend()
         {
@@ -40,6 +46,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.DoesNotContain(events, e => e.Type == GameEventType.TSpin);
         }
 
+        /// <summary>
+        /// Tests that lines multiple lines clear simultaneously
+        /// </summary>
         [Fact]
         public void Lines_MultipleLinesClearSimultaneously()
         {
@@ -91,6 +100,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.Contains(qe, e => e.Type == GameEventType.Tetris);
         }
 
+        /// <summary>
+        /// Tests that lines clear full lines shifts only rows above and keeps partial rows
+        /// </summary>
         [Fact]
         public void Lines_ClearFullLinesShiftsOnlyRowsAboveAndKeepsPartialRows()
         {
@@ -130,6 +142,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.Equal(2, quad.CountOccupiedCells());
         }
 
+        /// <summary>
+        /// Tests that scoring classic table and level multiplier are exact
+        /// </summary>
         [Fact]
         public void Scoring_ClassicTableAndLevelMultiplierAreExact()
         {
@@ -165,6 +180,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.Equal(softCells * 3 + distance * 5, drops.Score);
         }
 
+        /// <summary>
+        /// Tests that gravity curve is monotonic safe and driven by level
+        /// </summary>
         [Fact]
         public void Gravity_CurveIsMonotonicSafeAndDrivenByLevel()
         {
@@ -208,6 +226,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.True(heavy.GravitySeconds > normal.GravitySeconds);
         }
 
+        /// <summary>
+        /// Tests that gravity result is independent of frame rate
+        /// </summary>
         [Fact]
         public void Gravity_ResultIsIndependentOfFrameRate()
         {
@@ -223,6 +244,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.Equal(a.State, b.State);
         }
 
+        /// <summary>
+        /// Tests that soft drop accelerates fall scores each cell and stops when released
+        /// </summary>
         [Fact]
         public void SoftDrop_AcceleratesFallScoresEachCellAndStopsWhenReleased()
         {
@@ -252,6 +276,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.Contains(events, e => e.Type == GameEventType.SoftDrop);
         }
 
+        /// <summary>
+        /// Tests that hard drop moves to final position locks and spawns next
+        /// </summary>
         [Fact]
         public void HardDrop_MovesToFinalPositionLocksAndSpawnsNext()
         {
@@ -286,6 +313,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.Equal(2, game.PiecesUsed);
         }
 
+        /// <summary>
+        /// Tests that lock delay waits then locks and resets are limited
+        /// </summary>
         [Fact]
         public void LockDelay_WaitsThenLocksAndResetsAreLimited()
         {
@@ -337,6 +367,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.Equal(1, instant.PiecesUsed);
         }
 
+        /// <summary>
+        /// Tests that game over is detected when spawn area is blocked
+        /// </summary>
         [Fact]
         public void GameOver_IsDetectedWhenSpawnAreaIsBlocked()
         {
@@ -363,6 +396,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.Equal(0, game.HardDrop());
         }
 
+        /// <summary>
+        /// Tests that game over lock out above visible playfield also ends run
+        /// </summary>
         [Fact]
         public void GameOver_LockOutAboveVisiblePlayfieldAlsoEndsRun()
         {
@@ -382,6 +418,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.True(game.Board.IsOccupied(5, 1));
         }
 
+        /// <summary>
+        /// Tests that level advances at line threshold and stays fixed when progression disabled
+        /// </summary>
         [Fact]
         public void Level_AdvancesAtLineThresholdAndStaysFixedWhenProgressionDisabled()
         {
@@ -408,6 +447,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.DoesNotContain(Collect(sprint), e => e.Type == GameEventType.LevelUp);
         }
 
+        /// <summary>
+        /// Tests that pause freezes gravity lock timers elapsed time and time limit
+        /// </summary>
         [Fact]
         public void Pause_FreezesGravityLockTimersElapsedTimeAndTimeLimit()
         {
@@ -439,6 +481,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.Equal(TetrisGameState.Playing, game.State);
         }
 
+        /// <summary>
+        /// Tests that das arr repeat horizontal movement after configured delays
+        /// </summary>
         [Fact]
         public void DasArr_RepeatHorizontalMovementAfterConfiguredDelays()
         {
@@ -476,8 +521,18 @@ namespace Alis.Sample.Tetris.Tests
             Assert.False(dropping.PressLeft()); // blocked at the left wall, but the held input is still tracked
         }
 
+        /// <summary>
+        /// Games the state playing using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <returns>The tetris game state</returns>
         private static TetrisGameState GameStatePlaying(TetrisGame game) => game.State;
 
+        /// <summary>
+        /// Collects the game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <returns>The events</returns>
         private static List<GameEvent> Collect(TetrisGame game)
         {
             List<GameEvent> events = new List<GameEvent>();

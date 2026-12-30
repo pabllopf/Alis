@@ -13,14 +13,40 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Owns ALIS AudioEngine/AudioLibrary/AudioMixer for Metropolis music, ambience and SFX.</summary>
     public sealed class CityAudio : IDisposable
     {
+        /// <summary>
+        /// The engine
+        /// </summary>
         private readonly AudioEngine _engine;
+        /// <summary>
+        /// The enabled
+        /// </summary>
         private readonly bool _enabled;
+        /// <summary>
+        /// The music handle
+        /// </summary>
         private long _musicHandle;
+        /// <summary>
+        /// The ambience handle
+        /// </summary>
         private long _ambienceHandle;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _musicId = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _ambienceId = string.Empty;
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CityAudio"/> class
+        /// </summary>
+        /// <param name="playerFactory">The player factory</param>
+        /// <param name="enabled">The enabled</param>
         public CityAudio(Func<IPlayer> playerFactory = null, bool enabled = true)
         {
             _enabled = enabled;
@@ -29,12 +55,31 @@ namespace Alis.Sample.CityBuilder
             _engine = new AudioEngine(Library, Mixer, playerFactory, 24);
         }
 
+        /// <summary>
+        /// Gets the value of the library
+        /// </summary>
         public AudioLibrary Library { get; }
+        /// <summary>
+        /// Gets the value of the mixer
+        /// </summary>
         public AudioMixer Mixer { get; }
+        /// <summary>
+        /// Gets the value of the engine
+        /// </summary>
         public AudioEngine Engine => _engine;
+        /// <summary>
+        /// Gets the value of the current music
+        /// </summary>
         public string CurrentMusic => _musicId;
+        /// <summary>
+        /// Gets the value of the current ambience
+        /// </summary>
         public string CurrentAmbience => _ambienceId;
 
+        /// <summary>
+        /// Applies the settings using the specified settings
+        /// </summary>
+        /// <param name="settings">The settings</param>
         public void ApplySettings(CitySettings settings)
         {
             if (settings == null) return;
@@ -43,28 +88,48 @@ namespace Alis.Sample.CityBuilder
             if (!_disposed) _engine.RefreshLoopVolumes();
         }
 
+        /// <summary>
+        /// Sets the music using the specified clip id
+        /// </summary>
+        /// <param name="clipId">The clip id</param>
         public void SetMusic(string clipId)
         {
             HandleLoop(ref _musicHandle, ref _musicId, clipId);
         }
 
+        /// <summary>
+        /// Sets the ambience using the specified clip id
+        /// </summary>
+        /// <param name="clipId">The clip id</param>
         public void SetAmbience(string clipId)
         {
             HandleLoop(ref _ambienceHandle, ref _ambienceId, clipId);
         }
 
+        /// <summary>
+        /// Plays the sfx using the specified clip id
+        /// </summary>
+        /// <param name="clipId">The clip id</param>
+        /// <param name="gain">The gain</param>
         public void PlaySfx(string clipId, float gain = 1f)
         {
             if (!_enabled || _disposed || string.IsNullOrEmpty(clipId)) return;
             _engine.Play(clipId, gain);
         }
 
+        /// <summary>
+        /// Updates the delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         public void Update(float deltaTime)
         {
             if (!_enabled || _disposed) return;
             _engine.Update(deltaTime);
         }
 
+        /// <summary>
+        /// Disposes this instance
+        /// </summary>
         public void Dispose()
         {
             if (_disposed) return;
@@ -78,6 +143,12 @@ namespace Alis.Sample.CityBuilder
             _disposed = true;
         }
 
+        /// <summary>
+        /// Handles the loop using the specified handle
+        /// </summary>
+        /// <param name="handle">The handle</param>
+        /// <param name="currentId">The current id</param>
+        /// <param name="clipId">The clip id</param>
         private void HandleLoop(ref long handle, ref string currentId, string clipId)
         {
             if (_disposed || string.IsNullOrEmpty(clipId)) return;
@@ -102,6 +173,10 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Clip catalog for city music, ambience and effects.</summary>
     public static class CityAudioCatalog
     {
+        /// <summary>
+        /// Builds the library
+        /// </summary>
+        /// <returns>The library</returns>
         public static AudioLibrary BuildLibrary()
         {
             AudioLibrary library = new AudioLibrary();
@@ -127,6 +202,16 @@ namespace Alis.Sample.CityBuilder
             return library;
         }
 
+        /// <summary>
+        /// Sfxes the library
+        /// </summary>
+        /// <param name="library">The library</param>
+        /// <param name="id">The id</param>
+        /// <param name="resource">The resource</param>
+        /// <param name="volume">The volume</param>
+        /// <param name="cooldown">The cooldown</param>
+        /// <param name="maxInstances">The max instances</param>
+        /// <param name="priority">The priority</param>
         private static void Sfx(AudioLibrary library, string id, string resource, float volume, float cooldown,
             int maxInstances, int priority)
         {

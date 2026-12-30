@@ -12,11 +12,34 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Validates and executes building placement, free zone growth, demolition and upgrades.</summary>
     public sealed class BuildingPlacement
     {
+        /// <summary>
+        /// The map
+        /// </summary>
         private readonly CityMap _map;
+        /// <summary>
+        /// The buildings
+        /// </summary>
         private readonly BuildingManager _buildings;
+        /// <summary>
+        /// The roads
+        /// </summary>
         private readonly RoadSystem _roads;
+        /// <summary>
+        /// The economy
+        /// </summary>
         private readonly EconomyManager _economy;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="BuildingPlacement"/> class
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <param name="buildings">The buildings</param>
+        /// <param name="roads">The roads</param>
+        /// <param name="economy">The economy</param>
+        /// <exception cref="ArgumentNullException"></exception>
+        /// <exception cref="ArgumentNullException"></exception>
+        /// <exception cref="ArgumentNullException"></exception>
+        /// <exception cref="ArgumentNullException"></exception>
         public BuildingPlacement(CityMap map, BuildingManager buildings, RoadSystem roads, EconomyManager economy)
         {
             _map = map ?? throw new ArgumentNullException(nameof(map));
@@ -31,6 +54,15 @@ namespace Alis.Sample.CityBuilder
             return CheckInternal(game, definitionId, originX, originY, true);
         }
 
+        /// <summary>
+        /// Checks the internal using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="definitionId">The definition id</param>
+        /// <param name="originX">The origin</param>
+        /// <param name="originY">The origin</param>
+        /// <param name="enforceCost">The enforce cost</param>
+        /// <returns>The check</returns>
         private PlacementCheck CheckInternal(CityGame game, string definitionId, int originX, int originY,
             bool enforceCost)
         {
@@ -257,6 +289,14 @@ namespace Alis.Sample.CityBuilder
             return created;
         }
 
+        /// <summary>
+        /// Tries the grow zone using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="zone">The zone</param>
+        /// <param name="rng">The rng</param>
+        /// <param name="created">The created</param>
+        /// <param name="maxBuildings">The max buildings</param>
         private void TryGrowZone(CityGame game, ZoneType zone, CityRandom rng, List<Building> created, int maxBuildings)
         {
             if (created.Count >= maxBuildings)

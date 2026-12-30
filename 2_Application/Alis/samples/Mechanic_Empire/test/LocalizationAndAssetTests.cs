@@ -14,8 +14,14 @@ using Xunit;
 
 namespace Alis.Sample.MechanicEmpire.Tests
 {
+    /// <summary>
+    /// The localization and asset tests class
+    /// </summary>
     public sealed class LocalizationAndAssetTests
     {
+        /// <summary>
+        /// Tests that all languages should share keys and translate game data
+        /// </summary>
         [Fact]
         public void AllLanguages_ShouldShareKeysAndTranslateGameData()
         {
@@ -86,6 +92,9 @@ namespace Alis.Sample.MechanicEmpire.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that translate for language and toggle should work through alis translator
+        /// </summary>
         [Fact]
         public void TranslateForLanguageAndToggle_ShouldWorkThroughAlisTranslator()
         {
@@ -105,6 +114,9 @@ namespace Alis.Sample.MechanicEmpire.Tests
             Assert.Equal("WORK ORDERS", SampleLocalization.Translate("WORK ORDERS"));
         }
 
+        /// <summary>
+        /// Tests that embedded asset pack should contain all referenced art and audio
+        /// </summary>
         [Fact]
         public void EmbeddedAssetPack_ShouldContainAllReferencedArtAndAudio()
         {
@@ -156,6 +168,10 @@ namespace Alis.Sample.MechanicEmpire.Tests
             }
         }
 
+        /// <summary>
+        /// Asserts the bmp using the specified entry
+        /// </summary>
+        /// <param name="entry">The entry</param>
         private static void AssertBmp(ZipArchiveEntry entry)
         {
             using Stream s = entry.Open();
@@ -166,6 +182,10 @@ namespace Alis.Sample.MechanicEmpire.Tests
             Assert.True(entry.Length > 500);
         }
 
+        /// <summary>
+        /// Asserts the wav using the specified entry
+        /// </summary>
+        /// <param name="entry">The entry</param>
         private static void AssertWav(ZipArchiveEntry entry)
         {
             using Stream s = entry.Open();

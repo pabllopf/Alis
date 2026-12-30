@@ -14,10 +14,24 @@ namespace Alis.App.Engine.Test
     /// <summary>Tests for the functional, persisted Hub preferences section.</summary>
     public class HubPreferencesTests
     {
+        /// <summary>
+        /// The memory preferences backend class
+        /// </summary>
+        /// <seealso cref="ISaveStorageBackend"/>
         private sealed class MemoryPreferencesBackend : ISaveStorageBackend
         {
+            /// <summary>
+            /// The dictionary
+            /// </summary>
             private readonly Dictionary<string, string> _values = new Dictionary<string, string>();
 
+            /// <summary>
+            /// Tries the read using the specified key
+            /// </summary>
+            /// <param name="key">The key</param>
+            /// <param name="value">The value</param>
+            /// <param name="error">The error</param>
+            /// <returns>The bool</returns>
             public bool TryRead(string key, out string value, out string error)
             {
                 error = string.Empty;
@@ -31,6 +45,13 @@ namespace Alis.App.Engine.Test
                 return false;
             }
 
+            /// <summary>
+            /// Tries the write using the specified key
+            /// </summary>
+            /// <param name="key">The key</param>
+            /// <param name="value">The value</param>
+            /// <param name="error">The error</param>
+            /// <returns>The bool</returns>
             public bool TryWrite(string key, string value, out string error)
             {
                 _values[key] = value;
@@ -38,6 +59,12 @@ namespace Alis.App.Engine.Test
                 return true;
             }
 
+            /// <summary>
+            /// Tries the delete using the specified key
+            /// </summary>
+            /// <param name="key">The key</param>
+            /// <param name="error">The error</param>
+            /// <returns>The bool</returns>
             public bool TryDelete(string key, out string error)
             {
                 _values.Remove(key);

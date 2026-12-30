@@ -9,8 +9,17 @@ namespace Alis.Core.Graphic.Test.Platforms.Mobile
     /// <summary>Host-side tests for the shared Android/iOS input and touch-control layout.</summary>
     public class MobilePlatformTests
     {
+        /// <summary>
+        /// The test mobile platform class
+        /// </summary>
+        /// <seealso cref="MobileNativePlatformBase"/>
         private sealed class TestMobilePlatform : MobileNativePlatformBase
         {
+            /// <summary>
+            /// Gets the proc address using the specified proc name
+            /// </summary>
+            /// <param name="procName">The proc name</param>
+            /// <returns>The int ptr</returns>
             public override IntPtr GetProcAddress(string procName) => IntPtr.Zero;
         }
 
@@ -155,6 +164,13 @@ namespace Alis.Core.Graphic.Test.Platforms.Mobile
             }
         }
 
+        /// <summary>
+        /// Finds the button using the specified platform
+        /// </summary>
+        /// <param name="platform">The platform</param>
+        /// <param name="id">The id</param>
+        /// <exception cref="InvalidOperationException"></exception>
+        /// <returns>The mobile touch button</returns>
         private static MobileTouchButton FindButton(TestMobilePlatform platform, MobileTouchButtonId id)
         {
             IReadOnlyList<MobileTouchButton> buttons = platform.GetTouchButtons();

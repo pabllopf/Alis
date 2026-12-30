@@ -9,8 +9,16 @@ using System.Globalization;
 
 namespace Alis.Sample.Minesweeper
 {
+    /// <summary>
+    /// The timer format class
+    /// </summary>
     public static class TimerFormat
     {
+        /// <summary>
+        /// Formats the seconds
+        /// </summary>
+        /// <param name="seconds">The seconds</param>
+        /// <returns>The string</returns>
         public static string Format(double seconds)
         {
             if (double.IsNaN(seconds) || seconds < 0) seconds = 0;

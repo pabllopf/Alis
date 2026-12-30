@@ -11,36 +11,114 @@ using System.Threading.Tasks;
 
 namespace Alis.Sample.GrandmasterChess
 {
+    /// <summary>
+    /// The engine profile class
+    /// </summary>
     public sealed class EngineProfile
     {
+        /// <summary>
+        /// The level
+        /// </summary>
         public DifficultyLevel Level;
+        /// <summary>
+        /// The name
+        /// </summary>
         public string Name;
+        /// <summary>
+        /// The max depth
+        /// </summary>
         public int MaxDepth;
+        /// <summary>
+        /// The time milliseconds
+        /// </summary>
         public int TimeMilliseconds;
+        /// <summary>
+        /// The blunder chance
+        /// </summary>
         public double BlunderChance;
+        /// <summary>
+        /// The candidate window
+        /// </summary>
         public int CandidateWindow;
+        /// <summary>
+        /// The description
+        /// </summary>
         public string Description;
     }
 
-    public enum MoveQuality { Excellent, Good, Inaccuracy, Mistake, Blunder }
+    /// <summary>
+    /// The move quality enum
+    /// </summary>
+    public enum MoveQuality { /// <summary>
+/// The excellent move quality
+/// </summary>
+Excellent, /// <summary>
+/// The good move quality
+/// </summary>
+Good, /// <summary>
+/// The inaccuracy move quality
+/// </summary>
+Inaccuracy, /// <summary>
+/// The mistake move quality
+/// </summary>
+Mistake, /// <summary>
+/// The blunder move quality
+/// </summary>
+Blunder }
 
+    /// <summary>
+    /// The move analysis class
+    /// </summary>
     public sealed class MoveAnalysis
     {
+        /// <summary>
+        /// The played san
+        /// </summary>
         public string PlayedSan;
+        /// <summary>
+        /// The best san
+        /// </summary>
         public string BestSan;
+        /// <summary>
+        /// The evaluation before white
+        /// </summary>
         public int EvaluationBeforeWhite;
+        /// <summary>
+        /// The evaluation after white
+        /// </summary>
         public int EvaluationAfterWhite;
+        /// <summary>
+        /// The centipawn loss
+        /// </summary>
         public int CentipawnLoss;
+        /// <summary>
+        /// The quality
+        /// </summary>
         public MoveQuality Quality;
+        /// <summary>
+        /// The was best move
+        /// </summary>
         public bool WasBestMove;
+        /// <summary>
+        /// The forced mate found
+        /// </summary>
         public bool ForcedMateFound;
+        /// <summary>
+        /// The summary
+        /// </summary>
         public string Summary;
     }
 
     /// <summary>Negamax AI with six genuinely different difficulty profiles and time-bounded search.</summary>
     public static class ChessEngine
     {
+        /// <summary>
+        /// The mate score
+        /// </summary>
         public const int MateThreshold = AlphaBetaSearch.MateScore - 1000;
+        /// <summary>
+        /// The description
+        /// </summary>
         private static readonly EngineProfile[] Profiles =
         {
             new EngineProfile { Level = DifficultyLevel.Beginner, Name = "Beginner", MaxDepth = 1, TimeMilliseconds = 40, BlunderChance = 0.45, CandidateWindow = 180, Description = "Sees one ply, often chooses an imprecise legal move and gives away material in simple positions." },
@@ -51,12 +129,20 @@ namespace Alis.Sample.GrandmasterChess
             new EngineProfile { Level = DifficultyLevel.Master, Name = "Master", MaxDepth = 12, TimeMilliseconds = 2600, BlunderChance = 0.0, CandidateWindow = 0, Description = "Maximum iterative-deepening search allowed by the response-time budget." }
         };
 
+        /// <summary>
+        /// Gets the profile using the specified level
+        /// </summary>
+        /// <param name="level">The level</param>
+        /// <returns>The engine profile</returns>
         public static EngineProfile GetProfile(DifficultyLevel level)
         {
             int i = Math.Max(1, Math.Min(6, (int)level)) - 1;
             return Profiles[i];
         }
 
+        /// <summary>
+        /// Gets the value of the all profiles
+        /// </summary>
         public static IReadOnlyList<EngineProfile> AllProfiles => Profiles;
 
         /// <summary>Selects a legal move for the side to move. The passed position is never modified.</summary>
@@ -119,6 +205,13 @@ namespace Alis.Sample.GrandmasterChess
             return Task.Run(() => FindBestMove(snapshot, level, 0, token), token);
         }
 
+        /// <summary>
+        /// Formats the score using the specified score
+        /// </summary>
+        /// <param name="score">The score</param>
+        /// <param name="sideToMoveIsWhite">The side to move is white</param>
+        /// <param name="mateIn">The mate in</param>
+        /// <returns>The string</returns>
         public static string FormatScore(int score, bool sideToMoveIsWhite, int mateIn)
         {
             if (mateIn != 0) return "M" + Math.Abs(mateIn);
@@ -127,12 +220,24 @@ namespace Alis.Sample.GrandmasterChess
             return (pawns >= 0 ? "+" : string.Empty) + pawns.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
         }
 
+        /// <summary>
+        /// Whites the score using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
+        /// <param name="sideToMove">The side to move</param>
+        /// <returns>The int</returns>
         public static int WhiteScore(SearchResult result, PieceColor sideToMove)
         {
             if (result == null) return 0;
             return sideToMove == PieceColor.White ? result.Score : -result.Score;
         }
 
+        /// <summary>
+        /// Evaluations the summary using the specified white score
+        /// </summary>
+        /// <param name="whiteScore">The white score</param>
+        /// <param name="estimating">The estimating</param>
+        /// <returns>The string</returns>
         public static string EvaluationSummary(int whiteScore, bool estimating = true)
         {
             string prefix = estimating ? "Engine estimate: " : string.Empty;
@@ -145,6 +250,11 @@ namespace Alis.Sample.GrandmasterChess
             return prefix + "Position is balanced";
         }
 
+        /// <summary>
+        /// Qualities the name using the specified quality
+        /// </summary>
+        /// <param name="quality">The quality</param>
+        /// <returns>The string</returns>
         public static string QualityName(MoveQuality quality)
         {
             switch (quality)

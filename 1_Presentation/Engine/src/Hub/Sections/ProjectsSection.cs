@@ -533,6 +533,10 @@ namespace Alis.App.Engine.Hub.Sections
             RenderCloneProjectPopup();
         }
 
+        /// <summary>
+        /// Renders the project action cards using the specified scale
+        /// </summary>
+        /// <param name="scale">The scale</param>
         private void RenderProjectActionCards(float scale)
         {
             float spacing = 10 * scale;

@@ -11,6 +11,12 @@ namespace Alis.Sample.Minesweeper
     /// <summary>Reveals cells iteratively with a queue; no recursion is used, so large empty boards are safe.</summary>
     public static class RevealSystem
     {
+        /// <summary>
+        /// Reveals the safe flood using the specified board
+        /// </summary>
+        /// <param name="board">The board</param>
+        /// <param name="start">The start</param>
+        /// <param name="result">The result</param>
         public static void RevealSafeFlood(MinesweeperBoard board, int start, MoveResult result)
         {
             Queue<int> frontier = new Queue<int>();

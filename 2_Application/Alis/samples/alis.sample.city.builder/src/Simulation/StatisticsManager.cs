@@ -11,34 +11,103 @@ namespace Alis.Sample.CityBuilder
     /// <summary>One historical city statistics sample.</summary>
     public sealed class CityStatisticsSnapshot
     {
+        /// <summary>
+        /// Gets or sets the value of the game minutes
+        /// </summary>
         public double GameMinutes { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the date label
+        /// </summary>
         public string DateLabel { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the population
+        /// </summary>
         public int Population { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the growth rate
+        /// </summary>
         public float GrowthRate { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the unemployment
+        /// </summary>
         public float Unemployment { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the income
+        /// </summary>
         public float Income { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the expenses
+        /// </summary>
         public float Expenses { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the balance
+        /// </summary>
         public float Balance { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the happiness
+        /// </summary>
         public float Happiness { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the crime
+        /// </summary>
         public float Crime { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the pollution
+        /// </summary>
         public float Pollution { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the power production
+        /// </summary>
         public float PowerProduction { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the power consumption
+        /// </summary>
         public float PowerConsumption { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the water production
+        /// </summary>
         public float WaterProduction { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the water consumption
+        /// </summary>
         public float WaterConsumption { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the traffic
+        /// </summary>
         public float Traffic { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the health coverage
+        /// </summary>
         public float HealthCoverage { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the education coverage
+        /// </summary>
         public float EducationCoverage { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the money
+        /// </summary>
         public float Money { get; set; }
     }
 
     /// <summary>Captures bounded historical snapshots of population, economy, utilities and services.</summary>
     public sealed class StatisticsManager
     {
+        /// <summary>
+        /// The city statistics snapshot
+        /// </summary>
         private readonly List<CityStatisticsSnapshot> _history = new List<CityStatisticsSnapshot>();
 
+        /// <summary>
+        /// Gets the value of the history
+        /// </summary>
         public IReadOnlyList<CityStatisticsSnapshot> History => _history;
+        /// <summary>
+        /// Gets the value of the latest
+        /// </summary>
         public CityStatisticsSnapshot Latest => _history.Count > 0 ? _history[_history.Count - 1] : null;
+        /// <summary>
+        /// Gets the value of the snapshot count
+        /// </summary>
         public int SnapshotCount => _history.Count;
 
         /// <summary>Clears history.</summary>

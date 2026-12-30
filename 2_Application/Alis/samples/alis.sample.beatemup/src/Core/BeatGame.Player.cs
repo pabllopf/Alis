@@ -10,10 +10,21 @@ using Alis.Core.Aspect.Math.Definition;
 
 namespace Alis.Sample.BeatEmUp
 {
+    /// <summary>
+    /// The beat game class
+    /// </summary>
     public sealed partial class BeatGame
     {
+        /// <summary>
+        /// The dash invulnerable
+        /// </summary>
         private bool _dashInvulnerable;
 
+        /// <summary>
+        /// Updates the player using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
+        /// <param name="input">The input</param>
         private void UpdatePlayer(float deltaTime, PlayerInput input)
         {
             if (Player.AwaitingRespawn)
@@ -220,6 +231,10 @@ namespace Alis.Sample.BeatEmUp
             Player.UpdatePhysics(deltaTime);
         }
 
+        /// <summary>
+        /// Updates the player reaction state using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdatePlayerReactionState(float deltaTime)
         {
             Player.Animation.Update(deltaTime);
@@ -238,6 +253,11 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Updates the player attack using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
+        /// <param name="input">The input</param>
         private void UpdatePlayerAttack(float deltaTime, PlayerInput input)
         {
             Player.Animation.Update(deltaTime);
@@ -339,6 +359,10 @@ namespace Alis.Sample.BeatEmUp
             Player.PlayAnimation(AnimationId.Idle, true);
         }
 
+        /// <summary>
+        /// Updates the player dash using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdatePlayerDash(float deltaTime)
         {
             Player.Animation.Update(deltaTime);
@@ -366,6 +390,11 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Updates the player jump using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
+        /// <param name="input">The input</param>
         private void UpdatePlayerJump(float deltaTime, PlayerInput input)
         {
             if (Player.State != FighterState.Falling)
@@ -417,6 +446,11 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Tries the start dash using the specified input
+        /// </summary>
+        /// <param name="input">The input</param>
+        /// <returns>The bool</returns>
         private bool TryStartDash(PlayerInput input)
         {
             if (Player.DashCooldown > 0f)
@@ -451,6 +485,10 @@ namespace Alis.Sample.BeatEmUp
             return true;
         }
 
+        /// <summary>
+        /// Tries the start jump
+        /// </summary>
+        /// <returns>The bool</returns>
         private bool TryStartJump()
         {
             if (Player.Z > 0f || Player.State == FighterState.Dashing)
@@ -467,6 +505,11 @@ namespace Alis.Sample.BeatEmUp
             return true;
         }
 
+        /// <summary>
+        /// Tries the start player attack using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The bool</returns>
         private bool TryStartPlayerAttack(AttackId id)
         {
             AttackDefinition attack = AttackCatalog.Get(id);
@@ -513,6 +556,10 @@ namespace Alis.Sample.BeatEmUp
             return true;
         }
 
+        /// <summary>
+        /// Faces the nearest enemy using the specified max distance
+        /// </summary>
+        /// <param name="maxDistance">The max distance</param>
         private void FaceNearestEnemy(float maxDistance)
         {
             Enemy nearest = Coordinator.FindNearestEnemy(Player.X, Player.Y, maxDistance);
@@ -522,6 +569,9 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Drains the player animation events
+        /// </summary>
         private void DrainPlayerAnimationEvents()
         {
             List<string> events = Player.Animation.DrainEvents();
@@ -531,6 +581,10 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Handles the player animation event using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
         private void HandlePlayerAnimationEvent(string name)
         {
             switch (name)
@@ -579,6 +633,9 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Handles the player interact
+        /// </summary>
         private void HandlePlayerInteract()
         {
             if (Player.HeldProp != null)
@@ -617,6 +674,10 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Releases the held prop using the specified throw it
+        /// </summary>
+        /// <param name="throwIt">The throw it</param>
         private void ReleaseHeldProp(bool throwIt)
         {
             Prop prop = Player.HeldProp;
@@ -656,6 +717,10 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Updates the grab state using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateGrabState(float deltaTime)
         {
             if (Player.State != FighterState.Grabbed)

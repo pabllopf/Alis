@@ -11,6 +11,11 @@ namespace Alis.Sample.GrandmasterChess
     /// <summary>Official chess terminal rules, separating claimable and automatic draws.</summary>
     public static class ChessRules
     {
+        /// <summary>
+        /// Evaluates the pos
+        /// </summary>
+        /// <param name="pos">The pos</param>
+        /// <returns>The status</returns>
         public static GameStatus Evaluate(ChessPosition pos)
         {
             GameStatus status = new GameStatus();
@@ -65,6 +70,11 @@ namespace Alis.Sample.GrandmasterChess
             return TerminationReason.None;
         }
 
+        /// <summary>
+        /// Cans the claim draw using the specified pos
+        /// </summary>
+        /// <param name="pos">The pos</param>
+        /// <returns>The bool</returns>
         public static bool CanClaimDraw(ChessPosition pos) => ClaimableDraw(pos) != TerminationReason.None;
 
         /// <summary>Dead-position test per FIDE: no possible sequence of legal moves can lead to mate.</summary>
@@ -93,6 +103,11 @@ namespace Alis.Sample.GrandmasterChess
             return false;
         }
 
+        /// <summary>
+        /// Reasons the text using the specified reason
+        /// </summary>
+        /// <param name="reason">The reason</param>
+        /// <returns>The string</returns>
         public static string ReasonText(TerminationReason reason)
         {
             switch (reason)
@@ -116,6 +131,12 @@ namespace Alis.Sample.GrandmasterChess
     /// <summary>Validates positions for FEN import and the position editor.</summary>
     public static class GameValidator
     {
+        /// <summary>
+        /// Validates the pos
+        /// </summary>
+        /// <param name="pos">The pos</param>
+        /// <param name="sideToMove">The side to move</param>
+        /// <returns>The issues</returns>
         public static List<string> Validate(ChessPosition pos, PieceColor sideToMove)
         {
             List<string> issues = new List<string>();

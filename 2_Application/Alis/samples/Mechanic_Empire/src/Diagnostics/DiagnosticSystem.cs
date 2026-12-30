@@ -9,8 +9,16 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.MechanicEmpire
 {
+    /// <summary>
+    /// The diagnostic system class
+    /// </summary>
     public static class DiagnosticSystem
     {
+        /// <summary>
+        /// Tools the id using the specified tool
+        /// </summary>
+        /// <param name="tool">The tool</param>
+        /// <returns>The string</returns>
         public static string ToolId(DiagnosticTool tool)
         {
             switch (tool)
@@ -26,6 +34,11 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Tools the name using the specified tool
+        /// </summary>
+        /// <param name="tool">The tool</param>
+        /// <returns>The string</returns>
         public static string ToolName(DiagnosticTool tool)
         {
             switch (tool)
@@ -41,6 +54,12 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Inspects the vehicle using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <returns>The service result</returns>
         public static ServiceResult InspectVehicle(MechanicGame game, string vehicleId)
         {
             VehicleRecord vehicle = game.FindVehicle(vehicleId);
@@ -66,11 +85,23 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(revealed.ToString());
         }
 
+        /// <summary>
+        /// Tools the for using the specified tool
+        /// </summary>
+        /// <param name="tool">The tool</param>
+        /// <returns>The tool</returns>
         public static DiagnosticTool ToolFor(DiagnosticTool tool)
         {
             return tool;
         }
 
+        /// <summary>
+        /// Runs the tool using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <param name="tool">The tool</param>
+        /// <returns>The service result</returns>
         public static ServiceResult RunTool(MechanicGame game, string vehicleId, DiagnosticTool tool)
         {
             VehicleRecord vehicle = game.FindVehicle(vehicleId);
@@ -124,6 +155,13 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(record.Summary);
         }
 
+        /// <summary>
+        /// Confirms the fault using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <param name="faultId">The fault id</param>
+        /// <returns>The service result</returns>
         public static ServiceResult ConfirmFault(MechanicGame game, string vehicleId, string faultId)
         {
             VehicleRecord vehicle = game.FindVehicle(vehicleId);
@@ -140,6 +178,11 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Fail("Fault cannot be confirmed yet.");
         }
 
+        /// <summary>
+        /// Actives the discovered using the specified vehicle
+        /// </summary>
+        /// <param name="vehicle">The vehicle</param>
+        /// <returns>The list</returns>
         public static List<FaultInstance> ActiveDiscovered(VehicleRecord vehicle)
         {
             List<FaultInstance> list = new List<FaultInstance>();
@@ -150,6 +193,12 @@ namespace Alis.Sample.MechanicEmpire
             return list;
         }
 
+        /// <summary>
+        /// Requireds the repair quote using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="vehicle">The vehicle</param>
+        /// <returns>The int</returns>
         public static int RequiredRepairQuote(MechanicGame game, VehicleRecord vehicle)
         {
             int total = 0;

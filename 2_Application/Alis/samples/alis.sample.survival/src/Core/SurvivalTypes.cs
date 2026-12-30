@@ -665,6 +665,9 @@ namespace Alis.Sample.Survival
     /// <summary>Deterministic LCG random source used by world, crafting and loot logic.</summary>
     public struct SurvivalRandom
     {
+        /// <summary>
+        /// The state
+        /// </summary>
         private uint _state;
 
         /// <summary>Initializes the generator.</summary>

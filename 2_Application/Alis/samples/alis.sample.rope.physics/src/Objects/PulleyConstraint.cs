@@ -17,7 +17,13 @@ namespace Alis.Sample.RopePhysics
     /// </summary>
     public sealed class PulleyConstraint : PhysicsConstraintBase
     {
+        /// <summary>
+        /// The points
+        /// </summary>
         private readonly List<PhysicsEndpoint> _points;
+        /// <summary>
+        /// The directions
+        /// </summary>
         private readonly List<Vector2F> _directions;
 
         /// <summary>Initializes a pulley path constraint.</summary>
@@ -157,6 +163,11 @@ namespace Alis.Sample.RopePhysics
             LastError = Math.Abs(error) * Stiffness;
         }
 
+        /// <summary>
+        /// Computes the gradient using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The gradient</returns>
         private Vector2F ComputeGradient(int index)
         {
             Vector2F gradient = Vec.Zero;

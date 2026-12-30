@@ -18,6 +18,13 @@ namespace Alis.Sample.RuinsOfTartarus.Test
     /// </summary>
     public class RuinsGameTests
     {
+        /// <summary>
+        /// Steps the game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="seconds">The seconds</param>
+        /// <param name="input">The input</param>
+        /// <param name="deltaTime">The delta time</param>
         private static void Step(RuinsGame game, float seconds, RuinsInput input, float deltaTime = 0.02f)
         {
             int frames = Math.Max(1, (int) Math.Ceiling(seconds / deltaTime));
@@ -31,6 +38,12 @@ namespace Alis.Sample.RuinsOfTartarus.Test
             }
         }
 
+        /// <summary>
+        /// Steps the idle using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="seconds">The seconds</param>
+        /// <param name="deltaTime">The delta time</param>
         private static void StepIdle(RuinsGame game, float seconds, float deltaTime = 0.02f)
         {
             Step(game, seconds, default, deltaTime);
@@ -207,6 +220,11 @@ namespace Alis.Sample.RuinsOfTartarus.Test
             Assert.Equal(RuinsDungeonCatalog.Count, signatures.Count);
         }
 
+        /// <summary>
+        /// Builds the signature using the specified map
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <returns>The string</returns>
         private static string BuildSignature(RuinsDungeonMap map)
         {
             char[] cells = new char[map.GridWidth * map.GridHeight];

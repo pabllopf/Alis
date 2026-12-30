@@ -10,6 +10,9 @@ using Alis.Core.Aspect.Math.Definition;
 
 namespace Alis.Sample.Survival
 {
+    /// <summary>
+    /// The survival game class
+    /// </summary>
     public sealed partial class SurvivalGame
     {
         /// <summary>Opens the inventory panel.</summary>
@@ -407,6 +410,11 @@ namespace Alis.Sample.Survival
             return true;
         }
 
+        /// <summary>
+        /// Tries the repair slot using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <returns>The bool</returns>
         private bool TryRepairSlot(InventorySlot slot)
         {
             ItemDef def = slot.Def;
@@ -663,6 +671,10 @@ namespace Alis.Sample.Survival
             return true;
         }
 
+        /// <summary>
+        /// Consumes the ingredients using the specified recipe
+        /// </summary>
+        /// <param name="recipe">The recipe</param>
         internal void ConsumeIngredients(RecipeDef recipe)
         {
             for (int i = 0; i < recipe.Ingredients.Length; i++)
@@ -671,6 +683,9 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Refreshes the crafting recipes
+        /// </summary>
         private void RefreshCraftingRecipes()
         {
             _uiRecipes.Clear();
@@ -686,6 +701,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Updates the crafting job using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateCraftingJob(float deltaTime)
         {
             if (_craftRecipe == null)

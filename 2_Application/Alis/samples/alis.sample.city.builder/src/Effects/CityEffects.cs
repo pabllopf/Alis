@@ -14,23 +14,61 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Reusable particle families for smoke, fire, construction dust, rain and celebrations.</summary>
     public sealed class CityEffects
     {
+        /// <summary>
+        /// The particle emitter
+        /// </summary>
         private readonly ParticleEmitter _smoke = new ParticleEmitter();
+        /// <summary>
+        /// The particle emitter
+        /// </summary>
         private readonly ParticleEmitter _fire = new ParticleEmitter();
+        /// <summary>
+        /// The particle emitter
+        /// </summary>
         private readonly ParticleEmitter _dust = new ParticleEmitter();
+        /// <summary>
+        /// The particle emitter
+        /// </summary>
         private readonly ParticleEmitter _rain = new ParticleEmitter();
+        /// <summary>
+        /// The particle emitter
+        /// </summary>
         private readonly ParticleEmitter _confetti = new ParticleEmitter();
+        /// <summary>
+        /// The particle emitter
+        /// </summary>
         private readonly ParticleEmitter _sparkle = new ParticleEmitter();
+        /// <summary>
+        /// The particle emitter
+        /// </summary>
         private readonly ParticleEmitter _debris = new ParticleEmitter();
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CityEffects"/> class
+        /// </summary>
+        /// <param name="capacity">The capacity</param>
         public CityEffects(int capacity = CityConfig.ParticleCapacity)
         {
             Particles = new ParticleSystem(capacity, 0x4D455452u);
         }
 
+        /// <summary>
+        /// Gets the value of the particles
+        /// </summary>
         public ParticleSystem Particles { get; }
+        /// <summary>
+        /// Gets the value of the particle count
+        /// </summary>
         public int ParticleCount => Particles.Count;
 
+        /// <summary>
+        /// Clears this instance
+        /// </summary>
         public void Clear() => Particles.Clear();
+        /// <summary>
+        /// Updates the delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         public void Update(float deltaTime)
         {
             if (deltaTime > 0f)

@@ -13,8 +13,19 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.PacMan
 {
+    /// <summary>
+    /// The pac man director class
+    /// </summary>
     public sealed partial class PacManDirector
     {
+        /// <summary>
+        /// Draws the maze walls using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="maze">The maze</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="tile">The tile</param>
         private void DrawMazeWalls(UiBatch ui, MazeGrid maze, float x, float y, float tile)
         {
             for (int i = 0; i < maze.Cells.Length; i++)
@@ -38,6 +49,13 @@ namespace Alis.Sample.PacMan
             DrawMazeFrame(ui, x, y, tile);
         }
 
+        /// <summary>
+        /// Draws the maze frame using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="tile">The tile</param>
         private void DrawMazeFrame(UiBatch ui, float x, float y, float tile)
         {
             float w = MazeGrid.Width * tile, h = MazeGrid.Height * tile;
@@ -50,8 +68,20 @@ namespace Alis.Sample.PacMan
             ui.Line(x + w, bottomTunnel, x + w, y + h, 2f, BlueLine);
         }
 
+        /// <summary>
+        /// Pxes the of using the specified base x
+        /// </summary>
+        /// <param name="baseX">The base</param>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tile">The tile</param>
+        /// <returns>The float</returns>
         private static float pxOf(float baseX, int tileX, float tile) => baseX + tileX * tile;
 
+        /// <summary>
+        /// Directions the key using the specified dir
+        /// </summary>
+        /// <param name="dir">The dir</param>
+        /// <returns>The string</returns>
         private string DirectionKey(Direction dir)
         {
             switch (dir)
@@ -63,12 +93,31 @@ namespace Alis.Sample.PacMan
             }
         }
 
+        /// <summary>
+        /// Draws the sprite centered using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="spriteName">The sprite name</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="size">The size</param>
+        /// <param name="alpha">The alpha</param>
         private void DrawSpriteCentered(UiBatch ui, string spriteName, float centerX, float centerY, float size, int alpha = 255)
         {
             Image image = GetImage(spriteName);
             if (image != null) ui.Image(image, centerX - size * 0.5f, centerY - size * 0.5f, size, size, new Color(255, 255, 255, Math.Max(0, Math.Min(255, alpha))));
         }
 
+        /// <summary>
+        /// Draws the wrapped actor using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="spriteName">The sprite name</param>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <param name="tile">The tile</param>
+        /// <param name="size">The size</param>
+        /// <param name="alpha">The alpha</param>
         private void DrawWrappedActor(UiBatch ui, string spriteName, float tileX, float tileY, float tile, float size, int alpha = 255)
         {
             float cx = MazeX + (tileX + 0.5f) * tile;
@@ -78,6 +127,10 @@ namespace Alis.Sample.PacMan
             else if (cx > MazeX + MazeGrid.Width * tile - tile) DrawSpriteCentered(ui, spriteName, cx - MazeGrid.Width * tile, cy, size, alpha);
         }
 
+        /// <summary>
+        /// Draws the maze using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMaze(UiBatch ui)
         {
             MazeGrid maze = _game.Maze;
@@ -188,6 +241,10 @@ namespace Alis.Sample.PacMan
             }
         }
 
+        /// <summary>
+        /// Draws the game screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawGameScreen(UiBatch ui)
         {
             if (_game == null) { GoToScreen(PacManScreen.MainMenu); return; }
@@ -198,6 +255,10 @@ namespace Alis.Sample.PacMan
             DrawBottomStrip(ui);
         }
 
+        /// <summary>
+        /// Draws the top bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawTopBar(UiBatch ui)
         {
             UiWidgets.Panel(ui, 0f, 0f, 1280f, 64f, Theme, false, false);
@@ -215,6 +276,10 @@ namespace Alis.Sample.PacMan
             if (Button(ui, 1132f, 15f, 120f, 34f, _paused ? "PAUSED" : "PAUSE", _paused, !_game.GameEnded, 0.68f)) TogglePause();
         }
 
+        /// <summary>
+        /// Draws the left panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawLeftPanel(UiBatch ui)
         {
             UiWidgets.Panel(ui, LeftPanelX, SidePanelY, SidePanelWidth, SidePanelHeight, Theme, false, true);
@@ -294,12 +359,27 @@ namespace Alis.Sample.PacMan
             ui.Text("Power 50  •  Ghosts 200-1600", x, SidePanelY + 578f, new Color(176, 190, 228, 255), 0.62f);
         }
 
+        /// <summary>
+        /// Draws the hud row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="right">The right</param>
+        /// <param name="valueColor">The value color</param>
         private void DrawHudRow(UiBatch ui, string label, string value, float x, float y, float right, Color valueColor)
         {
             ui.Text(label, x, y, new Color(140, 154, 198, 255), 0.62f);
             ui.Text(value, right, y, valueColor, 0.7f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Timers the text using the specified seconds
+        /// </summary>
+        /// <param name="seconds">The seconds</param>
+        /// <returns>The string</returns>
         private static string TimerText(double seconds)
         {
             if (double.IsNaN(seconds) || seconds < 0) seconds = 0;
@@ -307,6 +387,11 @@ namespace Alis.Sample.PacMan
             return (total / 60).ToString("00", CultureInfo.InvariantCulture) + ":" + (total % 60).ToString("00", CultureInfo.InvariantCulture);
         }
 
+        /// <summary>
+        /// Ghosts the state label using the specified g
+        /// </summary>
+        /// <param name="g">The </param>
+        /// <returns>The string</returns>
         private string GhostStateLabel(Ghost g)
         {
             switch (g.State)
@@ -321,6 +406,10 @@ namespace Alis.Sample.PacMan
             }
         }
 
+        /// <summary>
+        /// Draws the right panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawRightPanel(UiBatch ui)
         {
             UiWidgets.Panel(ui, RightPanelX, SidePanelY, SidePanelWidth, SidePanelHeight, Theme, false, true);
@@ -384,6 +473,10 @@ namespace Alis.Sample.PacMan
             ui.Text("Run time " + TimerText(_game.ElapsedTime), x, ty + 102f, new Color(146, 160, 200, 255), 0.62f);
         }
 
+        /// <summary>
+        /// Draws the bottom strip using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBottomStrip(UiBatch ui)
         {
             UiWidgets.Panel(ui, 24f, 682f, 1232f, 34f, Theme, false, false);
@@ -394,6 +487,10 @@ namespace Alis.Sample.PacMan
             ui.Text(tip, 1240f, 694f, new Color(255, 156, 220, 255), 0.62f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Draws the pause overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPauseOverlay(UiBatch ui)
         {
             UiWidgets.ModalScrim(ui, 1280f, 720f, 172, new Color(0, 0, 0, 255));
@@ -421,6 +518,10 @@ namespace Alis.Sample.PacMan
             for (int i = 0; i < controls.Length; i++) ui.Text(controls[i], x + 28f, by + 42f + i * 28f, Color.White, 0.66f);
         }
 
+        /// <summary>
+        /// Draws the result overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawResultOverlay(UiBatch ui)
         {
             UiWidgets.ModalScrim(ui, 1280f, 720f, 176, new Color(0, 0, 0, 255));
@@ -459,6 +560,16 @@ namespace Alis.Sample.PacMan
             ui.Text("ENTER / SPACE  restart     ESC  main menu", x + 28f, by + 26f, new Color(130, 146, 198, 255), 0.62f);
         }
 
+        /// <summary>
+        /// Draws the result line using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="valueColor">The value color</param>
         private void DrawResultLine(UiBatch ui, string label, string value, float x, float y, float width, Color valueColor)
         {
             ui.Text(label, x, y, new Color(150, 166, 210, 255), 0.66f);

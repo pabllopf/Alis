@@ -9,54 +9,175 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.Spherical
 {
+    /// <summary>
+    /// The spherical game class
+    /// </summary>
     public sealed class SphericalGame
     {
+        /// <summary>
+        /// The config
+        /// </summary>
         public SphericalConfiguration Config;
+        /// <summary>
+        /// Gets or sets the value of the level def
+        /// </summary>
         public SphericalLevelDef LevelDef { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the runtime
+        /// </summary>
         public LevelRuntime Runtime { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the state
+        /// </summary>
         public PlayState State { get; private set; } = PlayState.Playing;
+        /// <summary>
+        /// Gets or sets the value of the mode
+        /// </summary>
         public GameMode Mode { get; private set; } = GameMode.Campaign;
+        /// <summary>
+        /// Gets or sets the value of the challenge
+        /// </summary>
         public ChallengeDef Challenge { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last result
+        /// </summary>
         public SphericalRunResult LastResult { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the level time
+        /// </summary>
         public float LevelTime { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the accumulator
+        /// </summary>
         public float Accumulator { get; private set; }
+        /// <summary>
+        /// The fixed step
+        /// </summary>
         public float FixedStep = SphericalConstants.FixedStep;
+        /// <summary>
+        /// The max steps per frame
+        /// </summary>
         public int MaxStepsPerFrame = 24;
+        /// <summary>
+        /// Gets or sets the value of the last step count
+        /// </summary>
         public int LastStepCount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the real time
+        /// </summary>
         public float RealTime { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the shake
+        /// </summary>
         public float Shake { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the restarts
+        /// </summary>
         public int Restarts { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the failures
+        /// </summary>
         public int Failures { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the time expired
+        /// </summary>
         public bool TimeExpired { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the failed challenge
+        /// </summary>
         public bool FailedChallenge { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the failure reason
+        /// </summary>
         public string FailureReason { get; private set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the restrict jump
+        /// </summary>
         public bool RestrictJump { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the no restart rule
+        /// </summary>
         public bool NoRestartRule { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the no lost objects rule
+        /// </summary>
         public bool NoLostObjectsRule { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the has forbidden material
+        /// </summary>
         public bool HasForbiddenMaterial { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the forbidden material
+        /// </summary>
         public MaterialType ForbiddenMaterial { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the challenge time remaining
+        /// </summary>
         public float ChallengeTimeRemaining { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the has challenge time limit
+        /// </summary>
         public bool HasChallengeTimeLimit { get; private set; }
+        /// <summary>
+        /// Gets the value of the completed
+        /// </summary>
         public bool Completed => State == PlayState.Completed;
+        /// <summary>
+        /// Gets the value of the playing
+        /// </summary>
         public bool Playing => State == PlayState.Playing;
+        /// <summary>
+        /// Gets the value of the paused
+        /// </summary>
         public bool Paused => State == PlayState.Paused;
+        /// <summary>
+        /// Gets the value of the settings
+        /// </summary>
         public SphericalSettings Settings => Config?.Settings ?? new SphericalSettings();
+        /// <summary>
+        /// Gets the value of the is challenge
+        /// </summary>
         public bool IsChallenge => Challenge != null || Mode == GameMode.Challenge;
+        /// <summary>
+        /// The jump latch
+        /// </summary>
         private bool _jumpLatch;
+        /// <summary>
+        /// The interact latch
+        /// </summary>
         private bool _interactLatch;
+        /// <summary>
+        /// The respawn cooldown
+        /// </summary>
         private float _respawnCooldown;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SphericalGame"/> class
+        /// </summary>
+        /// <param name="config">The config</param>
         public SphericalGame(SphericalConfiguration config = null)
         {
             Config = config;
         }
 
+        /// <summary>
+        /// Starts the level using the specified campaign index
+        /// </summary>
+        /// <param name="campaignIndex">The campaign index</param>
+        /// <param name="mode">The mode</param>
+        /// <param name="challenge">The challenge</param>
         public void StartLevel(int campaignIndex, GameMode mode = GameMode.Campaign, ChallengeDef challenge = null)
         {
             SphericalLevelDef def = campaignIndex <= 0 ? LevelCatalog.CreateSandbox() : LevelCatalog.Get(campaignIndex);
             StartLevel(def, mode, challenge);
         }
 
+        /// <summary>
+        /// Starts the level using the specified def
+        /// </summary>
+        /// <param name="def">The def</param>
+        /// <param name="mode">The mode</param>
+        /// <param name="challenge">The challenge</param>
         public void StartLevel(SphericalLevelDef def, GameMode mode = GameMode.Campaign, ChallengeDef challenge = null)
         {
             if (def == null) def = LevelCatalog.CreateSandbox();
@@ -78,6 +199,9 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Applies the rules from challenge
+        /// </summary>
         private void ApplyRulesFromChallenge()
         {
             RestrictJump = false; NoRestartRule = false; NoLostObjectsRule = false; HasForbiddenMaterial = false; HasChallengeTimeLimit = false;
@@ -98,6 +222,10 @@ namespace Alis.Sample.Spherical
             if (Mode == GameMode.PerfectRun) NoRestartRule = true;
         }
 
+        /// <summary>
+        /// Builds the runtime
+        /// </summary>
+        /// <returns>The rt</returns>
         private LevelRuntime BuildRuntime()
         {
             LevelRuntime rt = LevelLoader.Load(LevelDef);
@@ -116,16 +244,25 @@ namespace Alis.Sample.Spherical
             return rt;
         }
 
+        /// <summary>
+        /// Pauses this instance
+        /// </summary>
         public void Pause()
         {
             if (State == PlayState.Playing) State = PlayState.Paused;
         }
 
+        /// <summary>
+        /// Resumes this instance
+        /// </summary>
         public void Resume()
         {
             if (State == PlayState.Paused) State = PlayState.Playing;
         }
 
+        /// <summary>
+        /// Restarts the level
+        /// </summary>
         public void RestartLevel()
         {
             if (State == PlayState.Completed) return;
@@ -139,6 +276,10 @@ namespace Alis.Sample.Spherical
             RestartRuntime(false);
         }
 
+        /// <summary>
+        /// Restarts the runtime using the specified count failure
+        /// </summary>
+        /// <param name="countFailure">The count failure</param>
         private void RestartRuntime(bool countFailure)
         {
             Accumulator = 0f; LevelTime = 0f; _jumpLatch = false; _interactLatch = false; _respawnCooldown = 0f;
@@ -148,6 +289,11 @@ namespace Alis.Sample.Spherical
             State = PlayState.Playing;
         }
 
+        /// <summary>
+        /// Updates the delta seconds
+        /// </summary>
+        /// <param name="deltaSeconds">The delta seconds</param>
+        /// <param name="input">The input</param>
         public void Update(double deltaSeconds, SphericalInput input)
         {
             if (State != PlayState.Playing || Runtime == null) return;
@@ -170,6 +316,11 @@ namespace Alis.Sample.Spherical
             if (Shake > 0f) Shake = Math.Max(0f, Shake - frame * 28f);
         }
 
+        /// <summary>
+        /// Consumes the step input using the specified frame
+        /// </summary>
+        /// <param name="frame">The frame</param>
+        /// <returns>The step</returns>
         private SphericalInput ConsumeStepInput(SphericalInput frame)
         {
             SphericalInput step = frame;
@@ -180,6 +331,11 @@ namespace Alis.Sample.Spherical
             return step;
         }
 
+        /// <summary>
+        /// Steps the fixed using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        /// <param name="frame">The frame</param>
         private void StepFixed(float dt, SphericalInput frame)
         {
             LevelRuntime rt = Runtime;
@@ -256,6 +412,10 @@ namespace Alis.Sample.Spherical
             if (rt.MessageTimer > 0f) rt.MessageTimer = Math.Max(0f, rt.MessageTimer - dt);
         }
 
+        /// <summary>
+        /// Processes the impacts using the specified rt
+        /// </summary>
+        /// <param name="rt">The rt</param>
         private void ProcessImpacts(LevelRuntime rt)
         {
             PhysicsBody player = rt.Player.Body;
@@ -276,6 +436,10 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Fails the run using the specified reason
+        /// </summary>
+        /// <param name="reason">The reason</param>
         private void FailRun(string reason)
         {
             FailedChallenge = true;
@@ -296,8 +460,15 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Forces the fail for tests using the specified reason
+        /// </summary>
+        /// <param name="reason">The reason</param>
         public void ForceFailForTests(string reason) => FailRun(reason);
 
+        /// <summary>
+        /// Completes the level
+        /// </summary>
         private void CompleteLevel()
         {
             LevelRuntime rt = Runtime;
@@ -312,6 +483,11 @@ namespace Alis.Sample.Spherical
             if (Config != null) Config.SaveProgress();
         }
 
+        /// <summary>
+        /// Creates the result using the specified completed
+        /// </summary>
+        /// <param name="completed">The completed</param>
+        /// <returns>The </returns>
         public SphericalRunResult CreateResult(bool completed)
         {
             LevelRuntime rt = Runtime;
@@ -330,6 +506,10 @@ namespace Alis.Sample.Spherical
             return r;
         }
 
+        /// <summary>
+        /// Drains the events using the specified destination
+        /// </summary>
+        /// <param name="destination">The destination</param>
         public void DrainEvents(List<SphericalEvent> destination)
         {
             if (destination == null) { Runtime?.Events.Clear(); return; }
@@ -338,11 +518,22 @@ namespace Alis.Sample.Spherical
             Runtime.Events.Clear();
         }
 
+        /// <summary>
+        /// Drains the events to runtime
+        /// </summary>
         public void DrainEventsToRuntime() { }
     }
 
+    /// <summary>
+    /// The progress save extensions class
+    /// </summary>
     internal static class ProgressSaveExtensions
     {
+        /// <summary>
+        /// Saves the progress safe using the specified progress
+        /// </summary>
+        /// <param name="progress">The progress</param>
+        /// <param name="game">The game</param>
         public static void SaveProgressSafe(this ProgressState progress, SphericalGame game)
         {
             if (game?.Config == null) return;

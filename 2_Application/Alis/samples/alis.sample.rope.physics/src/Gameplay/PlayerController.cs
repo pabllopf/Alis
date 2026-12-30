@@ -17,14 +17,41 @@ namespace Alis.Sample.RopePhysics
     /// </summary>
     public sealed class PlayerController
     {
+        /// <summary>
+        /// The rope event
+        /// </summary>
         private readonly List<RopeEvent> _events = new List<RopeEvent>();
+        /// <summary>
+        /// The last input
+        /// </summary>
         private float _lastInputX;
+        /// <summary>
+        /// The last input
+        /// </summary>
         private float _lastInputY;
+        /// <summary>
+        /// The run held
+        /// </summary>
         private bool _runHeld;
+        /// <summary>
+        /// The previously grounded
+        /// </summary>
         private bool _previouslyGrounded;
+        /// <summary>
+        /// The jumped this step
+        /// </summary>
         private bool _jumpedThisStep;
+        /// <summary>
+        /// The pre step velocity
+        /// </summary>
         private Vector2F _preStepVelocity;
+        /// <summary>
+        /// The landing impact speed
+        /// </summary>
         private float _landingImpactSpeed;
+        /// <summary>
+        /// The step timer
+        /// </summary>
         private float _stepTimer;
 
         /// <summary>Initializes the player controller.</summary>
@@ -478,6 +505,10 @@ namespace Alis.Sample.RopePhysics
             _ = world;
         }
 
+        /// <summary>
+        /// Applies the tilt to body using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void ApplyTiltToBody(float dt)
         {
             if (Grab.IsGrabbing && Grab.CurrentConstraint != null && Grab.CurrentConstraint.IsValid())
@@ -497,6 +528,11 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Updates the state timer using the specified old state
+        /// </summary>
+        /// <param name="oldState">The old state</param>
+        /// <param name="dt">The dt</param>
         private void UpdateStateTimer(PlayerState oldState, float dt)
         {
             if (State != oldState)

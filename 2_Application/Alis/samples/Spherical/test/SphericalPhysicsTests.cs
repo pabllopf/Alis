@@ -5,8 +5,14 @@ using Xunit;
 
 namespace Alis.Sample.Spherical.Tests
 {
+    /// <summary>
+    /// The spherical physics tests class
+    /// </summary>
     public sealed class SphericalPhysicsTests
     {
+        /// <summary>
+        /// Tests that physics gravity is configurable across normal low high zero inverted horizontal and custom zones
+        /// </summary>
         [Fact]
         public void Physics_GravityIsConfigurableAcrossNormalLowHighZeroInvertedHorizontalAndCustomZones()
         {
@@ -51,6 +57,9 @@ namespace Alis.Sample.Spherical.Tests
             Assert.Equal(0f, noGravity.VY, 3);
         }
 
+        /// <summary>
+        /// Tests that physics friction and material properties change sliding and bouncing
+        /// </summary>
         [Fact]
         public void Physics_FrictionAndMaterialPropertiesChangeSlidingAndBouncing()
         {
@@ -105,6 +114,9 @@ namespace Alis.Sample.Spherical.Tests
             Assert.True(bounceRubber > bounceStone + 10f, "High restitution must produce a visibly higher rebound.");
         }
 
+        /// <summary>
+        /// Tests that physics high speed ball does not tunnel through walls and collides with rotated ramps
+        /// </summary>
         [Fact]
         public void Physics_HighSpeedBallDoesNotTunnelThroughWallsAndCollidesWithRotatedRamps()
         {
@@ -130,6 +142,9 @@ namespace Alis.Sample.Spherical.Tests
             Assert.True(localY < -20f, "The ball should rest on the upper face of the ramp, localY=" + localY);
         }
 
+        /// <summary>
+        /// Tests that physics pushing objects respects mass and boxes can stack and be thrown
+        /// </summary>
         [Fact]
         public void Physics_PushingObjectsRespectsMassAndBoxesCanStackAndBeThrown()
         {
@@ -159,6 +174,9 @@ namespace Alis.Sample.Spherical.Tests
             Assert.True(bottom.Y < 380f && top.Y > 220f);
         }
 
+        /// <summary>
+        /// Tests that physics ropes limit distance and simulation is deterministic across frame rates
+        /// </summary>
         [Fact]
         public void Physics_RopesLimitDistanceAndSimulationIsDeterministicAcrossFrameRates()
         {

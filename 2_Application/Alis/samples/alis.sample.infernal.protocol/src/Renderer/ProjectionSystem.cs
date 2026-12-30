@@ -8,27 +8,78 @@ using System;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The projected billboard
+    /// </summary>
     public struct ProjectedBillboard
     {
+        /// <summary>
+        /// The visible
+        /// </summary>
         public bool Visible;
+        /// <summary>
+        /// The depth
+        /// </summary>
         public float Depth;
+        /// <summary>
+        /// The lateral
+        /// </summary>
         public float Lateral;
+        /// <summary>
+        /// The screen
+        /// </summary>
         public float ScreenX;
+        /// <summary>
+        /// The top
+        /// </summary>
         public float Top;
+        /// <summary>
+        /// The bottom
+        /// </summary>
         public float Bottom;
+        /// <summary>
+        /// The width
+        /// </summary>
         public float Width;
+        /// <summary>
+        /// The height
+        /// </summary>
         public float Height;
+        /// <summary>
+        /// The scale
+        /// </summary>
         public float Scale;
+        /// <summary>
+        /// The horizontal fraction
+        /// </summary>
         public float HorizontalFraction;
     }
 
+    /// <summary>
+    /// The projection system class
+    /// </summary>
     public static class ProjectionSystem
     {
+        /// <summary>
+        /// Tans the half fov using the specified fov degrees
+        /// </summary>
+        /// <param name="fovDegrees">The fov degrees</param>
+        /// <returns>The float</returns>
         public static float TanHalfFov(float fovDegrees = GameConfig.FieldOfViewDegrees)
         {
             return (float)Math.Tan(fovDegrees * 0.5f * Math.PI / 180.0);
         }
 
+        /// <summary>
+        /// Projects the billboard using the specified player
+        /// </summary>
+        /// <param name="player">The player</param>
+        /// <param name="worldPosition">The world position</param>
+        /// <param name="baseZ">The base</param>
+        /// <param name="widthUnits">The width units</param>
+        /// <param name="heightUnits">The height units</param>
+        /// <param name="fovDegrees">The fov degrees</param>
+        /// <returns>The result</returns>
         public static ProjectedBillboard ProjectBillboard(PlayerController player, Vec2 worldPosition, float baseZ,
             float widthUnits, float heightUnits, float fovDegrees = GameConfig.FieldOfViewDegrees)
         {
@@ -66,11 +117,24 @@ namespace Alis.Sample.InfernalProtocol
             return result;
         }
 
+        /// <summary>
+        /// Scales the for depth using the specified depth
+        /// </summary>
+        /// <param name="depth">The depth</param>
+        /// <param name="fovDegrees">The fov degrees</param>
+        /// <returns>The float</returns>
         public static float ScaleForDepth(float depth, float fovDegrees = GameConfig.FieldOfViewDegrees)
         {
             return depth <= 0.07f ? 0f : GameConfig.ProjectionDistance(fovDegrees) / depth;
         }
 
+        /// <summary>
+        /// Ins the view cone using the specified player
+        /// </summary>
+        /// <param name="player">The player</param>
+        /// <param name="worldPosition">The world position</param>
+        /// <param name="fovDegrees">The fov degrees</param>
+        /// <returns>The bool</returns>
         public static bool InViewCone(PlayerController player, Vec2 worldPosition, float fovDegrees = GameConfig.FieldOfViewDegrees)
         {
             if (player == null) return false;

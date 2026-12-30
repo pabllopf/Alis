@@ -22,6 +22,9 @@ namespace Alis.Sample.RopePhysics.Test
     /// <summary>Presentation-layer tests: audio, effects, camera, debug, renderer, UI and embedded assets.</summary>
     public class PresentationTests
     {
+        /// <summary>
+        /// The image resources
+        /// </summary>
         private static readonly string[] ImageResources =
         {
             "Backdrops/forest.bmp", "Backdrops/cave.bmp", "Backdrops/ruins.bmp", "Backdrops/cliff.bmp",
@@ -45,6 +48,9 @@ namespace Alis.Sample.RopePhysics.Test
             "Effects/spark.bmp", "Effects/dust.bmp"
         };
 
+        /// <summary>
+        /// The audio ids
+        /// </summary>
         private static readonly string[] AudioIds =
         {
             "music_menu", "music_adventure", "music_lab", "rope_grab", "rope_release", "rope_creak", "climb",
@@ -52,6 +58,12 @@ namespace Alis.Sample.RopePhysics.Test
             "hurt", "death", "rope_snap", "ui_click", "ui_deny"
         };
 
+        /// <summary>
+        /// Steps the game using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="seconds">The seconds</param>
+        /// <param name="dt">The dt</param>
         private static void StepGame(RopeGame game, float seconds, float dt = RopeConfig.FixedDeltaTime)
         {
             int frames = Math.Max(1, (int) Math.Ceiling(seconds / dt));
@@ -61,11 +73,19 @@ namespace Alis.Sample.RopePhysics.Test
             }
         }
 
+        /// <summary>
+        /// Centers the rect
+        /// </summary>
+        /// <param name="rect">The rect</param>
+        /// <returns>The vector</returns>
         private static Vector2F Center(RopeUiRect rect)
         {
             return new Vector2F(rect.CenterX, rect.CenterY);
         }
 
+        /// <summary>
+        /// Tests that audio should configure buses register clips and handle silent playback
+        /// </summary>
         [Fact]
         public void Audio_ShouldConfigureBusesRegisterClipsAndHandleSilentPlayback()
         {
@@ -156,6 +176,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.Equal(string.Empty, audio.CurrentMusic);
         }
 
+        /// <summary>
+        /// Tests that effects should emit all particle families respect limits and expire texts
+        /// </summary>
         [Fact]
         public void Effects_ShouldEmitAllParticleFamiliesRespectLimitsAndExpireTexts()
         {
@@ -204,6 +227,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.True(effects.ParticleCount > 0);
         }
 
+        /// <summary>
+        /// Tests that camera should follow look ahead zoom clamp and round trip coordinates
+        /// </summary>
         [Fact]
         public void Camera_ShouldFollowLookAheadZoomClampAndRoundTripCoordinates()
         {
@@ -278,6 +304,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.Equal(180f, small.Position.Y, 2);
         }
 
+        /// <summary>
+        /// Tests that debug should toggle all twelve layers and draw every visualization
+        /// </summary>
         [Fact]
         public void Debug_ShouldToggleAllTwelveLayersAndDrawEveryVisualization()
         {
@@ -353,6 +382,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.False(toggle.IsDebugFlagEnabled(DebugFlag.Anchors));
         }
 
+        /// <summary>
+        /// Tests that rope renderer should draw geometry for all styles states and highlight
+        /// </summary>
         [Fact]
         public void RopeRenderer_ShouldDrawGeometryForAllStylesStatesAndHighlight()
         {
@@ -398,6 +430,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.Equal(0, ui.Count);
         }
 
+        /// <summary>
+        /// Tests that ui layout should provide consistent hitboxes for menus levels lab and debug
+        /// </summary>
         [Fact]
         public void UiLayout_ShouldProvideConsistentHitboxesForMenusLevelsLabAndDebug()
         {
@@ -485,6 +520,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.False(RopeUiLayout.LabPauseButton.Contains(-1f, -1f));
         }
 
+        /// <summary>
+        /// Tests that director should render every screen level lab panel and debug overlay
+        /// </summary>
         [Fact]
         public void Director_ShouldRenderEveryScreenLevelLabPanelAndDebugOverlay()
         {
@@ -642,6 +680,9 @@ namespace Alis.Sample.RopePhysics.Test
             }
         }
 
+        /// <summary>
+        /// Tests that director should route clicks for menus options level select lab gameplay and debug
+        /// </summary>
         [Fact]
         public void Director_ShouldRouteClicksForMenusOptionsLevelSelectLabGameplayAndDebug()
         {
@@ -789,6 +830,9 @@ namespace Alis.Sample.RopePhysics.Test
             }
         }
 
+        /// <summary>
+        /// Tests that assets should contain all referenced bmp and wav files with valid headers
+        /// </summary>
         [Fact]
         public void Assets_ShouldContainAllReferencedBmpAndWavFilesWithValidHeaders()
         {
@@ -886,6 +930,11 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.Equal(22, wavCount);
         }
 
+        /// <summary>
+        /// Requires the asset using the specified entries
+        /// </summary>
+        /// <param name="entries">The entries</param>
+        /// <param name="resource">The resource</param>
         private static void RequireAsset(Dictionary<string, ZipArchiveEntry> entries, string resource)
         {
             Assert.False(string.IsNullOrWhiteSpace(resource));

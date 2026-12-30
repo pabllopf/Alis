@@ -6,8 +6,14 @@ using Xunit;
 
 namespace Alis.Sample.Spherical.Tests
 {
+    /// <summary>
+    /// The spherical mechanism tests class
+    /// </summary>
     public sealed class SphericalMechanismTests
     {
+        /// <summary>
+        /// Tests that mechanisms pressure plates weight sensitivity sphere restriction levers sensors timers and wires
+        /// </summary>
         [Fact]
         public void Mechanisms_PressurePlatesWeightSensitivitySphereRestrictionLeversSensorsTimersAndWires()
         {
@@ -83,6 +89,9 @@ namespace Alis.Sample.Spherical.Tests
             Assert.False(pg.Runtime.Mechanisms[0].On);
         }
 
+        /// <summary>
+        /// Tests that mechanisms moving platforms carry riders respect limits and hydraulics pistons disappearing rotating seesaw work
+        /// </summary>
         [Fact]
         public void Mechanisms_MovingPlatformsCarryRidersRespectLimitsAndHydraulicsPistonsDisappearingRotatingSeesawWork()
         {
@@ -154,6 +163,9 @@ namespace Alis.Sample.Spherical.Tests
             Assert.True(sg.Runtime.Mechanisms[0].Angle > 1f, "Right-side weight should tilt the seesaw clockwise.");
         }
 
+        /// <summary>
+        /// Tests that mechanisms springs launchers fans magnets conveyors pulleys and gears apply real forces
+        /// </summary>
         [Fact]
         public void Mechanisms_SpringsLaunchersFansMagnetsConveyorsPulleysAndGearsApplyRealForces()
         {
@@ -239,6 +251,12 @@ namespace Alis.Sample.Spherical.Tests
             Assert.False(gd.Body.Collides, "Gear channel should open the wired door.");
         }
 
+        /// <summary>
+        /// Floats the near using the specified expected
+        /// </summary>
+        /// <param name="expected">The expected</param>
+        /// <param name="actual">The actual</param>
+        /// <param name="tolerance">The tolerance</param>
         private static void FloatNear(float expected, float actual, float tolerance)
         {
             Assert.InRange(actual, expected - tolerance, expected + tolerance);

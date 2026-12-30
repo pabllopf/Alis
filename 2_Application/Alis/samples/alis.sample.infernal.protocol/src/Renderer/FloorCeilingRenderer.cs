@@ -12,16 +12,36 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The floor ceiling renderer class
+    /// </summary>
     public sealed class FloorCeilingRenderer
     {
+        /// <summary>
+        /// The lighting
+        /// </summary>
         private readonly LightingRenderer _lighting;
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, Image> _textureCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="FloorCeilingRenderer"/> class
+        /// </summary>
+        /// <param name="lighting">The lighting</param>
         public FloorCeilingRenderer(LightingRenderer lighting)
         {
             _lighting = lighting ?? new LightingRenderer();
         }
 
+        /// <summary>
+        /// Renders the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="game">The game</param>
+        /// <param name="white">The white</param>
+        /// <param name="resolve">The resolve</param>
         public void Render(UiBatch ui, InfernalGame game, Image white, Func<string, Image> resolve)
         {
             if (game == null || game.Level == null || game.Map == null || game.Player == null || white == null) return;
@@ -68,6 +88,13 @@ namespace Alis.Sample.InfernalProtocol
             _ = camZ;
         }
 
+        /// <summary>
+        /// Samples the texture using the specified resolve
+        /// </summary>
+        /// <param name="resolve">The resolve</param>
+        /// <param name="resource">The resource</param>
+        /// <param name="world">The world</param>
+        /// <returns>The color 32</returns>
         private Color32 SampleTexture(Func<string, Image> resolve, string resource, Vec2 world)
         {
             Image tex = ResolveTexture(resolve, resource);
@@ -85,6 +112,12 @@ namespace Alis.Sample.InfernalProtocol
             return new Color32(tex.Data[idx], tex.Data[idx + 1], tex.Data[idx + 2], 255);
         }
 
+        /// <summary>
+        /// Resolves the texture using the specified resolve
+        /// </summary>
+        /// <param name="resolve">The resolve</param>
+        /// <param name="resource">The resource</param>
+        /// <returns>The image</returns>
         private Image ResolveTexture(Func<string, Image> resolve, string resource)
         {
             if (_textureCache.TryGetValue(resource, out Image cached)) return cached;

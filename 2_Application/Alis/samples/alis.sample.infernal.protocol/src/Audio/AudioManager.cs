@@ -11,16 +11,46 @@ using Alis.Core.Audio.Interfaces;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The audio manager class
+    /// </summary>
+    /// <seealso cref="IDisposable"/>
     public sealed class AudioManager : IDisposable
     {
+        /// <summary>
+        /// The engine
+        /// </summary>
         private readonly AudioEngine _engine;
+        /// <summary>
+        /// The enabled
+        /// </summary>
         private readonly bool _enabled;
+        /// <summary>
+        /// The music handle
+        /// </summary>
         private long _musicHandle;
+        /// <summary>
+        /// The ambience handle
+        /// </summary>
         private long _ambienceHandle;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _musicId = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _ambienceId = string.Empty;
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="AudioManager"/> class
+        /// </summary>
+        /// <param name="playerFactory">The player factory</param>
+        /// <param name="enabled">The enabled</param>
         public AudioManager(Func<IPlayer> playerFactory = null, bool enabled = true)
         {
             _enabled = enabled;
@@ -29,13 +59,35 @@ namespace Alis.Sample.InfernalProtocol
             _engine = new AudioEngine(Library, Mixer, playerFactory, 28);
         }
 
+        /// <summary>
+        /// Gets the value of the library
+        /// </summary>
         public AudioLibrary Library { get; }
+        /// <summary>
+        /// Gets the value of the mixer
+        /// </summary>
         public AudioMixer Mixer { get; }
+        /// <summary>
+        /// Gets the value of the engine
+        /// </summary>
         public AudioEngine Engine => _engine;
+        /// <summary>
+        /// Gets the value of the current music
+        /// </summary>
         public string CurrentMusic => _musicId;
+        /// <summary>
+        /// Gets the value of the current ambience
+        /// </summary>
         public string CurrentAmbience => _ambienceId;
+        /// <summary>
+        /// Gets or sets the value of the played sfx count
+        /// </summary>
         public int PlayedSfxCount { get; private set; }
 
+        /// <summary>
+        /// Applies the settings using the specified settings
+        /// </summary>
+        /// <param name="settings">The settings</param>
         public void ApplySettings(GameSettings settings)
         {
             if (settings == null) return;
@@ -44,16 +96,29 @@ namespace Alis.Sample.InfernalProtocol
             if (!_disposed) _engine.RefreshLoopVolumes();
         }
 
+        /// <summary>
+        /// Sets the music using the specified clip id
+        /// </summary>
+        /// <param name="clipId">The clip id</param>
         public void SetMusic(string clipId)
         {
             HandleLoop(ref _musicHandle, ref _musicId, clipId);
         }
 
+        /// <summary>
+        /// Sets the ambience using the specified clip id
+        /// </summary>
+        /// <param name="clipId">The clip id</param>
         public void SetAmbience(string clipId)
         {
             HandleLoop(ref _ambienceHandle, ref _ambienceId, clipId);
         }
 
+        /// <summary>
+        /// Plays the sfx using the specified clip id
+        /// </summary>
+        /// <param name="clipId">The clip id</param>
+        /// <param name="gain">The gain</param>
         public void PlaySfx(string clipId, float gain = 1f)
         {
             if (!_enabled || _disposed || string.IsNullOrEmpty(clipId)) return;
@@ -61,12 +126,19 @@ namespace Alis.Sample.InfernalProtocol
             PlayedSfxCount++;
         }
 
+        /// <summary>
+        /// Updates the dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         public void Update(float dt)
         {
             if (!_enabled || _disposed) return;
             _engine.Update(dt);
         }
 
+        /// <summary>
+        /// Disposes this instance
+        /// </summary>
         public void Dispose()
         {
             if (_disposed) return;
@@ -80,6 +152,12 @@ namespace Alis.Sample.InfernalProtocol
             _disposed = true;
         }
 
+        /// <summary>
+        /// Handles the loop using the specified handle
+        /// </summary>
+        /// <param name="handle">The handle</param>
+        /// <param name="currentId">The current id</param>
+        /// <param name="clipId">The clip id</param>
         private void HandleLoop(ref long handle, ref string currentId, string clipId)
         {
             if (_disposed || string.IsNullOrEmpty(clipId)) return;
@@ -96,9 +174,18 @@ namespace Alis.Sample.InfernalProtocol
         }
     }
 
+    /// <summary>
+    /// The audio catalog class
+    /// </summary>
     public static class AudioCatalog
     {
+        /// <summary>
+        /// The music ids
+        /// </summary>
         public static readonly string[] MusicIds = { "music_menu", "music_explore", "music_combat", "music_boss" };
+        /// <summary>
+        /// The effect ids
+        /// </summary>
         public static readonly string[] EffectIds =
         {
             "shotgun", "rifle", "plasma", "rocket", "super_shotgun", "ballista", "chaingun", "cannon", "chainsaw",
@@ -106,6 +193,10 @@ namespace Alis.Sample.InfernalProtocol
             "hurt", "empty", "ui_click", "door", "dash", "jump", "boss_roar", "level_complete", "game_over"
         };
 
+        /// <summary>
+        /// Builds the library
+        /// </summary>
+        /// <returns>The lib</returns>
         public static AudioLibrary BuildLibrary()
         {
             AudioLibrary lib = new AudioLibrary();
@@ -143,6 +234,16 @@ namespace Alis.Sample.InfernalProtocol
             return lib;
         }
 
+        /// <summary>
+        /// Effects the lib
+        /// </summary>
+        /// <param name="lib">The lib</param>
+        /// <param name="id">The id</param>
+        /// <param name="resource">The resource</param>
+        /// <param name="volume">The volume</param>
+        /// <param name="cooldown">The cooldown</param>
+        /// <param name="max">The max</param>
+        /// <param name="priority">The priority</param>
         private static void Effect(AudioLibrary lib, string id, string resource, float volume, float cooldown, int max, int priority)
         {
             lib.Register(id, resource, AudioBus.Effects, false, volume, cooldown, max, priority);

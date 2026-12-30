@@ -9,24 +9,71 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The melee profile class
+    /// </summary>
     public sealed class MeleeProfile
     {
+        /// <summary>
+        /// The name
+        /// </summary>
         public string Name = "Fists";
+        /// <summary>
+        /// The damage
+        /// </summary>
         public float Damage = 6f;
+        /// <summary>
+        /// The range tiles
+        /// </summary>
         public float RangeTiles = 1.15f;
+        /// <summary>
+        /// The speed
+        /// </summary>
         public float Speed = 1.5f;
+        /// <summary>
+        /// The stamina cost
+        /// </summary>
         public float StaminaCost = 4.5f;
+        /// <summary>
+        /// The hit chance
+        /// </summary>
         public float HitChance = 0.86f;
+        /// <summary>
+        /// The knockdown
+        /// </summary>
         public float Knockdown = 0.08f;
+        /// <summary>
+        /// The noise radius
+        /// </summary>
         public float NoiseRadius = 1.8f;
+        /// <summary>
+        /// The durability loss
+        /// </summary>
         public float DurabilityLoss = 0f;
+        /// <summary>
+        /// The weapon
+        /// </summary>
         public ItemStack Weapon;
+        /// <summary>
+        /// The definition
+        /// </summary>
         public ItemDefinition Definition;
+        /// <summary>
+        /// Gets the value of the is fists
+        /// </summary>
         public bool IsFists => Weapon == null || Definition == null;
     }
 
+    /// <summary>
+    /// The combat system class
+    /// </summary>
     public static class CombatSystem
     {
+        /// <summary>
+        /// Gets the melee profile using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The melee profile</returns>
         public static MeleeProfile GetMeleeProfile(CharacterState c)
         {
             ItemStack weapon = c?.Equipment?.Weapon;
@@ -43,6 +90,11 @@ namespace Alis.Sample.ProjectZ
             };
         }
 
+        /// <summary>
+        /// Ises the firearm equipped using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The bool</returns>
         public static bool IsFirearmEquipped(CharacterState c)
         {
             ItemStack weapon = c?.Equipment?.Weapon;
@@ -66,6 +118,15 @@ namespace Alis.Sample.ProjectZ
             return MeleeAttack(world, c, aimX, aimY, events);
         }
 
+        /// <summary>
+        /// Melees the attack using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="aimX">The aim</param>
+        /// <param name="aimY">The aim</param>
+        /// <param name="events">The events</param>
+        /// <returns>The bool</returns>
         public static bool MeleeAttack(WorldState world, CharacterState c, float aimX, float aimY, List<GameEvent> events = null)
         {
             if (world == null || c == null || c.IsDead) return false;
@@ -136,6 +197,13 @@ namespace Alis.Sample.ProjectZ
             return hit || !target.IsDead;
         }
 
+        /// <summary>
+        /// Applies the weapon wear using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="profile">The profile</param>
+        /// <param name="multiplier">The multiplier</param>
+        /// <param name="events">The events</param>
         private static void ApplyWeaponWear(CharacterState c, MeleeProfile profile, float multiplier, List<GameEvent> events)
         {
             if (profile.Weapon == null || profile.Definition == null) return;
@@ -147,6 +215,13 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Reloads the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="events">The events</param>
+        /// <returns>The bool</returns>
         public static bool Reload(WorldState world, CharacterState c, List<GameEvent> events = null)
         {
             if (world == null || c == null || c.IsDead) return false;
@@ -167,6 +242,17 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Fires the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="aimX">The aim</param>
+        /// <param name="aimY">The aim</param>
+        /// <param name="weapon">The weapon</param>
+        /// <param name="def">The def</param>
+        /// <param name="events">The events</param>
+        /// <returns>The bool</returns>
         public static bool Fire(WorldState world, CharacterState c, float aimX, float aimY, ItemStack weapon, ItemDefinition def, List<GameEvent> events = null)
         {
             float ts = ProjectZConstants.TileSize;
@@ -242,6 +328,13 @@ namespace Alis.Sample.ProjectZ
             return hits > 0;
         }
 
+        /// <summary>
+        /// Rolls the hit zone using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="z">The </param>
+        /// <param name="firearm">The firearm</param>
+        /// <returns>The hit zone</returns>
         public static HitZone RollHitZone(WorldState world, Zombie z, bool firearm)
         {
             double r = world.Rng.NextDouble();
@@ -256,6 +349,19 @@ namespace Alis.Sample.ProjectZ
             return r < 0.16 ? HitZone.Head : r < 0.64 ? HitZone.Torso : r < 0.82 ? HitZone.Arm : HitZone.Leg;
         }
 
+        /// <summary>
+        /// Applies the zombie damage using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="z">The </param>
+        /// <param name="damage">The damage</param>
+        /// <param name="zone">The zone</param>
+        /// <param name="attacker">The attacker</param>
+        /// <param name="weapon">The weapon</param>
+        /// <param name="firearm">The firearm</param>
+        /// <param name="knockdownChance">The knockdown chance</param>
+        /// <param name="events">The events</param>
+        /// <returns>The bool</returns>
         public static bool ApplyZombieDamage(WorldState world, Zombie z, float damage, HitZone zone, CharacterState attacker, ItemDefinition weapon, bool firearm, float knockdownChance, List<GameEvent> events = null)
         {
             if (world == null || z == null || z.IsDead || damage <= 0f) return false;
@@ -310,6 +416,12 @@ namespace Alis.Sample.ProjectZ
             return false;
         }
 
+        /// <summary>
+        /// Alerts the zombie to attacker using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="z">The </param>
+        /// <param name="attacker">The attacker</param>
         private static void AlertZombieToAttacker(WorldState world, Zombie z, CharacterState attacker)
         {
             if (z == null || z.IsDead || attacker == null) return;
@@ -330,6 +442,12 @@ namespace Alis.Sample.ProjectZ
             z.PathRefreshTimer = 0f;
         }
 
+        /// <summary>
+        /// Kills the zombie using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="z">The </param>
+        /// <param name="events">The events</param>
         public static void KillZombie(WorldState world, Zombie z, List<GameEvent> events = null)
         {
             if (world == null || z == null || z.IsDead) return;
@@ -346,6 +464,11 @@ namespace Alis.Sample.ProjectZ
             ZombieSystem.EmitNoise(world, z.X, z.Y, 3.2f, 0.45f, NoiseType.Melee, 0.2f);
         }
 
+        /// <summary>
+        /// Drops the zombie loot using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="z">The </param>
         private static void DropZombieLoot(WorldState world, Zombie z)
         {
             void Drop(string itemId, int qty)
@@ -363,6 +486,15 @@ namespace Alis.Sample.ProjectZ
             if (z.Type == ZombieType.RecentlyInfected && world.Rng.Chance(0.20f)) Drop("battery", 1);
         }
 
+        /// <summary>
+        /// Pushes the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="aimX">The aim</param>
+        /// <param name="aimY">The aim</param>
+        /// <param name="events">The events</param>
+        /// <returns>The bool</returns>
         public static bool Push(WorldState world, CharacterState c, float aimX, float aimY, List<GameEvent> events = null)
         {
             if (world == null || c == null || c.IsDead || c.IsInVehicle || c.AttackCooldown > 0f) return false;
@@ -408,6 +540,15 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Executes the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="aimX">The aim</param>
+        /// <param name="aimY">The aim</param>
+        /// <param name="events">The events</param>
+        /// <returns>The bool</returns>
         public static bool Execute(WorldState world, CharacterState c, float aimX, float aimY, List<GameEvent> events = null)
         {
             if (world == null || c == null || c.IsDead || c.IsInVehicle || c.AttackCooldown > 0f) return false;

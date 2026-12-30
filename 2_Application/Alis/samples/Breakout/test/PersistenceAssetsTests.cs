@@ -8,10 +8,20 @@ using Xunit;
 
 namespace Alis.Sample.Breakout.Tests
 {
+    /// <summary>
+    /// The persistence assets tests class
+    /// </summary>
     public sealed class PersistenceAssetsTests
     {
+        /// <summary>
+        /// Temps the dir
+        /// </summary>
+        /// <returns>The string</returns>
         private static string TempDir() => Path.Combine(Path.GetTempPath(), "BreakoutTests", Guid.NewGuid().ToString("N"));
 
+        /// <summary>
+        /// Tests that settings records and continue should round trip and reject corrupt files
+        /// </summary>
         [Fact]
         public void SettingsRecordsAndContinue_ShouldRoundTripAndRejectCorruptFiles()
         {
@@ -96,6 +106,9 @@ namespace Alis.Sample.Breakout.Tests
             Assert.False(File.Exists(path));
         }
 
+        /// <summary>
+        /// Tests that game over should persist records and detect new high score
+        /// </summary>
         [Fact]
         public void GameOver_ShouldPersistRecordsAndDetectNewHighScore()
         {
@@ -127,6 +140,9 @@ namespace Alis.Sample.Breakout.Tests
             Assert.Equal(1, loaded.Records.GamesLost);
         }
 
+        /// <summary>
+        /// Tests that localization and embedded assets should be complete and playable
+        /// </summary>
         [Fact]
         public void LocalizationAndEmbeddedAssets_ShouldBeCompleteAndPlayable()
         {
@@ -196,6 +212,10 @@ namespace Alis.Sample.Breakout.Tests
             }
         }
 
+        /// <summary>
+        /// Asserts the bmp using the specified entry
+        /// </summary>
+        /// <param name="entry">The entry</param>
         private static void AssertBmp(ZipArchiveEntry entry)
         {
             using Stream s = entry.Open();

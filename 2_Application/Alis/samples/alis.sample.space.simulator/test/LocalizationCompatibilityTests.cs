@@ -14,6 +14,9 @@ namespace Alis.Sample.Space.Simulator.Tests
     /// <summary>Verifies the sample ships complete English, Spanish and French UI tables.</summary>
     public sealed class LocalizationCompatibilityTests
     {
+        /// <summary>
+        /// Tests that all supported languages should share keys and provide translations
+        /// </summary>
         [Fact]
         public void AllSupportedLanguages_ShouldShareKeysAndProvideTranslations()
         {
@@ -32,6 +35,9 @@ namespace Alis.Sample.Space.Simulator.Tests
             Assert.Contains(english.Keys, key => french[key] != english[key]);
         }
 
+        /// <summary>
+        /// Tests that translate for language should return localized text without changing active language
+        /// </summary>
         [Fact]
         public void TranslateForLanguage_ShouldReturnLocalizedTextWithoutChangingActiveLanguage()
         {

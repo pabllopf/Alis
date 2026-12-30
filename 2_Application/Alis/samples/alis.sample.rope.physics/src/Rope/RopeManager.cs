@@ -45,9 +45,21 @@ namespace Alis.Sample.RopePhysics
     /// </summary>
     public sealed class RopeManager
     {
+        /// <summary>
+        /// The world
+        /// </summary>
         private readonly PhysicsWorld _world;
+        /// <summary>
+        /// The solver
+        /// </summary>
         private readonly ConstraintSolver _solver;
+        /// <summary>
+        /// The rope
+        /// </summary>
         private readonly Dictionary<int, Rope> _byId = new Dictionary<int, Rope>();
+        /// <summary>
+        /// The next rope id
+        /// </summary>
         private int _nextRopeId = 1;
 
         /// <summary>Initializes rope manager attached to a world and solver.</summary>
@@ -480,6 +492,13 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Adds the anchor binding internal using the specified rope
+        /// </summary>
+        /// <param name="rope">The rope</param>
+        /// <param name="particleIndex">The particle index</param>
+        /// <param name="anchor">The anchor</param>
+        /// <returns>The binding</returns>
         private RopeAnchorBinding AddAnchorBindingInternal(Rope rope, int particleIndex, AnchorPoint anchor)
         {
             PhysicsParticle particle = rope.Particles[particleIndex];
@@ -519,6 +538,27 @@ namespace Alis.Sample.RopePhysics
             return binding;
         }
 
+        /// <summary>
+        /// Creates the internal using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <param name="startAnchor">The start anchor</param>
+        /// <param name="endAnchor">The end anchor</param>
+        /// <param name="startPos">The start pos</param>
+        /// <param name="hasStart">The has start</param>
+        /// <param name="endPos">The end pos</param>
+        /// <param name="hasEnd">The has end</param>
+        /// <param name="length">The length</param>
+        /// <param name="segments">The segments</param>
+        /// <param name="style">The style</param>
+        /// <param name="mass">The mass</param>
+        /// <param name="stiffness">The stiffness</param>
+        /// <param name="elasticity">The elasticity</param>
+        /// <param name="damping">The damping</param>
+        /// <param name="thickness">The thickness</param>
+        /// <param name="name">The name</param>
+        /// <param name="customPoints">The custom points</param>
+        /// <returns>The rope</returns>
         private Rope CreateInternal(RopeType type, AnchorPoint startAnchor, AnchorPoint endAnchor, Vector2F startPos,
             bool hasStart, Vector2F endPos, bool hasEnd, float length, int segments, RopeVisualStyle style,
             float mass, float stiffness, float elasticity, float damping, float thickness, string name,
@@ -622,6 +662,15 @@ namespace Alis.Sample.RopePhysics
             return rope;
         }
 
+        /// <summary>
+        /// Applies the defaults using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <param name="mass">The mass</param>
+        /// <param name="stiffness">The stiffness</param>
+        /// <param name="elasticity">The elasticity</param>
+        /// <param name="damping">The damping</param>
+        /// <param name="thickness">The thickness</param>
         private static void ApplyDefaults(RopeType type, ref float mass, ref float stiffness, ref float elasticity,
             ref float damping, ref float thickness)
         {
@@ -671,6 +720,12 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Projects the initial points using the specified points
+        /// </summary>
+        /// <param name="points">The points</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="spacing">The spacing</param>
         private void ProjectInitialPoints(List<Vector2F> points, float radius, float spacing)
         {
             float margin = radius + 0.05f;
@@ -803,6 +858,14 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Tries the segment expanded entry using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="box">The box</param>
+        /// <param name="entry">The entry</param>
+        /// <returns>The bool</returns>
         private static bool TrySegmentExpandedEntry(Vector2F a, Vector2F b, Aabb box, out Vector2F entry)
         {
             entry = a;
@@ -830,6 +893,16 @@ namespace Alis.Sample.RopePhysics
             return true;
         }
 
+        /// <summary>
+        /// Clips the axis using the specified start
+        /// </summary>
+        /// <param name="start">The start</param>
+        /// <param name="delta">The delta</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <param name="tMin">The min</param>
+        /// <param name="tMax">The max</param>
+        /// <returns>The bool</returns>
         private static bool ClipAxis(float start, float delta, float min, float max, ref float tMin, ref float tMax)
         {
             if (Math.Abs(delta) < 1e-8f)
@@ -851,6 +924,17 @@ namespace Alis.Sample.RopePhysics
             return tMin <= tMax;
         }
 
+        /// <summary>
+        /// Builds the initial points using the specified start pos
+        /// </summary>
+        /// <param name="startPos">The start pos</param>
+        /// <param name="hasStart">The has start</param>
+        /// <param name="endPos">The end pos</param>
+        /// <param name="hasEnd">The has end</param>
+        /// <param name="length">The length</param>
+        /// <param name="segments">The segments</param>
+        /// <param name="type">The type</param>
+        /// <returns>The points</returns>
         private static List<Vector2F> BuildInitialPoints(Vector2F startPos, bool hasStart, Vector2F endPos,
             bool hasEnd, float length, int segments, RopeType type)
         {
@@ -914,8 +998,17 @@ namespace Alis.Sample.RopePhysics
             return points;
         }
 
+        /// <summary>
+        /// The start positions
+        /// </summary>
         private readonly struct StartPositions
         {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="StartPositions"/> class
+            /// </summary>
+            /// <param name="start">The start</param>
+            /// <param name="end">The end</param>
+            /// <param name="points">The points</param>
             public StartPositions(Vector2F start, Vector2F end, List<Vector2F> points)
             {
                 Start = start;
@@ -923,11 +1016,28 @@ namespace Alis.Sample.RopePhysics
                 Points = points;
             }
 
+            /// <summary>
+            /// Gets the value of the start
+            /// </summary>
             public Vector2F Start { get; }
+            /// <summary>
+            /// Gets the value of the end
+            /// </summary>
             public Vector2F End { get; }
+            /// <summary>
+            /// Gets the value of the points
+            /// </summary>
             public List<Vector2F> Points { get; }
         }
 
+        /// <summary>
+        /// Builds the polyline positions using the specified anchors
+        /// </summary>
+        /// <param name="anchors">The anchors</param>
+        /// <param name="length">The length</param>
+        /// <param name="segments">The segments</param>
+        /// <param name="anchorIndices">The anchor indices</param>
+        /// <returns>The start positions</returns>
         private static StartPositions BuildPolylinePositions(IReadOnlyList<AnchorPoint> anchors, float length,
             int segments, out int[] anchorIndices)
         {

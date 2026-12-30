@@ -12,9 +12,21 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Owns dynamic building instances, occupancy lookup and demolition cleanup.</summary>
     public sealed class BuildingManager
     {
+        /// <summary>
+        /// The building
+        /// </summary>
         private readonly List<Building> _buildings = new List<Building>();
+        /// <summary>
+        /// The building
+        /// </summary>
         private readonly Dictionary<int, Building> _byId = new Dictionary<int, Building>();
+        /// <summary>
+        /// The map
+        /// </summary>
         private readonly CityMap _map;
+        /// <summary>
+        /// The next id
+        /// </summary>
         private int _nextId = 1;
 
         /// <summary>Initializes the manager over a map.</summary>

@@ -39,13 +39,43 @@ namespace Alis.Sample.RopePhysics
     /// </summary>
     public sealed class Rope
     {
+        /// <summary>
+        /// The total length
+        /// </summary>
         private float _totalLength;
+        /// <summary>
+        /// The mass
+        /// </summary>
         private float _mass;
+        /// <summary>
+        /// The stiffness
+        /// </summary>
         private float _stiffness;
+        /// <summary>
+        /// The elasticity
+        /// </summary>
         private float _elasticity;
+        /// <summary>
+        /// The damping
+        /// </summary>
         private float _damping;
+        /// <summary>
+        /// The thickness
+        /// </summary>
         private float _thickness;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="Rope"/> class
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="type">The type</param>
+        /// <param name="length">The length</param>
+        /// <param name="segmentCount">The segment count</param>
+        /// <param name="mass">The mass</param>
+        /// <param name="stiffness">The stiffness</param>
+        /// <param name="elasticity">The elasticity</param>
+        /// <param name="damping">The damping</param>
+        /// <param name="thickness">The thickness</param>
         internal Rope(int id, RopeType type, float length, int segmentCount, float mass, float stiffness,
             float elasticity, float damping, float thickness)
         {
@@ -327,6 +357,9 @@ namespace Alis.Sample.RopePhysics
             _ = ratio;
         }
 
+        /// <summary>
+        /// Refreshes the rest lengths
+        /// </summary>
         private void RefreshRestLengths()
         {
             if (Segments.Count == 0)
@@ -341,6 +374,9 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Refreshes the stiffness
+        /// </summary>
         private void RefreshStiffness()
         {
             float effective = EffectiveStiffness;
@@ -350,6 +386,9 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Applies the mass
+        /// </summary>
         private void ApplyMass()
         {
             if (Particles.Count == 0)
@@ -364,6 +403,9 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Applies the damping
+        /// </summary>
         private void ApplyDamping()
         {
             for (int i = 0; i < Particles.Count; i++)
@@ -372,6 +414,9 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Applies the collision radius
+        /// </summary>
         private void ApplyCollisionRadius()
         {
             float radius = Math.Max(1.2f, _thickness * 0.48f);

@@ -2,8 +2,16 @@ using System;
 using Xunit;
 namespace Alis.Sample.CircuitMaster.Tests
 {
+    /// <summary>
+    /// The circuit core tests class
+    /// </summary>
     public sealed class CircuitCoreTests
     {
+        /// <summary>
+        /// Builds the gate using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The circuit project circuit component circuit component circuit component gate circuit component led circuit simulation sim</returns>
         private static (CircuitProject p, CircuitComponent a, CircuitComponent b, CircuitComponent gate, CircuitComponent led, CircuitSimulation sim) BuildGate(ComponentKind kind)
         {
             CircuitProject p = new CircuitProject();
@@ -16,6 +24,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             Assert.True(p.Connect(gate.Terminals[2].Id, led.Terminals[0].Id).Success);
             return (p, a, b, gate, led, new CircuitSimulation(p));
         }
+        /// <summary>
+        /// Tests that and gate truth table
+        /// </summary>
         [Fact]
         public void AndGate_TruthTable()
         {
@@ -28,6 +39,9 @@ namespace Alis.Sample.CircuitMaster.Tests
                 Assert.Equal((av & bv) == 1 ? 1u : 0u, x.sim.GetComponentValue(x.led.Id));
             }
         }
+        /// <summary>
+        /// Tests that xor gate truth table
+        /// </summary>
         [Fact]
         public void XorGate_TruthTable()
         {

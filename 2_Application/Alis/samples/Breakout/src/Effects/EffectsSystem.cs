@@ -9,8 +9,20 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.Breakout
 {
+    /// <summary>
+    /// The effects system class
+    /// </summary>
     public static class EffectsSystem
     {
+        /// <summary>
+        /// Spawns the block burst using the specified particles
+        /// </summary>
+        /// <param name="particles">The particles</param>
+        /// <param name="block">The block</param>
+        /// <param name="color">The color</param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="rng">The rng</param>
+        /// <param name="count">The count</param>
         public static void SpawnBlockBurst(List<Particle> particles, Block block, ColorRgba color, bool enabled, Random rng, int count = 18)
         {
             if (!enabled) return;
@@ -32,6 +44,16 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Spawns the spark burst using the specified particles
+        /// </summary>
+        /// <param name="particles">The particles</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="color">The color</param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="rng">The rng</param>
+        /// <param name="count">The count</param>
         public static void SpawnSparkBurst(List<Particle> particles, float x, float y, ColorRgba color, bool enabled, Random rng, int count = 8)
         {
             if (!enabled) return;
@@ -49,6 +71,14 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Spawns the explosion using the specified particles
+        /// </summary>
+        /// <param name="particles">The particles</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="rng">The rng</param>
         public static void SpawnExplosion(List<Particle> particles, float x, float y, bool enabled, Random rng)
         {
             if (!enabled) return;
@@ -68,6 +98,11 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Adds the trail using the specified ball
+        /// </summary>
+        /// <param name="ball">The ball</param>
+        /// <param name="showTrails">The show trails</param>
         public static void AddTrail(Ball ball, bool showTrails)
         {
             if (!showTrails) { ball.Trail.Clear(); return; }
@@ -75,6 +110,13 @@ namespace Alis.Sample.Breakout
             while (ball.Trail.Count > 14) ball.Trail.RemoveAt(0);
         }
 
+        /// <summary>
+        /// Updates the particles
+        /// </summary>
+        /// <param name="particles">The particles</param>
+        /// <param name="texts">The texts</param>
+        /// <param name="balls">The balls</param>
+        /// <param name="dt">The dt</param>
         public static void Update(List<Particle> particles, List<FloatingText> texts, List<Ball> balls, float dt)
         {
             for (int i = particles.Count - 1; i >= 0; i--)

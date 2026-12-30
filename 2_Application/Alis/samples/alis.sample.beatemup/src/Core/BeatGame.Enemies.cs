@@ -10,8 +10,15 @@ using Alis.Core.Aspect.Math.Definition;
 
 namespace Alis.Sample.BeatEmUp
 {
+    /// <summary>
+    /// The beat game class
+    /// </summary>
     public sealed partial class BeatGame
     {
+        /// <summary>
+        /// Updates the enemies using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateEnemies(float deltaTime)
         {
             for (int i = 0; i < _enemies.Count; i++)
@@ -80,6 +87,11 @@ namespace Alis.Sample.BeatEmUp
             Coordinator.UpdateTokens();
         }
 
+        /// <summary>
+        /// Updates the enemy reaction using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateEnemyReaction(Enemy enemy, float deltaTime)
         {
             enemy.SuperArmor = false;
@@ -107,6 +119,11 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Maps the reaction to ai state using the specified state
+        /// </summary>
+        /// <param name="state">The state</param>
+        /// <returns>The enemy ai state</returns>
         private static EnemyAiState MapReactionToAiState(FighterState state)
         {
             switch (state)
@@ -127,6 +144,11 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Updates the enemy attack using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateEnemyAttack(Enemy enemy, float deltaTime)
         {
             enemy.Animation.Update(deltaTime);
@@ -168,6 +190,10 @@ namespace Alis.Sample.BeatEmUp
             FinishEnemyAttack(enemy);
         }
 
+        /// <summary>
+        /// Finishes the enemy attack using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
         private void FinishEnemyAttack(Enemy enemy)
         {
             AttackId finished = enemy.SelectedAttack;
@@ -216,6 +242,11 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Updates the regular enemy ai using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateRegularEnemyAI(Enemy enemy, float deltaTime)
         {
             float dx = Player.X - enemy.X;
@@ -336,6 +367,11 @@ namespace Alis.Sample.BeatEmUp
             enemy.UpdatePhysics(deltaTime);
         }
 
+        /// <summary>
+        /// Updates the boss ai using the specified boss
+        /// </summary>
+        /// <param name="boss">The boss</param>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateBossAI(Boss boss, float deltaTime)
         {
             if (boss.InIntro)
@@ -444,6 +480,13 @@ namespace Alis.Sample.BeatEmUp
             DrainEnemyAnimationEvents(boss);
         }
 
+        /// <summary>
+        /// Chooses the boss attack using the specified boss
+        /// </summary>
+        /// <param name="boss">The boss</param>
+        /// <param name="absDx">The abs dx</param>
+        /// <param name="absDy">The abs dy</param>
+        /// <returns>The pick</returns>
         private AttackId ChooseBossAttack(Boss boss, float absDx, float absDy)
         {
             if (boss.Phase >= 3 && boss.PatternIndex % 5 == 0)
@@ -495,6 +538,11 @@ namespace Alis.Sample.BeatEmUp
             return pick3;
         }
 
+        /// <summary>
+        /// Begins the enemy attack using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="attackId">The attack id</param>
         private void BeginEnemyAttack(Enemy enemy, AttackId attackId)
         {
             AttackDefinition attack = AttackCatalog.Get(attackId);
@@ -515,6 +563,10 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Drains the enemy animation events using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
         private void DrainEnemyAnimationEvents(Enemy enemy)
         {
             List<string> events = enemy.Animation.DrainEvents();
@@ -559,6 +611,14 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Moves the enemy toward using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="targetX">The target</param>
+        /// <param name="targetY">The target</param>
+        /// <param name="speedFactor">The speed factor</param>
+        /// <param name="deltaTime">The delta time</param>
         private void MoveEnemyToward(Enemy enemy, float targetX, float targetY, float speedFactor, float deltaTime)
         {
             float dx = targetX - enemy.X;
@@ -588,12 +648,24 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Nexts the ai float
+        /// </summary>
+        /// <returns>The float</returns>
         private float NextAiFloat()
         {
             _aiRng = _aiRng * 1664525u + 1013904223u;
             return (float) (_aiRng & 0x00FFFFFFu) / 16777215f;
         }
 
+        /// <summary>
+        /// Spawns the enemy using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="spawnSide">The spawn side</param>
+        /// <returns>The enemy</returns>
         private Enemy SpawnEnemy(EnemyKind kind, float x, float y, int spawnSide)
         {
             Enemy enemy = kind == EnemyKind.Boss ? new Boss() : new Enemy(kind);

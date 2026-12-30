@@ -9,23 +9,71 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The infernal game class
+    /// </summary>
     public sealed partial class InfernalGame
     {
+        /// <summary>
+        /// The game notification
+        /// </summary>
         private readonly List<GameNotification> _notifications = new List<GameNotification>();
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<string> _soundCues = new List<string>();
+        /// <summary>
+        /// The console key
+        /// </summary>
         private readonly HashSet<ConsoleKey> _heldKeys = new HashSet<ConsoleKey>();
+        /// <summary>
+        /// The console key
+        /// </summary>
         private readonly HashSet<ConsoleKey> _justPressed = new HashSet<ConsoleKey>();
+        /// <summary>
+        /// The player action
+        /// </summary>
         private static readonly PlayerAction[] ControlActions = (PlayerAction[])Enum.GetValues(typeof(PlayerAction));
+        /// <summary>
+        /// The death timer
+        /// </summary>
         private float _deathTimer;
+        /// <summary>
+        /// The exit requested
+        /// </summary>
         private bool _exitRequested;
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private GameScreen _optionsReturnScreen = GameScreen.MainMenu;
+        /// <summary>
+        /// The options row
+        /// </summary>
         private int _optionsRow;
+        /// <summary>
+        /// The controls row
+        /// </summary>
         private int _controlsRow;
+        /// <summary>
+        /// The level card index
+        /// </summary>
         private int _levelCardIndex;
+        /// <summary>
+        /// The awaiting rebind
+        /// </summary>
         private bool _awaitingRebind;
+        /// <summary>
+        /// The last victory
+        /// </summary>
         private bool _lastVictory;
+        /// <summary>
+        /// The last final
+        /// </summary>
         private bool _lastFinal;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="InfernalGame"/> class
+        /// </summary>
         public InfernalGame()
         {
             MainMenu = new GameMenu("NEW GAME", "CONTINUE", "LEVEL SELECT", "SETTINGS", "EXIT");
@@ -34,81 +82,275 @@ namespace Alis.Sample.InfernalProtocol
             Screen = GameScreen.MainMenu;
         }
 
+        /// <summary>
+        /// Gets the value of the settings
+        /// </summary>
         public GameSettings Settings { get; } = new GameSettings();
+        /// <summary>
+        /// Gets or sets the value of the level
+        /// </summary>
         public LevelRuntime Level { get; private set; }
+        /// <summary>
+        /// Gets the value of the map
+        /// </summary>
         public WorldMap Map => Level != null ? Level.Map : null;
+        /// <summary>
+        /// Gets the value of the player
+        /// </summary>
         public PlayerController Player { get; } = new PlayerController();
+        /// <summary>
+        /// Gets the value of the resources
+        /// </summary>
         public PlayerResources Resources { get; } = new PlayerResources();
+        /// <summary>
+        /// Gets the value of the weapons
+        /// </summary>
         public WeaponManager Weapons { get; } = new WeaponManager();
+        /// <summary>
+        /// Gets the value of the weapon manager
+        /// </summary>
         public WeaponManager WeaponManager => Weapons;
+        /// <summary>
+        /// Gets the value of the projectiles
+        /// </summary>
         public ProjectileSystem Projectiles { get; } = new ProjectileSystem();
+        /// <summary>
+        /// Gets the value of the damage system
+        /// </summary>
         public DamageSystem DamageSystem { get; } = new DamageSystem();
+        /// <summary>
+        /// Gets the value of the enemies
+        /// </summary>
         public EnemyManager Enemies { get; } = new EnemyManager();
+        /// <summary>
+        /// Gets the value of the bosses
+        /// </summary>
         public BossManager Bosses { get; } = new BossManager();
+        /// <summary>
+        /// Gets the value of the combat director
+        /// </summary>
         public CombatDirector CombatDirector { get; } = new CombatDirector();
+        /// <summary>
+        /// Gets the value of the glory
+        /// </summary>
         public GloryKillSystem Glory { get; } = new GloryKillSystem();
+        /// <summary>
+        /// Gets the value of the chainsaw
+        /// </summary>
         public ChainsawSystem Chainsaw { get; } = new ChainsawSystem();
+        /// <summary>
+        /// Gets the value of the flamethrower
+        /// </summary>
         public FlamethrowerSystem Flamethrower { get; } = new FlamethrowerSystem();
+        /// <summary>
+        /// Gets the value of the grenades
+        /// </summary>
         public GrenadeSystem Grenades { get; } = new GrenadeSystem();
+        /// <summary>
+        /// Gets the value of the effects
+        /// </summary>
         public ExplosionSystem Effects { get; } = new ExplosionSystem();
+        /// <summary>
+        /// Gets the value of the statistics
+        /// </summary>
         public GameStatistics Statistics { get; } = new GameStatistics();
+        /// <summary>
+        /// Gets the value of the progress
+        /// </summary>
         public CampaignProgress Progress { get; } = new CampaignProgress();
+        /// <summary>
+        /// Gets the value of the save manager
+        /// </summary>
         public SaveManager SaveManager { get; } = new SaveManager();
+        /// <summary>
+        /// Gets the value of the main menu
+        /// </summary>
         public GameMenu MainMenu { get; }
+        /// <summary>
+        /// Gets the value of the pause menu
+        /// </summary>
         public GameMenu PauseMenu { get; }
+        /// <summary>
+        /// Gets the value of the results menu
+        /// </summary>
         public GameMenu ResultsMenu { get; }
 
+        /// <summary>
+        /// Gets or sets the value of the screen
+        /// </summary>
         public GameScreen Screen { get; private set; }
+        /// <summary>
+        /// Gets the value of the options return screen
+        /// </summary>
         public GameScreen OptionsReturnScreen => _optionsReturnScreen;
+        /// <summary>
+        /// Gets or sets the value of the current level index
+        /// </summary>
         public int CurrentLevelIndex { get; private set; }
+        /// <summary>
+        /// Gets the value of the options row index
+        /// </summary>
         public int OptionsRowIndex => _optionsRow;
+        /// <summary>
+        /// Gets the value of the controls row index
+        /// </summary>
         public int ControlsRowIndex => _controlsRow;
+        /// <summary>
+        /// Gets the value of the level card index
+        /// </summary>
         public int LevelCardIndex => _levelCardIndex;
+        /// <summary>
+        /// Gets the value of the awaiting rebind
+        /// </summary>
         public bool AwaitingRebind => _awaitingRebind;
+        /// <summary>
+        /// Gets the value of the exit requested
+        /// </summary>
         public bool ExitRequested => _exitRequested;
+        /// <summary>
+        /// Gets the value of the is playing
+        /// </summary>
         public bool IsPlaying => Screen == GameScreen.Playing;
+        /// <summary>
+        /// Gets the value of the is paused
+        /// </summary>
         public bool IsPaused => Screen == GameScreen.Paused;
+        /// <summary>
+        /// Gets or sets the value of the debug enabled
+        /// </summary>
         public bool DebugEnabled { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the debug god mode
+        /// </summary>
         public bool DebugGodMode { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the time
+        /// </summary>
         public float Time { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the time ticks
+        /// </summary>
         public long TimeTicks { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the frame count
+        /// </summary>
         public long FrameCount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the current save slot
+        /// </summary>
         public int CurrentSaveSlot { get; private set; } = 1;
+        /// <summary>
+        /// Gets or sets the value of the primary fire held
+        /// </summary>
         public bool PrimaryFireHeld { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the alt fire held
+        /// </summary>
         public bool AltFireHeld { get; private set; }
+        /// <summary>
+        /// Gets the value of the notifications
+        /// </summary>
         public IReadOnlyList<GameNotification> Notifications => _notifications;
+        /// <summary>
+        /// Gets the value of the objective text
+        /// </summary>
         public string ObjectiveText => Level != null ? CombatDirector.ObjectiveText(this) : string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the interaction prompt
+        /// </summary>
         public string InteractionPrompt { get; private set; } = string.Empty;
+        /// <summary>
+        /// Gets the value of the last victory
+        /// </summary>
         public bool LastVictory => _lastVictory;
+        /// <summary>
+        /// Gets the value of the last final
+        /// </summary>
         public bool LastFinal => _lastFinal;
+        /// <summary>
+        /// Gets or sets the value of the last score
+        /// </summary>
         public float LastScore { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last time
+        /// </summary>
         public float LastTime { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last kills
+        /// </summary>
         public int LastKills { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last secrets
+        /// </summary>
         public int LastSecrets { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last level index
+        /// </summary>
         public int LastLevelIndex { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last accuracy
+        /// </summary>
         public float LastAccuracy { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last glory kills
+        /// </summary>
         public int LastGloryKills { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last weak points
+        /// </summary>
         public int LastWeakPoints { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last deaths
+        /// </summary>
         public int LastDeaths { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the save directory
+        /// </summary>
         public string SaveDirectory
         {
             get => SaveManager.SaveDirectory;
             set => SaveManager.SaveDirectory = value;
         }
 
+        /// <summary>
+        /// Gets the value of the player invulnerable
+        /// </summary>
         public bool PlayerInvulnerable => Glory.PlayerInvulnerable || Chainsaw.PlayerInvulnerable;
+        /// <summary>
+        /// Gets the value of the boss active
+        /// </summary>
         public bool BossActive => Bosses.IsBossActive;
 
+        /// <summary>
+        /// Requests the exit
+        /// </summary>
         public void RequestExit() => _exitRequested = true;
+        /// <summary>
+        /// Toggles the debug
+        /// </summary>
         public void ToggleDebug() => DebugEnabled = !DebugEnabled;
+        /// <summary>
+        /// Sets the debug using the specified enabled
+        /// </summary>
+        /// <param name="enabled">The enabled</param>
         public void SetDebug(bool enabled) => DebugEnabled = enabled;
 
+        /// <summary>
+        /// Looks the delta x
+        /// </summary>
+        /// <param name="deltaX">The delta</param>
+        /// <param name="deltaY">The delta</param>
         public void Look(float deltaX, float deltaY)
         {
             if (Screen != GameScreen.Playing || Player.IsDead || Glory.Active) return;
             Player.Look(deltaX, deltaY, Settings.MouseSensitivity);
         }
 
+        /// <summary>
+        /// Sets the fire input using the specified primary
+        /// </summary>
+        /// <param name="primary">The primary</param>
+        /// <param name="alt">The alt</param>
         public void SetFireInput(bool primary, bool alt)
         {
             if (Screen != GameScreen.Playing)
@@ -126,8 +368,15 @@ namespace Alis.Sample.InfernalProtocol
             if (!alt) _altPrevious = false;
         }
 
+        /// <summary>
+        /// News the game
+        /// </summary>
         public void NewGame() => NewGame(Settings.Difficulty);
 
+        /// <summary>
+        /// News the game using the specified difficulty
+        /// </summary>
+        /// <param name="difficulty">The difficulty</param>
         public void NewGame(Difficulty difficulty)
         {
             Settings.SetDifficulty(difficulty);
@@ -136,6 +385,10 @@ namespace Alis.Sample.InfernalProtocol
             StartLevel(0);
         }
 
+        /// <summary>
+        /// Continues the game
+        /// </summary>
+        /// <returns>The ok</returns>
         public bool ContinueGame()
         {
             if (!SaveManager.HasCheckpoint)
@@ -155,6 +408,10 @@ namespace Alis.Sample.InfernalProtocol
             return ok;
         }
 
+        /// <summary>
+        /// Starts the level using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
         public void StartLevel(int index)
         {
             int safe = GameConfig.ClampInt(index, 0, GameConfig.LevelCount - 1);
@@ -177,6 +434,9 @@ namespace Alis.Sample.InfernalProtocol
             SaveCheckpoint(false);
         }
 
+        /// <summary>
+        /// Resets the transient systems
+        /// </summary>
         private void ResetTransientSystems()
         {
             Enemies.Reset();
@@ -192,6 +452,9 @@ namespace Alis.Sample.InfernalProtocol
             EndMeatHook();
         }
 
+        /// <summary>
+        /// Clears the transient input
+        /// </summary>
         private void ClearTransientInput()
         {
             _heldKeys.Clear();
@@ -203,6 +466,10 @@ namespace Alis.Sample.InfernalProtocol
             InteractionPrompt = string.Empty;
         }
 
+        /// <summary>
+        /// Ensures the weapons for level using the specified level index
+        /// </summary>
+        /// <param name="levelIndex">The level index</param>
         private void EnsureWeaponsForLevel(int levelIndex)
         {
             UnlockWeaponWithMods(WeaponId.CombatShotgun);
@@ -214,6 +481,10 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Unlocks the weapon with mods using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
         public void UnlockWeaponWithMods(WeaponId id)
         {
             Resources.UnlockWeapon(id);
@@ -221,12 +492,18 @@ namespace Alis.Sample.InfernalProtocol
             Resources.UnlockMod(id, 1);
         }
 
+        /// <summary>
+        /// Unlocks the all weapons and mods
+        /// </summary>
         public void UnlockAllWeaponsAndMods()
         {
             Resources.UnlockAll();
             Weapons.RefillAllMagazines();
         }
 
+        /// <summary>
+        /// Restarts the level
+        /// </summary>
         public void RestartLevel()
         {
             if (Level == null)
@@ -238,6 +515,10 @@ namespace Alis.Sample.InfernalProtocol
             StartLevel(CurrentLevelIndex);
         }
 
+        /// <summary>
+        /// Nexts the level
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool NextLevel()
         {
             int next = CurrentLevelIndex + 1;
@@ -246,6 +527,9 @@ namespace Alis.Sample.InfernalProtocol
             return true;
         }
 
+        /// <summary>
+        /// Completes the level
+        /// </summary>
         public void CompleteLevel()
         {
             if (Screen != GameScreen.Playing || Level == null) return;
@@ -272,6 +556,9 @@ namespace Alis.Sample.InfernalProtocol
             ShowNotification("LEVEL COMPLETE  //  " + def.Name, NotificationSeverity.Positive, 3.2f);
         }
 
+        /// <summary>
+        /// Shows the defeat results
+        /// </summary>
         private void ShowDefeatResults()
         {
             LastLevelIndex = CurrentLevelIndex;
@@ -291,8 +578,17 @@ namespace Alis.Sample.InfernalProtocol
             Flamethrower.SetHeld(false);
         }
 
+        /// <summary>
+        /// Saves the checkpoint
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool SaveCheckpoint() => SaveCheckpoint(true);
 
+        /// <summary>
+        /// Saves the checkpoint using the specified notify
+        /// </summary>
+        /// <param name="notify">The notify</param>
+        /// <returns>The saved</returns>
         public bool SaveCheckpoint(bool notify)
         {
             if (Level == null) return false;
@@ -306,6 +602,11 @@ namespace Alis.Sample.InfernalProtocol
             return saved;
         }
 
+        /// <summary>
+        /// Saves the slot using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <returns>The saved</returns>
         public bool SaveSlot(int slot)
         {
             if (Level == null) return false;
@@ -319,6 +620,11 @@ namespace Alis.Sample.InfernalProtocol
             return saved;
         }
 
+        /// <summary>
+        /// Loads the slot using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <returns>The loaded</returns>
         public bool LoadSlot(int slot)
         {
             bool loaded = SaveManager.LoadSlot(this, slot);
@@ -326,9 +632,23 @@ namespace Alis.Sample.InfernalProtocol
             return loaded;
         }
 
+        /// <summary>
+        /// Deletes the slot using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <returns>The bool</returns>
         public bool DeleteSlot(int slot) => SaveManager.DeleteSlot(slot);
+        /// <summary>
+        /// Gets the slot summary using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <returns>The save summary</returns>
         public SaveSummary GetSlotSummary(int slot) => SaveManager.GetSlotSummary(slot);
 
+        /// <summary>
+        /// Applies the checkpoint using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
         public void ApplyCheckpoint(CheckpointData data)
         {
             if (data == null) return;
@@ -376,6 +696,9 @@ namespace Alis.Sample.InfernalProtocol
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Pauses this instance
+        /// </summary>
         public void Pause()
         {
             if (Screen != GameScreen.Playing) return;
@@ -386,6 +709,9 @@ namespace Alis.Sample.InfernalProtocol
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Resumes this instance
+        /// </summary>
         public void Resume()
         {
             if (Screen == GameScreen.Paused)
@@ -395,6 +721,9 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Returns the to main menu
+        /// </summary>
         public void ReturnToMainMenu()
         {
             Screen = GameScreen.MainMenu;
@@ -404,6 +733,9 @@ namespace Alis.Sample.InfernalProtocol
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Opens the level select
+        /// </summary>
         public void OpenLevelSelect()
         {
             Screen = GameScreen.LevelSelect;
@@ -411,8 +743,17 @@ namespace Alis.Sample.InfernalProtocol
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Selects the level card using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
         public void SelectLevelCard(int index) => _levelCardIndex = GameConfig.ClampInt(index, 0, GameConfig.LevelCount - 1);
 
+        /// <summary>
+        /// Moves the level card using the specified dx
+        /// </summary>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
         public void MoveLevelCard(int dx, int dy)
         {
             int col = _levelCardIndex % 4;
@@ -423,6 +764,10 @@ namespace Alis.Sample.InfernalProtocol
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Confirms the level card
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool ConfirmLevelCard()
         {
             if (!Progress.IsLevelUnlocked(_levelCardIndex))
@@ -436,6 +781,10 @@ namespace Alis.Sample.InfernalProtocol
             return true;
         }
 
+        /// <summary>
+        /// Opens the options using the specified return screen
+        /// </summary>
+        /// <param name="returnScreen">The return screen</param>
         public void OpenOptions(GameScreen returnScreen)
         {
             _optionsReturnScreen = returnScreen == GameScreen.Options ? GameScreen.MainMenu : returnScreen;
@@ -444,12 +793,19 @@ namespace Alis.Sample.InfernalProtocol
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Closes the options
+        /// </summary>
         public void CloseOptions()
         {
             Screen = _optionsReturnScreen;
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Moves the options row using the specified delta
+        /// </summary>
+        /// <param name="delta">The delta</param>
         public void MoveOptionsRow(int delta)
         {
             int count = GameSettings.OptionRowCount;
@@ -459,8 +815,17 @@ namespace Alis.Sample.InfernalProtocol
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Selects the options row using the specified row
+        /// </summary>
+        /// <param name="row">The row</param>
         public void SelectOptionsRow(int row) => _optionsRow = GameConfig.ClampInt(row, 0, GameSettings.OptionRowCount - 1);
 
+        /// <summary>
+        /// Adjusts the option using the specified row
+        /// </summary>
+        /// <param name="row">The row</param>
+        /// <param name="delta">The delta</param>
         public void AdjustOption(int row, float delta)
         {
             if (row >= 0 && row < GameSettings.OptionRowCount)
@@ -471,11 +836,17 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Activates the options row
+        /// </summary>
         public void ActivateOptionsRow()
         {
             if (_optionsRow == 8) OpenControls();
         }
 
+        /// <summary>
+        /// Opens the controls
+        /// </summary>
         public void OpenControls()
         {
             Screen = GameScreen.Controls;
@@ -484,6 +855,9 @@ namespace Alis.Sample.InfernalProtocol
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Closes the controls
+        /// </summary>
         public void CloseControls()
         {
             _awaitingRebind = false;
@@ -491,6 +865,10 @@ namespace Alis.Sample.InfernalProtocol
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Moves the controls row using the specified delta
+        /// </summary>
+        /// <param name="delta">The delta</param>
         public void MoveControlsRow(int delta)
         {
             if (_awaitingRebind) return;
@@ -501,10 +879,25 @@ namespace Alis.Sample.InfernalProtocol
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Selects the controls row using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
         public void SelectControlsRow(int index) => _controlsRow = GameConfig.ClampInt(index, 0, ControlActions.Length - 1);
+        /// <summary>
+        /// Actions the for row using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The player action</returns>
         public PlayerAction ActionForRow(int index) => ControlActions[GameConfig.ClampInt(index, 0, ControlActions.Length - 1)];
+        /// <summary>
+        /// Gets the value of the control action count
+        /// </summary>
         public int ControlActionCount => ControlActions.Length;
 
+        /// <summary>
+        /// Begins the rebind selected
+        /// </summary>
         public void BeginRebindSelected()
         {
             if (Screen != GameScreen.Controls) return;
@@ -512,12 +905,20 @@ namespace Alis.Sample.InfernalProtocol
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Cancels the rebind
+        /// </summary>
         public void CancelRebind()
         {
             _awaitingRebind = false;
             QueueSound("empty");
         }
 
+        /// <summary>
+        /// Completes the rebind using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <returns>The ok</returns>
         public bool CompleteRebind(ConsoleKey key)
         {
             if (!_awaitingRebind) return false;
@@ -529,6 +930,9 @@ namespace Alis.Sample.InfernalProtocol
             return ok;
         }
 
+        /// <summary>
+        /// Resets the bindings
+        /// </summary>
         public void ResetBindings()
         {
             Settings.ResetBindings();
@@ -536,6 +940,10 @@ namespace Alis.Sample.InfernalProtocol
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Activates the main menu item using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
         public void ActivateMainMenuItem(int index)
         {
             switch (index)
@@ -548,6 +956,10 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Activates the pause item using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
         public void ActivatePauseItem(int index)
         {
             switch (index)
@@ -560,6 +972,10 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Activates the results item using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
         public void ActivateResultsItem(int index)
         {
             if (index == 0)
@@ -584,6 +1000,12 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Shows the notification using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="severity">The severity</param>
+        /// <param name="seconds">The seconds</param>
         public void ShowNotification(string text, NotificationSeverity severity = NotificationSeverity.Info, float seconds = 2.6f)
         {
             if (string.IsNullOrWhiteSpace(text)) return;
@@ -604,6 +1026,10 @@ namespace Alis.Sample.InfernalProtocol
             while (_notifications.Count > GameConfig.MaxNotifications) _notifications.RemoveAt(0);
         }
 
+        /// <summary>
+        /// Queues the sound using the specified cue
+        /// </summary>
+        /// <param name="cue">The cue</param>
         public void QueueSound(string cue)
         {
             if (string.IsNullOrEmpty(cue)) return;
@@ -611,6 +1037,10 @@ namespace Alis.Sample.InfernalProtocol
             _soundCues.Add(cue);
         }
 
+        /// <summary>
+        /// Drains the sound cues
+        /// </summary>
+        /// <returns>The copy</returns>
         public List<string> DrainSoundCues()
         {
             List<string> copy = new List<string>(_soundCues);
@@ -618,11 +1048,19 @@ namespace Alis.Sample.InfernalProtocol
             return copy;
         }
 
+        /// <summary>
+        /// Clears the held keys
+        /// </summary>
         public void ClearHeldKeys()
         {
             ClearTransientInput();
         }
 
+        /// <summary>
+        /// Ises the action held using the specified action
+        /// </summary>
+        /// <param name="action">The action</param>
+        /// <returns>The bool</returns>
         private bool IsActionHeld(PlayerAction action)
         {
             ConsoleKey key = Settings.GetKey(action);
@@ -634,12 +1072,21 @@ namespace Alis.Sample.InfernalProtocol
             return false;
         }
 
+        /// <summary>
+        /// Wases the just pressed action using the specified action
+        /// </summary>
+        /// <param name="action">The action</param>
+        /// <returns>The bool</returns>
         private bool WasJustPressedAction(PlayerAction action)
         {
             ConsoleKey key = Settings.GetKey(action);
             return key != ConsoleKey.None && _justPressed.Contains(key);
         }
 
+        /// <summary>
+        /// Ons the key pressed using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         public void OnKeyPressed(ConsoleKey key)
         {
             if (key == ConsoleKey.None) return;
@@ -693,6 +1140,13 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Handles the menu keys using the specified menu
+        /// </summary>
+        /// <param name="menu">The menu</param>
+        /// <param name="key">The key</param>
+        /// <param name="activate">The activate</param>
+        /// <param name="back">The back</param>
         private static void HandleMenuKeys(GameMenu menu, ConsoleKey key, Action<int> activate, Action back)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W) menu.MoveSelection(-1);
@@ -701,6 +1155,10 @@ namespace Alis.Sample.InfernalProtocol
             else if (key == ConsoleKey.Escape) back();
         }
 
+        /// <summary>
+        /// Handles the level select key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleLevelSelectKey(ConsoleKey key)
         {
             if (key == ConsoleKey.LeftArrow || key == ConsoleKey.A) MoveLevelCard(-1, 0);
@@ -711,6 +1169,10 @@ namespace Alis.Sample.InfernalProtocol
             else if (key == ConsoleKey.Escape) ReturnToMainMenu();
         }
 
+        /// <summary>
+        /// Handles the options key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleOptionsKey(ConsoleKey key)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W) MoveOptionsRow(-1);
@@ -721,6 +1183,10 @@ namespace Alis.Sample.InfernalProtocol
             else if (key == ConsoleKey.Escape) CloseOptions();
         }
 
+        /// <summary>
+        /// Handles the controls key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleControlsKey(ConsoleKey key)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W) MoveControlsRow(-1);
@@ -732,6 +1198,10 @@ namespace Alis.Sample.InfernalProtocol
             else if (key == ConsoleKey.F2) ResetBindings();
         }
 
+        /// <summary>
+        /// Handles the playing key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandlePlayingKey(ConsoleKey key)
         {
             if (key == ConsoleKey.Escape)
@@ -783,6 +1253,11 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Tries the select weapon slot using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <returns>The bool</returns>
         public bool TrySelectWeaponSlot(int slot)
         {
             if (slot < 0 || slot >= GameConfig.WeaponCount) return false;
@@ -803,6 +1278,9 @@ namespace Alis.Sample.InfernalProtocol
             return false;
         }
 
+        /// <summary>
+        /// Toggles the selected mod
+        /// </summary>
         public void ToggleSelectedMod()
         {
             WeaponId id = Weapons.Current;
@@ -820,6 +1298,10 @@ namespace Alis.Sample.InfernalProtocol
             QueueSound("ui_click");
         }
 
+        /// <summary>
+        /// Currents the mod name
+        /// </summary>
+        /// <returns>The string</returns>
         public string CurrentModName()
         {
             WeaponDefinition def = Weapons.Definition;
@@ -828,16 +1310,30 @@ namespace Alis.Sample.InfernalProtocol
             return def.Mod0Name;
         }
 
+        /// <summary>
+        /// Ons the key held using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         public void OnKeyHeld(ConsoleKey key)
         {
             _heldKeys.Add(key);
         }
 
+        /// <summary>
+        /// Ons the key released using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         public void OnKeyReleased(ConsoleKey key)
         {
             _heldKeys.Remove(key);
         }
 
+        /// <summary>
+        /// Debugs the spawn enemy using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="position">The position</param>
+        /// <returns>The </returns>
         public Enemy DebugSpawnEnemy(EnemyKind kind, Vec2? position = null)
         {
             if (Map == null) return null;
@@ -853,6 +1349,10 @@ namespace Alis.Sample.InfernalProtocol
             return e;
         }
 
+        /// <summary>
+        /// Updates the delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         public void Update(float deltaTime)
         {
             if (deltaTime <= 0f || float.IsNaN(deltaTime) || float.IsInfinity(deltaTime)) return;
@@ -870,6 +1370,10 @@ namespace Alis.Sample.InfernalProtocol
             _justPressed.Clear();
         }
 
+        /// <summary>
+        /// Updates the playing using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdatePlaying(float dt)
         {
             Time += dt;
@@ -933,6 +1437,9 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Updates the interaction prompt
+        /// </summary>
         private void UpdateInteractionPrompt()
         {
             if (Player.IsDead || Level == null)
@@ -973,6 +1480,10 @@ namespace Alis.Sample.InfernalProtocol
             InteractionPrompt = string.Empty;
         }
 
+        /// <summary>
+        /// Updates the notifications using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateNotifications(float dt)
         {
             for (int i = _notifications.Count - 1; i >= 0; i--)

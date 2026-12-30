@@ -9,12 +9,26 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.MechanicEmpire
 {
+    /// <summary>
+    /// The vehicle database class
+    /// </summary>
     public static class VehicleDatabase
     {
+        /// <summary>
+        /// The build models
+        /// </summary>
         private static readonly List<VehicleModelDefinition> Models = BuildModels();
 
+        /// <summary>
+        /// Gets the value of the all
+        /// </summary>
         public static IReadOnlyList<VehicleModelDefinition> All => Models;
 
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The vehicle model definition</returns>
         public static VehicleModelDefinition Get(string id)
         {
             for (int i = 0; i < Models.Count; i++)
@@ -24,6 +38,10 @@ namespace Alis.Sample.MechanicEmpire
             return Models[0];
         }
 
+        /// <summary>
+        /// Builds the models
+        /// </summary>
+        /// <returns>A list of vehicle model definition</returns>
         private static List<VehicleModelDefinition> BuildModels()
         {
             return new List<VehicleModelDefinition>
@@ -43,6 +61,14 @@ namespace Alis.Sample.MechanicEmpire
             };
         }
 
+        /// <summary>
+        /// Creates the vehicle using the specified vehicle id
+        /// </summary>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <param name="modelId">The model id</param>
+        /// <param name="seed">The seed</param>
+        /// <param name="ownedByPlayer">The owned by player</param>
+        /// <returns>The vehicle</returns>
         public static VehicleRecord CreateVehicle(string vehicleId, string modelId, int seed, bool ownedByPlayer = false)
         {
             VehicleModelDefinition model = Get(modelId);
@@ -66,6 +92,12 @@ namespace Alis.Sample.MechanicEmpire
             return vehicle;
         }
 
+        /// <summary>
+        /// Applies the fault profile using the specified model
+        /// </summary>
+        /// <param name="model">The model</param>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="rng">The rng</param>
         public static void ApplyFaultProfile(VehicleModelDefinition model, VehicleRecord vehicle, Random rng)
         {
             void Set(string id, float condition, float wear = -1f, float dirt = -1f, float damage = 0f)
@@ -163,6 +195,11 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Creates the faults using the specified vehicle
+        /// </summary>
+        /// <param name="vehicle">The vehicle</param>
+        /// <returns>The list</returns>
         public static List<FaultInstance> CreateFaults(VehicleRecord vehicle)
         {
             List<FaultInstance> list = new List<FaultInstance>();
@@ -228,6 +265,11 @@ namespace Alis.Sample.MechanicEmpire
             return list;
         }
 
+        /// <summary>
+        /// Refreshes the faults using the specified vehicle
+        /// </summary>
+        /// <param name="vehicle">The vehicle</param>
+        /// <returns>The current</returns>
         public static List<FaultInstance> RefreshFaults(VehicleRecord vehicle)
         {
             List<FaultInstance> current = CreateFaults(vehicle);

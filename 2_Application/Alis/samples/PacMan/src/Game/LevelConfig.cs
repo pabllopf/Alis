@@ -11,28 +11,98 @@ namespace Alis.Sample.PacMan
     /// <summary>All per-level tuning in one place: speeds, tunnel slowdown, frightened time, scatter/chase schedule and release delays.</summary>
     public sealed class LevelConfig
     {
+        /// <summary>
+        /// The level
+        /// </summary>
         public int Level = 1;
+        /// <summary>
+        /// The pac speed
+        /// </summary>
         public float PacSpeed = 7.4f;
+        /// <summary>
+        /// The ghost speed
+        /// </summary>
         public float GhostSpeed = 6.8f;
+        /// <summary>
+        /// The frightened speed
+        /// </summary>
         public float FrightenedSpeed = 4.6f;
+        /// <summary>
+        /// The eaten speed
+        /// </summary>
         public float EatenSpeed = 13.0f;
+        /// <summary>
+        /// The tunnel pac multiplier
+        /// </summary>
         public float TunnelPacMultiplier = 1.0f;
+        /// <summary>
+        /// The tunnel ghost multiplier
+        /// </summary>
         public float TunnelGhostMultiplier = 0.55f;
+        /// <summary>
+        /// The frightened seconds
+        /// </summary>
         public double FrightenedSeconds = 7.0;
+        /// <summary>
+        /// The phases
+        /// </summary>
         public double[] Phases = new double[0];
+        /// <summary>
+        /// The release delays
+        /// </summary>
         public double[] ReleaseDelays = new double[4];
+        /// <summary>
+        /// The elroy dots
+        /// </summary>
         public int Elroy1Dots = 20;
+        /// <summary>
+        /// The elroy dots
+        /// </summary>
         public int Elroy2Dots = 10;
+        /// <summary>
+        /// The elroy bonus
+        /// </summary>
         public float Elroy1Bonus = 0.35f;
+        /// <summary>
+        /// The elroy bonus
+        /// </summary>
         public float Elroy2Bonus = 0.75f;
+        /// <summary>
+        /// The cherry
+        /// </summary>
         public FruitType Fruit = FruitType.Cherry;
+        /// <summary>
+        /// The fruit thresholds
+        /// </summary>
         public int[] FruitThresholds = { 70, 170 };
+        /// <summary>
+        /// The fruit duration
+        /// </summary>
         public double FruitDuration = 9.0;
+        /// <summary>
+        /// The extra life at
+        /// </summary>
         public int ExtraLifeAt = 10000;
+        /// <summary>
+        /// The clyde distance
+        /// </summary>
         public float ClydeDistance = 8f;
+        /// <summary>
+        /// The speed multiplier
+        /// </summary>
         public float SpeedMultiplier = 1f;
+        /// <summary>
+        /// The frightened duration multiplier
+        /// </summary>
         public float FrightenedDurationMultiplier = 1f;
 
+        /// <summary>
+        /// Fors the level using the specified level
+        /// </summary>
+        /// <param name="level">The level</param>
+        /// <param name="preset">The preset</param>
+        /// <param name="options">The options</param>
+        /// <returns>The </returns>
         public static LevelConfig ForLevel(int level, DifficultyPreset preset, PacManGameOptions options = null)
         {
             int l = Math.Max(1, level);
@@ -91,22 +161,73 @@ namespace Alis.Sample.PacMan
     /// <summary>Optional run configuration shared by the game and UI; test-friendly overrides keep simulations deterministic.</summary>
     public sealed class PacManGameOptions
     {
+        /// <summary>
+        /// The classic arcade
+        /// </summary>
         public GameMode Mode = GameMode.ClassicArcade;
+        /// <summary>
+        /// The classic
+        /// </summary>
         public MazeVariant Variant = MazeVariant.Classic;
+        /// <summary>
+        /// The normal
+        /// </summary>
         public DifficultyPreset Difficulty = DifficultyPreset.Normal;
+        /// <summary>
+        /// The challenge
+        /// </summary>
         public GhostChallengeDefinition Challenge;
+        /// <summary>
+        /// The starting lives
+        /// </summary>
         public int StartingLives = 3;
+        /// <summary>
+        /// The starting level
+        /// </summary>
         public int StartingLevel = 1;
+        /// <summary>
+        /// The ready delay
+        /// </summary>
         public double ReadyDelay = 1.6;
+        /// <summary>
+        /// The enable ghosts
+        /// </summary>
         public bool EnableGhosts = true;
+        /// <summary>
+        /// The active ghost mask
+        /// </summary>
         public int ActiveGhostMask = 15;
+        /// <summary>
+        /// The time attack seconds
+        /// </summary>
         public int TimeAttackSeconds = 120;
+        /// <summary>
+        /// The default clyde distance
+        /// </summary>
         public double ClydeDistance = GhostAI.DefaultClydeDistance;
+        /// <summary>
+        /// The scatter chase phases override
+        /// </summary>
         public double[] ScatterChasePhasesOverride;
+        /// <summary>
+        /// The frightened seconds override
+        /// </summary>
         public double? FrightenedSecondsOverride;
+        /// <summary>
+        /// The release delays override
+        /// </summary>
         public double[] ReleaseDelaysOverride;
+        /// <summary>
+        /// The fruit thresholds override
+        /// </summary>
         public int[] FruitThresholdsOverride;
+        /// <summary>
+        /// The fruit duration seconds
+        /// </summary>
         public double FruitDurationSeconds = 9.0;
+        /// <summary>
+        /// The extra life at override
+        /// </summary>
         public int ExtraLifeAtOverride = 0;
     }
 }

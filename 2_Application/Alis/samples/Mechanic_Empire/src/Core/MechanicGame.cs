@@ -9,70 +9,212 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.MechanicEmpire
 {
+    /// <summary>
+    /// The mechanic game class
+    /// </summary>
     public sealed partial class MechanicGame
     {
+        /// <summary>
+        /// The design width
+        /// </summary>
         public const float DesignWidth = 1280f;
+        /// <summary>
+        /// The design height
+        /// </summary>
         public const float DesignHeight = 720f;
+        /// <summary>
+        /// The initial cash
+        /// </summary>
         public const int InitialCash = 6000;
 
+        /// <summary>
+        /// Gets or sets the value of the screen
+        /// </summary>
         public GameScreen Screen { get; set; } = GameScreen.MainMenu;
+        /// <summary>
+        /// Gets or sets the value of the day
+        /// </summary>
         public int Day { get; private set; } = 1;
+        /// <summary>
+        /// Gets or sets the value of the time of day
+        /// </summary>
         public float TimeOfDay { get; private set; } = 8f;
+        /// <summary>
+        /// Gets or sets the value of the cash
+        /// </summary>
         public int Cash { get; private set; } = InitialCash;
+        /// <summary>
+        /// Gets or sets the value of the debt
+        /// </summary>
         public int Debt { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the reputation xp
+        /// </summary>
         public int ReputationXp { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the reputation tier
+        /// </summary>
         public int ReputationTier { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the player name
+        /// </summary>
         public string PlayerName { get; set; } = "Alex Morgan";
+        /// <summary>
+        /// Gets or sets the value of the save directory
+        /// </summary>
         public string SaveDirectory { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the save slot
+        /// </summary>
         public int SaveSlot { get; set; } = 1;
+        /// <summary>
+        /// Gets or sets the value of the engine zoom
+        /// </summary>
         public float EngineZoom { get; set; } = 1f;
 
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         public readonly Dictionary<string, ToolDefinition> Tools = new Dictionary<string, ToolDefinition>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         public readonly HashSet<string> Upgrades = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The vehicle record
+        /// </summary>
         public readonly List<VehicleRecord> Vehicles = new List<VehicleRecord>();
+        /// <summary>
+        /// The customer
+        /// </summary>
         public readonly List<Customer> Customers = new List<Customer>();
+        /// <summary>
+        /// The work order
+        /// </summary>
         public readonly List<WorkOrder> Orders = new List<WorkOrder>();
+        /// <summary>
+        /// The employee
+        /// </summary>
         public readonly List<Employee> Employees = new List<Employee>();
+        /// <summary>
+        /// The warehouse item
+        /// </summary>
         public readonly List<WarehouseItem> Warehouse = new List<WarehouseItem>();
+        /// <summary>
+        /// The ledger entry
+        /// </summary>
         public readonly List<LedgerEntry> Ledger = new List<LedgerEntry>();
+        /// <summary>
+        /// The diagnosis record
+        /// </summary>
         public readonly List<DiagnosisRecord> DiagnosisLog = new List<DiagnosisRecord>();
+        /// <summary>
+        /// The mechanic event instance
+        /// </summary>
         public readonly List<MechanicEventInstance> Events = new List<MechanicEventInstance>();
+        /// <summary>
+        /// The list
+        /// </summary>
         public readonly List<string> SoundCues = new List<string>();
 
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string ActiveVehicleId = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string ActiveOrderId = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string SelectedComponentTemplateId = string.Empty;
+        /// <summary>
+        /// The selected tool id
+        /// </summary>
         public string SelectedToolId = "ratchet";
+        /// <summary>
+        /// The battery tester
+        /// </summary>
         public DiagnosticTool SelectedDiagnosticTool = DiagnosticTool.BatteryTester;
+        /// <summary>
+        /// The exterior
+        /// </summary>
         public VehicleView ActiveView = VehicleView.Exterior;
+        /// <summary>
+        /// Gets or sets the value of the active interaction
+        /// </summary>
         public ActiveInteraction ActiveInteraction { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the track
+        /// </summary>
         public TestTrackState Track { get; internal set; } = new TestTrackState();
+        /// <summary>
+        /// Gets or sets the value of the last notice
+        /// </summary>
         public string LastNotice { get; private set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the notice timer
+        /// </summary>
         public float NoticeTimer { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the engine running
+        /// </summary>
         public bool EngineRunning { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the next id
+        /// </summary>
         public int NextId { get; private set; } = 1;
+        /// <summary>
+        /// The next ledger id
+        /// </summary>
         private int _nextLedgerId = 1;
+        /// <summary>
+        /// The next event id
+        /// </summary>
         private int _nextEventId = 1;
+        /// <summary>
+        /// The event timer hours
+        /// </summary>
         private float _eventTimerHours = 6f;
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, float> _employeeProgress = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="MechanicGame"/> class
+        /// </summary>
         public MechanicGame()
         {
             ResetGameState(false);
         }
 
+        /// <summary>
+        /// Gets the value of the reputation names
+        /// </summary>
         public static string[] ReputationNames => new[]
         {
             "Beginner", "Local Mechanic", "Recognized Workshop", "Specialist", "Professional Center", "Automotive Empire"
         };
 
+        /// <summary>
+        /// Gets the value of the current reputation name
+        /// </summary>
         public string CurrentReputationName => ReputationNames[Math.Max(0, Math.Min(ReputationNames.Length - 1, ReputationTier))];
 
+        /// <summary>
+        /// News the game
+        /// </summary>
         public void NewGame()
         {
             ResetGameState(true);
         }
 
+        /// <summary>
+        /// Resets the game state using the specified enter workshop
+        /// </summary>
+        /// <param name="enterWorkshop">The enter workshop</param>
         private void ResetGameState(bool enterWorkshop)
         {
             Day = 1;
@@ -125,6 +267,9 @@ namespace Alis.Sample.MechanicEmpire
             Screen = enterWorkshop ? GameScreen.Workshop : GameScreen.MainMenu;
         }
 
+        /// <summary>
+        /// Seeds the warehouse
+        /// </summary>
         private void SeedWarehouse()
         {
             AddStock("battery", 1, "pacific_parts");
@@ -141,6 +286,12 @@ namespace Alis.Sample.MechanicEmpire
             AddStock("fluids", 1, "pacific_parts");
         }
 
+        /// <summary>
+        /// Adds the stock using the specified template id
+        /// </summary>
+        /// <param name="templateId">The template id</param>
+        /// <param name="quantity">The quantity</param>
+        /// <param name="supplierId">The supplier id</param>
         private void AddStock(string templateId, int quantity, string supplierId)
         {
             ComponentTemplate template = ComponentDatabase.Get(templateId);
@@ -154,6 +305,10 @@ namespace Alis.Sample.MechanicEmpire
             });
         }
 
+        /// <summary>
+        /// Updates the delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         public void Update(float deltaTime)
         {
             if (deltaTime <= 0f || float.IsNaN(deltaTime) || float.IsInfinity(deltaTime)) return;
@@ -193,12 +348,21 @@ namespace Alis.Sample.MechanicEmpire
             UpdateEmployees(dt);
         }
 
+        /// <summary>
+        /// Advances the hours using the specified hours
+        /// </summary>
+        /// <param name="hours">The hours</param>
         public void AdvanceHours(float hours)
         {
             if (hours <= 0f) return;
             AdvanceClock(hours, false);
         }
 
+        /// <summary>
+        /// Advances the clock using the specified hours
+        /// </summary>
+        /// <param name="hours">The hours</param>
+        /// <param name="runEvents">The run events</param>
         private void AdvanceClock(float hours, bool runEvents)
         {
             TimeOfDay += hours;
@@ -211,6 +375,9 @@ namespace Alis.Sample.MechanicEmpire
             if (runEvents) UpdateEventTimer(hours);
         }
 
+        /// <summary>
+        /// Ons the new day
+        /// </summary>
         private void OnNewDay()
         {
             int daily = 180 + 45 + Upgrades.Count * 12;
@@ -228,21 +395,40 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Tools the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The tool definition</returns>
         public ToolDefinition Tool(string id)
         {
             return Tools.TryGetValue(id ?? string.Empty, out ToolDefinition tool) ? tool : null;
         }
 
+        /// <summary>
+        /// Hases the tool using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The bool</returns>
         public bool HasTool(string id)
         {
             return Tools.TryGetValue(id ?? string.Empty, out ToolDefinition tool) && tool.Owned && tool.Condition > 5f;
         }
 
+        /// <summary>
+        /// Hases the upgrade using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The bool</returns>
         public bool HasUpgrade(string id)
         {
             return Upgrades.Contains(id ?? string.Empty);
         }
 
+        /// <summary>
+        /// Workshops the speed multiplier
+        /// </summary>
+        /// <returns>The float</returns>
         public float WorkshopSpeedMultiplier()
         {
             float mult = 1f;
@@ -265,6 +451,10 @@ namespace Alis.Sample.MechanicEmpire
             return Math.Max(0.5f, mult);
         }
 
+        /// <summary>
+        /// Workshops the precision multiplier
+        /// </summary>
+        /// <returns>The float</returns>
         public float WorkshopPrecisionMultiplier()
         {
             float mult = 1f;
@@ -276,22 +466,43 @@ namespace Alis.Sample.MechanicEmpire
             return Math.Max(0.5f, mult);
         }
 
+        /// <summary>
+        /// Finds the vehicle using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The vehicle record</returns>
         public VehicleRecord FindVehicle(string id)
         {
             for (int i = 0; i < Vehicles.Count; i++) if (Vehicles[i].Id == id) return Vehicles[i];
             return null;
         }
 
+        /// <summary>
+        /// Gets the value of the active vehicle
+        /// </summary>
         public VehicleRecord ActiveVehicle => FindVehicle(ActiveVehicleId);
 
+        /// <summary>
+        /// Finds the order using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The work order</returns>
         public WorkOrder FindOrder(string id)
         {
             for (int i = 0; i < Orders.Count; i++) if (Orders[i].Id == id) return Orders[i];
             return null;
         }
 
+        /// <summary>
+        /// Gets the value of the active order
+        /// </summary>
         public WorkOrder ActiveOrder => FindOrder(ActiveOrderId);
 
+        /// <summary>
+        /// Finds the order for vehicle using the specified vehicle id
+        /// </summary>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <returns>The work order</returns>
         public WorkOrder FindOrderForVehicle(string vehicleId)
         {
             for (int i = 0; i < Orders.Count; i++)
@@ -301,12 +512,21 @@ namespace Alis.Sample.MechanicEmpire
             return null;
         }
 
+        /// <summary>
+        /// Finds the customer using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The customer</returns>
         public Customer FindCustomer(string id)
         {
             for (int i = 0; i < Customers.Count; i++) if (Customers[i].Id == id) return Customers[i];
             return null;
         }
 
+        /// <summary>
+        /// Selects the vehicle using the specified vehicle id
+        /// </summary>
+        /// <param name="vehicleId">The vehicle id</param>
         public void SelectVehicle(string vehicleId)
         {
             if (FindVehicle(vehicleId) != null)
@@ -318,12 +538,20 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Shows the notice using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
         public void ShowNotice(string text)
         {
             LastNotice = text ?? string.Empty;
             NoticeTimer = 4.2f;
         }
 
+        /// <summary>
+        /// Plays the sfx using the specified file
+        /// </summary>
+        /// <param name="file">The file</param>
         public void PlaySfx(string file)
         {
             if (string.IsNullOrEmpty(file)) return;
@@ -331,6 +559,10 @@ namespace Alis.Sample.MechanicEmpire
             if (SoundCues.Count > 16) SoundCues.RemoveAt(0);
         }
 
+        /// <summary>
+        /// Drains the sound cues using the specified target
+        /// </summary>
+        /// <param name="target">The target</param>
         public void DrainSoundCues(List<string> target)
         {
             if (target == null) return;
@@ -338,6 +570,10 @@ namespace Alis.Sample.MechanicEmpire
             SoundCues.Clear();
         }
 
+        /// <summary>
+        /// Ensures the faults using the specified vehicle
+        /// </summary>
+        /// <param name="vehicle">The vehicle</param>
         public void EnsureFaults(VehicleRecord vehicle)
         {
             if (vehicle == null) return;
@@ -347,6 +583,10 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Refreshes the vehicle faults using the specified vehicle
+        /// </summary>
+        /// <param name="vehicle">The vehicle</param>
         public void RefreshVehicleFaults(VehicleRecord vehicle)
         {
             if (vehicle == null) return;
@@ -380,6 +620,11 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Adds the ledger using the specified description
+        /// </summary>
+        /// <param name="description">The description</param>
+        /// <param name="amount">The amount</param>
         public void AddLedger(string description, int amount)
         {
             Ledger.Add(new LedgerEntry
@@ -389,6 +634,10 @@ namespace Alis.Sample.MechanicEmpire
             Cash += amount;
         }
 
+        /// <summary>
+        /// Adds the reputation using the specified points
+        /// </summary>
+        /// <param name="points">The points</param>
         public void AddReputation(int points)
         {
             if (points <= 0) return;
@@ -403,6 +652,11 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Nexts the level progress using the specified next threshold
+        /// </summary>
+        /// <param name="nextThreshold">The next threshold</param>
+        /// <returns>The int</returns>
         public int NextLevelProgress(out int nextThreshold)
         {
             int[] thresholds = { 0, 150, 400, 900, 1600, 2600 };
@@ -410,11 +664,19 @@ namespace Alis.Sample.MechanicEmpire
             return ReputationXp - thresholds[Math.Min(ReputationTier, thresholds.Length - 1)];
         }
 
+        /// <summary>
+        /// Currents the day minute
+        /// </summary>
+        /// <returns>The int</returns>
         public int CurrentDayMinute()
         {
             return (int)(TimeOfDay * 60f);
         }
 
+        /// <summary>
+        /// Clocks the label
+        /// </summary>
+        /// <returns>The string</returns>
         public string ClockLabel()
         {
             int hour = (int)TimeOfDay;

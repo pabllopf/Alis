@@ -10,50 +10,171 @@ using System.Linq;
 
 namespace Alis.Sample.PoolLegends
 {
+    /// <summary>
+    /// The exercise def class
+    /// </summary>
     public sealed class ExerciseDef
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The category
+        /// </summary>
         public string Category = "Fundamentals";
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Description = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Instructions = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Tip = string.Empty;
+        /// <summary>
+        /// The straight pocket
+        /// </summary>
         public ExerciseObjective Objective = ExerciseObjective.StraightPocket;
+        /// <summary>
+        /// The max attempts
+        /// </summary>
         public int MaxAttempts = 5;
+        /// <summary>
+        /// The max shots
+        /// </summary>
         public int MaxShots = 1;
+        /// <summary>
+        /// The ideal shots
+        /// </summary>
         public int IdealShots = 1;
+        /// <summary>
+        /// The target ball id
+        /// </summary>
         public int TargetBallId = 1;
+        /// <summary>
+        /// The target ball id
+        /// </summary>
         public int TargetBallId2 = -1;
+        /// <summary>
+        /// The target pocket index
+        /// </summary>
         public int TargetPocketIndex = -1;
+        /// <summary>
+        /// The required cushions
+        /// </summary>
         public int RequiredCushions;
+        /// <summary>
+        /// The param
+        /// </summary>
         public float ParamA;
+        /// <summary>
+        /// The zone radius
+        /// </summary>
         public float ZoneX, ZoneY, ZoneRadius;
+        /// <summary>
+        /// The points base
+        /// </summary>
         public int PointsBase = 100;
+        /// <summary>
+        /// The reward coins
+        /// </summary>
         public int RewardCoins;
+        /// <summary>
+        /// The scenario ball def
+        /// </summary>
         public List<ScenarioBallDef> Balls = new List<ScenarioBallDef>();
     }
 
+    /// <summary>
+    /// The challenge def class
+    /// </summary>
     public sealed class ChallengeDef
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Description = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Instructions = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Tip = string.Empty;
+        /// <summary>
+        /// The straight pocket
+        /// </summary>
         public ExerciseObjective Objective = ExerciseObjective.StraightPocket;
+        /// <summary>
+        /// The max attempts
+        /// </summary>
         public int MaxAttempts = 3;
+        /// <summary>
+        /// The max shots
+        /// </summary>
         public int MaxShots = 1;
+        /// <summary>
+        /// The ideal shots
+        /// </summary>
         public int IdealShots = 1;
+        /// <summary>
+        /// The target ball id
+        /// </summary>
         public int TargetBallId = 1;
+        /// <summary>
+        /// The target ball id
+        /// </summary>
         public int TargetBallId2 = -1;
+        /// <summary>
+        /// The target pocket index
+        /// </summary>
         public int TargetPocketIndex = -1;
+        /// <summary>
+        /// The required cushions
+        /// </summary>
         public int RequiredCushions;
+        /// <summary>
+        /// The param
+        /// </summary>
         public float ParamA;
+        /// <summary>
+        /// The zone radius
+        /// </summary>
         public float ZoneX, ZoneY, ZoneRadius;
+        /// <summary>
+        /// The reward coins
+        /// </summary>
         public int RewardCoins = 250;
+        /// <summary>
+        /// The reward rating
+        /// </summary>
         public int RewardRating = 35;
+        /// <summary>
+        /// The scenario ball def
+        /// </summary>
         public List<ScenarioBallDef> Balls = new List<ScenarioBallDef>();
 
+        /// <summary>
+        /// Returns the exercise
+        /// </summary>
+        /// <returns>The exercise def</returns>
         public ExerciseDef ToExercise()
         {
             return new ExerciseDef
@@ -66,14 +187,40 @@ namespace Alis.Sample.PoolLegends
         }
     }
 
+    /// <summary>
+    /// The training catalog class
+    /// </summary>
     public static class TrainingCatalog
     {
+        /// <summary>
+        /// The table width
+        /// </summary>
         private const float W = PoolConstants.TableWidth;
+        /// <summary>
+        /// The table height
+        /// </summary>
         private const float H = PoolConstants.TableHeight;
+        /// <summary>
+        /// The pool table
+        /// </summary>
         private static readonly PoolTable Table = new PoolTable();
 
+        /// <summary>
+        /// Bs the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The scenario ball def</returns>
         private static ScenarioBallDef B(int id, float x, float y) => new ScenarioBallDef { BallId = id, X = x, Y = y, Kind = PoolPhysics.KindForId(id) };
 
+        /// <summary>
+        /// Ons the line to pocket using the specified pocket index
+        /// </summary>
+        /// <param name="pocketIndex">The pocket index</param>
+        /// <param name="distanceFromPocket">The distance from pocket</param>
+        /// <param name="lateral">The lateral</param>
+        /// <returns>The float float</returns>
         private static (float x, float y) OnLineToPocket(int pocketIndex, float distanceFromPocket, float lateral = 0f)
         {
             PocketDef p = Table.Pockets[pocketIndex];
@@ -85,9 +232,19 @@ namespace Alis.Sample.PoolLegends
             return (PoolMath.Clamp(x, Table.BallRadius + 0.005f, W - Table.BallRadius - 0.005f), PoolMath.Clamp(y, Table.BallRadius + 0.005f, H - Table.BallRadius - 0.005f));
         }
 
+        /// <summary>
+        /// The build exercises
+        /// </summary>
         public static readonly ExerciseDef[] Exercises = BuildExercises();
+        /// <summary>
+        /// The build challenges
+        /// </summary>
         public static readonly ChallengeDef[] Challenges = BuildChallenges();
 
+        /// <summary>
+        /// Builds the exercises
+        /// </summary>
+        /// <returns>The exercise def array</returns>
         private static ExerciseDef[] BuildExercises()
         {
             List<ExerciseDef> list = new List<ExerciseDef>();
@@ -153,6 +310,10 @@ namespace Alis.Sample.PoolLegends
             return list.ToArray();
         }
 
+        /// <summary>
+        /// Builds the challenges
+        /// </summary>
+        /// <returns>The challenge def array</returns>
         private static ChallengeDef[] BuildChallenges()
         {
             List<ChallengeDef> list = new List<ChallengeDef>();
@@ -178,6 +339,18 @@ namespace Alis.Sample.PoolLegends
             return list.ToArray();
         }
 
+        /// <summary>
+        /// Exes the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="cat">The cat</param>
+        /// <param name="desc">The desc</param>
+        /// <param name="instr">The instr</param>
+        /// <param name="tip">The tip</param>
+        /// <param name="obj">The obj</param>
+        /// <param name="args">The args</param>
+        /// <returns>The </returns>
         private static ExerciseDef Ex(string id, string name, string cat, string desc, string instr, string tip, ExerciseObjective obj, params object[] args)
         {
             // Explicit helper construction for clarity and type safety.
@@ -213,6 +386,17 @@ namespace Alis.Sample.PoolLegends
             return d;
         }
 
+        /// <summary>
+        /// Ches the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="desc">The desc</param>
+        /// <param name="instr">The instr</param>
+        /// <param name="tip">The tip</param>
+        /// <param name="obj">The obj</param>
+        /// <param name="args">The args</param>
+        /// <returns>The </returns>
         private static ChallengeDef Ch(string id, string name, string desc, string instr, string tip, ExerciseObjective obj, params object[] args)
         {
             ChallengeDef d = new ChallengeDef { Id = id, Name = name, Description = desc, Instructions = instr, Tip = tip, Objective = obj };
@@ -244,12 +428,22 @@ namespace Alis.Sample.PoolLegends
             return d;
         }
 
+        /// <summary>
+        /// Gets the exercise using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The exercise def</returns>
         public static ExerciseDef GetExercise(string id)
         {
             for (int i = 0; i < Exercises.Length; i++) if (Exercises[i].Id == id) return Exercises[i];
             return Exercises.Length > 0 ? Exercises[0] : null;
         }
 
+        /// <summary>
+        /// Gets the challenge using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The challenge def</returns>
         public static ChallengeDef GetChallenge(string id)
         {
             for (int i = 0; i < Challenges.Length; i++) if (Challenges[i].Id == id) return Challenges[i];
@@ -257,23 +451,70 @@ namespace Alis.Sample.PoolLegends
         }
     }
 
+    /// <summary>
+    /// The training evaluation class
+    /// </summary>
     public sealed class TrainingEvaluation
     {
+        /// <summary>
+        /// The resolved
+        /// </summary>
         public bool Resolved = true;
+        /// <summary>
+        /// The passed
+        /// </summary>
         public bool Passed;
+        /// <summary>
+        /// The score
+        /// </summary>
         public int Score;
+        /// <summary>
+        /// The stars
+        /// </summary>
         public int Stars;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Feedback = string.Empty;
+        /// <summary>
+        /// The needs reset
+        /// </summary>
         public bool NeedsReset;
+        /// <summary>
+        /// The shots used
+        /// </summary>
         public int ShotsUsed;
+        /// <summary>
+        /// The attempts used
+        /// </summary>
         public int AttemptsUsed;
     }
 
+    /// <summary>
+    /// The training evaluator class
+    /// </summary>
     public static class TrainingEvaluator
     {
+        /// <summary>
+        /// Ins the zone using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="def">The def</param>
+        /// <returns>The bool</returns>
         public static bool InZone(float x, float y, ExerciseDef def)
             => def.ZoneRadius > 0f && PoolMath.Length(x - def.ZoneX, y - def.ZoneY) <= def.ZoneRadius;
 
+        /// <summary>
+        /// Evaluates the def
+        /// </summary>
+        /// <param name="def">The def</param>
+        /// <param name="physics">The physics</param>
+        /// <param name="ctx">The ctx</param>
+        /// <param name="outcome">The outcome</param>
+        /// <param name="shotsUsed">The shots used</param>
+        /// <param name="attemptsUsed">The attempts used</param>
+        /// <returns>The result</returns>
         public static TrainingEvaluation Evaluate(ExerciseDef def, PoolPhysics physics, ShotContext ctx, ShotOutcome outcome, int shotsUsed, int attemptsUsed)
         {
             TrainingEvaluation result = new TrainingEvaluation { ShotsUsed = shotsUsed, AttemptsUsed = attemptsUsed };
@@ -388,24 +629,73 @@ namespace Alis.Sample.PoolLegends
         }
     }
 
+    /// <summary>
+    /// The training manager class
+    /// </summary>
     public sealed class TrainingManager
     {
+        /// <summary>
+        /// The exercises
+        /// </summary>
         public List<ExerciseDef> Exercises = new List<ExerciseDef>(TrainingCatalog.Exercises);
+        /// <summary>
+        /// The current index
+        /// </summary>
         public int CurrentIndex;
+        /// <summary>
+        /// The attempts used
+        /// </summary>
         public int AttemptsUsed;
+        /// <summary>
+        /// The shots used
+        /// </summary>
         public int ShotsUsed;
+        /// <summary>
+        /// The score
+        /// </summary>
         public int Score;
+        /// <summary>
+        /// The best stars
+        /// </summary>
         public int BestStars;
+        /// <summary>
+        /// The completed
+        /// </summary>
         public bool Completed;
+        /// <summary>
+        /// The failed
+        /// </summary>
         public bool Failed;
+        /// <summary>
+        /// The needs reset
+        /// </summary>
         public bool NeedsReset;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string LastFeedback = string.Empty;
+        /// <summary>
+        /// The last evaluation
+        /// </summary>
         public TrainingEvaluation LastEvaluation;
 
+        /// <summary>
+        /// Gets the value of the current
+        /// </summary>
         public ExerciseDef Current => Exercises.Count == 0 ? null : Exercises[Math.Max(0, Math.Min(Exercises.Count - 1, CurrentIndex))];
+        /// <summary>
+        /// Gets the value of the solved
+        /// </summary>
         public bool Solved => Completed;
+        /// <summary>
+        /// Gets or sets the value of the solved count
+        /// </summary>
         public int SolvedCount { get; private set; }
 
+        /// <summary>
+        /// Selects the index
+        /// </summary>
+        /// <param name="index">The index</param>
         public void Select(int index)
         {
             if (Exercises.Count == 0) return;
@@ -413,14 +703,27 @@ namespace Alis.Sample.PoolLegends
             ResetExercise();
         }
 
+        /// <summary>
+        /// Nexts this instance
+        /// </summary>
         public void Next() => Select(CurrentIndex + 1);
+        /// <summary>
+        /// Previouses this instance
+        /// </summary>
         public void Previous() => Select(CurrentIndex - 1);
 
+        /// <summary>
+        /// Resets the exercise
+        /// </summary>
         public void ResetExercise()
         {
             AttemptsUsed = 0; ShotsUsed = 0; Score = 0; BestStars = 0; Completed = false; Failed = false; NeedsReset = false; LastFeedback = string.Empty; LastEvaluation = null;
         }
 
+        /// <summary>
+        /// Applies the to physics using the specified physics
+        /// </summary>
+        /// <param name="physics">The physics</param>
         public void ApplyToPhysics(PoolPhysics physics)
         {
             if (physics == null || Current == null) return;
@@ -434,6 +737,13 @@ namespace Alis.Sample.PoolLegends
             physics.Events.Clear();
         }
 
+        /// <summary>
+        /// Evaluates the shot using the specified physics
+        /// </summary>
+        /// <param name="physics">The physics</param>
+        /// <param name="ctx">The ctx</param>
+        /// <param name="outcome">The outcome</param>
+        /// <returns>The ev</returns>
         public TrainingEvaluation EvaluateShot(PoolPhysics physics, ShotContext ctx, ShotOutcome outcome)
         {
             if (Current == null) return new TrainingEvaluation { Feedback = "No exercise selected." };
@@ -458,6 +768,10 @@ namespace Alis.Sample.PoolLegends
             return ev;
         }
 
+        /// <summary>
+        /// Begins the next attempt using the specified physics
+        /// </summary>
+        /// <param name="physics">The physics</param>
         public void BeginNextAttempt(PoolPhysics physics)
         {
             if (Completed || Failed) return;
@@ -466,24 +780,73 @@ namespace Alis.Sample.PoolLegends
         }
     }
 
+    /// <summary>
+    /// The challenge manager class
+    /// </summary>
     public sealed class ChallengeManager
     {
+        /// <summary>
+        /// The challenges
+        /// </summary>
         public List<ChallengeDef> Challenges = new List<ChallengeDef>(TrainingCatalog.Challenges);
+        /// <summary>
+        /// The current index
+        /// </summary>
         public int CurrentIndex;
+        /// <summary>
+        /// The attempts used
+        /// </summary>
         public int AttemptsUsed;
+        /// <summary>
+        /// The shots used
+        /// </summary>
         public int ShotsUsed;
+        /// <summary>
+        /// The score
+        /// </summary>
         public int Score;
+        /// <summary>
+        /// The stars
+        /// </summary>
         public int Stars;
+        /// <summary>
+        /// The completed
+        /// </summary>
         public bool Completed;
+        /// <summary>
+        /// The failed
+        /// </summary>
         public bool Failed;
+        /// <summary>
+        /// The needs reset
+        /// </summary>
         public bool NeedsReset;
+        /// <summary>
+        /// The coins earned
+        /// </summary>
         public int CoinsEarned;
+        /// <summary>
+        /// The rating earned
+        /// </summary>
         public int RatingEarned;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string LastFeedback = string.Empty;
+        /// <summary>
+        /// The last evaluation
+        /// </summary>
         public TrainingEvaluation LastEvaluation;
 
+        /// <summary>
+        /// Gets the value of the current
+        /// </summary>
         public ChallengeDef Current => Challenges.Count == 0 ? null : Challenges[Math.Max(0, Math.Min(Challenges.Count - 1, CurrentIndex))];
 
+        /// <summary>
+        /// Selects the index
+        /// </summary>
+        /// <param name="index">The index</param>
         public void Select(int index)
         {
             if (Challenges.Count == 0) return;
@@ -491,11 +854,18 @@ namespace Alis.Sample.PoolLegends
             ResetChallenge();
         }
 
+        /// <summary>
+        /// Resets the challenge
+        /// </summary>
         public void ResetChallenge()
         {
             AttemptsUsed = 0; ShotsUsed = 0; Score = 0; Stars = 0; Completed = false; Failed = false; NeedsReset = false; CoinsEarned = 0; RatingEarned = 0; LastFeedback = string.Empty; LastEvaluation = null;
         }
 
+        /// <summary>
+        /// Applies the to physics using the specified physics
+        /// </summary>
+        /// <param name="physics">The physics</param>
         public void ApplyToPhysics(PoolPhysics physics)
         {
             if (physics == null || Current == null) return;
@@ -503,6 +873,10 @@ namespace Alis.Sample.PoolLegends
             physicalClear(physics);
         }
 
+        /// <summary>
+        /// Physicals the clear using the specified physics
+        /// </summary>
+        /// <param name="physics">The physics</param>
         private void physicalClear(PoolPhysics physics)
         {
             foreach (ScenarioBallDef b in Current.Balls)
@@ -514,6 +888,13 @@ namespace Alis.Sample.PoolLegends
             physics.Events.Clear();
         }
 
+        /// <summary>
+        /// Evaluates the shot using the specified physics
+        /// </summary>
+        /// <param name="physics">The physics</param>
+        /// <param name="ctx">The ctx</param>
+        /// <param name="outcome">The outcome</param>
+        /// <returns>The ev</returns>
         public TrainingEvaluation EvaluateShot(PoolPhysics physics, ShotContext ctx, ShotOutcome outcome)
         {
             if (Current == null) return new TrainingEvaluation { Feedback = "No challenge selected." };
@@ -535,6 +916,10 @@ namespace Alis.Sample.PoolLegends
             return ev;
         }
 
+        /// <summary>
+        /// Begins the next attempt using the specified physics
+        /// </summary>
+        /// <param name="physics">The physics</param>
         public void BeginNextAttempt(PoolPhysics physics)
         {
             if (Completed || Failed) return;

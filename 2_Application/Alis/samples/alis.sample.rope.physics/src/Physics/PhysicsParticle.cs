@@ -16,6 +16,9 @@ namespace Alis.Sample.RopePhysics
     /// </summary>
     public class PhysicsParticle
     {
+        /// <summary>
+        /// The mass
+        /// </summary>
         private float _mass = 1f;
 
         /// <summary>Initializes a particle at a position.</summary>

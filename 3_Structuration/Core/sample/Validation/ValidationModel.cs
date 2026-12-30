@@ -103,6 +103,9 @@ namespace Alis.Core.Sample.Validation
     /// </summary>
     internal sealed class ValidationReport
     {
+        /// <summary>
+        /// The validation check result
+        /// </summary>
         private readonly List<ValidationCheckResult> _results = new List<ValidationCheckResult>();
 
         /// <summary>Gets all executed check results in execution order.</summary>

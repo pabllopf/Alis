@@ -13,21 +13,50 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.Tetris
 {
+    /// <summary>
+    /// The tetris director class
+    /// </summary>
     public sealed partial class TetrisDirector
     {
+        /// <summary>
+        /// The theme palette class
+        /// </summary>
         private sealed class ThemePalette
         {
+            /// <summary>
+            /// The button disabled
+            /// </summary>
             public Rgba PanelFill, PanelRaised, Border, BorderBright, Accent, AccentSoft, ButtonFill, ButtonHover, ButtonSelected, ButtonDisabled;
+            /// <summary>
+            /// The backdrop
+            /// </summary>
             public Rgba Text, MutedText, SelectedText, Track, Positive, Negative, BoardBg, BoardGrid, BoardFrame, Backdrop;
+            /// <summary>
+            /// The pieces
+            /// </summary>
             public Rgba[] Pieces;
+            /// <summary>
+            /// The high contrast
+            /// </summary>
             public bool HighContrast;
         }
 
+        /// <summary>
+        /// Rs the rgb
+        /// </summary>
+        /// <param name="rgb">The rgb</param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The rgba</returns>
         private static Rgba R(int rgb, int alpha = 255)
         {
             return new Rgba((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255, alpha);
         }
 
+        /// <summary>
+        /// Ps the colors
+        /// </summary>
+        /// <param name="colors">The colors</param>
+        /// <returns>The pieces</returns>
         private static Rgba[] P(params int[] colors)
         {
             Rgba[] pieces = new Rgba[7];
@@ -35,6 +64,9 @@ namespace Alis.Sample.Tetris
             return pieces;
         }
 
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly ThemePalette ClassicPalette = new ThemePalette
         {
             PanelFill = R(0x060C24, 246), PanelRaised = R(0x0A1436, 248), Border = R(0x2C56C4), BorderBright = R(0x54A6FF),
@@ -45,6 +77,9 @@ namespace Alis.Sample.Tetris
             Pieces = P(0x22D4FC, 0xFAD02E, 0xAA58F6, 0x46D66E, 0xF4424E, 0x3A70F6, 0xFC8C2A)
         };
 
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly ThemePalette ModernPalette = new ThemePalette
         {
             PanelFill = R(0x0E1218, 246), PanelRaised = R(0x161C24, 248), Border = R(0x3A4858), BorderBright = R(0x60DCC6),
@@ -55,6 +90,9 @@ namespace Alis.Sample.Tetris
             Pieces = P(0x2ED8E6, 0xF5C84C, 0xA675F8, 0x4FD27A, 0xF25560, 0x4C84F4, 0xFA913E)
         };
 
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly ThemePalette NeonPalette = new ThemePalette
         {
             PanelFill = R(0x0E0622, 246), PanelRaised = R(0x180A36, 248), Border = R(0x702CC8), BorderBright = R(0xFF48D6),
@@ -65,6 +103,9 @@ namespace Alis.Sample.Tetris
             Pieces = P(0x14F1FF, 0xFFE94A, 0xD65CFF, 0x3DFF84, 0xFF3D6E, 0x3D7BFF, 0xFF8A2B)
         };
 
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly ThemePalette RetroPalette = new ThemePalette
         {
             PanelFill = R(0x0C160E, 246), PanelRaised = R(0x142216, 248), Border = R(0x38582E), BorderBright = R(0x8ED662),
@@ -75,6 +116,9 @@ namespace Alis.Sample.Tetris
             Pieces = P(0x3CB8C8, 0xD8B040, 0x9A60C8, 0x4CB060, 0xD05050, 0x4870C0, 0xD87838)
         };
 
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly ThemePalette MinimalPalette = new ThemePalette
         {
             PanelFill = R(0x121214, 246), PanelRaised = R(0x1C1C20, 248), Border = R(0x3E3E44), BorderBright = R(0xECECEC),
@@ -85,6 +129,9 @@ namespace Alis.Sample.Tetris
             Pieces = P(0x6EC6E8, 0xE8D070, 0xB48AE0, 0x78D094, 0xE87A82, 0x7A9AE8, 0xE8A06E)
         };
 
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly ThemePalette HighContrastPalette = new ThemePalette
         {
             PanelFill = R(0x000000, 250), PanelRaised = R(0x0A0A0A, 250), Border = R(0xFFFFFF), BorderBright = R(0xFFFF00),
@@ -95,6 +142,9 @@ namespace Alis.Sample.Tetris
             Pieces = P(0x00FFFF, 0xFFFF00, 0xFF00FF, 0x00FF66, 0xFF2020, 0x3388FF, 0xFF8800)
         };
 
+        /// <summary>
+        /// The demo rows
+        /// </summary>
         private static readonly string[] DemoRows =
         {
             "..........", "..........", "..........", "..........", "..........", "..........", "..........",
@@ -102,10 +152,22 @@ namespace Alis.Sample.Tetris
             ".....TT...", ".....T....", "..JJ.TT...", "..J..TT...", ".JJJ..SS..", "Z.I...OOLL"
         };
 
+        /// <summary>
+        /// The block offset
+        /// </summary>
         private readonly BlockOffset[] _ghostBuffer = new BlockOffset[4];
+        /// <summary>
+        /// The theme cache
+        /// </summary>
         private UiWidgetTheme _themeCache;
+        /// <summary>
+        /// The theme cache id
+        /// </summary>
         private int _themeCacheId = -1;
 
+        /// <summary>
+        /// Gets the value of the palette
+        /// </summary>
         private ThemePalette Palette
         {
             get
@@ -122,6 +184,9 @@ namespace Alis.Sample.Tetris
             }
         }
 
+        /// <summary>
+        /// Gets the value of the theme
+        /// </summary>
         private UiWidgetTheme Theme
         {
             get
@@ -136,16 +201,33 @@ namespace Alis.Sample.Tetris
             }
         }
 
+        /// <summary>
+        /// Cols the c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color Col(Rgba c, int alpha = 255)
         {
             return new Color((int)c.R, (int)c.G, (int)c.B, alpha);
         }
 
+        /// <summary>
+        /// Cols the a using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color ColA(Rgba c, float alpha)
         {
             return new Color((int)c.R, (int)c.G, (int)c.B, Math.Max(0, Math.Min(255, (int)Math.Round(alpha * 255f))));
         }
 
+        /// <summary>
+        /// Builds the widget theme using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <returns>The ui widget theme</returns>
         private static UiWidgetTheme BuildWidgetTheme(ThemePalette p)
         {
             return new UiWidgetTheme
@@ -161,6 +243,11 @@ namespace Alis.Sample.Tetris
             };
         }
 
+        /// <summary>
+        /// Resolves the piece color using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The rgba</returns>
         private Rgba ResolvePieceColor(int index)
         {
             if (index < 0 || index >= 7) index = 0;
@@ -170,6 +257,13 @@ namespace Alis.Sample.Tetris
             return pieces != null && index < pieces.Length ? pieces[index] : R(0xFFFFFF);
         }
 
+        /// <summary>
+        /// Scales the color using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="mul">The mul</param>
+        /// <param name="add">The add</param>
+        /// <returns>The rgba</returns>
         private static Rgba ScaleColor(Rgba c, float mul, float add = 0f)
         {
             return new Rgba(
@@ -179,6 +273,13 @@ namespace Alis.Sample.Tetris
                 c.A);
         }
 
+        /// <summary>
+        /// Mixes the color using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="t">The </param>
+        /// <returns>The rgba</returns>
         private static Rgba MixColor(Rgba a, Rgba b, float t)
         {
             t = Math.Max(0f, Math.Min(1f, t));
@@ -189,11 +290,22 @@ namespace Alis.Sample.Tetris
                 (int)Math.Round(a.A + (b.A - a.A) * t));
         }
 
+        /// <summary>
+        /// Ises the light using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The bool</returns>
         private static bool IsLight(Rgba c)
         {
             return 0.299f * c.R + 0.587f * c.G + 0.114f * c.B > 150f;
         }
 
+        /// <summary>
+        /// Boards the metrics using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="tile">The tile</param>
         private void BoardMetrics(out float x, out float y, out float tile)
         {
             int size = _config.Settings.BoardSize;
@@ -208,6 +320,18 @@ namespace Alis.Sample.Tetris
         //  Block and board rendering
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the block using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="size">The size</param>
+        /// <param name="color">The color</param>
+        /// <param name="alpha">The alpha</param>
+        /// <param name="ghost">The ghost</param>
+        /// <param name="glow">The glow</param>
+        /// <param name="style">The style</param>
         private void DrawBlock(UiBatch ui, float x, float y, float size, Rgba color, float alpha = 1f, bool ghost = false, bool glow = false, BlockStyle style = BlockStyle.Beveled)
         {
             float a = Math.Max(0f, Math.Min(1f, alpha));
@@ -259,6 +383,10 @@ namespace Alis.Sample.Tetris
             }
         }
 
+        /// <summary>
+        /// Draws the game screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawGameScreen(UiBatch ui)
         {
             if (_game == null) { GoToScreen(TetrisScreen.MainMenu); return; }
@@ -269,6 +397,10 @@ namespace Alis.Sample.Tetris
             if (_toastTimer <= 0f) DrawFooter(ui);
         }
 
+        /// <summary>
+        /// Draws the board using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBoard(UiBatch ui)
         {
             ThemePalette p = Palette;
@@ -428,6 +560,10 @@ namespace Alis.Sample.Tetris
         //  HUD chrome
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the top bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawTopBar(UiBatch ui)
         {
             ThemePalette p = Palette;
@@ -464,12 +600,26 @@ namespace Alis.Sample.Tetris
             if (Button(ui, 1144f, 9f, 120f, 34f, _paused ? "PAUSED" : "PAUSE", _paused, !_game.GameEnded, 0.66f)) TogglePause();
         }
 
+        /// <summary>
+        /// Draws the hud row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="valueColor">The value color</param>
         private void DrawHudRow(UiBatch ui, string label, string value, float x, float y, float w, Color valueColor)
         {
             ui.Text(label, x, y, Col(Palette.MutedText), 0.6f);
             ui.Text(value, x + w, y, valueColor, 0.68f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Draws the left panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawLeftPanel(UiBatch ui)
         {
             ThemePalette p = Palette;
@@ -541,6 +691,10 @@ namespace Alis.Sample.Tetris
             ui.Text("USE PAUSE TO FREEZE GRAVITY, LOCK DELAY AND ALL TIMERS", x, 662f, Col(p.MutedText), 0.55f);
         }
 
+        /// <summary>
+        /// Modes the run description
+        /// </summary>
+        /// <returns>The string</returns>
         private string ModeRunDescription()
         {
             GameMode mode = _game.Options.Mode;
@@ -559,6 +713,14 @@ namespace Alis.Sample.Tetris
             }
         }
 
+        /// <summary>
+        /// Draws the run progress using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
         private void DrawRunProgress(UiBatch ui, float x, float y, float w, ThemePalette p)
         {
             float fraction;
@@ -607,6 +769,10 @@ namespace Alis.Sample.Tetris
             ui.Rect(x + 1f, y + 21f, Math.Max(3f, (w - 2f) * fraction), 8f, Col(barColor));
         }
 
+        /// <summary>
+        /// Draws the right panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawRightPanel(UiBatch ui)
         {
             ThemePalette p = Palette;
@@ -662,6 +828,10 @@ namespace Alis.Sample.Tetris
             ui.Text("PAUSED: R RESTART  •  M MENU", x, 672f, Col(p.MutedText), 0.55f);
         }
 
+        /// <summary>
+        /// Draws the footer using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawFooter(UiBatch ui)
         {
             ui.Text("F11 FULLSCREEN  •  PAUSE FREEZES ALL TIMERS  •  ALIS ARCADE SERIES", DesignW * 0.5f, 699f, Col(Palette.MutedText), 0.58f, UiTextAlign.Center);
@@ -671,6 +841,10 @@ namespace Alis.Sample.Tetris
         //  Overlays
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the pause overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPauseOverlay(UiBatch ui)
         {
             ThemePalette p = Palette;
@@ -714,6 +888,12 @@ namespace Alis.Sample.Tetris
             for (int i = 0; i < lines.Length; i++) ui.Text(lines[i], x + 28f, by + 26f + i * 24f, Col(i == 4 ? p.MutedText : p.Text), 0.6f);
         }
 
+        /// <summary>
+        /// Gets the result title using the specified r
+        /// </summary>
+        /// <param name="r">The </param>
+        /// <param name="title">The title</param>
+        /// <param name="color">The color</param>
         private void GetResultTitle(TetrisRunResult r, out string title, out Rgba color)
         {
             if (r == null) { title = "GAME OVER"; color = Palette.Negative; return; }
@@ -726,6 +906,17 @@ namespace Alis.Sample.Tetris
             color = Palette.Negative;
         }
 
+        /// <summary>
+        /// Draws the result metric using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="valueColor">The value color</param>
+        /// <param name="accentLabel">The accent label</param>
         private void DrawResultMetric(UiBatch ui, string label, string value, float x, float y, float w, Color valueColor, bool accentLabel = false)
         {
             ui.Text(label, x, y, Col(Palette.MutedText), 0.61f);
@@ -733,6 +924,10 @@ namespace Alis.Sample.Tetris
             if (accentLabel) ui.Rect(x, y + 21f, w, 1f, Col(Palette.Border, 80));
         }
 
+        /// <summary>
+        /// Draws the result overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawResultOverlay(UiBatch ui)
         {
             ThemePalette p = Palette;
@@ -827,6 +1022,18 @@ namespace Alis.Sample.Tetris
         //  Piece previews and themed demo scenes
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the piece preview using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="type">The type</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="alpha">The alpha</param>
+        /// <param name="ghost">The ghost</param>
+        /// <param name="scale">The scale</param>
         private void DrawPiecePreview(UiBatch ui, TetrominoType type, float x, float y, float w, float h, float alpha = 1f, bool ghost = false, float scale = 1f)
         {
             BlockOffset[] blocks = Tetromino.GetBlocks(type, RotationState.Spawn);
@@ -846,6 +1053,12 @@ namespace Alis.Sample.Tetris
                 DrawBlock(ui, originX + blocks[i].X * tile, originY + blocks[i].Y * tile, tile, color, alpha, ghost, false, _config.Settings.BlockStyle);
         }
 
+        /// <summary>
+        /// Demoes the cell using the specified row
+        /// </summary>
+        /// <param name="row">The row</param>
+        /// <param name="col">The col</param>
+        /// <returns>The int</returns>
         private static int DemoCell(int row, int col)
         {
             if (row < 0 || row >= DemoRows.Length || col < 0 || col >= 10) return -1;
@@ -864,6 +1077,14 @@ namespace Alis.Sample.Tetris
             }
         }
 
+        /// <summary>
+        /// Demoes the fits using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <param name="rotation">The rotation</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         private static bool DemoFits(TetrominoType type, RotationState rotation, int x, int y)
         {
             BlockOffset[] blocks = Tetromino.GetBlocks(type, rotation);
@@ -883,11 +1104,27 @@ namespace Alis.Sample.Tetris
             DrawDemoScene(ui, x, y, tile, 0, mode == 0);
         }
 
+        /// <summary>
+        /// Draws the theme preview using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="tile">The tile</param>
         private void DrawThemePreview(UiBatch ui, float x, float y, float tile)
         {
             DrawDemoScene(ui, x, y, tile, 6, false);
         }
 
+        /// <summary>
+        /// Draws the demo scene using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="tile">The tile</param>
+        /// <param name="visibleStartRow">The visible start row</param>
+        /// <param name="animated">The animated</param>
         private void DrawDemoScene(UiBatch ui, float x, float y, float tile, int visibleStartRow, bool animated)
         {
             ThemePalette p = Palette;

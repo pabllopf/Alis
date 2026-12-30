@@ -12,13 +12,34 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Tracks parks, playgrounds, gardens and decoration quality and coverage.</summary>
     public sealed class ParkSystem
     {
+        /// <summary>
+        /// The building
+        /// </summary>
         private readonly List<Building> _parks = new List<Building>();
 
+        /// <summary>
+        /// Gets the value of the parks
+        /// </summary>
         public IReadOnlyList<Building> Parks => _parks;
+        /// <summary>
+        /// Gets the value of the active park count
+        /// </summary>
         public int ActiveParkCount => _parks.Count;
+        /// <summary>
+        /// Gets or sets the value of the tree and garden count
+        /// </summary>
         public int TreeAndGardenCount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the coverage
+        /// </summary>
         public float Coverage { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the total quality
+        /// </summary>
         public float TotalQuality { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the average quality
+        /// </summary>
         public float AverageQuality { get; private set; }
 
         /// <summary>Resets park diagnostics.</summary>

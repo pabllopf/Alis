@@ -17,53 +17,172 @@ using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.MechanicEmpire
 {
+    /// <summary>
+    /// The mechanic director class
+    /// </summary>
+    /// <seealso cref="ImmediateModeGame"/>
     public sealed partial class MechanicDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The mechanic game
+        /// </summary>
         private readonly MechanicGame _game = new MechanicGame();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, Image> _images = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The ambience
+        /// </summary>
         private AudioSource _ambience;
+        /// <summary>
+        /// The ambience started
+        /// </summary>
         private bool _ambienceStarted;
+        /// <summary>
+        /// The volume
+        /// </summary>
         private float _volume = 55f;
+        /// <summary>
+        /// The music enabled
+        /// </summary>
         private bool _musicEnabled = true;
+        /// <summary>
+        /// The volume dragging
+        /// </summary>
         private bool _volumeDragging;
+        /// <summary>
+        /// The mouse
+        /// </summary>
         private float _mouseX;
+        /// <summary>
+        /// The mouse
+        /// </summary>
         private float _mouseY;
+        /// <summary>
+        /// The mouse valid
+        /// </summary>
         private bool _mouseValid;
+        /// <summary>
+        /// The click pending
+        /// </summary>
         private bool _clickPending;
+        /// <summary>
+        /// The hold action
+        /// </summary>
         private bool _holdAction;
+        /// <summary>
+        /// The brake key
+        /// </summary>
         private bool _up, _down, _left, _right, _brakeKey;
+        /// <summary>
+        /// The menu index
+        /// </summary>
         private int _menuIndex;
+        /// <summary>
+        /// The paused
+        /// </summary>
         private bool _paused;
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private GameScreen _settingsReturn = GameScreen.MainMenu;
+        /// <summary>
+        /// The order index
+        /// </summary>
         private int _orderIndex;
+        /// <summary>
+        /// The component index
+        /// </summary>
         private int _componentIndex;
+        /// <summary>
+        /// The inventory index
+        /// </summary>
         private int _inventoryIndex;
+        /// <summary>
+        /// The supplier index
+        /// </summary>
         private int _supplierIndex;
+        /// <summary>
+        /// The employee index
+        /// </summary>
         private int _employeeIndex;
+        /// <summary>
+        /// The paint color index
+        /// </summary>
         private int _paintColorIndex;
+        /// <summary>
+        /// The paint finish index
+        /// </summary>
         private int _paintFinishIndex;
+        /// <summary>
+        /// The tire index
+        /// </summary>
         private int _tireIndex;
+        /// <summary>
+        /// The new vinyl
+        /// </summary>
         private string _newVinyl = "Race Stripe";
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _focus = string.Empty;
+        /// <summary>
+        /// The focus timer
+        /// </summary>
         private float _focusTimer;
+        /// <summary>
+        /// The prev brake
+        /// </summary>
         private bool _prevBrake;
+        /// <summary>
+        /// The create theme
+        /// </summary>
         private static readonly UiWidgetTheme Theme = CreateTheme();
 
+        /// <summary>
+        /// The menu items
+        /// </summary>
         private static readonly string[] MenuItems = { "New Game", "Continue", "Load Game", "Settings", "Credits", "Quit" };
+        /// <summary>
+        /// The paint colors
+        /// </summary>
         private static readonly string[] PaintColors = { "#3f78b8", "#d33e32", "#e8b52f", "#70b49c", "#1c1d24", "#b8bec8", "#7d2b2b", "#6b4a3a", "#744a8c", "#2f6f8f" };
+        /// <summary>
+        /// The vinyls
+        /// </summary>
         private static readonly string[] Vinyls = { "None", "Race Stripe", "Number 54", "Fleet Logo" };
+        /// <summary>
+        /// The rim styles
+        /// </summary>
         private static readonly string[] RimStyles = { "Stock", "Alloy Sport", "Track Mesh", "Classic Chrome" };
 
+        /// <summary>
+        /// Gets the value of the game
+        /// </summary>
         public MechanicGame Game => _game;
+        /// <summary>
+        /// Gets the value of the design width
+        /// </summary>
         protected override float DesignWidth => MechanicGame.DesignWidth;
+        /// <summary>
+        /// Gets the value of the design height
+        /// </summary>
         protected override float DesignHeight => MechanicGame.DesignHeight;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="MechanicDirector"/> class
+        /// </summary>
         static MechanicDirector()
         {
             SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 
+        /// <summary>
+        /// Creates the theme
+        /// </summary>
+        /// <returns>The ui widget theme</returns>
         private static UiWidgetTheme CreateTheme()
         {
             return new UiWidgetTheme
@@ -88,6 +207,9 @@ namespace Alis.Sample.MechanicEmpire
             };
         }
 
+        /// <summary>
+        /// Ons the game start
+        /// </summary>
         protected override void OnGameStart()
         {
             _ambience = CreateAudioSource("ambience_workshop.wav", true, _volume * 0.45f);
@@ -101,6 +223,9 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Ons the game exit
+        /// </summary>
         protected override void OnGameExit()
         {
             try
@@ -112,6 +237,11 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Gets the image using the specified file name
+        /// </summary>
+        /// <param name="fileName">The file name</param>
+        /// <returns>The loaded</returns>
         private Image GetImage(string fileName)
         {
             if (string.IsNullOrWhiteSpace(fileName)) return null;
@@ -121,9 +251,30 @@ namespace Alis.Sample.MechanicEmpire
             return loaded;
         }
 
+        /// <summary>
+        /// Components the image using the specified template id
+        /// </summary>
+        /// <param name="templateId">The template id</param>
+        /// <returns>The image</returns>
         private Image ComponentImage(string templateId) => GetImage(templateId + ".bmp");
+        /// <summary>
+        /// Tools the image using the specified tool id
+        /// </summary>
+        /// <param name="toolId">The tool id</param>
+        /// <returns>The image</returns>
         private Image ToolImage(string toolId) => GetImage(toolId + ".bmp");
+        /// <summary>
+        /// Portraits the index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The image</returns>
         private Image Portrait(int index) => GetImage("portrait_" + (Math.Abs(index) % 8) + ".bmp");
+        /// <summary>
+        /// Vehicles the image using the specified vehicle
+        /// </summary>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="view">The view</param>
+        /// <returns>The image</returns>
         private Image VehicleImage(VehicleRecord vehicle, VehicleView view)
         {
             if (vehicle == null) return null;
@@ -131,6 +282,10 @@ namespace Alis.Sample.MechanicEmpire
             return GetImage(vehicle.ModelId + "_" + suffix + ".bmp");
         }
 
+        /// <summary>
+        /// Flashes the message
+        /// </summary>
+        /// <param name="message">The message</param>
         private void Flash(string message)
         {
             _focus = message ?? string.Empty;
@@ -138,11 +293,18 @@ namespace Alis.Sample.MechanicEmpire
             if (!string.IsNullOrEmpty(message)) _game.ShowNotice(message);
         }
 
+        /// <summary>
+        /// Applies the result using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
         private void ApplyResult(ServiceResult result)
         {
             if (!string.IsNullOrEmpty(result.Message)) Flash(result.Message);
         }
 
+        /// <summary>
+        /// Applies the volume
+        /// </summary>
         private void ApplyVolume()
         {
             try
@@ -154,6 +316,10 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Cycles the tool using the specified delta
+        /// </summary>
+        /// <param name="delta">The delta</param>
         private void CycleTool(int delta)
         {
             List<string> ids = new List<string>();
@@ -169,6 +335,10 @@ namespace Alis.Sample.MechanicEmpire
             Flash("Tool: " + _game.Tools[_game.SelectedToolId].Name);
         }
 
+        /// <summary>
+        /// Cycles the component using the specified delta
+        /// </summary>
+        /// <param name="delta">The delta</param>
         private void CycleComponent(int delta)
         {
             VehicleRecord v = _game.ActiveVehicle;
@@ -187,6 +357,10 @@ namespace Alis.Sample.MechanicEmpire
             _game.SelectedComponentTemplateId = installed[current].TemplateId;
         }
 
+        /// <summary>
+        /// Selecteds the component
+        /// </summary>
+        /// <returns>The vehicle component</returns>
         private VehicleComponent SelectedComponent()
         {
             VehicleRecord v = _game.ActiveVehicle;
@@ -194,6 +368,11 @@ namespace Alis.Sample.MechanicEmpire
             return v.FindComponent(_game.SelectedComponentTemplateId);
         }
 
+        /// <summary>
+        /// Performs the next action for using the specified vehicle
+        /// </summary>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="component">The component</param>
         private void PerformNextActionFor(VehicleRecord vehicle, VehicleComponent component)
         {
             if (vehicle == null || component == null) return;
@@ -208,6 +387,10 @@ namespace Alis.Sample.MechanicEmpire
             else Flash(result.Message);
         }
 
+        /// <summary>
+        /// Updates the game using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         protected override void UpdateGame(float deltaTime)
         {
             if (_focusTimer > 0f) _focusTimer = Math.Max(0f, _focusTimer - deltaTime);
@@ -258,6 +441,10 @@ namespace Alis.Sample.MechanicEmpire
             _game.Update(_paused ? 0f : deltaTime);
         }
 
+        /// <summary>
+        /// Updates the volume drag using the specified pointer
+        /// </summary>
+        /// <param name="pointer">The pointer</param>
         private void UpdateVolumeDrag(PointerState pointer)
         {
             if (_game.Screen != GameScreen.Settings) { _volumeDragging = false; return; }
@@ -272,6 +459,10 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Ons the game key pressed using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
             if (key == ConsoleKey.F8)
@@ -418,6 +609,10 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Ons the game key held using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyHeld(ConsoleKey key)
         {
             if (key == ConsoleKey.W || key == ConsoleKey.UpArrow) _up = true;
@@ -427,6 +622,10 @@ namespace Alis.Sample.MechanicEmpire
             if (_game.Screen == GameScreen.Engine && key == ConsoleKey.E) _holdAction = true;
         }
 
+        /// <summary>
+        /// Ons the game key released using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyReleased(ConsoleKey key)
         {
             if (key == ConsoleKey.W || key == ConsoleKey.UpArrow) _up = false;
@@ -437,6 +636,10 @@ namespace Alis.Sample.MechanicEmpire
             if (key == ConsoleKey.E) _holdAction = false;
         }
 
+        /// <summary>
+        /// Handles the workshop key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleWorkshopKey(ConsoleKey key)
         {
             if (key == ConsoleKey.Escape) { _paused = true; return; }
@@ -461,6 +664,10 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Saves the now using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
         private void SaveNow(int slot)
         {
             bool ok = _game.SaveToSlot(slot, out string message);
@@ -468,6 +675,10 @@ namespace Alis.Sample.MechanicEmpire
             if (ok) _game.PlaySfx("sfx_confirm.wav");
         }
 
+        /// <summary>
+        /// Loads the now using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
         private void LoadNow(int slot)
         {
             bool ok = _game.LoadSlot(slot, out string message);
@@ -475,6 +686,10 @@ namespace Alis.Sample.MechanicEmpire
             if (ok) { _paused = false; _game.PlaySfx("sfx_confirm.wav"); }
         }
 
+        /// <summary>
+        /// Activates the menu item using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
         private void ActivateMenuItem(int index)
         {
             _game.PlaySfx("sfx_click.wav");
@@ -489,6 +704,9 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Buys the selected inventory
+        /// </summary>
         private void BuySelectedInventory()
         {
             List<InventoryEntry> list = InventoryList;
@@ -502,6 +720,9 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// The coolant pressure tester
+        /// </summary>
         private static readonly DiagnosticTool[] AllDiagnosticTools =
         {
             DiagnosticTool.BatteryTester, DiagnosticTool.Multimeter, DiagnosticTool.ObdScanner,
@@ -509,16 +730,40 @@ namespace Alis.Sample.MechanicEmpire
             DiagnosticTool.CoolantPressureTester
         };
 
+        /// <summary>
+        /// The inventory entry class
+        /// </summary>
         private sealed class InventoryEntry
         {
+            /// <summary>
+            /// The id
+            /// </summary>
             public string Id;
+            /// <summary>
+            /// The name
+            /// </summary>
             public string Name;
+            /// <summary>
+            /// The is tool
+            /// </summary>
             public bool IsTool;
+            /// <summary>
+            /// The detail
+            /// </summary>
             public string Detail;
+            /// <summary>
+            /// The price
+            /// </summary>
             public int Price;
+            /// <summary>
+            /// The stock
+            /// </summary>
             public int Stock;
         }
 
+        /// <summary>
+        /// Gets the value of the inventory list
+        /// </summary>
         private List<InventoryEntry> InventoryList
         {
             get

@@ -12,20 +12,63 @@ namespace Alis.Sample.Tetris
     /// <summary>A challenge is a normal game run plus verifiable completion/failure conditions evaluated by the engine.</summary>
     public sealed class TetrisChallengeDefinition
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Description = string.Empty;
+        /// <summary>
+        /// The goal lines
+        /// </summary>
         public int GoalLines;
+        /// <summary>
+        /// The max pieces
+        /// </summary>
         public int MaxPieces;
+        /// <summary>
+        /// The target spins
+        /// </summary>
         public int TargetTSpins;
+        /// <summary>
+        /// The target consecutive tetrises
+        /// </summary>
         public int TargetConsecutiveTetrises;
+        /// <summary>
+        /// The no hold
+        /// </summary>
         public bool NoHold;
+        /// <summary>
+        /// The start level
+        /// </summary>
         public int StartLevel = 1;
+        /// <summary>
+        /// The gravity scale
+        /// </summary>
         public double GravityScale = 1.0;
+        /// <summary>
+        /// The level progression
+        /// </summary>
         public bool LevelProgression = false;
+        /// <summary>
+        /// The fixed sequence
+        /// </summary>
         public TetrominoType[] FixedSequence;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string RewardText = string.Empty;
 
+        /// <summary>
+        /// Objectives the text
+        /// </summary>
+        /// <returns>The description</returns>
         public string ObjectiveText()
         {
             if (!string.IsNullOrEmpty(RewardText)) return RewardText;
@@ -35,6 +78,10 @@ namespace Alis.Sample.Tetris
             return Description;
         }
 
+        /// <summary>
+        /// Clones this instance
+        /// </summary>
+        /// <returns>The tetris challenge definition</returns>
         public TetrisChallengeDefinition Clone()
         {
             return new TetrisChallengeDefinition
@@ -47,6 +94,10 @@ namespace Alis.Sample.Tetris
             };
         }
 
+        /// <summary>
+        /// Creates the options
+        /// </summary>
+        /// <returns>The </returns>
         public TetrisGameOptions CreateOptions()
         {
             TetrisGameOptions o = TetrisModeCatalog.CreateOptions(GameMode.Challenge);
@@ -54,6 +105,10 @@ namespace Alis.Sample.Tetris
             return o;
         }
 
+        /// <summary>
+        /// Applies the to options using the specified o
+        /// </summary>
+        /// <param name="o">The </param>
         public void ApplyToOptions(TetrisGameOptions o)
         {
             if (o == null) return;
@@ -70,21 +125,55 @@ namespace Alis.Sample.Tetris
         }
     }
 
+    /// <summary>
+    /// The challenge progress class
+    /// </summary>
     public sealed class ChallengeProgress
     {
+        /// <summary>
+        /// The completed
+        /// </summary>
         public bool Completed;
+        /// <summary>
+        /// The attempts
+        /// </summary>
         public int Attempts;
+        /// <summary>
+        /// The best score
+        /// </summary>
         public int BestScore;
+        /// <summary>
+        /// The best lines
+        /// </summary>
         public int BestLines;
+        /// <summary>
+        /// The best pieces
+        /// </summary>
         public int BestPieces;
+        /// <summary>
+        /// The best time seconds
+        /// </summary>
         public double BestTimeSeconds;
+        /// <summary>
+        /// The completed utc
+        /// </summary>
         public DateTime CompletedUtc;
     }
 
+    /// <summary>
+    /// The tetris challenge catalog class
+    /// </summary>
     public static class TetrisChallengeCatalog
     {
+        /// <summary>
+        /// The build
+        /// </summary>
         public static readonly IReadOnlyList<TetrisChallengeDefinition> All = Build();
 
+        /// <summary>
+        /// Builds
+        /// </summary>
+        /// <returns>A read only list of tetris challenge definition</returns>
         private static IReadOnlyList<TetrisChallengeDefinition> Build()
         {
             return new List<TetrisChallengeDefinition>
@@ -129,6 +218,11 @@ namespace Alis.Sample.Tetris
             };
         }
 
+        /// <summary>
+        /// Finds the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The tetris challenge definition</returns>
         public static TetrisChallengeDefinition Find(string id)
         {
             for (int i = 0; i < All.Count; i++) if (All[i].Id == id) return All[i];

@@ -16,6 +16,9 @@ using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.BeatEmUp
 {
+    /// <summary>
+    /// The beat director class
+    /// </summary>
     public sealed partial class BeatDirector
     {
         /// <summary>Draws the active screen.</summary>
@@ -67,6 +70,10 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Draws the world using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawWorld(UiBatch ui)
         {
             DrawBackground(ui);
@@ -77,6 +84,10 @@ namespace Alis.Sample.BeatEmUp
             DrawForeground(ui);
         }
 
+        /// <summary>
+        /// Draws the background using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBackground(UiBatch ui)
         {
             LevelDef level = _game.CurrentLevel;
@@ -110,6 +121,10 @@ namespace Alis.Sample.BeatEmUp
                 new Color((int) level.Accent.R, (int) level.Accent.G, (int) level.Accent.B, 12));
         }
 
+        /// <summary>
+        /// Draws the shadows and entities using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawShadowsAndEntities(UiBatch ui)
         {
             _drawEntries.Clear();
@@ -175,6 +190,11 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Draws the player using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="player">The player</param>
         private void DrawPlayer(UiBatch ui, Player player)
         {
             if (player.AwaitingRespawn && player.State == FighterState.Dead)
@@ -200,6 +220,11 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Draws the enemy using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="enemy">The enemy</param>
         private void DrawEnemy(UiBatch ui, Enemy enemy)
         {
             DrawFighterSprite(ui, enemy, enemy.IsBoss);
@@ -248,6 +273,12 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Draws the fighter sprite using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="fighter">The fighter</param>
+        /// <param name="boss">The boss</param>
         private void DrawFighterSprite(UiBatch ui, Fighter fighter, bool boss)
         {
             AnimationClip clip = fighter.Animation.Current;
@@ -309,6 +340,11 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Draws the prop using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="prop">The prop</param>
         private void DrawProp(UiBatch ui, Prop prop)
         {
             float sx = prop.X - _game.Camera.X + _game.Camera.ShakeX;
@@ -336,6 +372,11 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Draws the pickup using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="pickup">The pickup</param>
         private void DrawPickup(UiBatch ui, Pickup pickup)
         {
             float bob = (float) Math.Sin(pickup.Age * 5f) * 4f;
@@ -362,6 +403,10 @@ namespace Alis.Sample.BeatEmUp
             ui.Outline(sx - size * 0.5f, sy - size * 0.5f, size, size, 1f, new Color(255, 255, 255, 100));
         }
 
+        /// <summary>
+        /// Draws the held prop using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHeldProp(UiBatch ui)
         {
             Prop held = _game.Player.HeldProp;
@@ -383,6 +428,10 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Draws the particles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawParticles(UiBatch ui)
         {
             IReadOnlyList<Particle> particles = _game.Effects.Particles.Particles;
@@ -440,6 +489,10 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Draws the floating texts using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawFloatingTexts(UiBatch ui)
         {
             IReadOnlyList<FloatingTextEntry> texts = _game.Effects.FloatingTexts;
@@ -455,6 +508,12 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Draws the telegraph using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="attack">The attack</param>
         private void DrawTelegraph(UiBatch ui, Enemy enemy, AttackDefinition attack)
         {
             RectangleF hb = attack.GetHitbox(enemy.X, enemy.Y, enemy.Z, enemy.Facing);
@@ -471,6 +530,10 @@ namespace Alis.Sample.BeatEmUp
             ui.Line(dirX + enemy.Facing * 26f, dirY, dirX + enemy.Facing * 14f, dirY + 8f, 2f, new Color(255, 200, 120, 220));
         }
 
+        /// <summary>
+        /// Draws the foreground using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawForeground(UiBatch ui)
         {
             LevelDef level = _game.CurrentLevel;
@@ -507,6 +570,10 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Draws the hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHud(UiBatch ui)
         {
             Color accent = _game.CurrentLevel.Accent;
@@ -600,6 +667,17 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Draws the hud bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="ratio">The ratio</param>
+        /// <param name="fill">The fill</param>
+        /// <param name="label">The label</param>
         private void DrawHudBar(UiBatch ui, float x, float y, float width, float height, float ratio,
             Color fill, string label)
         {
@@ -612,6 +690,10 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Draws the pause overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPauseOverlay(UiBatch ui)
         {
             UiWidgets.ModalScrim(ui, BeatConfig.DesignWidth, BeatConfig.DesignHeight, 228,
@@ -625,6 +707,10 @@ namespace Alis.Sample.BeatEmUp
             DrawOverlayFooter(ui, "ARROWS / WASD SELECT   ENTER CONFIRM   ESC RESUME");
         }
 
+        /// <summary>
+        /// Draws the level complete overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawLevelCompleteOverlay(UiBatch ui)
         {
             UiWidgets.ModalScrim(ui, BeatConfig.DesignWidth, BeatConfig.DesignHeight, 226,
@@ -653,6 +739,10 @@ namespace Alis.Sample.BeatEmUp
             DrawOverlayFooter(ui, "ARROWS / WASD SELECT   ENTER CONFIRM   ESC MAIN MENU");
         }
 
+        /// <summary>
+        /// Draws the game over overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawGameOverOverlay(UiBatch ui)
         {
             UiWidgets.ModalScrim(ui, BeatConfig.DesignWidth, BeatConfig.DesignHeight, 232,
@@ -678,6 +768,10 @@ namespace Alis.Sample.BeatEmUp
             DrawOverlayFooter(ui, "ARROWS / WASD SELECT   ENTER CONFIRM   ESC MAIN MENU");
         }
 
+        /// <summary>
+        /// Draws the victory overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawVictoryOverlay(UiBatch ui)
         {
             UiWidgets.ModalScrim(ui, BeatConfig.DesignWidth, BeatConfig.DesignHeight, 230,
@@ -702,6 +796,11 @@ namespace Alis.Sample.BeatEmUp
             DrawOverlayFooter(ui, "ARROWS / WASD SELECT   ENTER CONFIRM   ESC MAIN MENU");
         }
 
+        /// <summary>
+        /// Draws the overlay footer using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
         private void DrawOverlayFooter(UiBatch ui, string text)
         {
             ui.Rect(0f, 668f, BeatConfig.DesignWidth, 52f, new Color(4, 7, 15, 255));
@@ -710,6 +809,10 @@ namespace Alis.Sample.BeatEmUp
             ui.Text(text, BeatConfig.DesignWidth * 0.5f, 686f, _theme.MutedText, 1.0f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the title screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawTitleScreen(UiBatch ui)
         {
             DrawTitleBackdrop(ui, 0.45f);
@@ -743,6 +846,10 @@ namespace Alis.Sample.BeatEmUp
                 new Color(132, 156, 186, 230), 0.9f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the story screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawStoryScreen(UiBatch ui)
         {
             DrawTitleBackdrop(ui, 0.78f);
@@ -784,6 +891,10 @@ namespace Alis.Sample.BeatEmUp
                 new Color(255, 240, 190, (int) (110 + 145f * blink)), 1.0f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the character select screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawCharacterSelectScreen(UiBatch ui)
         {
             DrawTitleBackdrop(ui, 0.68f);
@@ -838,12 +949,24 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Draws the stat row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="label">The label</param>
+        /// <param name="ratio">The ratio</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private void DrawStatRow(UiBatch ui, string label, float ratio, float x, float y)
         {
             ui.Text(label, x, y, _theme.MutedText, 1.0f);
             UiWidgets.ProgressBar(ui, x + 122f, y + 2f, 138f, 14f, ratio, new Color(255, 196, 96, 255), _theme, 4);
         }
 
+        /// <summary>
+        /// Draws the options screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawOptionsScreen(UiBatch ui)
         {
             DrawTitleBackdrop(ui, 0.78f);
@@ -909,6 +1032,11 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Draws the title backdrop using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="dimAlpha">The dim alpha</param>
         private void DrawTitleBackdrop(UiBatch ui, float dimAlpha)
         {
             Image background = GetImage("bg_title.bmp");
@@ -934,6 +1062,10 @@ namespace Alis.Sample.BeatEmUp
             ui.Rect(0f, 0f, BeatConfig.DesignWidth, BeatConfig.DesignHeight, new Color(4, 6, 16, (int) (255f * dimAlpha)));
         }
 
+        /// <summary>
+        /// Draws the debug overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawDebugOverlay(UiBatch ui)
         {
             List<string> lines = new List<string>
@@ -1029,6 +1161,13 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Draws the debug shape using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="worldRect">The world rect</param>
+        /// <param name="color">The color</param>
+        /// <param name="fill">The fill</param>
         private void DrawDebugShape(UiBatch ui, RectangleF worldRect, Color color, bool fill)
         {
             if (worldRect.W <= 0f || worldRect.H <= 0f)
@@ -1046,6 +1185,13 @@ namespace Alis.Sample.BeatEmUp
             ui.Outline(x, y, worldRect.W, worldRect.H, 1.6f, color);
         }
 
+        /// <summary>
+        /// Draws the debug body using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="worldX">The world</param>
+        /// <param name="worldY">The world</param>
+        /// <param name="radius">The radius</param>
         private void DrawDebugBody(UiBatch ui, float worldX, float worldY, float radius)
         {
             float sx = worldX - _game.Camera.X + _game.Camera.ShakeX;
@@ -1055,6 +1201,14 @@ namespace Alis.Sample.BeatEmUp
             ui.Line(sx, sy - radius, sx, sy + radius, 1f, new Color(80, 220, 255, 110));
         }
 
+        /// <summary>
+        /// Draws the debug direction using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="worldX">The world</param>
+        /// <param name="worldY">The world</param>
+        /// <param name="facing">The facing</param>
+        /// <param name="attack">The attack</param>
         private void DrawDebugDirection(UiBatch ui, float worldX, float worldY, int facing, AttackDefinition attack)
         {
             float sx = worldX - _game.Camera.X + _game.Camera.ShakeX;
@@ -1067,11 +1221,24 @@ namespace Alis.Sample.BeatEmUp
                 sx + facing * (attack.HitboxWidth * 0.5f + 14f), sy + 7f, 2f, new Color(255, 232, 90, 235));
         }
 
+        /// <summary>
+        /// Draws the small label using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="y">The </param>
+        /// <param name="color">The color</param>
         private static void DrawSmallLabel(UiBatch ui, string text, float centerX, float y, Color color)
         {
             ui.Text(text, centerX, y, color, 1.2f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Themes the base color using the specified theme
+        /// </summary>
+        /// <param name="theme">The theme</param>
+        /// <returns>The color</returns>
         private static Color ThemeBaseColor(BeatTheme theme)
         {
             switch (theme)
@@ -1089,6 +1256,11 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Formats the time using the specified seconds
+        /// </summary>
+        /// <param name="seconds">The seconds</param>
+        /// <returns>The string</returns>
         private static string FormatTime(float seconds)
         {
             int total = Math.Max(0, (int) seconds);

@@ -11,10 +11,25 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Computes night darkness, illuminated windows and street lamp states compatible with UiBatch rendering.</summary>
     public sealed class LightingSystem
     {
+        /// <summary>
+        /// Gets or sets the value of the is night
+        /// </summary>
         public bool IsNight { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the ambient alpha
+        /// </summary>
         public float AmbientAlpha { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the daylight
+        /// </summary>
         public float Daylight { get; private set; } = 1f;
+        /// <summary>
+        /// Gets or sets the value of the lit window count
+        /// </summary>
         public int LitWindowCount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the lit lamp count
+        /// </summary>
         public int LitLampCount { get; private set; }
 
         /// <summary>Updates lighting state from time, day/night, weather and buildings.</summary>

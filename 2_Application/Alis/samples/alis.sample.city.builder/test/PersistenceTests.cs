@@ -16,6 +16,9 @@ namespace Alis.Sample.CityBuilder.Test
     /// <summary>Persistence completeness, slot management, autosave, corruption resistance and large-city performance.</summary>
     public class PersistenceTests
     {
+        /// <summary>
+        /// Tests that save load should round trip complete city state textually
+        /// </summary>
         [Fact]
         public void SaveLoad_ShouldRoundTripCompleteCityStateTextually()
         {
@@ -130,6 +133,9 @@ namespace Alis.Sample.CityBuilder.Test
             CollectionComparer.AssertCityEqual(game, loaded);
         }
 
+        /// <summary>
+        /// Tests that slots should manage multiple cities load game screen and corrupt saves
+        /// </summary>
         [Fact]
         public void Slots_ShouldManageMultipleCitiesLoadGameScreenAndCorruptSaves()
         {
@@ -259,6 +265,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.Equal(CityScreen.MainMenu, target.Screen);
         }
 
+        /// <summary>
+        /// Tests that autosave should write slot zero respect interval and toggle
+        /// </summary>
         [Fact]
         public void Autosave_ShouldWriteSlotZeroRespectIntervalAndToggle()
         {
@@ -303,6 +312,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.Equal(game.Economy.Money, other.Economy.Money, 2);
         }
 
+        /// <summary>
+        /// Tests that large city should simulate hundreds of buildings citizens and many frames within budget
+        /// </summary>
         [Fact]
         public void LargeCity_ShouldSimulateHundredsOfBuildingsCitizensAndManyFramesWithinBudget()
         {
@@ -434,11 +446,27 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.True(residential.Count > 20);
         }
 
+        /// <summary>
+        /// Adds the at using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="id">The id</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The building</returns>
         private static Building AddAt(CityGame game, string id, int x, int y)
         {
             return game.Buildings.Add(BuildingDatabase.Get(id), x, y);
         }
 
+        /// <summary>
+        /// Cans the add using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="def">The def</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         private static bool CanAdd(CityGame game, BuildingDefinition def, int x, int y)
         {
             if (x < 0 || y < 0 || x + def.Width > game.Map.Width || y + def.Height > game.Map.Height)
@@ -462,8 +490,16 @@ namespace Alis.Sample.CityBuilder.Test
         }
     }
 
+    /// <summary>
+    /// The collection comparer class
+    /// </summary>
     internal static class CollectionComparer
     {
+        /// <summary>
+        /// Asserts the city equal using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
         public static void AssertCityEqual(CityGame a, CityGame b)
         {
             Assert.Equal(a.Map.Seed, b.Map.Seed);

@@ -13,10 +13,21 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.FarmingSimulator
 {
+    /// <summary>
+    /// The farm director class
+    /// </summary>
     public sealed partial class FarmDirector
     {
+        /// <summary>
+        /// The canvas top
+        /// </summary>
         private const float CanvasTop = 64f;
 
+        /// <summary>
+        /// Implements the asset id using the specified def id
+        /// </summary>
+        /// <param name="defId">The def id</param>
+        /// <returns>The string</returns>
         private static string ImplementAssetId(string defId)
         {
             switch (defId)
@@ -28,15 +39,35 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Buildings the asset id using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The string</returns>
         private static string BuildingAssetId(BuildingType type)
         {
             if (type == BuildingType.ColdRoom) return "warehouse";
             return BuildingCatalog.Get(type).Id;
         }
 
+        /// <summary>
+        /// Worlds the to screen x using the specified wx
+        /// </summary>
+        /// <param name="wx">The wx</param>
+        /// <returns>The float</returns>
         private float WorldToScreenX(float wx) => (wx - _cameraX) * _cameraZoom;
+        /// <summary>
+        /// Worlds the to screen y using the specified wy
+        /// </summary>
+        /// <param name="wy">The wy</param>
+        /// <returns>The float</returns>
         private float WorldToScreenY(float wy) => CanvasTop + (wy - _cameraY) * _cameraZoom;
 
+        /// <summary>
+        /// Parcels the color using the specified owner
+        /// </summary>
+        /// <param name="owner">The owner</param>
+        /// <returns>The color</returns>
         private static Color ParcelColor(PlotOwner owner)
         {
             switch (owner)
@@ -48,6 +79,11 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Stages the color using the specified stage
+        /// </summary>
+        /// <param name="stage">The stage</param>
+        /// <returns>The color</returns>
         private static Color StageColor(CropStage stage)
         {
             switch (stage)
@@ -61,6 +97,11 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Stages the name using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <returns>The string</returns>
         private static string StageName(Parcel p)
         {
             if (p == null) return "None";
@@ -73,6 +114,11 @@ namespace Alis.Sample.FarmingSimulator
             return p.Stage.ToString();
         }
 
+        /// <summary>
+        /// Crops the sprite index using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <returns>The int</returns>
         private static int CropSpriteIndex(Parcel p)
         {
             float frac = CropSystem.GrowthFraction(p);
@@ -87,6 +133,10 @@ namespace Alis.Sample.FarmingSimulator
         //  Gameplay screen: world + HUD
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the gameplay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawGameplay(UiBatch ui)
         {
             FarmWorld w = _game.World;
@@ -112,6 +162,10 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Draws the world map using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawWorldMap(UiBatch ui)
         {
             FarmWorld w = _game.World;
@@ -290,6 +344,13 @@ namespace Alis.Sample.FarmingSimulator
             else _worldClickPending = false;
         }
 
+        /// <summary>
+        /// Parcels the at tile using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="tx">The tx</param>
+        /// <param name="ty">The ty</param>
+        /// <returns>The parcel</returns>
         private Parcel ParcelAtTile(FarmWorld w, int tx, int ty)
         {
             foreach (Parcel p in w.Parcels)
@@ -297,6 +358,10 @@ namespace Alis.Sample.FarmingSimulator
             return null;
         }
 
+        /// <summary>
+        /// Draws the top hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawTopHud(UiBatch ui)
         {
             FarmWorld w = _game.World;
@@ -316,6 +381,10 @@ namespace Alis.Sample.FarmingSimulator
             if (Button(ui, 1212f, 14f, 58f, 36f, "II", false, true, 0.6f)) _game.Pause();
         }
 
+        /// <summary>
+        /// Draws the view toolbar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawViewToolbar(UiBatch ui)
         {
             FarmWorld w = _game.World;
@@ -335,6 +404,10 @@ namespace Alis.Sample.FarmingSimulator
         //  Contextual left panel (view-dependent)
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the context panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawContextPanel(UiBatch ui)
         {
             FarmWorld w = _game.World;
@@ -374,6 +447,14 @@ namespace Alis.Sample.FarmingSimulator
             Label(ui, "H harvest  |  F follow/camera  |  +/- zoom  |  Esc pause", cx, my + 202f, ClMuted, 0.35f);
         }
 
+        /// <summary>
+        /// Draws the farm panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="w">The </param>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="cw">The cw</param>
         private void DrawFarmPanel(UiBatch ui, FarmWorld w, float cx, float cy, float cw)
         {
             Parcel p = SelectedParcel();
@@ -396,6 +477,11 @@ namespace Alis.Sample.FarmingSimulator
             Label(ui, "Current weather effects: " + WeatherEffectSummary(w), cx, 378f, ClMuted, 0.4f);
         }
 
+        /// <summary>
+        /// Caretakers the text using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <returns>The string</returns>
         private static string CaretakerText(Parcel p)
         {
             if (p.Owner == PlotOwner.Unclaimed || p.Owner == PlotOwner.Npc) return "LAND FOR SALE - OPEN MANAGEMENT";
@@ -403,6 +489,11 @@ namespace Alis.Sample.FarmingSimulator
             return "Parcel owned - open Field View for operations";
         }
 
+        /// <summary>
+        /// Weathers the effect summary using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <returns>The string</returns>
         private static string WeatherEffectSummary(FarmWorld w)
         {
             switch (w.Weather.Current)
@@ -419,6 +510,14 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Draws the field panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="w">The </param>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="cw">The cw</param>
         private void DrawFieldPanel(UiBatch ui, FarmWorld w, float cx, float cy, float cw)
         {
             Parcel p = SelectedParcel();
@@ -468,6 +567,14 @@ namespace Alis.Sample.FarmingSimulator
             if (Button(ui, cx + bw + 6f, by, bw, 24f, "CYCLE VIEW", false, true, 0.38f)) CycleView();
         }
 
+        /// <summary>
+        /// Draws the vehicle panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="w">The </param>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="cw">The cw</param>
         private void DrawVehiclePanel(UiBatch ui, FarmWorld w, float cx, float cy, float cw)
         {
             VehicleInstance v = w.GetVehicle(w.SelectedVehicleId);
@@ -516,6 +623,14 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Draws the animal panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="w">The </param>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="cw">The cw</param>
         private void DrawAnimalPanel(UiBatch ui, FarmWorld w, float cx, float cy, float cw)
         {
             Label(ui, "Animals: " + w.Animals.Count + "   Daily output potential " + AnimalSystem.TotalDailyProductionPotential(w).ToString("0.0"), cx, cy, ClText, 0.44f); cy += 21f;
@@ -546,6 +661,14 @@ namespace Alis.Sample.FarmingSimulator
             if (Button(ui, cx + bw + 6f, cy, bw, 25f, "OPEN ANIMALS", false, true, 0.38f)) GoToScreen(FarmScreen.AnimalsUI);
         }
 
+        /// <summary>
+        /// Draws the management panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="w">The </param>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="cw">The cw</param>
         private void DrawManagementPanel(UiBatch ui, FarmWorld w, float cx, float cy, float cw)
         {
             Label(ui, "Cash " + Money(w.Money) + "   Debt " + Money(w.LoanBalance), cx, cy, ClText, 0.44f); cy += 20f;
@@ -574,6 +697,10 @@ namespace Alis.Sample.FarmingSimulator
             else Label(ui, "No active supply contracts. Check Contracts.", cx, cy, ClMuted, 0.4f);
         }
 
+        /// <summary>
+        /// Draws the build panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBuildPanel(UiBatch ui)
         {
             FarmWorld w = _game.World;
@@ -623,6 +750,10 @@ namespace Alis.Sample.FarmingSimulator
         //  Management dashboard and land market
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the management using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawManagement(UiBatch ui)
         {
             FarmWorld w = _game.World;
@@ -701,6 +832,11 @@ namespace Alis.Sample.FarmingSimulator
         //  Market screen
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Products the category name using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The string</returns>
         private static string ProductCategoryName(ProductCategory c)
         {
             switch (c)
@@ -718,6 +854,12 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Matcheses the market category using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <param name="tab">The tab</param>
+        /// <returns>The bool</returns>
         private static bool MatchesMarketCategory(ProductDef p, int tab)
         {
             switch (tab)
@@ -730,6 +872,10 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Draws the market using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMarket(UiBatch ui)
         {
             FarmWorld w = _game.World;
@@ -810,6 +956,10 @@ namespace Alis.Sample.FarmingSimulator
         //  Vehicle shop
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the vehicle shop using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawVehicleShop(UiBatch ui)
         {
             FarmWorld w = _game.World;
@@ -916,6 +1066,10 @@ namespace Alis.Sample.FarmingSimulator
         //  Animals, production, workers, contracts, statistics
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the animals using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawAnimals(UiBatch ui)
         {
             FarmWorld w = _game.World;
@@ -968,6 +1122,10 @@ namespace Alis.Sample.FarmingSimulator
             if (Button(ui, 490f + 196f, 646f, 160f, 30f, "BUILD HOUSING", false, true, 0.46f)) GoToScreen(FarmScreen.BuildMode);
         }
 
+        /// <summary>
+        /// Draws the production using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawProduction(UiBatch ui)
         {
             FarmWorld w = _game.World;
@@ -1036,6 +1194,10 @@ namespace Alis.Sample.FarmingSimulator
             if (Button(ui, 208f, 680f, 160f, 30f, "BUILD FACTORY", false, true, 0.48f)) GoToScreen(FarmScreen.BuildMode);
         }
 
+        /// <summary>
+        /// Draws the workers using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawWorkers(UiBatch ui)
         {
             FarmWorld w = _game.World;
@@ -1094,6 +1256,10 @@ namespace Alis.Sample.FarmingSimulator
             if (Button(ui, 34f, 680f, 160f, 30f, "BACK TO FARM", true, true, 0.48f)) GoToScreen(FarmScreen.Game);
         }
 
+        /// <summary>
+        /// Draws the contracts using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawContracts(UiBatch ui)
         {
             FarmWorld w = _game.World;
@@ -1174,6 +1340,10 @@ namespace Alis.Sample.FarmingSimulator
             if (Button(ui, 34f, 680f, 160f, 30f, "BACK TO FARM", true, true, 0.48f)) GoToScreen(FarmScreen.Game);
         }
 
+        /// <summary>
+        /// Draws the statistics using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawStatistics(UiBatch ui)
         {
             FarmWorld w = _game.World;

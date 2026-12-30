@@ -15,18 +15,38 @@ using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.Breakout
 {
+    /// <summary>
+    /// The breakout director class
+    /// </summary>
     public sealed partial class BreakoutDirector
     {
+        /// <summary>
+        /// Returns the color using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color ToColor(ColorRgba c, int alpha = 255)
         {
             return new Color((int)c.R, (int)c.G, (int)c.B, Math.Max(0, Math.Min(255, alpha)));
         }
 
+        /// <summary>
+        /// Adds the alpha using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color WithAlpha(Color c, int alpha)
         {
             return new Color((int)c.R, (int)c.G, (int)c.B, Math.Max(0, Math.Min(255, alpha)));
         }
 
+        /// <summary>
+        /// Blocks the sprite key using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The string</returns>
         private static string BlockSpriteKey(BlockType type)
         {
             switch (type)
@@ -44,6 +64,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Draws the playfield screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPlayfieldScreen(UiBatch ui)
         {
             DrawTopArcadeBar(ui);
@@ -51,6 +75,10 @@ namespace Alis.Sample.Breakout
             DrawArcadeHud(ui);
         }
 
+        /// <summary>
+        /// Draws the top arcade bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawTopArcadeBar(UiBatch ui)
         {
             UiWidgets.Panel(ui, 0f, 0f, 1280f, 60f, Theme, false, false);
@@ -64,6 +92,11 @@ namespace Alis.Sample.Breakout
             if (_game.Screen == BreakoutScreen.Playing && Button(ui, 1170f, 13f, 96f, 34f, "PAUSE", false, true, 0.68f)) _game.Pause();
         }
 
+        /// <summary>
+        /// Backgrounds the file using the specified level
+        /// </summary>
+        /// <param name="level">The level</param>
+        /// <returns>The string</returns>
         private string BackgroundFile(LevelDefinition level)
         {
             string style = level != null ? level.BackgroundStyle : "neon";
@@ -72,6 +105,10 @@ namespace Alis.Sample.Breakout
             return "Backgrounds/bg_neon.bmp";
         }
 
+        /// <summary>
+        /// Draws the playfield world using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPlayfieldWorld(UiBatch ui)
         {
             LevelDefinition level = _game.CurrentLevel;
@@ -134,6 +171,16 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Draws the neon frame using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="color">The color</param>
+        /// <param name="glow">The glow</param>
         private void DrawNeonFrame(UiBatch ui, float x, float y, float w, float h, Color color, Color glow)
         {
             ui.Outline(x - 3f, y - 3f, w + 6f, h + 6f, 5f, WithAlpha(color, 42));
@@ -145,6 +192,10 @@ namespace Alis.Sample.Breakout
             ui.Rect(x + w - 4f, y + h - 46f, 4f, 46f, glow);
         }
 
+        /// <summary>
+        /// Draws the blocks using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBlocks(UiBatch ui)
         {
             foreach (Block b in _game.Blocks)
@@ -205,6 +256,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Draws the obstacles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawObstacles(UiBatch ui)
         {
             foreach (Obstacle ob in _game.Obstacles)
@@ -299,6 +354,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Draws the shield using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawShield(UiBatch ui)
         {
             if (!_game.HasEffect(PowerUpType.Shield)) return;
@@ -312,6 +371,10 @@ namespace Alis.Sample.Breakout
             ui.Text("SHIELD " + remaining.ToString("0.0", CultureInfo.InvariantCulture) + "s", PlayX + PlayW * 0.5f, y + 8f, new Color(140, 230, 255, 200), 0.62f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the drops using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawDrops(UiBatch ui)
         {
             foreach (PowerUpDrop drop in _game.Drops)
@@ -331,6 +394,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Draws the lasers using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawLasers(UiBatch ui)
         {
             foreach (LaserShot shot in _game.Lasers)
@@ -343,6 +410,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Draws the balls using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBalls(UiBatch ui)
         {
             bool fire = _game.HasEffect(PowerUpType.Fireball);
@@ -379,6 +450,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Draws the paddle using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPaddle(UiBatch ui)
         {
             Paddle p = _game.Paddle;
@@ -411,6 +486,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Draws the particles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawParticles(UiBatch ui)
         {
             foreach (Particle p in _game.Particles)
@@ -443,6 +522,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Draws the floating texts using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawFloatingTexts(UiBatch ui)
         {
             foreach (FloatingText t in _game.FloatingTexts)
@@ -452,6 +535,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Draws the arcade hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawArcadeHud(UiBatch ui)
         {
             UiWidgets.Panel(ui, SideX, SideY, SideW, SideH, Theme, false, true);
@@ -529,6 +616,18 @@ namespace Alis.Sample.Breakout
             Label(ui, "Mouse optional in playfield    F8 language", SideX + 24f, bottomY + 102f, Theme.MutedText, 0.58f);
         }
 
+        /// <summary>
+        /// Draws the wrapped using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="maxWidth">The max width</param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="maxLines">The max lines</param>
+        /// <param name="translate">The translate</param>
         private void DrawWrapped(UiBatch ui, string text, float x, float y, float maxWidth, Color color, float scale, int maxLines, bool translate = true)
         {
             string input = translate ? T(text) : (text ?? string.Empty);

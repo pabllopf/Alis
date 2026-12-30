@@ -9,23 +9,72 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The combat director class
+    /// </summary>
     public sealed class CombatDirector
     {
+        /// <summary>
+        /// The dictionary
+        /// </summary>
         private readonly Dictionary<int, float> _rangedTokens = new Dictionary<int, float>();
+        /// <summary>
+        /// The dictionary
+        /// </summary>
         private readonly Dictionary<int, float> _meleeTokens = new Dictionary<int, float>();
+        /// <summary>
+        /// Gets the value of the is combat active
+        /// </summary>
         public bool IsCombatActive => ActiveArena != null;
+        /// <summary>
+        /// Gets or sets the value of the active arena
+        /// </summary>
         public ArenaDefinition ActiveArena { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the active wave number
+        /// </summary>
         public int ActiveWaveNumber { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the total arenas
+        /// </summary>
         public int TotalArenas { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the completed arenas
+        /// </summary>
         public int CompletedArenas { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the spawned enemies
+        /// </summary>
         public int SpawnedEnemies { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the wave timer
+        /// </summary>
         public float WaveTimer { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the combat time
+        /// </summary>
         public float CombatTime { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the combat pressure
+        /// </summary>
         public float CombatPressure { get; private set; }
+        /// <summary>
+        /// Gets the value of the ranged token count
+        /// </summary>
         public int RangedTokenCount => _rangedTokens.Count;
+        /// <summary>
+        /// Gets the value of the melee token count
+        /// </summary>
         public int MeleeTokenCount => _meleeTokens.Count;
+        /// <summary>
+        /// Gets the value of the current arena name
+        /// </summary>
         public string CurrentArenaName => ActiveArena != null ? ActiveArena.Name : string.Empty;
 
+        /// <summary>
+        /// Resets the for level using the specified level
+        /// </summary>
+        /// <param name="level">The level</param>
         public void ResetForLevel(LevelRuntime level)
         {
             ActiveArena = null;
@@ -41,6 +90,10 @@ namespace Alis.Sample.InfernalProtocol
             _meleeTokens.Clear();
         }
 
+        /// <summary>
+        /// Marks the arena completed using the specified arena
+        /// </summary>
+        /// <param name="arena">The arena</param>
         public void MarkArenaCompleted(ArenaDefinition arena)
         {
             if (arena == null) return;
@@ -49,6 +102,9 @@ namespace Alis.Sample.InfernalProtocol
             SyncCompletedArenas();
         }
 
+        /// <summary>
+        /// Syncs the completed arenas
+        /// </summary>
         public void SyncCompletedArenas()
         {
             CompletedArenas = 0;
@@ -59,13 +115,26 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// The arena list
+        /// </summary>
         private List<ArenaDefinition> _arenaList;
 
+        /// <summary>
+        /// Sets the arena list using the specified arenas
+        /// </summary>
+        /// <param name="arenas">The arenas</param>
         public void SetArenaList(List<ArenaDefinition> arenas)
         {
             _arenaList = arenas;
         }
 
+        /// <summary>
+        /// Starts the arena using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="arena">The arena</param>
+        /// <returns>The bool</returns>
         public bool StartArena(InfernalGame game, ArenaDefinition arena)
         {
             if (game == null || arena == null || arena.Completed || ActiveArena != null) return false;
@@ -99,6 +168,11 @@ namespace Alis.Sample.InfernalProtocol
             return true;
         }
 
+        /// <summary>
+        /// Updates the game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="dt">The dt</param>
         public void Update(InfernalGame game, float dt)
         {
             if (game == null || dt <= 0f) return;
@@ -155,6 +229,11 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Spawns the next wave using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="arena">The arena</param>
         private void SpawnNextWave(InfernalGame game, ArenaDefinition arena)
         {
             if (arena.CurrentWave >= arena.Waves.Count || arena.SpawnPoints.Count == 0) return;
@@ -189,6 +268,10 @@ namespace Alis.Sample.InfernalProtocol
             WaveTimer = 0.65f;
         }
 
+        /// <summary>
+        /// Clears the arena using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
         private void ClearArena(InfernalGame game)
         {
             ArenaDefinition arena = ActiveArena;
@@ -218,6 +301,12 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Requests the attack token using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="ranged">The ranged</param>
+        /// <returns>The bool</returns>
         public bool RequestAttackToken(Enemy enemy, bool ranged)
         {
             if (enemy == null) return false;
@@ -232,6 +321,10 @@ namespace Alis.Sample.InfernalProtocol
             return true;
         }
 
+        /// <summary>
+        /// Releases the attack token using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
         public void ReleaseAttackToken(Enemy enemy)
         {
             if (enemy == null) return;
@@ -240,6 +333,10 @@ namespace Alis.Sample.InfernalProtocol
             enemy.AttackSlotHeld = false;
         }
 
+        /// <summary>
+        /// Updates the tokens using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateTokens(float dt)
         {
             if (_rangedTokens.Count == 0 && _meleeTokens.Count == 0) return;
@@ -247,6 +344,11 @@ namespace Alis.Sample.InfernalProtocol
             TickTokens(_meleeTokens, dt);
         }
 
+        /// <summary>
+        /// Ticks the tokens using the specified tokens
+        /// </summary>
+        /// <param name="tokens">The tokens</param>
+        /// <param name="dt">The dt</param>
         private static void TickTokens(Dictionary<int, float> tokens, float dt)
         {
             if (tokens.Count == 0) return;
@@ -265,6 +367,11 @@ namespace Alis.Sample.InfernalProtocol
             for (int i = 0; i < keys.Count; i++) tokens[keys[i]] -= dt;
         }
 
+        /// <summary>
+        /// Objectives the text using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <returns>The string</returns>
         public string ObjectiveText(InfernalGame game)
         {
             if (ActiveArena != null) return "ELIMINATE HOSTILES  //  " + ActiveArena.Name;

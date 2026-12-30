@@ -9,34 +9,120 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.Minesweeper
 {
+    /// <summary>
+    /// The minesweeper palette class
+    /// </summary>
     public sealed class MinesweeperPalette
     {
+        /// <summary>
+        /// The theme
+        /// </summary>
         public VisualTheme Theme;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Key = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Description = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string BackgroundImage = string.Empty;
+        /// <summary>
+        /// The accent soft
+        /// </summary>
         public Rgba BackgroundTop, BackgroundBottom, Panel, PanelRaised, Border, Accent, AccentSoft;
+        /// <summary>
+        /// The warning
+        /// </summary>
         public Rgba Text, MutedText, SelectedText, Danger, Success, Warning;
+        /// <summary>
+        /// The exploded
+        /// </summary>
         public Rgba Hidden, HiddenHi, HiddenLo, Revealed, RevealedAlt, Frame, Flag, Question, Mine, Exploded;
+        /// <summary>
+        /// The rgba
+        /// </summary>
         public Rgba[] Numbers = new Rgba[9];
     }
 
+    /// <summary>
+    /// The board themes class
+    /// </summary>
     public static class BoardThemes
     {
+        /// <summary>
+        /// The build
+        /// </summary>
         private static readonly MinesweeperPalette[] Palettes = Build();
 
+        /// <summary>
+        /// Gets the value of the all
+        /// </summary>
         public static IReadOnlyList<MinesweeperPalette> All => Palettes;
 
+        /// <summary>
+        /// Gets the theme
+        /// </summary>
+        /// <param name="theme">The theme</param>
+        /// <returns>The minesweeper palette</returns>
         public static MinesweeperPalette Get(VisualTheme theme)
         {
             for (int i = 0; i < Palettes.Length; i++) if (Palettes[i].Theme == theme) return Palettes[i];
             return Palettes[0];
         }
 
+        /// <summary>
+        /// Nexts the theme
+        /// </summary>
+        /// <param name="theme">The theme</param>
+        /// <returns>The visual theme</returns>
         public static VisualTheme Next(VisualTheme theme) => (VisualTheme)(((int)theme + 1) % Palettes.Length);
+        /// <summary>
+        /// Previouses the theme
+        /// </summary>
+        /// <param name="theme">The theme</param>
+        /// <returns>The visual theme</returns>
         public static VisualTheme Previous(VisualTheme theme) => (VisualTheme)(((int)theme + Palettes.Length - 1) % Palettes.Length);
 
+        /// <summary>
+        /// Makes the theme
+        /// </summary>
+        /// <param name="theme">The theme</param>
+        /// <param name="key">The key</param>
+        /// <param name="name">The name</param>
+        /// <param name="description">The description</param>
+        /// <param name="bgTop">The bg top</param>
+        /// <param name="bgBottom">The bg bottom</param>
+        /// <param name="panel">The panel</param>
+        /// <param name="panelRaised">The panel raised</param>
+        /// <param name="border">The border</param>
+        /// <param name="accent">The accent</param>
+        /// <param name="accentSoft">The accent soft</param>
+        /// <param name="text">The text</param>
+        /// <param name="muted">The muted</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="danger">The danger</param>
+        /// <param name="success">The success</param>
+        /// <param name="warning">The warning</param>
+        /// <param name="hidden">The hidden</param>
+        /// <param name="hiddenHi">The hidden hi</param>
+        /// <param name="hiddenLo">The hidden lo</param>
+        /// <param name="revealed">The revealed</param>
+        /// <param name="revealedAlt">The revealed alt</param>
+        /// <param name="frame">The frame</param>
+        /// <param name="flag">The flag</param>
+        /// <param name="question">The question</param>
+        /// <param name="mine">The mine</param>
+        /// <param name="exploded">The exploded</param>
+        /// <param name="numbers">The numbers</param>
+        /// <returns>The minesweeper palette</returns>
         private static MinesweeperPalette Make(VisualTheme theme, string key, string name, string description,
             Rgba bgTop, Rgba bgBottom, Rgba panel, Rgba panelRaised, Rgba border, Rgba accent, Rgba accentSoft,
             Rgba text, Rgba muted, Rgba selected, Rgba danger, Rgba success, Rgba warning,
@@ -53,6 +139,11 @@ namespace Alis.Sample.Minesweeper
             };
         }
 
+        /// <summary>
+        /// Numberses the values
+        /// </summary>
+        /// <param name="values">The values</param>
+        /// <returns>The result</returns>
         private static Rgba[] Numbers(int[] values)
         {
             // values are packed RGB triplets: r,g,b per number 1..8.
@@ -65,6 +156,10 @@ namespace Alis.Sample.Minesweeper
             return result;
         }
 
+        /// <summary>
+        /// Builds
+        /// </summary>
+        /// <returns>The minesweeper palette array</returns>
         private static MinesweeperPalette[] Build()
         {
             return new[]

@@ -43,10 +43,25 @@ namespace Alis.App.Engine.Demos
     /// </summary>
     public sealed class DemoWindowManager
     {
+        /// <summary>
+        /// The icon demo
+        /// </summary>
         private readonly IconDemo _iconDemo;
+        /// <summary>
+        /// The im gui demo
+        /// </summary>
         private readonly ImGuiDemo _imGuiDemo;
+        /// <summary>
+        /// The im plot demo
+        /// </summary>
         private readonly ImPlotDemo _imPlotDemo;
+        /// <summary>
+        /// The node demo
+        /// </summary>
         private readonly ImNodeDemo _nodeDemo;
+        /// <summary>
+        /// The im guizmo demo
+        /// </summary>
         private readonly ImGuizmoDemo _imGuizmoDemo;
 
         /// <summary>Initializes the manager over the shared demo instances.</summary>

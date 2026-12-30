@@ -8,10 +8,21 @@ using System;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The skill system class
+    /// </summary>
     public static class SkillSystem
     {
+        /// <summary>
+        /// The max level
+        /// </summary>
         public const int MaxLevel = 10;
 
+        /// <summary>
+        /// Xps the for next level using the specified current level
+        /// </summary>
+        /// <param name="currentLevel">The current level</param>
+        /// <returns>The float</returns>
         public static float XpForNextLevel(int currentLevel)
         {
             int level = Math.Max(0, Math.Min(MaxLevel - 1, currentLevel));
@@ -37,12 +48,24 @@ namespace Alis.Sample.ProjectZ
             return levelsGained;
         }
 
+        /// <summary>
+        /// Levels the c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="skill">The skill</param>
+        /// <returns>The int</returns>
         public static int Level(CharacterState c, SkillType skill)
         {
             if (c == null || c.Skills == null) return 0;
             return c.Skills.Level(skill);
         }
 
+        /// <summary>
+        /// Progresses the to next level using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="skill">The skill</param>
+        /// <returns>The float</returns>
         public static float ProgressToNextLevel(CharacterState c, SkillType skill)
         {
             if (c == null || c.Skills == null) return 0f;
@@ -51,6 +74,12 @@ namespace Alis.Sample.ProjectZ
             return Math.Max(0f, Math.Min(1f, c.Skills.Experience(skill) / XpForNextLevel(level)));
         }
 
+        /// <summary>
+        /// Sets the level using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="skill">The skill</param>
+        /// <param name="level">The level</param>
         public static void SetLevel(CharacterState c, SkillType skill, int level)
         {
             if (c == null || c.Skills == null) return;
@@ -59,6 +88,12 @@ namespace Alis.Sample.ProjectZ
             c.Skills.Xp[idx] = 0f;
         }
 
+        /// <summary>
+        /// Bonuses the summary using the specified skill
+        /// </summary>
+        /// <param name="skill">The skill</param>
+        /// <param name="level">The level</param>
+        /// <returns>The string</returns>
         public static string BonusSummary(SkillType skill, int level)
         {
             switch (skill)

@@ -19,131 +19,442 @@ using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.Minesweeper
 {
+    /// <summary>
+    /// The app screen enum
+    /// </summary>
     public enum AppScreen
     {
-        MainMenu, Difficulty, GameModes, Daily, Custom, Game, Statistics, Achievements, Records, Settings
+        /// <summary>
+        /// The main menu app screen
+        /// </summary>
+        MainMenu, /// <summary>
+/// The difficulty app screen
+/// </summary>
+Difficulty, /// <summary>
+/// The game modes app screen
+/// </summary>
+GameModes, /// <summary>
+/// The daily app screen
+/// </summary>
+Daily, /// <summary>
+/// The custom app screen
+/// </summary>
+Custom, /// <summary>
+/// The game app screen
+/// </summary>
+Game, /// <summary>
+/// The statistics app screen
+/// </summary>
+Statistics, /// <summary>
+/// The achievements app screen
+/// </summary>
+Achievements, /// <summary>
+/// The records app screen
+/// </summary>
+Records, /// <summary>
+/// The settings app screen
+/// </summary>
+Settings
     }
 
-    internal enum CellAnimationType { Reveal, Flag, Question, Unflag, MineReveal, Exploded }
+    /// <summary>
+    /// The cell animation type enum
+    /// </summary>
+    internal enum CellAnimationType { /// <summary>
+/// The reveal cell animation type
+/// </summary>
+Reveal, /// <summary>
+/// The flag cell animation type
+/// </summary>
+Flag, /// <summary>
+/// The question cell animation type
+/// </summary>
+Question, /// <summary>
+/// The unflag cell animation type
+/// </summary>
+Unflag, /// <summary>
+/// The mine reveal cell animation type
+/// </summary>
+MineReveal, /// <summary>
+/// The exploded cell animation type
+/// </summary>
+Exploded }
 
+    /// <summary>
+    /// The cell animation class
+    /// </summary>
     internal sealed class CellAnimation
     {
+        /// <summary>
+        /// The cell
+        /// </summary>
         public int Cell;
+        /// <summary>
+        /// The type
+        /// </summary>
         public CellAnimationType Type;
+        /// <summary>
+        /// The elapsed
+        /// </summary>
         public float Elapsed;
+        /// <summary>
+        /// The delay
+        /// </summary>
         public float Delay;
+        /// <summary>
+        /// The duration
+        /// </summary>
         public float Duration = 0.18f;
     }
 
+    /// <summary>
+    /// The particle class
+    /// </summary>
     internal sealed class Particle
     {
+        /// <summary>
+        /// The vy
+        /// </summary>
         public float X, Y, VX, VY;
+        /// <summary>
+        /// The max life
+        /// </summary>
         public float Life, MaxLife;
+        /// <summary>
+        /// The size
+        /// </summary>
         public float Size;
+        /// <summary>
+        /// The color
+        /// </summary>
         public Rgba Color;
     }
 
+    /// <summary>
+    /// The minesweeper director class
+    /// </summary>
+    /// <seealso cref="ImmediateModeGame"/>
     public sealed partial class MinesweeperDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The area
+        /// </summary>
         public const float AreaX = 24f;
+        /// <summary>
+        /// The area
+        /// </summary>
         public const float AreaY = 80f;
+        /// <summary>
+        /// The area
+        /// </summary>
         public const float AreaW = 982f;
+        /// <summary>
+        /// The area
+        /// </summary>
         public const float AreaH = 614f;
+        /// <summary>
+        /// The panel
+        /// </summary>
         public const float PanelX = 1018f;
+        /// <summary>
+        /// The panel
+        /// </summary>
         public const float PanelY = 76f;
+        /// <summary>
+        /// The panel
+        /// </summary>
         public const float PanelW = 238f;
+        /// <summary>
+        /// The panel
+        /// </summary>
         public const float PanelH = 628f;
 
+        /// <summary>
+        /// The game configuration
+        /// </summary>
         private readonly GameConfiguration _config = new GameConfiguration();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, Image> _images = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The ui widget theme
+        /// </summary>
         private readonly Dictionary<VisualTheme, UiWidgetTheme> _uiThemes = new Dictionary<VisualTheme, UiWidgetTheme>();
+        /// <summary>
+        /// The cell animation
+        /// </summary>
         private readonly Dictionary<int, CellAnimation> _cellAnims = new Dictionary<int, CellAnimation>();
+        /// <summary>
+        /// The particle
+        /// </summary>
         private readonly List<Particle> _particles = new List<Particle>();
+        /// <summary>
+        /// The random
+        /// </summary>
         private readonly Random _rng = new Random(20261229);
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<string> _lastUnlocked = new List<string>();
 
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private AppScreen _screen = AppScreen.MainMenu;
+        /// <summary>
+        /// The beginner
+        /// </summary>
         private DifficultyLevel _selectedDifficulty = DifficultyLevel.Beginner;
+        /// <summary>
+        /// The session
+        /// </summary>
         private GameSession _session;
 
+        /// <summary>
+        /// The time
+        /// </summary>
         private float _time;
+        /// <summary>
+        /// The screen fade
+        /// </summary>
         private float _screenFade;
+        /// <summary>
+        /// The toast timer
+        /// </summary>
         private float _toastTimer;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _toastText = string.Empty;
+        /// <summary>
+        /// The banner timer
+        /// </summary>
         private float _bannerTimer;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _bannerText = string.Empty;
+        /// <summary>
+        /// The flash
+        /// </summary>
         private float _flash;
+        /// <summary>
+        /// The block ui input
+        /// </summary>
         private bool _blockUiInput;
 
+        /// <summary>
+        /// The mouse
+        /// </summary>
         private float _mouseX, _mouseY;
+        /// <summary>
+        /// The mouse valid
+        /// </summary>
         private bool _mouseValid;
+        /// <summary>
+        /// The left down
+        /// </summary>
         private bool _leftPressed, _rightPressed, _middlePressed, _leftDown;
+        /// <summary>
+        /// The wheel
+        /// </summary>
         private float _wheel;
 
+        /// <summary>
+        /// The zoom
+        /// </summary>
         private float _zoom = 1f;
+        /// <summary>
+        /// The pan
+        /// </summary>
         private float _panX, _panY;
+        /// <summary>
+        /// The selected
+        /// </summary>
         private int _selected = -1;
+        /// <summary>
+        /// The hover
+        /// </summary>
         private int _hover = -1;
+        /// <summary>
+        /// The last click time
+        /// </summary>
         private double _lastClickTime = -10.0;
+        /// <summary>
+        /// The last click cell
+        /// </summary>
         private int _lastClickCell = -1;
 
+        /// <summary>
+        /// The paused
+        /// </summary>
         private bool _paused;
+        /// <summary>
+        /// The confirm restart
+        /// </summary>
         private bool _confirmRestart;
+        /// <summary>
+        /// The was paused before confirm
+        /// </summary>
         private bool _wasPausedBeforeConfirm;
+        /// <summary>
+        /// The handled finish
+        /// </summary>
         private bool _handledFinish;
+        /// <summary>
+        /// The result dismissed
+        /// </summary>
         private bool _resultDismissed;
+        /// <summary>
+        /// The last won
+        /// </summary>
         private bool _lastWon;
+        /// <summary>
+        /// The new best
+        /// </summary>
         private bool _newBest;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _hintMessage = string.Empty;
+        /// <summary>
+        /// The hint cell
+        /// </summary>
         private int _hintCell = -1;
+        /// <summary>
+        /// The hint timer
+        /// </summary>
         private float _hintTimer;
+        /// <summary>
+        /// The solver has logical
+        /// </summary>
         private bool _solverHasLogical;
+        /// <summary>
+        /// The solver text
+        /// </summary>
         private string _solverText = "Awaiting first click";
 
+        /// <summary>
+        /// The volume drag
+        /// </summary>
         private int _volumeDrag;
+        /// <summary>
+        /// The volume
+        /// </summary>
         private float _volumeX, _volumeW;
 
+        /// <summary>
+        /// The custom width
+        /// </summary>
         private int _customWidth = 12;
+        /// <summary>
+        /// The custom height
+        /// </summary>
         private int _customHeight = 12;
+        /// <summary>
+        /// The custom mines
+        /// </summary>
         private int _customMines = 24;
+        /// <summary>
+        /// The custom protect neighbors
+        /// </summary>
         private bool _customProtectNeighbors = true;
+        /// <summary>
+        /// The custom no guessing
+        /// </summary>
         private bool _customNoGuessing = false;
+        /// <summary>
+        /// The custom questions
+        /// </summary>
         private bool _customQuestions = true;
+        /// <summary>
+        /// The custom seed
+        /// </summary>
         private ulong _customSeed;
 
+        /// <summary>
+        /// The stats page
+        /// </summary>
         private int _statsPage;
 
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The music ready
+        /// </summary>
         private bool _musicReady;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _musicTrack = string.Empty;
+        /// <summary>
+        /// The last music volume
+        /// </summary>
         private float _lastMusicVolume = -1f;
 
+        /// <summary>
+        /// Gets the value of the configuration
+        /// </summary>
         public GameConfiguration Configuration => _config;
+        /// <summary>
+        /// Gets the value of the session
+        /// </summary>
         public GameSession Session => _session;
+        /// <summary>
+        /// Gets the value of the screen
+        /// </summary>
         public AppScreen Screen => _screen;
+        /// <summary>
+        /// Gets the value of the design width
+        /// </summary>
         protected override float DesignWidth => 1280f;
+        /// <summary>
+        /// Gets the value of the design height
+        /// </summary>
         protected override float DesignHeight => 720f;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="MinesweeperDirector"/> class
+        /// </summary>
         static MinesweeperDirector()
         {
             SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 
+        /// <summary>
+        /// Ons the game start
+        /// </summary>
         protected override void OnGameStart()
         {
             _customSeed = SeedService.NewSeed();
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Ons the game exit
+        /// </summary>
         protected override void OnGameExit()
         {
             try { _config.Save(); } catch (Exception) { }
             try { if (_musicReady) _music.Stop(); } catch (Exception) { }
         }
 
+        /// <summary>
+        /// Ts the text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <returns>The string</returns>
         private string T(string text) => SampleLocalization.Translate(text);
 
+        /// <summary>
+        /// Gets the image using the specified file name
+        /// </summary>
+        /// <param name="fileName">The file name</param>
+        /// <returns>The loaded</returns>
         private Image GetImage(string fileName)
         {
             if (string.IsNullOrWhiteSpace(fileName)) return null;
@@ -153,6 +464,10 @@ namespace Alis.Sample.Minesweeper
             return loaded;
         }
 
+        /// <summary>
+        /// Gets the ui theme
+        /// </summary>
+        /// <returns>The theme</returns>
         private UiWidgetTheme GetUiTheme()
         {
             MinesweeperPalette p = BoardThemes.Get(_config.Settings.Theme);
@@ -185,21 +500,49 @@ namespace Alis.Sample.Minesweeper
             return theme;
         }
 
+        /// <summary>
+        /// Blends the a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="t">The </param>
+        /// <returns>The rgba</returns>
         private static Rgba Blend(Rgba a, Rgba b, float t)
         {
             t = Math.Max(0f, Math.Min(1f, t));
             return new Rgba((int)(a.R + (b.R - a.R) * t), (int)(a.G + (b.G - a.G) * t), (int)(a.B + (b.B - a.B) * t), (int)(a.A + (b.A - a.A) * t));
         }
 
+        /// <summary>
+        /// Returns the color using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The color</returns>
         private static Color ToColor(Rgba c) => new Color(c.R, c.G, c.B, c.A);
+        /// <summary>
+        /// Returns the color using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color ToColor(Rgba c, int alpha) => new Color(c.R, c.G, c.B, Math.Max(0, Math.Min(255, alpha)));
 
+        /// <summary>
+        /// Toasts the text
+        /// </summary>
+        /// <param name="text">The text</param>
         private void Toast(string text)
         {
             _toastText = text ?? string.Empty;
             _toastTimer = 3.2f;
         }
 
+        /// <summary>
+        /// Sfxes the file
+        /// </summary>
+        /// <param name="file">The file</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="interaction">The interaction</param>
         private void Sfx(string file, float scale = 1f, bool interaction = false)
         {
             if (string.IsNullOrEmpty(file) || _config.Settings.SfxVolume <= 0) return;
@@ -208,6 +551,9 @@ namespace Alis.Sample.Minesweeper
             catch (Exception) { }
         }
 
+        /// <summary>
+        /// Updates the music track
+        /// </summary>
         private void UpdateMusicTrack()
         {
             string wanted = _screen == AppScreen.Game ? "Audio/music_game.wav" : "Audio/music_menu.wav";
@@ -244,6 +590,9 @@ namespace Alis.Sample.Minesweeper
             catch (Exception) { }
         }
 
+        /// <summary>
+        /// Reads the pointer
+        /// </summary>
         private void ReadPointer()
         {
             PointerState pointer = Context?.Pointer;
@@ -265,6 +614,10 @@ namespace Alis.Sample.Minesweeper
             else _mouseValid = false;
         }
 
+        /// <summary>
+        /// Updates the game using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         protected override void UpdateGame(float deltaTime)
         {
             _time += deltaTime;
@@ -302,6 +655,9 @@ namespace Alis.Sample.Minesweeper
             }
         }
 
+        /// <summary>
+        /// Updates the volume drag
+        /// </summary>
         private void UpdateVolumeDrag()
         {
             if (_volumeDrag == 0) return;
@@ -316,6 +672,10 @@ namespace Alis.Sample.Minesweeper
             else _config.Settings.SfxVolume = (int)Math.Round(value);
         }
 
+        /// <summary>
+        /// Updates the animations using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateAnimations(float deltaTime)
         {
             if (_cellAnims.Count > 0)
@@ -355,6 +715,10 @@ namespace Alis.Sample.Minesweeper
         // Screen and session flow
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Goes the to screen using the specified screen
+        /// </summary>
+        /// <param name="screen">The screen</param>
         private void GoToScreen(AppScreen screen)
         {
             if (screen != AppScreen.Game)
@@ -376,12 +740,19 @@ namespace Alis.Sample.Minesweeper
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Enters the custom screen
+        /// </summary>
         private void EnterCustomScreen()
         {
             GoToScreen(AppScreen.Custom);
             _customSeed = SeedService.NewSeed();
         }
 
+        /// <summary>
+        /// Enters the game using the specified session
+        /// </summary>
+        /// <param name="session">The session</param>
         private void EnterGame(GameSession session)
         {
             _session = session;
@@ -412,6 +783,14 @@ namespace Alis.Sample.Minesweeper
             UpdateSolverStatus();
         }
 
+        /// <summary>
+        /// Starts the new game using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <param name="difficulty">The difficulty</param>
+        /// <param name="customConfig">The custom config</param>
+        /// <param name="seed">The seed</param>
+        /// <param name="dailyDate">The daily date</param>
         private void StartNewGame(GameMode mode, DifficultyLevel difficulty, BoardConfig customConfig = null, ulong? seed = null, DateTime? dailyDate = null)
         {
             try
@@ -429,17 +808,26 @@ namespace Alis.Sample.Minesweeper
             }
         }
 
+        /// <summary>
+        /// Starts the selected classic
+        /// </summary>
         private void StartSelectedClassic()
         {
             StartNewGame(GameMode.Classic, _selectedDifficulty);
         }
 
+        /// <summary>
+        /// Starts the daily
+        /// </summary>
         private void StartDaily()
         {
             DateTime now = DateTime.UtcNow;
             StartNewGame(GameMode.DailyChallenge, _selectedDifficulty, null, null, now);
         }
 
+        /// <summary>
+        /// Starts the custom
+        /// </summary>
         private void StartCustom()
         {
             BoardConfig cfg = BuildCustomConfig();
@@ -452,6 +840,10 @@ namespace Alis.Sample.Minesweeper
             StartNewGame(GameMode.Custom, DifficultyLevel.Custom, cfg, _customSeed);
         }
 
+        /// <summary>
+        /// Builds the custom config
+        /// </summary>
+        /// <returns>The board config</returns>
         private BoardConfig BuildCustomConfig()
         {
             int maxMines = Math.Max(1, _customWidth * _customHeight - 1);
@@ -463,6 +855,9 @@ namespace Alis.Sample.Minesweeper
             };
         }
 
+        /// <summary>
+        /// Clamps the custom values
+        /// </summary>
         private void ClampCustomValues()
         {
             _customWidth = Math.Max(4, Math.Min(40, _customWidth));
@@ -471,12 +866,19 @@ namespace Alis.Sample.Minesweeper
             _customMines = Math.Max(1, Math.Min(maxMines, _customMines));
         }
 
+        /// <summary>
+        /// Ises the game blocked
+        /// </summary>
+        /// <returns>The bool</returns>
         private bool IsGameBlocked()
         {
             if (_session == null) return true;
             return _paused || _confirmRestart || (_session.IsFinished && !_resultDismissed);
         }
 
+        /// <summary>
+        /// Handles the game pointer
+        /// </summary>
         private void HandleGamePointer()
         {
             if (_session == null) return;
@@ -533,6 +935,10 @@ namespace Alis.Sample.Minesweeper
             if (consumeMiddle) _middlePressed = false;
         }
 
+        /// <summary>
+        /// Performs the reveal using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
         private void PerformReveal(int index)
         {
             if (_session == null || index < 0) return;
@@ -540,6 +946,10 @@ namespace Alis.Sample.Minesweeper
             HandleTurn(result, index, false);
         }
 
+        /// <summary>
+        /// Performs the chord using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
         private void PerformChord(int index)
         {
             if (_session == null || index < 0) return;
@@ -547,6 +957,10 @@ namespace Alis.Sample.Minesweeper
             HandleTurn(result, index, true);
         }
 
+        /// <summary>
+        /// Performs the toggle flag using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
         private void PerformToggleFlag(int index)
         {
             if (_session == null || index < 0) return;
@@ -554,6 +968,10 @@ namespace Alis.Sample.Minesweeper
             ApplyMarkChange(index, change);
         }
 
+        /// <summary>
+        /// Performs the toggle question using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
         private void PerformToggleQuestion(int index)
         {
             if (_session == null || index < 0) return;
@@ -566,6 +984,11 @@ namespace Alis.Sample.Minesweeper
             ApplyMarkChange(index, change);
         }
 
+        /// <summary>
+        /// Applies the mark change using the specified cell
+        /// </summary>
+        /// <param name="cell">The cell</param>
+        /// <param name="change">The change</param>
         private void ApplyMarkChange(int cell, MarkChange change)
         {
             if (!change.Changed) return;
@@ -578,6 +1001,12 @@ namespace Alis.Sample.Minesweeper
             if (change.OldMark == MarkState.None && change.NewMark == MarkState.Flag) { }
         }
 
+        /// <summary>
+        /// Handles the turn using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
+        /// <param name="origin">The origin</param>
+        /// <param name="chord">The chord</param>
         private void HandleTurn(TurnResult result, int origin, bool chord)
         {
             if (result == null) return;
@@ -624,6 +1053,9 @@ namespace Alis.Sample.Minesweeper
             else Sfx("Audio/sfx_reveal.wav", 0.68f);
         }
 
+        /// <summary>
+        /// Handles the finished
+        /// </summary>
         private void HandleFinished()
         {
             if (_session == null || !_session.IsFinished || _handledFinish) return;
@@ -656,6 +1088,9 @@ namespace Alis.Sample.Minesweeper
             UpdateSolverStatus();
         }
 
+        /// <summary>
+        /// Pauses the game
+        /// </summary>
         private void PauseGame()
         {
             if (_session == null || _session.IsFinished) return;
@@ -664,6 +1099,9 @@ namespace Alis.Sample.Minesweeper
             Sfx("Audio/sfx_click.wav", 0.5f, true);
         }
 
+        /// <summary>
+        /// Resumes the game
+        /// </summary>
         private void ResumeGame()
         {
             if (_session == null || _session.IsFinished) return;
@@ -673,6 +1111,10 @@ namespace Alis.Sample.Minesweeper
             Sfx("Audio/sfx_click.wav", 0.5f, true);
         }
 
+        /// <summary>
+        /// Requests the restart using the specified from pause
+        /// </summary>
+        /// <param name="fromPause">The from pause</param>
         private void RequestRestart(bool fromPause)
         {
             if (_session == null) return;
@@ -688,12 +1130,18 @@ namespace Alis.Sample.Minesweeper
             Sfx("Audio/sfx_click.wav", 0.5f, true);
         }
 
+        /// <summary>
+        /// Confirms the restart now
+        /// </summary>
         private void ConfirmRestartNow()
         {
             _confirmRestart = false;
             RestartCurrent();
         }
 
+        /// <summary>
+        /// Cancels the restart
+        /// </summary>
         private void CancelRestart()
         {
             _confirmRestart = false;
@@ -704,6 +1152,9 @@ namespace Alis.Sample.Minesweeper
             }
         }
 
+        /// <summary>
+        /// Restarts the current
+        /// </summary>
         private void RestartCurrent()
         {
             if (_session == null) return;
@@ -712,6 +1163,9 @@ namespace Alis.Sample.Minesweeper
             Sfx("Audio/sfx_click.wav", 0.65f, true);
         }
 
+        /// <summary>
+        /// Saves the and exit
+        /// </summary>
         private void SaveAndExit()
         {
             if (_session == null) return;
@@ -726,6 +1180,9 @@ namespace Alis.Sample.Minesweeper
             Toast("Game saved. Use CONTINUE from the main menu.");
         }
 
+        /// <summary>
+        /// Opens the continue
+        /// </summary>
         private void OpenContinue()
         {
             if (!_config.HasContinue) { Toast("No saved game to continue."); return; }
@@ -739,6 +1196,9 @@ namespace Alis.Sample.Minesweeper
             Sfx("Audio/sfx_click.wav", 0.65f, true);
         }
 
+        /// <summary>
+        /// Requests the hint
+        /// </summary>
         private void RequestHint()
         {
             if (_session == null) return;
@@ -755,12 +1215,18 @@ namespace Alis.Sample.Minesweeper
             Sfx(hint.Kind == HintKind.NoLogicalMove ? "Audio/sfx_warning.wav" : "Audio/sfx_hint.wav", 0.65f);
         }
 
+        /// <summary>
+        /// Resets the view
+        /// </summary>
         private void ResetView()
         {
             _zoom = 1f;
             _panX = _panY = 0f;
         }
 
+        /// <summary>
+        /// Updates the solver status
+        /// </summary>
         private void UpdateSolverStatus()
         {
             if (_session == null) { _solverText = string.Empty; return; }
@@ -805,6 +1271,10 @@ namespace Alis.Sample.Minesweeper
         // Board layout, zoom and pan
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Fits the cell
+        /// </summary>
+        /// <returns>The float</returns>
         private float FitCell()
         {
             if (_session == null) return 32f;
@@ -813,6 +1283,12 @@ namespace Alis.Sample.Minesweeper
             return Math.Max(10f, Math.Min(desired, fit));
         }
 
+        /// <summary>
+        /// Gets the board layout using the specified cell
+        /// </summary>
+        /// <param name="cell">The cell</param>
+        /// <param name="startX">The start</param>
+        /// <param name="startY">The start</param>
         private void GetBoardLayout(out float cell, out float startX, out float startY)
         {
             if (_session == null) { cell = 32f; startX = AreaX; startY = AreaY; return; }
@@ -823,6 +1299,9 @@ namespace Alis.Sample.Minesweeper
             startY = AreaY + (AreaH - bh) * 0.5f + _panY;
         }
 
+        /// <summary>
+        /// Clamps the camera
+        /// </summary>
         private void ClampCamera()
         {
             if (_session == null) return;
@@ -843,6 +1322,10 @@ namespace Alis.Sample.Minesweeper
             }
         }
 
+        /// <summary>
+        /// Adjusts the zoom using the specified direction
+        /// </summary>
+        /// <param name="direction">The direction</param>
         private void AdjustZoom(int direction)
         {
             if (_session == null) return;
@@ -853,6 +1336,11 @@ namespace Alis.Sample.Minesweeper
             Sfx("Audio/sfx_click.wav", 0.4f, true);
         }
 
+        /// <summary>
+        /// Pans the by using the specified dx
+        /// </summary>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
         private void PanBy(float dx, float dy)
         {
             _panX += dx;
@@ -860,6 +1348,12 @@ namespace Alis.Sample.Minesweeper
             ClampCamera();
         }
 
+        /// <summary>
+        /// Points the to cell using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The int</returns>
         private int PointToCell(float x, float y)
         {
             if (_session == null) return -1;
@@ -871,6 +1365,11 @@ namespace Alis.Sample.Minesweeper
             return row * _session.Config.Width + col;
         }
 
+        /// <summary>
+        /// Moves the selection using the specified dx
+        /// </summary>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
         private void MoveSelection(int dx, int dy)
         {
             if (_session == null) return;
@@ -882,6 +1381,9 @@ namespace Alis.Sample.Minesweeper
             EnsureSelectedVisible();
         }
 
+        /// <summary>
+        /// Ensures the selected visible
+        /// </summary>
         private void EnsureSelectedVisible()
         {
             if (_session == null || _selected < 0) return;
@@ -905,18 +1407,33 @@ namespace Alis.Sample.Minesweeper
         // Animations and particles (visual only; never touch board state)
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Clears the board visuals
+        /// </summary>
         private void ClearBoardVisuals()
         {
             _cellAnims.Clear();
             _particles.Clear();
         }
 
+        /// <summary>
+        /// Adds the cell animation using the specified cell
+        /// </summary>
+        /// <param name="cell">The cell</param>
+        /// <param name="type">The type</param>
+        /// <param name="delay">The delay</param>
+        /// <param name="duration">The duration</param>
         private void AddCellAnimation(int cell, CellAnimationType type, float delay, float duration)
         {
             if (!_config.Settings.Animations || _config.Settings.ReducedMotion) return;
             _cellAnims[cell] = new CellAnimation { Cell = cell, Type = type, Delay = Math.Max(0f, delay), Duration = Math.Max(0.05f, duration) };
         }
 
+        /// <summary>
+        /// Spawns the reveal animations using the specified cells
+        /// </summary>
+        /// <param name="cells">The cells</param>
+        /// <param name="origin">The origin</param>
         private void SpawnRevealAnimations(List<int> cells, int origin)
         {
             if (cells == null || cells.Count == 0) return;
@@ -933,6 +1450,10 @@ namespace Alis.Sample.Minesweeper
             }
         }
 
+        /// <summary>
+        /// Spawns the loss animations using the specified detonated
+        /// </summary>
+        /// <param name="detonated">The detonated</param>
         private void SpawnLossAnimations(int detonated)
         {
             if (_session == null || !_session.Board.Generated) return;
@@ -952,6 +1473,10 @@ namespace Alis.Sample.Minesweeper
             }
         }
 
+        /// <summary>
+        /// Spawns the explosion particles using the specified cell
+        /// </summary>
+        /// <param name="cell">The cell</param>
         private void SpawnExplosionParticles(int cell)
         {
             if (_session == null || !_config.Settings.Particles || _config.Settings.ReducedMotion) return;
@@ -973,6 +1498,9 @@ namespace Alis.Sample.Minesweeper
             }
         }
 
+        /// <summary>
+        /// Spawns the victory particles
+        /// </summary>
         private void SpawnVictoryParticles()
         {
             if (_session == null || !_config.Settings.Particles || _config.Settings.ReducedMotion) return;
@@ -997,9 +1525,21 @@ namespace Alis.Sample.Minesweeper
         // Keyboard input
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Ons the game key held using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyHeld(ConsoleKey key) { }
+        /// <summary>
+        /// Ons the game key released using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyReleased(ConsoleKey key) { }
 
+        /// <summary>
+        /// Ons the game key pressed using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
             if (key == ConsoleKey.F8)
@@ -1022,6 +1562,10 @@ namespace Alis.Sample.Minesweeper
             }
         }
 
+        /// <summary>
+        /// Handles the game key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleGameKey(ConsoleKey key)
         {
             if (_session == null) return;

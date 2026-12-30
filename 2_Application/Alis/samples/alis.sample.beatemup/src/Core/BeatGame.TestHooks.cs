@@ -6,6 +6,9 @@
 
 namespace Alis.Sample.BeatEmUp
 {
+    /// <summary>
+    /// The beat game class
+    /// </summary>
     public sealed partial class BeatGame
     {
         /// <summary>Adds an enemy directly for deterministic tests.</summary>

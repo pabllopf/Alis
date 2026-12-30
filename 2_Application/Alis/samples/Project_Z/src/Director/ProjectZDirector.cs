@@ -18,114 +18,427 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.ProjectZ
 {
-    public enum ProjectZScreen { MainMenu, NewGame, LoadGame, Settings, Help, Game }
-    public enum ProjectZPanel { None, Inventory, Health, Crafting, Cook, Build, Map, Radio, Survivors, Vehicle, Pause }
+    /// <summary>
+    /// The project screen enum
+    /// </summary>
+    public enum ProjectZScreen { /// <summary>
+/// The main menu project screen
+/// </summary>
+MainMenu, /// <summary>
+/// The new game project screen
+/// </summary>
+NewGame, /// <summary>
+/// The load game project screen
+/// </summary>
+LoadGame, /// <summary>
+/// The settings project screen
+/// </summary>
+Settings, /// <summary>
+/// The help project screen
+/// </summary>
+Help, /// <summary>
+/// The game project screen
+/// </summary>
+Game }
+    /// <summary>
+    /// The project panel enum
+    /// </summary>
+    public enum ProjectZPanel { /// <summary>
+/// The none project panel
+/// </summary>
+None, /// <summary>
+/// The inventory project panel
+/// </summary>
+Inventory, /// <summary>
+/// The health project panel
+/// </summary>
+Health, /// <summary>
+/// The crafting project panel
+/// </summary>
+Crafting, /// <summary>
+/// The cook project panel
+/// </summary>
+Cook, /// <summary>
+/// The build project panel
+/// </summary>
+Build, /// <summary>
+/// The map project panel
+/// </summary>
+Map, /// <summary>
+/// The radio project panel
+/// </summary>
+Radio, /// <summary>
+/// The survivors project panel
+/// </summary>
+Survivors, /// <summary>
+/// The vehicle project panel
+/// </summary>
+Vehicle, /// <summary>
+/// The pause project panel
+/// </summary>
+Pause }
 
+    /// <summary>
+    /// The toast entry class
+    /// </summary>
     internal sealed class ToastEntry
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Text = string.Empty;
+        /// <summary>
+        /// The color
+        /// </summary>
         public Color Color;
+        /// <summary>
+        /// The life
+        /// </summary>
         public float Life;
+        /// <summary>
+        /// The max life
+        /// </summary>
         public float MaxLife;
     }
 
+    /// <summary>
+    /// The project director class
+    /// </summary>
+    /// <seealso cref="ImmediateModeGame"/>
     public sealed partial class ProjectZDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The design
+        /// </summary>
         public const float DesignW = 1280f;
+        /// <summary>
+        /// The design
+        /// </summary>
         public const float DesignH = 720f;
 
+        /// <summary>
+        /// The name presets
+        /// </summary>
         private static readonly string[] NamePresets = { "Alex", "Mara", "Rook", "June", "Theo", "Nadia", "Cole", "Iris" };
+        /// <summary>
+        /// The loot values
+        /// </summary>
         private static readonly float[] LootValues = { 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f };
+        /// <summary>
+        /// The zombie values
+        /// </summary>
         private static readonly float[] ZombieValues = { 0.25f, 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f };
+        /// <summary>
+        /// The time speeds
+        /// </summary>
         private static readonly float[] TimeSpeeds = { 0.5f, 1.0f, 2.0f, 4.0f, 8.0f };
+        /// <summary>
+        /// The sandbox
+        /// </summary>
         private static readonly GameMode[] Modes = { GameMode.Survival, GameMode.Permadeath, GameMode.Sandbox };
 
+        /// <summary>
+        /// The project configuration
+        /// </summary>
         private readonly ProjectZConfiguration _config = new ProjectZConfiguration();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, Image> _images = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The toast entry
+        /// </summary>
         private readonly List<ToastEntry> _toasts = new List<ToastEntry>();
+        /// <summary>
+        /// The game event
+        /// </summary>
         private readonly List<GameEvent> _eventBuffer = new List<GameEvent>();
+        /// <summary>
+        /// The console key
+        /// </summary>
         private readonly HashSet<ConsoleKey> _keysDown = new HashSet<ConsoleKey>();
 
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private ProjectZScreen _screen = ProjectZScreen.MainMenu;
+        /// <summary>
+        /// The none
+        /// </summary>
         private ProjectZPanel _panel = ProjectZPanel.None;
+        /// <summary>
+        /// The game
+        /// </summary>
         private ProjectZGame _game;
+        /// <summary>
+        /// The successor mode
+        /// </summary>
         private bool _successorMode;
+        /// <summary>
+        /// The block ui input
+        /// </summary>
         private bool _blockUiInput;
 
+        /// <summary>
+        /// The time
+        /// </summary>
         private float _time;
+        /// <summary>
+        /// The screen fade
+        /// </summary>
         private float _screenFade;
+        /// <summary>
+        /// The banner timer
+        /// </summary>
         private float _bannerTimer;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _bannerText = string.Empty;
+        /// <summary>
+        /// The banner color
+        /// </summary>
         private Color _bannerColor;
+        /// <summary>
+        /// The camera
+        /// </summary>
         private float _cameraX, _cameraY;
+        /// <summary>
+        /// The camera snap
+        /// </summary>
         private bool _cameraSnap = true;
+        /// <summary>
+        /// The step sound timer
+        /// </summary>
         private float _stepSoundTimer;
+        /// <summary>
+        /// The damage flash
+        /// </summary>
         private float _damageFlash;
 
+        /// <summary>
+        /// The mouse
+        /// </summary>
         private float _mouseX, _mouseY;
+        /// <summary>
+        /// The mouse valid
+        /// </summary>
         private bool _mouseValid;
+        /// <summary>
+        /// The right pressed
+        /// </summary>
         private bool _leftPressed, _leftDown, _rightPressed;
 
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The music ready
+        /// </summary>
         private bool _musicReady;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _musicTrack = string.Empty;
+        /// <summary>
+        /// The last music volume
+        /// </summary>
         private float _lastMusicVolume = -1f;
 
         // Character creation state.
+        /// <summary>
+        /// The name text
+        /// </summary>
         private string _nameText = "Alex";
+        /// <summary>
+        /// The name preset index
+        /// </summary>
         private int _namePresetIndex;
+        /// <summary>
+        /// The profession index
+        /// </summary>
         private int _professionIndex;
+        /// <summary>
+        /// The trait type
+        /// </summary>
         private readonly HashSet<TraitType> _selectedTraits = new HashSet<TraitType>();
+        /// <summary>
+        /// The mode index
+        /// </summary>
         private int _modeIndex;
+        /// <summary>
+        /// The use custom seed
+        /// </summary>
         private bool _useCustomSeed;
+        /// <summary>
+        /// The seed text
+        /// </summary>
         private string _seedText = "20260417";
+        /// <summary>
+        /// The loot index
+        /// </summary>
         private int _lootIndex = 2;
+        /// <summary>
+        /// The zombie index
+        /// </summary>
         private int _zombieIndex = 3;
+        /// <summary>
+        /// The time index
+        /// </summary>
         private int _timeIndex = 1;
+        /// <summary>
+        /// The opt infection
+        /// </summary>
         private bool _optInfection = true;
+        /// <summary>
+        /// The opt events
+        /// </summary>
         private bool _optEvents = true;
+        /// <summary>
+        /// The opt hordes
+        /// </summary>
         private bool _optHordes = true;
+        /// <summary>
+        /// The opt allow new character
+        /// </summary>
         private bool _optAllowNewCharacter = true;
+        /// <summary>
+        /// The editing field
+        /// </summary>
         private int _editingField; // 0 none, 1 name, 2 seed
+        /// <summary>
+        /// The replace on type
+        /// </summary>
         private bool _replaceOnType;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _creationError = string.Empty;
 
         // Panel paging and selections.
+        /// <summary>
+        /// The inventory page
+        /// </summary>
         private int _inventoryPage;
+        /// <summary>
+        /// The inventory selected
+        /// </summary>
         private int _inventorySelected;
+        /// <summary>
+        /// The container page
+        /// </summary>
         private int _containerPage;
+        /// <summary>
+        /// The container selected
+        /// </summary>
         private int _containerSelected;
+        /// <summary>
+        /// The health part index
+        /// </summary>
         private int _healthPartIndex;
+        /// <summary>
+        /// The health injury index
+        /// </summary>
         private int _healthInjuryIndex;
+        /// <summary>
+        /// The craft page
+        /// </summary>
         private int _craftPage;
+        /// <summary>
+        /// The craft selected
+        /// </summary>
         private int _craftSelected;
+        /// <summary>
+        /// The cook page
+        /// </summary>
         private int _cookPage;
+        /// <summary>
+        /// The cook selected
+        /// </summary>
         private int _cookSelected;
+        /// <summary>
+        /// The build page
+        /// </summary>
         private int _buildPage;
+        /// <summary>
+        /// The build selected
+        /// </summary>
         private int _buildSelected;
+        /// <summary>
+        /// The radio page
+        /// </summary>
         private int _radioPage;
+        /// <summary>
+        /// The radio selected
+        /// </summary>
         private int _radioSelected;
+        /// <summary>
+        /// The survivor page
+        /// </summary>
         private int _survivorPage;
+        /// <summary>
+        /// The selected survivor id
+        /// </summary>
         private int _selectedSurvivorId = -1;
+        /// <summary>
+        /// The selected vehicle id
+        /// </summary>
         private int _selectedVehicleId = -1;
+        /// <summary>
+        /// The vehicle cargo selected
+        /// </summary>
         private int _vehicleCargoSelected;
+        /// <summary>
+        /// The map page
+        /// </summary>
         private int _mapPage;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _lastLoadError = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _lastSaveMessage = string.Empty;
 
+        /// <summary>
+        /// Gets the value of the configuration
+        /// </summary>
         public ProjectZConfiguration Configuration => _config;
+        /// <summary>
+        /// Gets the value of the game
+        /// </summary>
         public ProjectZGame Game => _game;
+        /// <summary>
+        /// Gets the value of the screen
+        /// </summary>
         public ProjectZScreen Screen => _screen;
+        /// <summary>
+        /// Gets the value of the panel
+        /// </summary>
         public ProjectZPanel Panel => _panel;
+        /// <summary>
+        /// Gets the value of the design width
+        /// </summary>
         protected override float DesignWidth => DesignW;
+        /// <summary>
+        /// Gets the value of the design height
+        /// </summary>
         protected override float DesignHeight => DesignH;
 
+        /// <summary>
+        /// Ons the game start
+        /// </summary>
         protected override void OnGameStart()
         {
             _config.Settings.Sanitize();
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Ons the game exit
+        /// </summary>
         protected override void OnGameExit()
         {
             try { _config.SaveSettings(); } catch (Exception) { }
@@ -136,6 +449,11 @@ namespace Alis.Sample.ProjectZ
         //  Audio and images
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Gets the image using the specified file name
+        /// </summary>
+        /// <param name="fileName">The file name</param>
+        /// <returns>The loaded</returns>
         private Image GetImage(string fileName)
         {
             if (string.IsNullOrWhiteSpace(fileName)) return null;
@@ -145,6 +463,11 @@ namespace Alis.Sample.ProjectZ
             return loaded;
         }
 
+        /// <summary>
+        /// Sfxes the file
+        /// </summary>
+        /// <param name="file">The file</param>
+        /// <param name="scale">The scale</param>
         private void Sfx(string file, float scale = 1f)
         {
             if (string.IsNullOrEmpty(file)) return;
@@ -152,6 +475,9 @@ namespace Alis.Sample.ProjectZ
             try { PlaySound(file, Math.Max(3f, _config.Settings.SfxVolume * scale)); } catch (Exception) { }
         }
 
+        /// <summary>
+        /// Updates the music track
+        /// </summary>
         private void UpdateMusicTrack()
         {
             bool inGame = _screen == ProjectZScreen.Game && _game != null && !_game.RunEnded;
@@ -189,6 +515,12 @@ namespace Alis.Sample.ProjectZ
             catch (Exception) { }
         }
 
+        /// <summary>
+        /// Shows the toast using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="color">The color</param>
+        /// <param name="life">The life</param>
         private void ShowToast(string text, Color color, float life = 4.0f)
         {
             if (string.IsNullOrWhiteSpace(text)) return;
@@ -196,6 +528,12 @@ namespace Alis.Sample.ProjectZ
             while (_toasts.Count > 7) _toasts.RemoveAt(0);
         }
 
+        /// <summary>
+        /// Shows the banner using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="color">The color</param>
+        /// <param name="seconds">The seconds</param>
         private void ShowBanner(string text, Color color, float seconds = 2.6f)
         {
             _bannerText = text ?? string.Empty;
@@ -203,6 +541,9 @@ namespace Alis.Sample.ProjectZ
             _bannerTimer = seconds;
         }
 
+        /// <summary>
+        /// Reads the pointer
+        /// </summary>
         private void ReadPointer()
         {
             PointerState pointer = Context?.Pointer;
@@ -218,6 +559,10 @@ namespace Alis.Sample.ProjectZ
             else _mouseValid = false;
         }
 
+        /// <summary>
+        /// Updates the game using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         protected override void UpdateGame(float deltaTime)
         {
             _time += deltaTime;
@@ -275,6 +620,11 @@ namespace Alis.Sample.ProjectZ
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Updates the camera using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        /// <param name="blend">The blend</param>
         private void UpdateCamera(float dt, float blend)
         {
             if (_game?.World?.Player == null) return;
@@ -291,6 +641,11 @@ namespace Alis.Sample.ProjectZ
             else { _cameraX += (targetX - _cameraX) * blend; _cameraY += (targetY - _cameraY) * blend; }
         }
 
+        /// <summary>
+        /// Aims the point using the specified ax
+        /// </summary>
+        /// <param name="ax">The ax</param>
+        /// <param name="ay">The ay</param>
         private void AimPoint(out float ax, out float ay)
         {
             CharacterState p = _game.World.Player;
@@ -305,6 +660,10 @@ namespace Alis.Sample.ProjectZ
             ax = p.X + fx / len * 64f; ay = p.Y + fy / len * 64f;
         }
 
+        /// <summary>
+        /// Processes the events using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         private void ProcessEvents(WorldState w)
         {
             _eventBuffer.Clear();
@@ -342,6 +701,11 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Events the color using the specified e
+        /// </summary>
+        /// <param name="e">The </param>
+        /// <returns>The color</returns>
         private static Color EventColor(GameEvent e)
         {
             if (e.Type == GameEventType.Warning || e.Type == GameEventType.Injury || e.Type == GameEventType.Death) return new Color(255, 120, 120, 255);
@@ -356,6 +720,10 @@ namespace Alis.Sample.ProjectZ
         //  Screen flow
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Goes the to screen using the specified screen
+        /// </summary>
+        /// <param name="screen">The screen</param>
         private void GoToScreen(ProjectZScreen screen)
         {
             if (screen != ProjectZScreen.Game)
@@ -369,6 +737,9 @@ namespace Alis.Sample.ProjectZ
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Opens the successor creation
+        /// </summary>
         private void OpenSuccessorCreation()
         {
             if (_game == null) return;
@@ -381,6 +752,9 @@ namespace Alis.Sample.ProjectZ
             GoToScreen(ProjectZScreen.NewGame);
         }
 
+        /// <summary>
+        /// Opens the new game
+        /// </summary>
         private void OpenNewGame()
         {
             _successorMode = false;
@@ -391,6 +765,10 @@ namespace Alis.Sample.ProjectZ
             GoToScreen(ProjectZScreen.NewGame);
         }
 
+        /// <summary>
+        /// Builds the options
+        /// </summary>
+        /// <returns>The </returns>
         private ProjectZGameOptions BuildOptions()
         {
             ProjectZGameOptions o;
@@ -423,12 +801,19 @@ namespace Alis.Sample.ProjectZ
             return o;
         }
 
+        /// <summary>
+        /// Parses the seed
+        /// </summary>
+        /// <returns>The ulong</returns>
         private ulong ParseSeed()
         {
             if (ulong.TryParse(_seedText, out ulong value) && value != 0UL) return value;
             return 20260417UL;
         }
 
+        /// <summary>
+        /// Starts the from creation
+        /// </summary>
         private void StartFromCreation()
         {
             ProjectZGameOptions options = BuildOptions();
@@ -461,6 +846,10 @@ namespace Alis.Sample.ProjectZ
             ShowBanner("WILLOW CREEK", new Color(255, 196, 92, 255), 2.4f);
         }
 
+        /// <summary>
+        /// Setup the session using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
         private void SetupSession(ProjectZGame game)
         {
             _game = game;
@@ -484,6 +873,10 @@ namespace Alis.Sample.ProjectZ
             _stepSoundTimer = 0f;
         }
 
+        /// <summary>
+        /// Loads the slot using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
         private void LoadSlot(string slot)
         {
             ProjectZGame loaded = _config.LoadGame(slot, out string error);
@@ -505,6 +898,12 @@ namespace Alis.Sample.ProjectZ
             else ShowBanner("DAY " + TimeSystem.Day(loaded.World), new Color(255, 196, 92, 255), 2.0f);
         }
 
+        /// <summary>
+        /// Saves the slot using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <param name="quick">The quick</param>
+        /// <returns>The ok</returns>
         private bool SaveSlot(string slot, bool quick = false)
         {
             if (_game == null) return false;
@@ -515,6 +914,10 @@ namespace Alis.Sample.ProjectZ
             return ok;
         }
 
+        /// <summary>
+        /// Toggles the panel using the specified panel
+        /// </summary>
+        /// <param name="panel">The panel</param>
         private void TogglePanel(ProjectZPanel panel)
         {
             if (_game == null) return;
@@ -537,6 +940,10 @@ namespace Alis.Sample.ProjectZ
         //  Keyboard
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Ons the game key pressed using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
             if (key == ConsoleKey.F11)
@@ -574,11 +981,19 @@ namespace Alis.Sample.ProjectZ
             HandleGameKey(key);
         }
 
+        /// <summary>
+        /// Ons the game key released using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyReleased(ConsoleKey key)
         {
             _keysDown.Remove(key);
         }
 
+        /// <summary>
+        /// Handles the field key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleFieldKey(ConsoleKey key)
         {
             if (key == ConsoleKey.Escape || key == ConsoleKey.Enter || key == ConsoleKey.Tab)
@@ -611,6 +1026,11 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Keys the char using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <returns>The char</returns>
         private static char? KeyChar(ConsoleKey key)
         {
             if (key >= ConsoleKey.A && key <= ConsoleKey.Z) return (char)('a' + (key - ConsoleKey.A));
@@ -619,6 +1039,10 @@ namespace Alis.Sample.ProjectZ
             return null;
         }
 
+        /// <summary>
+        /// Handles the game key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleGameKey(ConsoleKey key)
         {
             if (_game == null) return;
@@ -666,6 +1090,9 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Sleeps the now
+        /// </summary>
         private void SleepNow()
         {
             if (_game == null || _game.World.Player.IsInVehicle) { ShowToast("Find a bed or a safe room before sleeping.", new Color(255, 120, 120, 255)); return; }
@@ -674,6 +1101,9 @@ namespace Alis.Sample.ProjectZ
             _cameraSnap = true;
         }
 
+        /// <summary>
+        /// Applies the heavy bandage or eat
+        /// </summary>
         private void ApplyHeavyBandageOrEat()
         {
             CharacterState p = _game.World.Player;
@@ -685,6 +1115,9 @@ namespace Alis.Sample.ProjectZ
             ShowToast("Nothing to eat or treat with.", new Color(255, 120, 120, 255));
         }
 
+        /// <summary>
+        /// Returns the to main menu
+        /// </summary>
         private void ReturnToMainMenu()
         {
             if (_game != null && _game.World != null && !_game.RunEnded && !string.IsNullOrEmpty(_game.SaveDirectory) && _game.World.Rules.Mode != GameMode.Permadeath)
@@ -697,6 +1130,9 @@ namespace Alis.Sample.ProjectZ
             GoToScreen(ProjectZScreen.MainMenu);
         }
 
+        /// <summary>
+        /// Interacts this instance
+        /// </summary>
         private void Interact()
         {
             WorldState w = _game.World;
@@ -734,6 +1170,10 @@ namespace Alis.Sample.ProjectZ
             ShowToast("Nothing to interact with here.", new Color(180, 190, 205, 255), 2.0f);
         }
 
+        /// <summary>
+        /// Interacts the with aimed door or window
+        /// </summary>
+        /// <returns>The bool</returns>
         private bool InteractWithAimedDoorOrWindow()
         {
             WorldState w = _game.World;
@@ -772,6 +1212,11 @@ namespace Alis.Sample.ProjectZ
             return false;
         }
 
+        /// <summary>
+        /// Finds the nearby container using the specified range tiles
+        /// </summary>
+        /// <param name="rangeTiles">The range tiles</param>
+        /// <returns>The found</returns>
         private WorldContainer FindNearbyContainer(float rangeTiles)
         {
             if (_game?.World?.Player == null) return null;

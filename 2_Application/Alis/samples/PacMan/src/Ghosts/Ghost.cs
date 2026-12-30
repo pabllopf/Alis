@@ -11,32 +11,94 @@ namespace Alis.Sample.PacMan
     /// <summary>One ghost's state and movement. Decisions are delegated to GhostAI and MazeNavigation.</summary>
     public sealed class Ghost
     {
+        /// <summary>
+        /// The respawn seconds
+        /// </summary>
         public const float RespawnSeconds = 1.1f;
+        /// <summary>
+        /// The id
+        /// </summary>
         public GhostId Id;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The 
+        /// </summary>
         public float X;
+        /// <summary>
+        /// The 
+        /// </summary>
         public float Y;
+        /// <summary>
+        /// The none
+        /// </summary>
         public Direction CurrentDir = Direction.None;
+        /// <summary>
+        /// The home
+        /// </summary>
         public GhostState State = GhostState.Home;
+        /// <summary>
+        /// The release timer
+        /// </summary>
         public float ReleaseTimer;
+        /// <summary>
+        /// The state timer
+        /// </summary>
         public float StateTimer;
+        /// <summary>
+        /// The ignore frightened
+        /// </summary>
         public bool IgnoreFrightened;
+        /// <summary>
+        /// The active
+        /// </summary>
         public bool Active = true;
 
+        /// <summary>
+        /// Gets the value of the tile x
+        /// </summary>
         public int TileX => MazeMath.TileX(X);
+        /// <summary>
+        /// Gets the value of the tile y
+        /// </summary>
         public int TileY => MazeMath.TileY(Y, MazeGrid.Height);
+        /// <summary>
+        /// Gets the value of the at tile center
+        /// </summary>
         public bool AtTileCenter => MazeMath.AtCenter(X, Y);
+        /// <summary>
+        /// Gets the value of the is harmful
+        /// </summary>
         public bool IsHarmful => State == GhostState.Scatter || State == GhostState.Chase || State == GhostState.Exiting;
+        /// <summary>
+        /// Gets the value of the is edible
+        /// </summary>
         public bool IsEdible => State == GhostState.Frightened;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="Ghost"/> class
+        /// </summary>
         public Ghost() { }
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="Ghost"/> class
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
         public Ghost(GhostId id, string name)
         {
             Id = id;
             Name = name;
         }
 
+        /// <summary>
+        /// Resets the for level using the specified maze
+        /// </summary>
+        /// <param name="maze">The maze</param>
+        /// <param name="releaseDelay">The release delay</param>
+        /// <param name="active">The active</param>
         public void ResetForLevel(MazeGrid maze, double releaseDelay, bool active)
         {
             Active = active;
@@ -57,6 +119,10 @@ namespace Alis.Sample.PacMan
             else State = GhostState.Home;
         }
 
+        /// <summary>
+        /// Resets the for respawn using the specified maze
+        /// </summary>
+        /// <param name="maze">The maze</param>
         public void ResetForRespawn(MazeGrid maze)
         {
             CurrentDir = Direction.None;
@@ -67,6 +133,10 @@ namespace Alis.Sample.PacMan
             Y = maze.GhostHome.Y;
         }
 
+        /// <summary>
+        /// Enters the house and respawn using the specified maze
+        /// </summary>
+        /// <param name="maze">The maze</param>
         public void EnterHouseAndRespawn(MazeGrid maze)
         {
             X = maze.GhostHome.X;
@@ -147,6 +217,14 @@ namespace Alis.Sample.PacMan
             }
         }
 
+        /// <summary>
+        /// Chooses the direction using the specified maze
+        /// </summary>
+        /// <param name="maze">The maze</param>
+        /// <param name="pac">The pac</param>
+        /// <param name="ghosts">The ghosts</param>
+        /// <param name="clydeDistance">The clyde distance</param>
+        /// <returns>The direction</returns>
         private Direction ChooseDirection(MazeGrid maze, PacManActor pac, Ghost[] ghosts, float clydeDistance)
         {
             int tx = TileX, ty = TileY;

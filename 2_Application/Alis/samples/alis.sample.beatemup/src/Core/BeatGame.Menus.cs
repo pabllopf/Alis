@@ -9,6 +9,9 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.BeatEmUp
 {
+    /// <summary>
+    /// The beat game class
+    /// </summary>
     public sealed partial class BeatGame
     {
         /// <summary>Gets the title menu.</summary>
@@ -44,6 +47,9 @@ namespace Alis.Sample.BeatEmUp
         /// <summary>Gets whether the character select requested a locked fighter.</summary>
         public bool CharacterLockedNotice { get; private set; }
 
+        /// <summary>
+        /// Builds the menus
+        /// </summary>
         private void BuildMenus()
         {
             TitleMenu = new UiMenu(new[] { "START GAME", "CHARACTER SELECT", "OPTIONS", "EXIT" });
@@ -244,6 +250,9 @@ namespace Alis.Sample.BeatEmUp
             return false;
         }
 
+        /// <summary>
+        /// Activates the title menu
+        /// </summary>
         private void ActivateTitleMenu()
         {
             switch (TitleMenu.SelectedIndex)
@@ -265,6 +274,9 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Activates the character menu
+        /// </summary>
         private void ActivateCharacterMenu()
         {
             switch (CharacterMenu.SelectedIndex)
@@ -284,6 +296,9 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Activates the pause menu
+        /// </summary>
         private void ActivatePauseMenu()
         {
             switch (PauseMenu.SelectedIndex)
@@ -303,6 +318,9 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Activates the game over menu
+        /// </summary>
         private void ActivateGameOverMenu()
         {
             if (GameOverMenu.SelectedIndex == 0)
@@ -315,6 +333,9 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Activates the level complete menu
+        /// </summary>
         private void ActivateLevelCompleteMenu()
         {
             if (LevelCompleteMenu.SelectedIndex == 0)
@@ -327,6 +348,9 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Activates the victory menu
+        /// </summary>
         private void ActivateVictoryMenu()
         {
             if (VictoryMenu.SelectedIndex == 0)

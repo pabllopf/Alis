@@ -81,6 +81,9 @@ namespace Alis.Sample.RopePhysics
         /// <summary>Gets or sets damping coefficient used for rope/bob motion.</summary>
         public float Damping { get; private set; } = 0.12f;
 
+        /// <summary>
+        /// The previous angle
+        /// </summary>
         private float _previousAngle;
 
         /// <summary>Creates a single pendulum hanging from an anchor.</summary>
@@ -328,6 +331,11 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Updates the angle from bodies using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        /// <param name="reset">The reset</param>
         private void UpdateAngleFromBodies(float dt, bool reset)
         {
             if (Bobs.Count == 0)

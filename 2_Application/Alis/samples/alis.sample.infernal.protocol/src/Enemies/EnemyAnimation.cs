@@ -11,15 +11,44 @@ namespace Alis.Sample.InfernalProtocol
     /// <summary>Resolves animation state, frame row and timing independently from orientation.</summary>
     public static class EnemyAnimation
     {
+        /// <summary>
+        /// The row idle
+        /// </summary>
         public const int RowIdle = 0;
+        /// <summary>
+        /// The row walk
+        /// </summary>
         public const int RowWalkA = 1;
+        /// <summary>
+        /// The row walk
+        /// </summary>
         public const int RowWalkB = 2;
+        /// <summary>
+        /// The row attack
+        /// </summary>
         public const int RowAttackA = 3;
+        /// <summary>
+        /// The row attack
+        /// </summary>
         public const int RowAttackB = 4;
+        /// <summary>
+        /// The row hit
+        /// </summary>
         public const int RowHit = 5;
+        /// <summary>
+        /// The row stagger
+        /// </summary>
         public const int RowStagger = 6;
+        /// <summary>
+        /// The row death
+        /// </summary>
         public const int RowDeath = 7;
 
+        /// <summary>
+        /// Rows the for using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <returns>The int</returns>
         public static int RowFor(Enemy enemy)
         {
             if (enemy == null) return RowIdle;
@@ -49,6 +78,11 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Resolves the state using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <returns>The enemy anim state</returns>
         public static EnemyAnimState ResolveState(Enemy enemy)
         {
             if (enemy == null) return EnemyAnimState.Idle;
@@ -68,6 +102,11 @@ namespace Alis.Sample.InfernalProtocol
             return EnemyAnimState.Idle;
         }
 
+        /// <summary>
+        /// Updates the enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="dt">The dt</param>
         public static void Update(Enemy enemy, float dt)
         {
             if (enemy == null) return;

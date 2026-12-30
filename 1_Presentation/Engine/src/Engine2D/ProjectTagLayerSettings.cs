@@ -337,6 +337,12 @@ namespace Alis.App.Engine.Engine2D
             return clone;
         }
 
+        /// <summary>
+        /// Containses the ignore case using the specified values
+        /// </summary>
+        /// <param name="values">The values</param>
+        /// <param name="candidate">The candidate</param>
+        /// <returns>The bool</returns>
         private static bool ContainsIgnoreCase(List<string> values, string candidate)
         {
             for (int i = 0; i < values.Count; i++)
@@ -477,6 +483,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Escapes the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string Escape(string value)
         {
             string source = value ?? string.Empty;
@@ -519,7 +530,13 @@ namespace Alis.App.Engine.Engine2D
         /// <summary>Project-relative settings file name.</summary>
         public const string FileName = "project.tags-layers.json";
 
+        /// <summary>
+        /// The browser prefix
+        /// </summary>
         private const string BrowserPrefix = "project.tags-layers.";
+        /// <summary>
+        /// The utf encoding
+        /// </summary>
         private static readonly UTF8Encoding Utf8NoBom = new UTF8Encoding(false);
 
         /// <summary>Resolves the settings file path on disk.</summary>
@@ -635,6 +652,11 @@ namespace Alis.App.Engine.Engine2D
             return BrowserPrefix + scope;
         }
 
+        /// <summary>
+        /// Resolves the project root using the specified project root
+        /// </summary>
+        /// <param name="projectRoot">The project root</param>
+        /// <returns>The project root</returns>
         private static string ResolveProjectRoot(string projectRoot)
         {
             if (string.IsNullOrWhiteSpace(projectRoot) ||

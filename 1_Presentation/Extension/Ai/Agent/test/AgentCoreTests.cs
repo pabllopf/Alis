@@ -8,6 +8,10 @@ namespace Alis.Extension.Ai.Agent.Test
     /// <summary>Tests for JSON, settings, profiles, sessions, transcripts and OpenCode config.</summary>
     public class AgentCoreTests
     {
+        /// <summary>
+        /// Creates the temp directory
+        /// </summary>
+        /// <returns>The root</returns>
         private static string CreateTempDirectory()
         {
             string root = Path.Combine(Path.GetTempPath(), "alis-ai-ext-test-" + Guid.NewGuid().ToString("N"));
@@ -15,6 +19,10 @@ namespace Alis.Extension.Ai.Agent.Test
             return root;
         }
 
+        /// <summary>
+        /// Deletes the directory using the specified root
+        /// </summary>
+        /// <param name="root">The root</param>
         private static void DeleteDirectory(string root)
         {
             try
@@ -30,6 +38,9 @@ namespace Alis.Extension.Ai.Agent.Test
             }
         }
 
+        /// <summary>
+        /// Tests that json parses jsonc and round trips values
+        /// </summary>
         [Fact]
         public void Json_ParsesJsoncAndRoundTripsValues()
         {
@@ -80,6 +91,9 @@ namespace Alis.Extension.Ai.Agent.Test
             Assert.Null(AgentJson.GetArray(null, "x"));
         }
 
+        /// <summary>
+        /// Tests that settings normalize and round trip
+        /// </summary>
         [Fact]
         public void Settings_NormalizeAndRoundTrip()
         {
@@ -141,6 +155,9 @@ namespace Alis.Extension.Ai.Agent.Test
             Assert.Equal(settings.Provider, settings.Clone().Provider);
         }
 
+        /// <summary>
+        /// Tests that model provider catalog describes presets and aliases
+        /// </summary>
         [Fact]
         public void ModelProviderCatalog_DescribesPresetsAndAliases()
         {
@@ -160,6 +177,9 @@ namespace Alis.Extension.Ai.Agent.Test
             Assert.Equal("Ollama", AgentModelProviderCatalog.Find("ollama").DisplayName);
         }
 
+        /// <summary>
+        /// Tests that profiles merge defaults sanitize and normalize
+        /// </summary>
         [Fact]
         public void Profiles_MergeDefaultsSanitizeAndNormalize()
         {
@@ -212,6 +232,9 @@ namespace Alis.Extension.Ai.Agent.Test
             Assert.Empty(AgentProfileCatalog.SanitizeCustom(null));
         }
 
+        /// <summary>
+        /// Tests that modes and prompt library provide defaults
+        /// </summary>
         [Fact]
         public void ModesAndPromptLibrary_ProvideDefaults()
         {
@@ -231,6 +254,9 @@ namespace Alis.Extension.Ai.Agent.Test
             });
         }
 
+        /// <summary>
+        /// Tests that session manages agents modes and transcript
+        /// </summary>
         [Fact]
         public void Session_ManagesAgentsModesAndTranscript()
         {
@@ -305,6 +331,9 @@ namespace Alis.Extension.Ai.Agent.Test
             }
         }
 
+        /// <summary>
+        /// Tests that session tracks task lifecycle cancel and system prompt
+        /// </summary>
         [Fact]
         public void Session_TracksTaskLifecycleCancelAndSystemPrompt()
         {
@@ -357,6 +386,9 @@ namespace Alis.Extension.Ai.Agent.Test
             Assert.Equal("Cancelled", session.StatusMessage);
         }
 
+        /// <summary>
+        /// Tests that transcript codec parses all kinds and rejects malformed
+        /// </summary>
         [Fact]
         public void TranscriptCodec_ParsesAllKindsAndRejectsMalformed()
         {
@@ -404,6 +436,9 @@ namespace Alis.Extension.Ai.Agent.Test
             }
         }
 
+        /// <summary>
+        /// Tests that open code config generates local remote and merges
+        /// </summary>
         [Fact]
         public void OpenCodeConfig_GeneratesLocalRemoteAndMerges()
         {

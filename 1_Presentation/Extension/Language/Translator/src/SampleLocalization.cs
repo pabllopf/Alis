@@ -23,14 +23,41 @@ namespace Alis.Extension.Language.Translator
     /// </summary>
     public static class SampleLocalization
     {
+        /// <summary>
+        /// The sync
+        /// </summary>
         private static readonly object Sync = new object();
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         private static readonly Dictionary<string, string> Cache = new Dictionary<string, string>(StringComparer.Ordinal);
+        /// <summary>
+        /// The key value pair
+        /// </summary>
         private static readonly List<KeyValuePair<string, string>> PhraseRules = new List<KeyValuePair<string, string>>();
+        /// <summary>
+        /// The provider
+        /// </summary>
         private static JsonTranslationProvider _provider;
+        /// <summary>
+        /// The manager
+        /// </summary>
         private static TranslationManager _manager;
+        /// <summary>
+        /// The assembly
+        /// </summary>
         private static Assembly _assembly;
+        /// <summary>
+        /// The localization reader
+        /// </summary>
         private static Func<string, string> _localizationReader;
+        /// <summary>
+        /// The language
+        /// </summary>
         private static string _language = "en";
+        /// <summary>
+        /// The loaded
+        /// </summary>
         private static bool _loaded;
 
         /// <summary>Gets the active two-letter language code.</summary>
@@ -121,6 +148,12 @@ namespace Alis.Extension.Language.Translator
             }
         }
 
+        /// <summary>
+        /// Applies the localization using the specified english
+        /// </summary>
+        /// <param name="english">The english</param>
+        /// <param name="spanish">The spanish</param>
+        /// <param name="french">The french</param>
         private static void ApplyLocalization(string english, string spanish, string french)
         {
             JsonTranslationProvider provider = new JsonTranslationProvider();
@@ -144,6 +177,12 @@ namespace Alis.Extension.Language.Translator
             RebuildRules();
         }
 
+        /// <summary>
+        /// Reads the localization using the specified localization reader
+        /// </summary>
+        /// <param name="localizationReader">The localization reader</param>
+        /// <param name="fileName">The file name</param>
+        /// <returns>The string</returns>
         private static string ReadLocalization(Func<string, string> localizationReader, string fileName)
         {
             try
@@ -283,10 +322,19 @@ namespace Alis.Extension.Language.Translator
                 : new Dictionary<string, string>(StringComparer.Ordinal);
         }
 
+        /// <summary>
+        /// Ensures the loaded
+        /// </summary>
         private static void EnsureLoaded()
         {
         }
 
+        /// <summary>
+        /// Translates the core using the specified code
+        /// </summary>
+        /// <param name="code">The code</param>
+        /// <param name="text">The text</param>
+        /// <returns>The string</returns>
         private static string TranslateCore(string code, string text)
         {
             if (!_provider.translations.TryGetValue(code, out Dictionary<string, string> table))
@@ -322,12 +370,20 @@ namespace Alis.Extension.Language.Translator
             return changed ? result : text;
         }
 
+        /// <summary>
+        /// Rebuilds the rules
+        /// </summary>
         private static void RebuildRules()
         {
             PhraseRules.Clear();
             PhraseRules.AddRange(BuildRules(_language));
         }
 
+        /// <summary>
+        /// Builds the rules using the specified code
+        /// </summary>
+        /// <param name="code">The code</param>
+        /// <returns>The rules</returns>
         private static List<KeyValuePair<string, string>> BuildRules(string code)
         {
             List<KeyValuePair<string, string>> rules = new List<KeyValuePair<string, string>>();
@@ -351,6 +407,11 @@ namespace Alis.Extension.Language.Translator
             return rules;
         }
 
+        /// <summary>
+        /// Shoulds the be phrase rule using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <returns>The bool</returns>
         private static bool ShouldBePhraseRule(string key)
         {
             if (string.IsNullOrEmpty(key) || key.Length < 2)
@@ -378,6 +439,11 @@ namespace Alis.Extension.Language.Translator
                    last == '$' || last == '+' || last == '%' || last == '|' || last == '(' || last == ')';
         }
 
+        /// <summary>
+        /// Normalizes the code using the specified code
+        /// </summary>
+        /// <param name="code">The code</param>
+        /// <returns>The string</returns>
         private static string NormalizeCode(string code)
         {
             if (string.IsNullOrWhiteSpace(code))
@@ -391,6 +457,12 @@ namespace Alis.Extension.Language.Translator
             return "en";
         }
 
+        /// <summary>
+        /// Reads the localization using the specified assembly
+        /// </summary>
+        /// <param name="assembly">The assembly</param>
+        /// <param name="fileName">The file name</param>
+        /// <returns>The string</returns>
         private static string ReadLocalization(Assembly assembly, string fileName)
         {
             string resourceName = assembly.GetManifestResourceNames()

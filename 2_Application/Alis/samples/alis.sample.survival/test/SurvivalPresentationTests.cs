@@ -25,6 +25,9 @@ namespace Alis.Sample.Survival.Test
     /// </summary>
     public class SurvivalPresentationTests
     {
+        /// <summary>
+        /// Tests that audio should configure independent buses and register all clips
+        /// </summary>
         [Fact]
         public void Audio_ShouldConfigureIndependentBusesAndRegisterAllClips()
         {
@@ -105,6 +108,9 @@ namespace Alis.Sample.Survival.Test
             Assert.True(true);
         }
 
+        /// <summary>
+        /// Tests that effects should emit all particle families and respect limits
+        /// </summary>
         [Fact]
         public void Effects_ShouldEmitAllParticleFamiliesAndRespectLimits()
         {
@@ -151,6 +157,9 @@ namespace Alis.Sample.Survival.Test
             Assert.True(effects.ParticleCount > 0);
         }
 
+        /// <summary>
+        /// Tests that director should load every asset and render every screen panel and weather state
+        /// </summary>
         [Fact]
         public void Director_ShouldLoadEveryAssetAndRenderEveryScreenPanelAndWeatherState()
         {
@@ -373,6 +382,9 @@ namespace Alis.Sample.Survival.Test
             Assert.True(ui.Count > 0);
         }
 
+        /// <summary>
+        /// Tests that assets should contain all referenced bmp and wav files in embedded pack
+        /// </summary>
         [Fact]
         public void Assets_ShouldContainAllReferencedBmpAndWavFilesInEmbeddedPack()
         {
@@ -516,6 +528,9 @@ namespace Alis.Sample.Survival.Test
             Assert.All(archive.Entries, e => Assert.True(e.Length > 0 || string.IsNullOrEmpty(e.Name)));
         }
 
+        /// <summary>
+        /// Tests that sprite sheets should match authored frame grids for crisp native rendering
+        /// </summary>
         [Fact]
         public void SpriteSheets_ShouldMatchAuthoredFrameGridsForCrispNativeRendering()
         {

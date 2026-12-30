@@ -61,11 +61,29 @@ namespace Alis.App.Engine.Menus
         /// <summary>Indexed markdown document metadata and lines.</summary>
         private sealed class IndexedDocument
         {
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string Title = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string RelativePath = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string Summary = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string Content = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string[] Lines = Array.Empty<string>();
+            /// <summary>
+            /// The list
+            /// </summary>
             public List<string> Headings = new List<string>();
         }
 

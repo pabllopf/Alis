@@ -9,8 +9,15 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.CircuitMaster
 {
+    /// <summary>
+    /// The logic evaluator class
+    /// </summary>
     internal static class LogicEvaluator
     {
+        /// <summary>
+        /// Initializes the node state using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
         public static void InitializeNodeState(SimNode node)
         {
             switch (node.Kind)
@@ -65,18 +72,39 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Inputs the width using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="name">The name</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The int</returns>
         private static int InputWidth(SimNode node, string name, int fallback)
         {
             SimTerminal t = node.Terminal(name);
             return t != null ? t.Width : fallback;
         }
 
+        /// <summary>
+        /// Outputs the width using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="name">The name</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The int</returns>
         private static int OutputWidth(SimNode node, string name, int fallback)
         {
             SimTerminal t = node.Terminal(name);
             return t != null ? t.Width : fallback;
         }
 
+        /// <summary>
+        /// Bits the node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
+        /// <returns>The bool</returns>
         private static bool Bit(SimNode node, string name, out bool value)
         {
             int? b = node.InputBit(name);
@@ -85,22 +113,49 @@ namespace Alis.Sample.CircuitMaster
             return true;
         }
 
+        /// <summary>
+        /// Outs the bit using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="name">The name</param>
+        /// <param name="bit">The bit</param>
+        /// <returns>The bool</returns>
         private static bool OutBit(SimNode node, string name, int? bit)
         {
             return node.SetOutput(name, SignalMath.MakeBit(bit));
         }
 
+        /// <summary>
+        /// Outs the bus using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
+        /// <param name="width">The width</param>
+        /// <returns>The bool</returns>
         private static bool OutBus(SimNode node, string name, int? value, int width)
         {
             return node.SetOutput(name, SignalMath.MakeBus(value, width));
         }
 
+        /// <summary>
+        /// Stores the sink using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="signal">The signal</param>
         private static void StoreSink(SimNode node, LogicSignal signal)
         {
             node.State = signal.State;
             node.Value = signal.State == LogicState.Low ? 0u : signal.State == LogicState.High ? signal.Value : 0u;
         }
 
+        /// <summary>
+        /// Sinks the node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="input">The input</param>
+        /// <param name="signal">The signal</param>
+        /// <returns>The bool</returns>
         private static bool Sink(SimNode node, string input, LogicSignal signal)
         {
             LogicState oldState = node.State;
@@ -109,6 +164,12 @@ namespace Alis.Sample.CircuitMaster
             return oldState != node.State || oldValue != node.Value;
         }
 
+        /// <summary>
+        /// Logics the op using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="values">The values</param>
+        /// <returns>The int</returns>
         private static int? LogicOp(ComponentKind kind, List<int?> values)
         {
             for (int i = 0; i < values.Count; i++) if (!values[i].HasValue) return null;
@@ -146,6 +207,11 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Evaluates the combinational using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <returns>The changed</returns>
         public static bool EvaluateCombinational(SimNode node)
         {
             bool changed = false;
@@ -571,6 +637,13 @@ namespace Alis.Sample.CircuitMaster
             return changed;
         }
 
+        /// <summary>
+        /// Reads the select using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="prefix">The prefix</param>
+        /// <param name="bits">The bits</param>
+        /// <returns>The value</returns>
         private static int? ReadSelect(SimNode node, string prefix, int bits)
         {
             int value = 0;
@@ -583,6 +656,11 @@ namespace Alis.Sample.CircuitMaster
             return value;
         }
 
+        /// <summary>
+        /// States the to bit using the specified state
+        /// </summary>
+        /// <param name="state">The state</param>
+        /// <returns>The int</returns>
         public static int? StateToBit(LogicState state)
         {
             if (state == LogicState.Low) return 0;
@@ -590,6 +668,11 @@ namespace Alis.Sample.CircuitMaster
             return null;
         }
 
+        /// <summary>
+        /// Outputs the latch using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <returns>The changed</returns>
         private static bool OutputLatch(SimNode node)
         {
             bool changed = OutBit(node, "Q", StateToBit(node.State));
@@ -598,6 +681,11 @@ namespace Alis.Sample.CircuitMaster
             return changed;
         }
 
+        /// <summary>
+        /// Refreshes the memory read using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <returns>The bool</returns>
         private static bool RefreshMemoryRead(SimNode node)
         {
             int width = OutputWidth(node, "Q", 4);
@@ -614,6 +702,11 @@ namespace Alis.Sample.CircuitMaster
             return node.SetOutput("Q", SignalMath.MakeBus((int)value, width));
         }
 
+        /// <summary>
+        /// Refreshes the rom read using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <returns>The bool</returns>
         private static bool RefreshRomRead(SimNode node)
         {
             int width = OutputWidth(node, "Q", 4);
@@ -643,6 +736,11 @@ namespace Alis.Sample.CircuitMaster
             return node.SetOutput("Q", SignalMath.MakeBus((int)node.Value, width));
         }
 
+        /// <summary>
+        /// Hexes the value using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The int</returns>
         private static int HexValue(char c)
         {
             if (c >= '0' && c <= '9') return c - '0';
@@ -651,6 +749,13 @@ namespace Alis.Sample.CircuitMaster
             return 0;
         }
 
+        /// <summary>
+        /// Updates the time node using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="tickMs">The tick ms</param>
+        /// <param name="simTimeMs">The sim time ms</param>
+        /// <returns>The changed</returns>
         public static bool UpdateTimeNode(SimNode node, float tickMs, float simTimeMs)
         {
             bool changed = false;
@@ -760,6 +865,11 @@ namespace Alis.Sample.CircuitMaster
             return changed;
         }
 
+        /// <summary>
+        /// Evaluates the sequential edge using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <returns>The changed</returns>
         public static bool EvaluateSequentialEdge(SimNode node)
         {
             bool changed = false;
@@ -976,6 +1086,11 @@ namespace Alis.Sample.CircuitMaster
             return changed;
         }
 
+        /// <summary>
+        /// Evaluates the reset outputs on tick using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <returns>The bool</returns>
         public static bool EvaluateResetOutputsOnTick(SimNode node)
         {
             // Ensures combinational outputs of clocked components stay in sync after async reset.

@@ -9,70 +9,225 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The item definition class
+    /// </summary>
     public sealed class ItemDefinition
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Description = string.Empty;
+        /// <summary>
+        /// The material
+        /// </summary>
         public ItemCategory Category = ItemCategory.Material;
+        /// <summary>
+        /// The weight
+        /// </summary>
         public float Weight = 0.2f;
+        /// <summary>
+        /// The volume
+        /// </summary>
         public float Volume = 0.2f;
+        /// <summary>
+        /// The value
+        /// </summary>
         public float Value = 5f;
+        /// <summary>
+        /// The max stack
+        /// </summary>
         public int MaxStack = 1;
 
         // Food and drink
+        /// <summary>
+        /// The calories
+        /// </summary>
         public float Calories;
+        /// <summary>
+        /// The hydration
+        /// </summary>
         public float Hydration;
+        /// <summary>
+        /// The nutrition
+        /// </summary>
         public float Nutrition;
+        /// <summary>
+        /// The spoil hours
+        /// </summary>
         public float SpoilHours;
+        /// <summary>
+        /// The is drink
+        /// </summary>
         public bool IsDrink;
+        /// <summary>
+        /// The is raw
+        /// </summary>
         public bool IsRaw;
+        /// <summary>
+        /// The risky water
+        /// </summary>
         public bool RiskyWater;
+        /// <summary>
+        /// The causes food poisoning
+        /// </summary>
         public bool CausesFoodPoisoning;
 
         // Medical
+        /// <summary>
+        /// The none
+        /// </summary>
         public MedicalEffect Medical = MedicalEffect.None;
+        /// <summary>
+        /// The medical power
+        /// </summary>
         public float MedicalPower;
 
         // Melee weapon
+        /// <summary>
+        /// The melee damage
+        /// </summary>
         public float MeleeDamage;
+        /// <summary>
+        /// The melee range
+        /// </summary>
         public float MeleeRange;
+        /// <summary>
+        /// The melee speed
+        /// </summary>
         public float MeleeSpeed = 1f;
+        /// <summary>
+        /// The melee stamina cost
+        /// </summary>
         public float MeleeStaminaCost;
+        /// <summary>
+        /// The melee hit chance
+        /// </summary>
         public float MeleeHitChance;
+        /// <summary>
+        /// The knockdown
+        /// </summary>
         public float Knockdown;
+        /// <summary>
+        /// The noise radius
+        /// </summary>
         public float NoiseRadius;
+        /// <summary>
+        /// The durability
+        /// </summary>
         public float Durability = 100f;
 
         // Firearm
+        /// <summary>
+        /// The firearm damage
+        /// </summary>
         public float FirearmDamage;
+        /// <summary>
+        /// The firearm range
+        /// </summary>
         public float FirearmRange;
+        /// <summary>
+        /// The firearm spread
+        /// </summary>
         public float FirearmSpread;
+        /// <summary>
+        /// The firearm reload time
+        /// </summary>
         public float FirearmReloadTime;
+        /// <summary>
+        /// The firearm noise
+        /// </summary>
         public float FirearmNoise;
+        /// <summary>
+        /// The headshot multiplier
+        /// </summary>
         public float HeadshotMultiplier = 2f;
+        /// <summary>
+        /// The magazine size
+        /// </summary>
         public int MagazineSize;
+        /// <summary>
+        /// The pellets
+        /// </summary>
         public int Pellets = 1;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string AmmoId = string.Empty;
 
         // Equipment
+        /// <summary>
+        /// The bag capacity kg
+        /// </summary>
         public float BagCapacityKg;
+        /// <summary>
+        /// The insulation
+        /// </summary>
         public float Insulation;
+        /// <summary>
+        /// The waterproof
+        /// </summary>
         public float Waterproof;
+        /// <summary>
+        /// The armor
+        /// </summary>
         public float Armor;
+        /// <summary>
+        /// The light radius
+        /// </summary>
         public float LightRadius;
 
         // Tools and misc
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string[] ToolTags = Array.Empty<string>();
+        /// <summary>
+        /// The fuel units
+        /// </summary>
         public float FuelUnits;
+        /// <summary>
+        /// The book skill
+        /// </summary>
         public SkillType? BookSkill;
+        /// <summary>
+        /// The book xp
+        /// </summary>
         public float BookXp;
+        /// <summary>
+        /// The book stress relief
+        /// </summary>
         public float BookStressRelief;
 
+        /// <summary>
+        /// Gets the value of the is food
+        /// </summary>
         public bool IsFood => Category == ItemCategory.Food || Category == ItemCategory.Drink;
+        /// <summary>
+        /// Gets the value of the is melee weapon
+        /// </summary>
         public bool IsMeleeWeapon => MeleeDamage > 0f;
+        /// <summary>
+        /// Gets the value of the is firearm
+        /// </summary>
         public bool IsFirearm => FirearmDamage > 0f;
+        /// <summary>
+        /// Gets the value of the is perishable
+        /// </summary>
         public bool IsPerishable => SpoilHours > 0f;
+        /// <summary>
+        /// Hases the tool tag using the specified tag
+        /// </summary>
+        /// <param name="tag">The tag</param>
+        /// <returns>The bool</returns>
         public bool HasToolTag(string tag)
         {
             if (ToolTags == null || string.IsNullOrEmpty(tag)) return false;
@@ -81,25 +236,79 @@ namespace Alis.Sample.ProjectZ
         }
     }
 
+    /// <summary>
+    /// The item database class
+    /// </summary>
     public static class ItemDatabase
     {
+        /// <summary>
+        /// The build
+        /// </summary>
         private static readonly Dictionary<string, ItemDefinition> Map = Build();
+        /// <summary>
+        /// Gets the value of the all
+        /// </summary>
         public static IReadOnlyDictionary<string, ItemDefinition> All => Map;
 
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The item definition</returns>
         public static ItemDefinition Get(string id)
         {
             if (string.IsNullOrEmpty(id)) return null;
             return Map.TryGetValue(id, out ItemDefinition def) ? def : null;
         }
 
+        /// <summary>
+        /// Existses the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The bool</returns>
         public static bool Exists(string id) => Get(id) != null;
 
+        /// <summary>
+        /// Adds the d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <param name="item">The item</param>
         private static void Add(Dictionary<string, ItemDefinition> d, ItemDefinition item) { d[item.Id] = item; }
+        /// <summary>
+        /// Bases the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="description">The description</param>
+        /// <param name="category">The category</param>
+        /// <param name="weight">The weight</param>
+        /// <param name="value">The value</param>
+        /// <param name="maxStack">The max stack</param>
+        /// <returns>The item definition</returns>
         private static ItemDefinition Base(string id, string name, string description, ItemCategory category, float weight, float value = 5f, int maxStack = 1)
         {
             return new ItemDefinition { Id = id, Name = name, Description = description, Category = category, Weight = weight, Volume = weight, Value = value, MaxStack = maxStack };
         }
 
+        /// <summary>
+        /// Foods the d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="desc">The desc</param>
+        /// <param name="weight">The weight</param>
+        /// <param name="calories">The calories</param>
+        /// <param name="hydration">The hydration</param>
+        /// <param name="nutrition">The nutrition</param>
+        /// <param name="spoilHours">The spoil hours</param>
+        /// <param name="isDrink">The is drink</param>
+        /// <param name="raw">The raw</param>
+        /// <param name="risky">The risky</param>
+        /// <param name="poison">The poison</param>
+        /// <param name="maxStack">The max stack</param>
+        /// <param name="value">The value</param>
+        /// <returns>The item</returns>
         private static ItemDefinition Food(Dictionary<string, ItemDefinition> d, string id, string name, string desc, float weight, float calories, float hydration, float nutrition, float spoilHours, bool isDrink = false, bool raw = false, bool risky = false, bool poison = false, int maxStack = 1, float value = 5f)
         {
             ItemDefinition item = Base(id, name, desc, isDrink ? ItemCategory.Drink : ItemCategory.Food, weight, value, maxStack);
@@ -108,6 +317,25 @@ namespace Alis.Sample.ProjectZ
             Add(d, item); return item;
         }
 
+        /// <summary>
+        /// Melees the d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="desc">The desc</param>
+        /// <param name="weight">The weight</param>
+        /// <param name="damage">The damage</param>
+        /// <param name="range">The range</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="stamina">The stamina</param>
+        /// <param name="hit">The hit</param>
+        /// <param name="knock">The knock</param>
+        /// <param name="noise">The noise</param>
+        /// <param name="durability">The durability</param>
+        /// <param name="value">The value</param>
+        /// <param name="tags">The tags</param>
+        /// <returns>The item</returns>
         private static ItemDefinition Melee(Dictionary<string, ItemDefinition> d, string id, string name, string desc, float weight, float damage, float range, float speed, float stamina, float hit, float knock, float noise, float durability, float value, params string[] tags)
         {
             ItemDefinition item = Base(id, name, desc, ItemCategory.Weapon, weight, value);
@@ -117,6 +345,18 @@ namespace Alis.Sample.ProjectZ
             Add(d, item); return item;
         }
 
+        /// <summary>
+        /// Tools the d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="desc">The desc</param>
+        /// <param name="weight">The weight</param>
+        /// <param name="value">The value</param>
+        /// <param name="durability">The durability</param>
+        /// <param name="tags">The tags</param>
+        /// <returns>The item</returns>
         private static ItemDefinition Tool(Dictionary<string, ItemDefinition> d, string id, string name, string desc, float weight, float value, float durability, params string[] tags)
         {
             ItemDefinition item = Base(id, name, desc, ItemCategory.Tool, weight, value);
@@ -124,6 +364,26 @@ namespace Alis.Sample.ProjectZ
             Add(d, item); return item;
         }
 
+        /// <summary>
+        /// Firearms the d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="desc">The desc</param>
+        /// <param name="weight">The weight</param>
+        /// <param name="damage">The damage</param>
+        /// <param name="range">The range</param>
+        /// <param name="spread">The spread</param>
+        /// <param name="reload">The reload</param>
+        /// <param name="noise">The noise</param>
+        /// <param name="mag">The mag</param>
+        /// <param name="ammo">The ammo</param>
+        /// <param name="durability">The durability</param>
+        /// <param name="value">The value</param>
+        /// <param name="pellets">The pellets</param>
+        /// <param name="headshot">The headshot</param>
+        /// <returns>The item</returns>
         private static ItemDefinition Firearm(Dictionary<string, ItemDefinition> d, string id, string name, string desc, float weight, float damage, float range, float spread, float reload, float noise, int mag, string ammo, float durability, float value, int pellets = 1, float headshot = 2f)
         {
             ItemDefinition item = Base(id, name, desc, ItemCategory.Weapon, weight, value);
@@ -133,6 +393,21 @@ namespace Alis.Sample.ProjectZ
             Add(d, item); return item;
         }
 
+        /// <summary>
+        /// Materials the d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="desc">The desc</param>
+        /// <param name="weight">The weight</param>
+        /// <param name="value">The value</param>
+        /// <param name="maxStack">The max stack</param>
+        /// <param name="fuel">The fuel</param>
+        /// <param name="spoil">The spoil</param>
+        /// <param name="calories">The calories</param>
+        /// <param name="hydration">The hydration</param>
+        /// <returns>The item</returns>
         private static ItemDefinition Material(Dictionary<string, ItemDefinition> d, string id, string name, string desc, float weight, float value = 2f, int maxStack = 20, float fuel = 0f, float spoil = 0f, float calories = 0f, float hydration = 0f)
         {
             ItemDefinition item = Base(id, name, desc, ItemCategory.Material, weight, value, maxStack);
@@ -140,6 +415,18 @@ namespace Alis.Sample.ProjectZ
             Add(d, item); return item;
         }
 
+        /// <summary>
+        /// Medicals the item using the specified d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="desc">The desc</param>
+        /// <param name="weight">The weight</param>
+        /// <param name="value">The value</param>
+        /// <param name="effect">The effect</param>
+        /// <param name="power">The power</param>
+        /// <param name="maxStack">The max stack</param>
         private static void MedicalItem(Dictionary<string, ItemDefinition> d, string id, string name, string desc, float weight, float value, MedicalEffect effect, float power, int maxStack = 3)
         {
             ItemDefinition item = Base(id, name, desc, ItemCategory.Medical, weight, value, maxStack);
@@ -147,6 +434,21 @@ namespace Alis.Sample.ProjectZ
             Add(d, item);
         }
 
+        /// <summary>
+        /// Clothings the d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="desc">The desc</param>
+        /// <param name="slot">The slot</param>
+        /// <param name="weight">The weight</param>
+        /// <param name="value">The value</param>
+        /// <param name="insulation">The insulation</param>
+        /// <param name="waterproof">The waterproof</param>
+        /// <param name="armor">The armor</param>
+        /// <param name="bagCapacity">The bag capacity</param>
+        /// <returns>The item</returns>
         private static ItemDefinition Clothing(Dictionary<string, ItemDefinition> d, string id, string name, string desc, EquipmentSlot slot, float weight, float value, float insulation, float waterproof, float armor, float bagCapacity = 0f)
         {
             ItemDefinition item = Base(id, name, desc, ItemCategory.Clothing, weight, value);
@@ -155,6 +457,10 @@ namespace Alis.Sample.ProjectZ
             Add(d, item); return item;
         }
 
+        /// <summary>
+        /// Builds
+        /// </summary>
+        /// <returns>The </returns>
         private static Dictionary<string, ItemDefinition> Build()
         {
             Dictionary<string, ItemDefinition> d = new Dictionary<string, ItemDefinition>(StringComparer.Ordinal);
@@ -288,6 +594,12 @@ namespace Alis.Sample.ProjectZ
             return d;
         }
 
+        /// <summary>
+        /// Gets the internal using the specified d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <param name="id">The id</param>
+        /// <returns>The item definition</returns>
         private static ItemDefinition GetInternal(Dictionary<string, ItemDefinition> d, string id)
         {
             return d.TryGetValue(id, out ItemDefinition value) ? value : null;

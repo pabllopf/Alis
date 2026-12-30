@@ -50,6 +50,9 @@ namespace Alis.Core.Sample.Validators
                     ValidateConsoleTextComponent));
         }
 
+        /// <summary>
+        /// Validates the entity crud and events
+        /// </summary>
         private static void ValidateEntityCrudAndEvents()
         {
             using Scene scene = new Scene();
@@ -132,6 +135,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.False(entity.IsAlive, "Deleting an already dead entity must stay dead.");
         }
 
+        /// <summary>
+        /// Validates the queries and rules
+        /// </summary>
         private static void ValidateQueriesAndRules()
         {
             using Scene scene = new Scene();
@@ -236,6 +242,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.Equal(2, remaining, "Bulk delete by query must remove even values.");
         }
 
+        /// <summary>
+        /// Validates the bulk and capacity
+        /// </summary>
         private static void ValidateBulkAndCapacity()
         {
             using Scene scene = new Scene();
@@ -293,6 +302,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.Equal(3, stringCount, "CreateMany<string> count mismatch.");
         }
 
+        /// <summary>
+        /// Validates the command buffer
+        /// </summary>
         private static void ValidateCommandBuffer()
         {
             using Scene scene = new Scene();
@@ -329,6 +341,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.False(target.Has<int>(), "Clear must drop queued component additions.");
         }
 
+        /// <summary>
+        /// Validates the handles and generic apis
+        /// </summary>
         private static void ValidateHandlesAndGenericApis()
         {
             ComponentHandle handle = ComponentHandle.Create(123);
@@ -376,6 +391,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.Equal("text", entity.Get<string>(), "Entity component read mismatch.");
         }
 
+        /// <summary>
+        /// Validates the console text component
+        /// </summary>
         private static void ValidateConsoleTextComponent()
         {
             using LoggerFactory factory = new LoggerFactory();

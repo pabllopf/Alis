@@ -8,14 +8,31 @@ using Xunit;
 
 namespace Alis.Sample.CircuitMaster.Tests
 {
+    /// <summary>
+    /// The challenge instrument asset tests class
+    /// </summary>
     public sealed class ChallengeInstrumentAssetTests
     {
+        /// <summary>
+        /// Wires the p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <param name="a">The </param>
+        /// <param name="ap">The ap</param>
+        /// <param name="b">The </param>
+        /// <param name="bp">The bp</param>
         private static void Wire(CircuitProject p, CircuitComponent a, string ap, CircuitComponent b, string bp)
         {
             var r = p.Connect(a.FindTerminal(ap).Id, b.FindTerminal(bp).Id);
             Assert.True(r.Success, r.Message);
         }
 
+        /// <summary>
+        /// Builds the gate challenge using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="key">The key</param>
+        /// <returns>The </returns>
         private static CircuitProject BuildGateChallenge(ComponentKind kind, string key)
         {
             CircuitProject p = new CircuitProject { Name = "Challenge Build" };
@@ -27,6 +44,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             return p;
         }
 
+        /// <summary>
+        /// Tests that challenges should provide all five levels and evaluate real behavior
+        /// </summary>
         [Fact]
         public void Challenges_ShouldProvideAllFiveLevelsAndEvaluateRealBehavior()
         {
@@ -85,6 +105,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             Assert.Equal(LogicState.High, tempSim.GetSinkState(lamp.Id));
         }
 
+        /// <summary>
+        /// Tests that every challenge should evaluate empty project without exceptions
+        /// </summary>
         [Fact]
         public void EveryChallenge_ShouldEvaluateEmptyProjectWithoutExceptions()
         {
@@ -97,6 +120,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that nested subcircuits should flatten and simulate correctly
+        /// </summary>
         [Fact]
         public void NestedSubcircuits_ShouldFlattenAndSimulateCorrectly()
         {
@@ -133,6 +159,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             Assert.Equal(LogicState.High, lsim.GetSinkState(led.Id));
         }
 
+        /// <summary>
+        /// Tests that example circuits should all load simulate and stay error free
+        /// </summary>
         [Fact]
         public void ExampleCircuits_ShouldAllLoadSimulateAndStayErrorFree()
         {
@@ -161,6 +190,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             Assert.Equal(8, SignalMath.AsValue(csim.GetTerminalSignal(alu.Id + ".Y"), 4));
         }
 
+        /// <summary>
+        /// Tests that instruments should measure analyze oscilloscope and generate signals
+        /// </summary>
         [Fact]
         public void Instruments_ShouldMeasureAnalyzeOscilloscopeAndGenerateSignals()
         {
@@ -230,6 +262,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             Assert.Equal(LogicState.Low, gsim.GetTerminalSignal(gen.Id + ".Q").State);
         }
 
+        /// <summary>
+        /// Tests that fixed tick simulation should be independent of frame rate
+        /// </summary>
         [Fact]
         public void FixedTickSimulation_ShouldBeIndependentOfFrameRate()
         {
@@ -266,6 +301,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             Assert.Equal(tick + 1, a.TickCount);
         }
 
+        /// <summary>
+        /// Tests that localization and assets should be complete and loadable
+        /// </summary>
         [Fact]
         public void LocalizationAndAssets_ShouldBeCompleteAndLoadable()
         {
@@ -318,6 +356,10 @@ namespace Alis.Sample.CircuitMaster.Tests
             }
         }
 
+        /// <summary>
+        /// Asserts the image using the specified entry
+        /// </summary>
+        /// <param name="entry">The entry</param>
         private static void AssertImage(ZipArchiveEntry entry)
         {
             using Stream s = entry.Open();

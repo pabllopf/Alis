@@ -17,6 +17,9 @@ namespace Alis.Sample.RopePhysics
     /// </summary>
     public sealed class Pulley
     {
+        /// <summary>
+        /// The solver
+        /// </summary>
         private readonly ConstraintSolver _solver;
 
         /// <summary>Initializes a pulley with ordered path points.</summary>

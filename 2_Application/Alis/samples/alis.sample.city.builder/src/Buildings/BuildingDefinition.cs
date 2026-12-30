@@ -11,48 +11,177 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Immutable-style definition of one placeable building or service.</summary>
     public sealed class BuildingDefinition
     {
+        /// <summary>
+        /// Gets or sets the value of the id
+        /// </summary>
         public string Id { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the name
+        /// </summary>
         public string Name { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the category
+        /// </summary>
         public BuildingCategory Category { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the cost
+        /// </summary>
         public int Cost { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the width
+        /// </summary>
         public int Width { get; set; } = 1;
+        /// <summary>
+        /// Gets or sets the value of the height
+        /// </summary>
         public int Height { get; set; } = 1;
+        /// <summary>
+        /// Gets or sets the value of the resident capacity
+        /// </summary>
         public int ResidentCapacity { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the job capacity
+        /// </summary>
         public int JobCapacity { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the student capacity
+        /// </summary>
         public int StudentCapacity { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the patient capacity
+        /// </summary>
         public int PatientCapacity { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the power output
+        /// </summary>
         public int PowerOutput { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the power consumption
+        /// </summary>
         public int PowerConsumption { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the water output
+        /// </summary>
         public int WaterOutput { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the water consumption
+        /// </summary>
         public int WaterConsumption { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the water storage
+        /// </summary>
         public int WaterStorage { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the influence radius
+        /// </summary>
         public int InfluenceRadius { get; set; } = 3;
+        /// <summary>
+        /// Gets or sets the value of the maintenance
+        /// </summary>
         public int Maintenance { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the pollution air
+        /// </summary>
         public int PollutionAir { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the pollution noise
+        /// </summary>
         public int PollutionNoise { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the pollution water
+        /// </summary>
         public int PollutionWater { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the park quality
+        /// </summary>
         public float ParkQuality { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the security strength
+        /// </summary>
         public int SecurityStrength { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the fire response
+        /// </summary>
         public int FireResponse { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the education level
+        /// </summary>
         public int EducationLevel { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the transport quality
+        /// </summary>
         public int TransportQuality { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the tourism value
+        /// </summary>
         public int TourismValue { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the goods production
+        /// </summary>
         public int GoodsProduction { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the air absorption
+        /// </summary>
         public int AirAbsorption { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the noise absorption
+        /// </summary>
         public int NoiseAbsorption { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the water treatment bonus
+        /// </summary>
         public float WaterTreatmentBonus { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the requires power
+        /// </summary>
         public bool RequiresPower { get; set; } = true;
+        /// <summary>
+        /// Gets or sets the value of the requires water
+        /// </summary>
         public bool RequiresWater { get; set; } = true;
+        /// <summary>
+        /// Gets or sets the value of the requires road
+        /// </summary>
         public bool RequiresRoad { get; set; } = true;
+        /// <summary>
+        /// Gets or sets the value of the is power generator
+        /// </summary>
         public bool IsPowerGenerator { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the is power node
+        /// </summary>
         public bool IsPowerNode { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the is water node
+        /// </summary>
         public bool IsWaterNode { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the is water pipe
+        /// </summary>
         public bool IsWaterPipe { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the needs water source
+        /// </summary>
         public bool NeedsWaterSource { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the is park
+        /// </summary>
         public bool IsPark { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the is decoration
+        /// </summary>
         public bool IsDecoration { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the animations
+        /// </summary>
         public int Animations { get; set; } = 1;
+        /// <summary>
+        /// Gets or sets the value of the sprite resource
+        /// </summary>
         public string SpriteResource { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the description
+        /// </summary>
         public string Description { get; set; } = string.Empty;
 
         /// <summary>Gets whether this building belongs to a residential, commercial or industrial zone.</summary>

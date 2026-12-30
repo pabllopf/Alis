@@ -14,22 +14,64 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The project director class
+    /// </summary>
     public sealed partial class ProjectZDirector
     {
+        /// <summary>
+        /// The invariant culture
+        /// </summary>
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClText = new Color(236, 240, 246, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClMuted = new Color(164, 176, 194, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClAccent = new Color(255, 196, 92, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClAccentSoft = new Color(112, 196, 224, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClGood = new Color(126, 228, 156, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClBad = new Color(255, 112, 112, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClWarn = new Color(255, 170, 84, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClPanel = new Color(11, 15, 22, 236);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClPanelRaised = new Color(19, 25, 36, 244);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClBorder = new Color(52, 66, 88, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClTrack = new Color(5, 8, 12, 255);
 
+        /// <summary>
+        /// The color
+        /// </summary>
         private readonly UiWidgetTheme _theme = new UiWidgetTheme
         {
             Shape = UiWidgetShape.CutCorner,
@@ -43,23 +85,81 @@ namespace Alis.Sample.ProjectZ
             Positive = new Color(126, 228, 156, 255), Negative = new Color(255, 112, 112, 255)
         };
 
+        /// <summary>
+        /// The selected load slot
+        /// </summary>
         private int _selectedLoadSlot;
+        /// <summary>
+        /// The fps smoothed
+        /// </summary>
         private float _fpsSmoothed = 60f;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _hoverTraitText = string.Empty;
 
+        /// <summary>
+        /// Gets the value of the theme
+        /// </summary>
         private UiWidgetTheme Theme => _theme;
 
+        /// <summary>
+        /// Cs the r
+        /// </summary>
+        /// <param name="r">The </param>
+        /// <param name="g">The </param>
+        /// <param name="b">The </param>
+        /// <param name="a">The </param>
+        /// <returns>The color</returns>
         private static Color C(int r, int g, int b, int a = 255) => new Color(r, g, b, a);
+        /// <summary>
+        /// As the c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color A(Color c, int alpha) => new Color((int)c.R, (int)c.G, (int)c.B, Math.Max(0, Math.Min(255, alpha)));
 
+        /// <summary>
+        /// Fs the 1 using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string F1(float value) => value.ToString("0.0", Inv);
+        /// <summary>
+        /// Fs the 2 using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string F2(float value) => value.ToString("0.00", Inv);
 
+        /// <summary>
+        /// Labels the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="align">The align</param>
+        /// <param name="shadow">The shadow</param>
         private void Label(UiBatch ui, string text, float x, float y, Color color, float scale = 0.66f, UiTextAlign align = UiTextAlign.Left, bool shadow = true)
         {
             ui.Text(text ?? string.Empty, x, y, color, Math.Max(0.42f, scale), align, shadow);
         }
 
+        /// <summary>
+        /// Draws the wrapped using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="maxWidth">The max width</param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="maxLines">The max lines</param>
         private void DrawWrapped(UiBatch ui, string text, float x, float y, float maxWidth, Color color, float scale, int maxLines)
         {
             string[] words = (text ?? string.Empty).Split(new[] { ' ', '\n' }, StringSplitOptions.RemoveEmptyEntries);
@@ -81,11 +181,32 @@ namespace Alis.Sample.ProjectZ
             if (current.Length > 0 && lines < maxLines) ui.Text(current, x, y + lines * lineHeight, color, scale);
         }
 
+        /// <summary>
+        /// Hovers the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <returns>The bool</returns>
         private bool Hover(float x, float y, float w, float h)
         {
             return _mouseValid && _mouseX >= x && _mouseX <= x + w && _mouseY >= y && _mouseY <= y + h;
         }
 
+        /// <summary>
+        /// Buttons the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="scale">The scale</param>
+        /// <returns>The bool</returns>
         private bool Button(UiBatch ui, float x, float y, float w, float h, string label, bool selected = false, bool enabled = true, float scale = 0.66f)
         {
             bool hover = !_blockUiInput && Hover(x, y, w, h);
@@ -99,6 +220,19 @@ namespace Alis.Sample.ProjectZ
             return false;
         }
 
+        /// <summary>
+        /// Toggles the row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="on">The on</param>
+        /// <param name="toggle">The toggle</param>
+        /// <param name="scale">The scale</param>
+        /// <returns>The bool</returns>
         private bool ToggleRow(UiBatch ui, float x, float y, float w, float h, string label, bool on, Action toggle, float scale = 0.62f)
         {
             bool hover = !_blockUiInput && Hover(x, y, w, h);
@@ -113,6 +247,21 @@ namespace Alis.Sample.ProjectZ
             return false;
         }
 
+        /// <summary>
+        /// Steps the row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="minus">The minus</param>
+        /// <param name="plus">The plus</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="enabled">The enabled</param>
+        /// <returns>The changed</returns>
         private bool StepRow(UiBatch ui, float x, float y, float w, float h, string label, string value, Action minus, Action plus, float scale = 0.62f, bool enabled = true)
         {
             Label(ui, label, x + 4f, y + h * 0.25f, ClText, scale);
@@ -127,6 +276,17 @@ namespace Alis.Sample.ProjectZ
             return changed;
         }
 
+        /// <summary>
+        /// Draws the bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="fraction">The fraction</param>
+        /// <param name="color">The color</param>
+        /// <param name="valueText">The value text</param>
         private void DrawBar(UiBatch ui, float x, float y, float w, string label, float fraction, Color color, string valueText)
         {
             float frac = Math.Max(0f, Math.Min(1f, fraction));
@@ -139,6 +299,16 @@ namespace Alis.Sample.ProjectZ
             Label(ui, valueText ?? string.Empty, x + w, y, ClText, 0.52f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Draws the bar simple using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="fraction">The fraction</param>
+        /// <param name="color">The color</param>
         private void DrawBarSimple(UiBatch ui, float x, float y, float w, float h, float fraction, Color color)
         {
             float frac = Math.Max(0f, Math.Min(1f, fraction));
@@ -146,6 +316,11 @@ namespace Alis.Sample.ProjectZ
             ui.Rect(x, y, w * frac, h, color);
         }
 
+        /// <summary>
+        /// Slots the summary using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <returns>The string</returns>
         private string SlotSummary(string slot)
         {
             ProjectZSaveMeta meta = ProjectZSaveSystem.ReadMeta(_config.Directory, slot);
@@ -153,6 +328,11 @@ namespace Alis.Sample.ProjectZ
             return meta.PlayerName + "  -  Day " + meta.Days + "  -  " + meta.ModeName + "  -  " + meta.Status;
         }
 
+        /// <summary>
+        /// Modes the description using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <returns>The string</returns>
         private static string ModeDescription(GameMode mode)
         {
             switch (mode)
@@ -163,6 +343,11 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Weathers the name using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The string</returns>
         private static string WeatherName(WeatherKind kind)
         {
             switch (kind)
@@ -179,6 +364,11 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Phases the name using the specified phase
+        /// </summary>
+        /// <param name="phase">The phase</param>
+        /// <returns>The string</returns>
         private static string PhaseName(TimeOfDayPhase phase)
         {
             switch (phase)
@@ -190,12 +380,22 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Items the display name using the specified item id
+        /// </summary>
+        /// <param name="itemId">The item id</param>
+        /// <returns>The string</returns>
         private static string ItemDisplayName(string itemId)
         {
             ItemDefinition def = ItemDatabase.Get(itemId);
             return def != null ? def.Name : itemId;
         }
 
+        /// <summary>
+        /// Items the stack label using the specified stack
+        /// </summary>
+        /// <param name="stack">The stack</param>
+        /// <returns>The string</returns>
         private static string ItemStackLabel(ItemStack stack)
         {
             ItemDefinition def = ItemDatabase.Get(stack.ItemId);
@@ -207,12 +407,23 @@ namespace Alis.Sample.ProjectZ
             return name + extra;
         }
 
+        /// <summary>
+        /// Requirements the line using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <param name="recipe">The recipe</param>
+        /// <returns>The string</returns>
         private static string RequirementLine(CharacterState p, RecipeDefinition recipe)
         {
             string missing = CraftingSystem.MissingRequirement(p, recipe);
             return string.IsNullOrEmpty(missing) ? "READY" : missing;
         }
 
+        /// <summary>
+        /// Uniques the medical items using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <returns>The ids</returns>
         private static List<string> UniqueMedicalItems(CharacterState p)
         {
             List<string> ids = new List<string>();
@@ -230,6 +441,11 @@ namespace Alis.Sample.ProjectZ
         //  Main draw
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the game using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="viewport">The viewport</param>
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
             _blockUiInput = false;
@@ -271,6 +487,11 @@ namespace Alis.Sample.ProjectZ
             if (_screenFade > 0f) ui.Rect(0f, 0f, DesignW, DesignH, new Color(0, 0, 0, (int)(230f * _screenFade * _screenFade)));
         }
 
+        /// <summary>
+        /// Draws the background using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="imagePath">The image path</param>
         private void DrawBackground(UiBatch ui, string imagePath)
         {
             ui.Rect(0f, 0f, DesignW, DesignH, new Color(6, 9, 14, 255));
@@ -287,6 +508,12 @@ namespace Alis.Sample.ProjectZ
             ui.Rect(0f, 0f, DesignW, DesignH, new Color(4, 7, 11, 150));
         }
 
+        /// <summary>
+        /// Draws the header using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="title">The title</param>
+        /// <param name="subtitle">The subtitle</param>
         private void DrawHeader(UiBatch ui, string title, string subtitle)
         {
             Image logo = GetImage("Sprites/logo.bmp");
@@ -300,6 +527,10 @@ namespace Alis.Sample.ProjectZ
         //  Menus
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the main menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMainMenu(UiBatch ui)
         {
             Image logo = GetImage("Sprites/logo.bmp");
@@ -354,6 +585,10 @@ namespace Alis.Sample.ProjectZ
             Label(ui, "Original procedural art and audio - built on the ALIS engine", 68f, 674f, ClMuted, 0.52f);
         }
 
+        /// <summary>
+        /// Draws the new game using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawNewGame(UiBatch ui)
         {
             DrawHeader(ui, _successorMode ? "NEW SURVIVOR - SAME WORLD" : "NEW SURVIVOR", _successorMode ? "The city and everything you changed in it remains." : "Choose a name, profession, traits, rules and world seed.");
@@ -503,6 +738,10 @@ namespace Alis.Sample.ProjectZ
             if (Button(ui, 1050f, 690f, 190f, 28f, _successorMode ? "ENTER THE WORLD" : "START SURVIVING", true, true, 0.58f)) StartFromCreation();
         }
 
+        /// <summary>
+        /// Draws the load game using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawLoadGame(UiBatch ui)
         {
             DrawHeader(ui, "LOAD GAME", "Slots are validated on load; corrupted or truncated files are rejected safely.");
@@ -570,6 +809,10 @@ namespace Alis.Sample.ProjectZ
             if (Button(ui, 1020f, 596f, 140f, 38f, "BACK", false, true, 0.62f)) GoToScreen(ProjectZScreen.MainMenu);
         }
 
+        /// <summary>
+        /// Draws the settings using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawSettings(UiBatch ui)
         {
             DrawHeader(ui, "SETTINGS", "Audio, interface and autosave preferences persist in settings.json.");
@@ -600,6 +843,10 @@ namespace Alis.Sample.ProjectZ
             if (Button(ui, 744f, 552f, 170f, 40f, "BACK", true, true, 0.64f)) { _config.SaveSettings(); GoToScreen(ProjectZScreen.MainMenu); }
         }
 
+        /// <summary>
+        /// Draws the help using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHelp(UiBatch ui)
         {
             DrawHeader(ui, "HOW TO PLAY", "Project Z is a systemic survival game: you are vulnerable, noise matters and every choice leaves a mark.");
@@ -662,6 +909,10 @@ namespace Alis.Sample.ProjectZ
         //  HUD
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Contexts the hint
+        /// </summary>
+        /// <returns>The string</returns>
         private string ContextHint()
         {
             if (_game?.World?.Player == null) return string.Empty;
@@ -686,6 +937,10 @@ namespace Alis.Sample.ProjectZ
             return string.Empty;
         }
 
+        /// <summary>
+        /// Draws the hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHud(UiBatch ui)
         {
             WorldState w = _game.World; CharacterState p = w.Player;
@@ -792,6 +1047,10 @@ namespace Alis.Sample.ProjectZ
         //  Panels
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPanel(UiBatch ui)
         {
             WorldState w = _game.World; CharacterState p = w.Player;
@@ -855,6 +1114,12 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Draws the inventory panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
         private void DrawInventoryPanel(UiBatch ui, WorldState w, CharacterState p)
         {
             float leftX = 82f, leftW = 508f, rightX = 614f, rightW = 568f, top = 172f;
@@ -1001,6 +1266,12 @@ namespace Alis.Sample.ProjectZ
             Label(ui, "Searched containers can be looted at any time; unsearched ones require E.", rightX, cActY + 44f, ClMuted, 0.5f);
         }
 
+        /// <summary>
+        /// Draws the health panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
         private void DrawHealthPanel(UiBatch ui, WorldState w, CharacterState p)
         {
             float top = 172f;
@@ -1107,6 +1378,11 @@ namespace Alis.Sample.ProjectZ
             Label(ui, "Temperature " + F1(p.Survival.BodyTemperature) + " C  -  antibiotics " + F1(p.Survival.AntibioticHours) + "h  -  painkillers " + F1(p.Survival.PainkillerHours) + "h", 82f, 636f, ClMuted, 0.48f);
         }
 
+        /// <summary>
+        /// Tests the support bleeding count using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The </returns>
         private static int TestSupportBleedingCount(CharacterState c)
         {
             int n = 0;
@@ -1116,6 +1392,12 @@ namespace Alis.Sample.ProjectZ
             return n;
         }
 
+        /// <summary>
+        /// Draws the crafting panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
         private void DrawCraftingPanel(UiBatch ui, WorldState w, CharacterState p)
         {
             IReadOnlyList<RecipeDefinition> recipes = RecipeDatabase.All;
@@ -1175,6 +1457,12 @@ namespace Alis.Sample.ProjectZ
             Label(ui, "Crafting takes time and roots you in place.", rx + 232f, top + 414f, ClMuted, 0.46f);
         }
 
+        /// <summary>
+        /// Draws the cooking panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
         private void DrawCookingPanel(UiBatch ui, WorldState w, CharacterState p)
         {
             IReadOnlyList<CookingRecipe> recipes = FoodSystem.AllCookingRecipes;
@@ -1231,6 +1519,12 @@ namespace Alis.Sample.ProjectZ
             Label(ui, "Boiled and purified water is safe; raw meat and fish carry food poisoning risk.", rx + 16f, top + 426f, ClMuted, 0.46f);
         }
 
+        /// <summary>
+        /// Draws the build panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
         private void DrawBuildPanel(UiBatch ui, WorldState w, CharacterState p)
         {
             ConstructionType[] types = ConstructionCatalog.BuildableTypes;
@@ -1320,6 +1614,12 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Draws the map panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
         private void DrawMapPanel(UiBatch ui, WorldState w, CharacterState p)
         {
             float x = 86f, y = 176f, size = 480f;
@@ -1357,6 +1657,11 @@ namespace Alis.Sample.ProjectZ
             Label(ui, "Killed " + w.TotalZombiesKilled + "  -  Looted " + w.TotalItemsLooted + "  -  Crafted " + w.TotalCrafted + "  -  Built " + w.TotalBuilt + "  -  Walked " + F1(w.TotalDistanceWalked / Ts) + " tiles", lx + 14f, 630f, ClMuted, 0.5f);
         }
 
+        /// <summary>
+        /// Counts the explored using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <returns>The </returns>
         private static int CountExplored(WorldState w)
         {
             if (w.ChunkExplored == null) return 0;
@@ -1365,6 +1670,12 @@ namespace Alis.Sample.ProjectZ
             return n;
         }
 
+        /// <summary>
+        /// Draws the radio panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
         private void DrawRadioPanel(UiBatch ui, WorldState w, CharacterState p)
         {
             float top = 172f, lx = 82f, lw = 330f;
@@ -1423,6 +1734,12 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Draws the survivors panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
         private void DrawSurvivorsPanel(UiBatch ui, WorldState w, CharacterState p)
         {
             float top = 172f, lx = 82f, lw = 380f;
@@ -1516,6 +1833,12 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Selecteds the vehicle using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
+        /// <returns>The vehicle</returns>
         private Vehicle SelectedVehicle(WorldState w, CharacterState p)
         {
             if (p.IsInVehicle) return w.GetVehicle(p.VehicleId);
@@ -1524,6 +1847,12 @@ namespace Alis.Sample.ProjectZ
             return VehicleSystem.FindNearestVehicle(w, p, 8f);
         }
 
+        /// <summary>
+        /// Draws the vehicle panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
         private void DrawVehiclePanel(UiBatch ui, WorldState w, CharacterState p)
         {
             float top = 172f, lx = 82f, lw = 470f;
@@ -1613,6 +1942,10 @@ namespace Alis.Sample.ProjectZ
             Label(ui, "Nearby vehicles in the world: " + w.Vehicles.Count + ". Exit and re-enter to select a different one.", rx + 16f, top + 418f, ClMuted, 0.46f);
         }
 
+        /// <summary>
+        /// Draws the pause overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPauseOverlay(UiBatch ui)
         {
             WorldState w = _game.World; CharacterState p = w.Player;
@@ -1650,6 +1983,10 @@ namespace Alis.Sample.ProjectZ
             if (Button(ui, x + 260f, y, 240f, 36f, "ABANDON TO MENU", false, true, 0.52f)) ReturnToMainMenu();
         }
 
+        /// <summary>
+        /// Draws the death overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawDeathOverlay(UiBatch ui)
         {
             WorldState w = _game.World;

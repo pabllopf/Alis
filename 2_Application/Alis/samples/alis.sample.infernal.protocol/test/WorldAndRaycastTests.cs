@@ -13,8 +13,14 @@ using Xunit;
 
 namespace Alis.Sample.InfernalProtocol.Test
 {
+    /// <summary>
+    /// The world and raycast tests class
+    /// </summary>
     public class WorldAndRaycastTests
     {
+        /// <summary>
+        /// Tests that levels should define eight distinct campaign themes with geometry arenas secrets and features
+        /// </summary>
         [Fact]
         public void Levels_ShouldDefineEightDistinctCampaignThemesWithGeometryArenasSecretsAndFeatures()
         {
@@ -109,6 +115,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             Assert.False(LevelManager.GetDefinition(7).HasRewardWeapon);
         }
 
+        /// <summary>
+        /// Tests that raycaster should trace walls correct fisheye and maintain consistent perspective
+        /// </summary>
         [Fact]
         public void Raycaster_ShouldTraceWallsCorrectFisheyeAndMaintainConsistentPerspective()
         {
@@ -181,8 +190,16 @@ namespace Alis.Sample.InfernalProtocol.Test
             Assert.Equal(0f, Raycaster.HorizonY(player) - horizon, 2);
         }
 
+        /// <summary>
+        /// Players the camera y using the specified player
+        /// </summary>
+        /// <param name="player">The player</param>
+        /// <returns>The float</returns>
         private static float PlayerCameraY(PlayerController player) => player.EyeZ;
 
+        /// <summary>
+        /// Tests that depth sorter and projection should order items miss and scale billboards
+        /// </summary>
         [Fact]
         public void DepthSorterAndProjection_ShouldOrderItemsMissAndScaleBillboards()
         {
@@ -224,6 +241,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             Assert.Equal(ProjectionSystem.TanHalfFov(), (float)Math.Tan(GameConfig.FieldOfViewDegrees * 0.5 * Math.PI / 180.0), 4);
         }
 
+        /// <summary>
+        /// Tests that enemy orientation should select all eight directions independently of state
+        /// </summary>
         [Fact]
         public void EnemyOrientation_ShouldSelectAllEightDirectionsIndependentlyOfState()
         {
@@ -260,6 +280,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             Assert.Equal(before, enemy.Orientation);
         }
 
+        /// <summary>
+        /// Tests that navigation should path around obstacles check line of sight doors and collision sliding
+        /// </summary>
         [Fact]
         public void Navigation_ShouldPathAroundObstaclesCheckLineOfSightDoorsAndCollisionSliding()
         {
@@ -315,6 +338,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             Assert.False(NavigationSystem.TryStep(map, new Vec2(6.4f, 6.5f), Vec2.UnitX, 0.5f, 0.27f, out _));
         }
 
+        /// <summary>
+        /// Tests that player should move look jump double jump dash sprint collide and handle platforms
+        /// </summary>
         [Fact]
         public void Player_ShouldMoveLookJumpDoubleJumpDashSprintCollideAndHandlePlatforms()
         {
@@ -433,6 +459,10 @@ namespace Alis.Sample.InfernalProtocol.Test
             playerDeadAndroidTest(game);
         }
 
+        /// <summary>
+        /// Players the dead android test using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
         private static void playerDeadAndroidTest(InfernalGame game)
         {
             game.Player.AddShake(0.2f);

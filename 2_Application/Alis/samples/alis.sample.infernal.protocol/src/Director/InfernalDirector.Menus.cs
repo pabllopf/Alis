@@ -11,11 +11,24 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The infernal director class
+    /// </summary>
     public sealed partial class InfernalDirector
     {
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color WarmText = new Color(255, 230, 196, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color EmberText = new Color(255, 104, 54, 255);
 
+        /// <summary>
+        /// Draws the main menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMainMenu(UiBatch ui)
         {
             DrawMenuBackdrop(ui, 78f);
@@ -69,6 +82,10 @@ namespace Alis.Sample.InfernalProtocol
             DrawText(ui, "F8 LANGUAGE", 640f, 700f, new Color(172, 184, 204, 235), 0.5f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the level select using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawLevelSelect(UiBatch ui)
         {
             DrawMenuBackdrop(ui, 150f);
@@ -115,6 +132,11 @@ namespace Alis.Sample.InfernalProtocol
             DrawText(ui, "ARROWS MOVE  //  ENTER DEPLOY  //  ESC BACK", panel.CenterX, panel.Bottom - 34f, TextDim, 0.56f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the options using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="overWorld">The over world</param>
         private void DrawOptions(UiBatch ui, bool overWorld = false)
         {
             InfernalRect panel = InfernalUiLayout.SettingsPanel;
@@ -168,6 +190,11 @@ namespace Alis.Sample.InfernalProtocol
             DrawText(ui, "UP/DOWN SELECT  //  LEFT/RIGHT ADJUST  //  ENTER OPEN  //  ESC BACK", panel.CenterX, 558f, TextDim, 0.54f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the controls using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="overWorld">The over world</param>
         private void DrawControls(UiBatch ui, bool overWorld = false)
         {
             InfernalRect panel = InfernalUiLayout.ControlsPanel;
@@ -196,6 +223,10 @@ namespace Alis.Sample.InfernalProtocol
             DrawText(ui, "ARROWS SELECT  //  ENTER REBIND  //  F2 RESET DEFAULTS  //  ESC BACK", panel.CenterX, 554f, TextDim, 0.54f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the pause menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPauseMenu(UiBatch ui)
         {
             InfernalRect panel = InfernalUiLayout.PausePanel;
@@ -220,6 +251,10 @@ namespace Alis.Sample.InfernalProtocol
             DrawText(ui, "ESC RESUME  //  ENTER SELECT", panel.CenterX, 492f, TextDim, 0.52f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the results using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawResults(UiBatch ui)
         {
             InfernalRect panel = InfernalUiLayout.ResultsPanel;
@@ -264,6 +299,17 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Draws the stat card using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="accent">The accent</param>
         private void DrawStatCard(UiBatch ui, float x, float y, float width, float height, string label, string value, Color accent)
         {
             WidgetPanel(ui, x, y, width, height, false, false);
@@ -272,6 +318,11 @@ namespace Alis.Sample.InfernalProtocol
             DrawText(ui, value, x + width - 12f, y + 7f, accent, 0.7f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Pretties the action using the specified action
+        /// </summary>
+        /// <param name="action">The action</param>
+        /// <returns>The string</returns>
         private static string PrettyAction(PlayerAction action)
         {
             switch (action)
@@ -296,6 +347,11 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Formats the time using the specified seconds
+        /// </summary>
+        /// <param name="seconds">The seconds</param>
+        /// <returns>The string</returns>
         private static string FormatTime(float seconds)
         {
             int total = Math.Max(0, (int)Math.Round(seconds));

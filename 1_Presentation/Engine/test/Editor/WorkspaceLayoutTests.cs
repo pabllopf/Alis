@@ -17,6 +17,11 @@ namespace Alis.App.Engine.Test
     /// </summary>
     public class WorkspaceLayoutTests
     {
+        /// <summary>
+        /// Renders the dock space frame using the specified session
+        /// </summary>
+        /// <param name="session">The session</param>
+        /// <param name="afterDockSpace">The after dock space</param>
         private static void RenderDockSpaceFrame(NativeImGuiSession session, Action afterDockSpace = null)
         {
             session.RenderWindow(() =>
@@ -33,12 +38,20 @@ namespace Alis.App.Engine.Test
             });
         }
 
+        /// <summary>
+        /// Extracts the docking section using the specified ini
+        /// </summary>
+        /// <param name="ini">The ini</param>
+        /// <returns>The string</returns>
         private static string ExtractDockingSection(string ini)
         {
             int index = ini.IndexOf("[Docking][Data]", StringComparison.Ordinal);
             return index >= 0 ? ini.Substring(index) : string.Empty;
         }
 
+        /// <summary>
+        /// Tests that layout menu exposes unity order labels and parsing
+        /// </summary>
         [Fact]
         public void LayoutMenu_ExposesUnityOrderLabelsAndParsing()
         {
@@ -64,6 +77,9 @@ namespace Alis.App.Engine.Test
             Assert.False(EditorWorkspaceLayouts.TryParse("not-a-layout", out _));
         }
 
+        /// <summary>
+        /// Tests that project layout codec round trips ini and sidebar state
+        /// </summary>
         [Fact]
         public void ProjectLayoutCodec_RoundTripsIniAndSidebarState()
         {
@@ -103,6 +119,9 @@ namespace Alis.App.Engine.Test
             Assert.False(ProjectLayoutCodec.TryDeserialize("{\"schemaVersion\":99}", out _, out _));
         }
 
+        /// <summary>
+        /// Tests that project layout store persists layout per project
+        /// </summary>
         [Fact]
         public void ProjectLayoutStore_PersistsLayoutPerProject()
         {
@@ -138,6 +157,9 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        /// <summary>
+        /// Tests that tool window manager restores captured sidebar state and layout requests
+        /// </summary>
         [Fact]
         public void ToolWindowManager_RestoresCapturedSidebarStateAndLayoutRequests()
         {
@@ -177,6 +199,9 @@ namespace Alis.App.Engine.Test
             Assert.Equal(EditorToolWindowId.Notifications, manager.GetSidebarItems(EditorToolWindowSidebar.Right)[0]);
         }
 
+        /// <summary>
+        /// Builds the workspace layout all presets create distinct dock trees
+        /// </summary>
         [NativeImGuiFact]
         public void BuildWorkspaceLayout_AllPresetsCreateDistinctDockTrees()
         {
@@ -202,6 +227,9 @@ namespace Alis.App.Engine.Test
             Assert.Equal(5, new HashSet<string>(dockingSections.Values).Count);
         }
 
+        /// <summary>
+        /// Saveds the project layout restores docked window after reopen
+        /// </summary>
         [NativeImGuiFact]
         public void SavedProjectLayout_RestoresDockedWindowAfterReopen()
         {
@@ -263,6 +291,10 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        /// <summary>
+        /// Creates the temp project
+        /// </summary>
+        /// <returns>The root</returns>
         private static string CreateTempProject()
         {
             string root = Path.Combine(Path.GetTempPath(), "AlisWorkspaceLayoutTests", Guid.NewGuid().ToString("N"));
@@ -270,6 +302,10 @@ namespace Alis.App.Engine.Test
             return root;
         }
 
+        /// <summary>
+        /// Deletes the temp project using the specified root
+        /// </summary>
+        /// <param name="root">The root</param>
         private static void DeleteTempProject(string root)
         {
             try

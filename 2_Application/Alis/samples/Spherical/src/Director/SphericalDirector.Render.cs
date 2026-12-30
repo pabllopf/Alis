@@ -14,19 +14,55 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.Spherical
 {
+    /// <summary>
+    /// The spherical director class
+    /// </summary>
     public sealed partial class SphericalDirector
     {
+        /// <summary>
+        /// The invariant culture
+        /// </summary>
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClText = new Color(236, 242, 250, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClMuted = new Color(164, 180, 200, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClAccent = new Color(255, 204, 96, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClAccentSoft = new Color(112, 204, 232, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClGood = new Color(126, 232, 166, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClBad = new Color(255, 118, 118, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClWarn = new Color(255, 172, 96, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClBorder = new Color(58, 80, 108, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClTrack = new Color(6, 10, 16, 255);
 
+        /// <summary>
+        /// The color
+        /// </summary>
         private readonly UiWidgetTheme _theme = new UiWidgetTheme
         {
             Shape = UiWidgetShape.CutCorner,
@@ -39,11 +75,33 @@ namespace Alis.Sample.Spherical
             SelectedText = new Color(255, 246, 214, 255), Track = new Color(6, 10, 16, 255),
             Positive = new Color(126, 232, 166, 255), Negative = new Color(255, 118, 118, 255)
         };
+        /// <summary>
+        /// Gets the value of the theme
+        /// </summary>
         private UiWidgetTheme Theme => _theme;
 
+        /// <summary>
+        /// Cs the r
+        /// </summary>
+        /// <param name="r">The </param>
+        /// <param name="g">The </param>
+        /// <param name="b">The </param>
+        /// <param name="a">The </param>
+        /// <returns>The color</returns>
         private static Color C(int r, int g, int b, int a = 255) => new Color(r, g, b, a);
+        /// <summary>
+        /// As the c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color A(Color c, int alpha) => new Color((int)c.R, (int)c.G, (int)c.B, Math.Max(0, Math.Min(255, alpha)));
 
+        /// <summary>
+        /// Formats the time using the specified seconds
+        /// </summary>
+        /// <param name="seconds">The seconds</param>
+        /// <returns>The string</returns>
         private static string FormatTime(float seconds)
         {
             if (float.IsNaN(seconds) || float.IsInfinity(seconds) || seconds < 0f) seconds = 0f;
@@ -52,11 +110,33 @@ namespace Alis.Sample.Spherical
             return mins.ToString("00", Inv) + ":" + secs.ToString("00", Inv);
         }
 
+        /// <summary>
+        /// Labels the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="align">The align</param>
+        /// <param name="shadow">The shadow</param>
         private void Label(UiBatch ui, string text, float x, float y, Color color, float scale = 0.62f, UiTextAlign align = UiTextAlign.Left, bool shadow = true)
         {
             ui.Text(text ?? string.Empty, x, y, color, Math.Max(0.38f, scale), align, shadow);
         }
 
+        /// <summary>
+        /// Draws the wrapped using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="maxWidth">The max width</param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="maxLines">The max lines</param>
         private void DrawWrapped(UiBatch ui, string text, float x, float y, float maxWidth, Color color, float scale, int maxLines)
         {
             string[] words = (text ?? string.Empty).Split(new[] { ' ', '\n' }, StringSplitOptions.RemoveEmptyEntries);
@@ -71,8 +151,29 @@ namespace Alis.Sample.Spherical
             if (current.Length > 0 && lines < maxLines) ui.Text(current, x, y + lines * lineHeight, color, scale);
         }
 
+        /// <summary>
+        /// Hovers the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <returns>The bool</returns>
         private bool Hover(float x, float y, float w, float h) => _mouseValid && _mouseX >= x && _mouseX <= x + w && _mouseY >= y && _mouseY <= y + h;
 
+        /// <summary>
+        /// Buttons the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="scale">The scale</param>
+        /// <returns>The bool</returns>
         private bool Button(UiBatch ui, float x, float y, float w, float h, string label, bool selected = false, bool enabled = true, float scale = 0.62f)
         {
             bool hover = Hover(x, y, w, h);
@@ -84,6 +185,19 @@ namespace Alis.Sample.Spherical
             return false;
         }
 
+        /// <summary>
+        /// Toggles the row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="on">The on</param>
+        /// <param name="toggle">The toggle</param>
+        /// <param name="scale">The scale</param>
+        /// <returns>The bool</returns>
         private bool ToggleRow(UiBatch ui, float x, float y, float w, float h, string label, bool on, Action toggle, float scale = 0.58f)
         {
             bool hover = Hover(x, y, w, h);
@@ -92,6 +206,21 @@ namespace Alis.Sample.Spherical
             return false;
         }
 
+        /// <summary>
+        /// Steps the row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="minus">The minus</param>
+        /// <param name="plus">The plus</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="enabled">The enabled</param>
+        /// <returns>The changed</returns>
         private bool StepRow(UiBatch ui, float x, float y, float w, float h, string label, string value, Action minus, Action plus, float scale = 0.56f, bool enabled = true)
         {
             Label(ui, label, x + 4f, y + h * 0.24f, ClText, scale);
@@ -105,6 +234,16 @@ namespace Alis.Sample.Spherical
             return changed;
         }
 
+        /// <summary>
+        /// Draws the bar simple using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="fraction">The fraction</param>
+        /// <param name="color">The color</param>
         private void DrawBarSimple(UiBatch ui, float x, float y, float w, float h, float fraction, Color color)
         {
             float frac = Math.Max(0f, Math.Min(1f, fraction));
@@ -113,6 +252,12 @@ namespace Alis.Sample.Spherical
             ui.Outline(x, y, w, h, 1f, A(ClBorder, 150));
         }
 
+        /// <summary>
+        /// Draws the background using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="image">The image</param>
+        /// <param name="dimAlpha">The dim alpha</param>
         private void DrawBackground(UiBatch ui, string image, int dimAlpha = 150)
         {
             ui.Rect(0f, 0f, DesignW, DesignH, new Color(6, 10, 16, 255));
@@ -121,6 +266,12 @@ namespace Alis.Sample.Spherical
             ui.Rect(0f, 0f, DesignW, DesignH, new Color(4, 8, 14, dimAlpha));
         }
 
+        /// <summary>
+        /// Draws the header using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="title">The title</param>
+        /// <param name="subtitle">The subtitle</param>
         private void DrawHeader(UiBatch ui, string title, string subtitle)
         {
             ui.Rect(0f, 0f, DesignW, 64f, new Color(5, 9, 15, 222));
@@ -131,6 +282,14 @@ namespace Alis.Sample.Spherical
             Label(ui, subtitle, 96f, 36f, ClMuted, 0.54f);
         }
 
+        /// <summary>
+        /// Draws the stars using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="stars">The stars</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="size">The size</param>
         private void DrawStars(UiBatch ui, int stars, float x, float y, float size = 22f)
         {
             Image star = GetImage("Props/golden_sphere.bmp");
@@ -142,6 +301,11 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Draws the game using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="viewport">The viewport</param>
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
             _frameTimeSmoothed = Math.Max(1f / 240f, _frameTimeSmoothed);
@@ -166,6 +330,10 @@ namespace Alis.Sample.Spherical
         //  Main menu and navigation screens
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the main menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMainMenu(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_menu.bmp", 132);
@@ -211,6 +379,11 @@ namespace Alis.Sample.Spherical
             if (Button(ui, x, y, w, 36f, "EXIT", false, true, 0.62f)) Context?.Exit();
         }
 
+        /// <summary>
+        /// Worlds the subtitle using the specified theme
+        /// </summary>
+        /// <param name="theme">The theme</param>
+        /// <returns>The string</returns>
         private static string WorldSubtitle(WorldTheme theme)
         {
             switch (theme)
@@ -223,6 +396,11 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Worlds the accent using the specified theme
+        /// </summary>
+        /// <param name="theme">The theme</param>
+        /// <returns>The color</returns>
         private static Color WorldAccent(WorldTheme theme)
         {
             switch (theme)
@@ -235,6 +413,10 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Draws the worlds using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawWorlds(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_menu.bmp", 156);
@@ -274,6 +456,10 @@ namespace Alis.Sample.Spherical
             Label(ui, "Complete levels in any order once unlocked. Every level can earn up to three stars.", 1136f, 684f, ClMuted, 0.48f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Draws the level select using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawLevelSelect(UiBatch ui)
         {
             DrawBackground(ui, LevelCatalog.WorldBackground(_selectedWorld), 166);
@@ -355,6 +541,11 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Restrictions the label using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The string</returns>
         private static string RestrictionLabel(ChallengeDef c)
         {
             switch (c.Restriction)
@@ -370,6 +561,10 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Draws the challenges using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawChallenges(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_magnetic.bmp", 164);
@@ -402,6 +597,10 @@ namespace Alis.Sample.Spherical
             if (Button(ui, 1092f, 660f, 136f, 28f, "LEVELS", false, true, 0.5f)) OpenLevelSelect(selLevel?.Theme ?? WorldTheme.GreenValley);
         }
 
+        /// <summary>
+        /// Draws the settings using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawSettings(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_menu.bmp", 150);
@@ -433,6 +632,10 @@ namespace Alis.Sample.Spherical
             if (Button(ui, 860f, 640f, 152f, 36f, "BACK", true, true, 0.58f)) { _config.SaveSettings(); GoToScreen(_settingsReturn); }
         }
 
+        /// <summary>
+        /// Draws the controls using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawControls(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_gravity.bmp", 160);
@@ -472,6 +675,10 @@ namespace Alis.Sample.Spherical
             if (Button(ui, 1062f, 632f, 146f, 36f, "BACK", true, true, 0.58f)) GoToScreen(_controlsReturn);
         }
 
+        /// <summary>
+        /// Draws the credits using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawCredits(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_valley.bmp", 162);
@@ -514,6 +721,10 @@ namespace Alis.Sample.Spherical
         //  Pause, completion and failure overlays
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the pause overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPauseOverlay(UiBatch ui)
         {
             UiWidgets.ModalScrim(ui, DesignW, DesignH, 175, new Color(0, 0, 0, 255));
@@ -530,6 +741,10 @@ namespace Alis.Sample.Spherical
             Label(ui, "Escape resumes. R restarts. Progress is saved on completed levels.", 640f, 574f, ClMuted, 0.46f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the complete overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawCompleteOverlay(UiBatch ui)
         {
             UiWidgets.ModalScrim(ui, DesignW, DesignH, 178, new Color(0, 0, 0, 255));
@@ -571,6 +786,10 @@ namespace Alis.Sample.Spherical
             if (Button(ui, 540f, 596f, 200f, 30f, "MAIN MENU", false, true, 0.5f)) ExitGameToMainMenu();
         }
 
+        /// <summary>
+        /// Draws the failed overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawFailedOverlay(UiBatch ui)
         {
             UiWidgets.ModalScrim(ui, DesignW, DesignH, 185, new Color(0, 0, 0, 255));

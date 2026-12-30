@@ -12,32 +12,71 @@ namespace Alis.Extension.Ai.Agent.Test
     /// <summary>Tests for the model chat client, request codecs, agent runner and tool policies.</summary>
     public class ChatTests
     {
+        /// <summary>
+        /// The captured request class
+        /// </summary>
         private sealed class CapturedRequest
         {
+            /// <summary>
+            /// Gets or sets the value of the method
+            /// </summary>
             public HttpMethod Method { get; set; }
 
+            /// <summary>
+            /// Gets or sets the value of the uri
+            /// </summary>
             public string Uri { get; set; } = string.Empty;
 
+            /// <summary>
+            /// Gets or sets the value of the authorization
+            /// </summary>
             public string Authorization { get; set; } = string.Empty;
 
+            /// <summary>
+            /// Gets or sets the value of the accept
+            /// </summary>
             public string Accept { get; set; } = string.Empty;
 
+            /// <summary>
+            /// Gets or sets the value of the body
+            /// </summary>
             public string Body { get; set; } = string.Empty;
         }
 
+        /// <summary>
+        /// The stub http handler class
+        /// </summary>
+        /// <seealso cref="HttpMessageHandler"/>
         private sealed class StubHttpHandler : HttpMessageHandler
         {
+            /// <summary>
+            /// The http response message
+            /// </summary>
             private readonly Queue<Func<HttpRequestMessage, HttpResponseMessage>> _responses =
                 new Queue<Func<HttpRequestMessage, HttpResponseMessage>>();
 
+            /// <summary>
+            /// Gets the value of the requests
+            /// </summary>
             public List<CapturedRequest> Requests { get; } = new List<CapturedRequest>();
 
+            /// <summary>
+            /// Thens the response
+            /// </summary>
+            /// <param name="response">The response</param>
+            /// <returns>The stub http handler</returns>
             public StubHttpHandler Then(Func<HttpRequestMessage, HttpResponseMessage> response)
             {
                 _responses.Enqueue(response);
                 return this;
             }
 
+            /// <summary>
+            /// Jsons the body
+            /// </summary>
+            /// <param name="body">The body</param>
+            /// <param name="status">The status</param>
+            /// <returns>The http response message</returns>
             public static HttpResponseMessage Json(string body, HttpStatusCode status = HttpStatusCode.OK)
             {
                 return new HttpResponseMessage(status)
@@ -46,17 +85,34 @@ namespace Alis.Extension.Ai.Agent.Test
                 };
             }
 
+            /// <summary>
+            /// Sends the request
+            /// </summary>
+            /// <param name="request">The request</param>
+            /// <param name="cancellationToken">The cancellation token</param>
+            /// <returns>The http response message</returns>
             protected override HttpResponseMessage Send(HttpRequestMessage request, CancellationToken cancellationToken)
             {
                 return Build(request);
             }
 
+            /// <summary>
+            /// Sends the request
+            /// </summary>
+            /// <param name="request">The request</param>
+            /// <param name="cancellationToken">The cancellation token</param>
+            /// <returns>A task containing the http response message</returns>
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
                 CancellationToken cancellationToken)
             {
                 return Task.FromResult(Build(request));
             }
 
+            /// <summary>
+            /// Builds the request
+            /// </summary>
+            /// <param name="request">The request</param>
+            /// <returns>The http response message</returns>
             private HttpResponseMessage Build(HttpRequestMessage request)
             {
                 string body = request.Content != null
@@ -76,23 +132,51 @@ namespace Alis.Extension.Ai.Agent.Test
             }
         }
 
+        /// <summary>
+        /// The scripted chat client class
+        /// </summary>
+        /// <seealso cref="IAgentChatClient"/>
         private sealed class ScriptedChatClient : IAgentChatClient
         {
+            /// <summary>
+            /// Gets the value of the responses
+            /// </summary>
             public Queue<AgentChatResponse> Responses { get; } = new Queue<AgentChatResponse>();
 
+            /// <summary>
+            /// Gets or sets the value of the chat calls
+            /// </summary>
             public int ChatCalls { get; private set; }
 
+            /// <summary>
+            /// Gets or sets the value of the disposed
+            /// </summary>
             public bool Disposed { get; private set; }
 
+            /// <summary>
+            /// Gets the value of the endpoint url
+            /// </summary>
             public Uri EndpointUrl => new Uri("http://custom.invalid/v1/chat/completions");
 
+            /// <summary>
+            /// Gets the value of the models endpoint url
+            /// </summary>
             public Uri ModelsEndpointUrl => new Uri("http://custom.invalid/v1/models");
 
+            /// <summary>
+            /// Gets the value of the models
+            /// </summary>
             public List<AgentModelInfo> Models { get; } = new List<AgentModelInfo>
             {
                 new AgentModelInfo {Id = "custom-model", ProviderId = "openai-compatible"}
             };
 
+            /// <summary>
+            /// Tries the list models using the specified models
+            /// </summary>
+            /// <param name="models">The models</param>
+            /// <param name="error">The error</param>
+            /// <returns>The bool</returns>
             public bool TryListModels(out List<AgentModelInfo> models, out string error)
             {
                 error = string.Empty;
@@ -100,18 +184,34 @@ namespace Alis.Extension.Ai.Agent.Test
                 return true;
             }
 
+            /// <summary>
+            /// Chats the request
+            /// </summary>
+            /// <param name="request">The request</param>
+            /// <param name="cancellationToken">The cancellation token</param>
+            /// <returns>The agent chat response</returns>
             public AgentChatResponse Chat(AgentChatCompletionRequest request, CancellationToken cancellationToken)
             {
                 ChatCalls++;
                 return Responses.Count > 0 ? Responses.Dequeue() : AgentChatResponse.Ok("done", null);
             }
 
+            /// <summary>
+            /// Disposes this instance
+            /// </summary>
             public void Dispose()
             {
                 Disposed = true;
             }
         }
 
+        /// <summary>
+        /// Jsons the call using the specified content
+        /// </summary>
+        /// <param name="content">The content</param>
+        /// <param name="toolName">The tool name</param>
+        /// <param name="arguments">The arguments</param>
+        /// <returns>The string</returns>
         private static string JsonCall(string content, string toolName = null, string arguments = "{}")
         {
             if (string.IsNullOrEmpty(toolName))
@@ -126,6 +226,12 @@ namespace Alis.Extension.Ai.Agent.Test
                    toolCall + "]}}]}";
         }
 
+        /// <summary>
+        /// Creates the echo registry using the specified calls
+        /// </summary>
+        /// <param name="calls">The calls</param>
+        /// <exception cref="InvalidOperationException">tool boom</exception>
+        /// <returns>The registry</returns>
         private static McpToolRegistry CreateEchoRegistry(out int[] calls)
         {
             int[] counter = {0};
@@ -150,6 +256,9 @@ namespace Alis.Extension.Ai.Agent.Test
             return registry;
         }
 
+        /// <summary>
+        /// Tests that chat models serialize requests and responses
+        /// </summary>
         [Fact]
         public void ChatModels_SerializeRequestsAndResponses()
         {
@@ -225,6 +334,9 @@ namespace Alis.Extension.Ai.Agent.Test
             Assert.Equal("explicit", AgentChatResponse.Fail("explicit").Error);
         }
 
+        /// <summary>
+        /// Tests that chat client derives endpoints and lists models
+        /// </summary>
         [Fact]
         public void ChatClient_DerivesEndpointsAndListsModels()
         {
@@ -269,6 +381,9 @@ namespace Alis.Extension.Ai.Agent.Test
             }
         }
 
+        /// <summary>
+        /// Tests that chat client reports model listing failures
+        /// </summary>
         [Fact]
         public void ChatClient_ReportsModelListingFailures()
         {
@@ -292,6 +407,9 @@ namespace Alis.Extension.Ai.Agent.Test
             Assert.Contains("disposed", error, StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Tests that chat client sends chat requests and parses tool calls
+        /// </summary>
         [Fact]
         public void ChatClient_SendsChatRequestsAndParsesToolCalls()
         {
@@ -368,6 +486,10 @@ namespace Alis.Extension.Ai.Agent.Test
             Assert.Contains("cancelled", cancelledResponse.Error, StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Tests that chat client reports response and transport errors
+        /// </summary>
+        /// <exception cref="HttpRequestException">network down</exception>
         [Fact]
         public void ChatClient_ReportsResponseAndTransportErrors()
         {
@@ -399,6 +521,9 @@ namespace Alis.Extension.Ai.Agent.Test
             Assert.Contains("disposed", disposed.Error, StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Tests that runner executes tool calls and returns final response
+        /// </summary>
         [Fact]
         public void Runner_ExecutesToolCallsAndReturnsFinalResponse()
         {
@@ -456,6 +581,9 @@ namespace Alis.Extension.Ai.Agent.Test
             });
         }
 
+        /// <summary>
+        /// Tests that runner applies tool policy modes and tool errors
+        /// </summary>
         [Fact]
         public void Runner_AppliesToolPolicyModesAndToolErrors()
         {
@@ -541,6 +669,9 @@ namespace Alis.Extension.Ai.Agent.Test
             }
         }
 
+        /// <summary>
+        /// Tests that runner handles failures max rounds cancellation and custom client
+        /// </summary>
         [Fact]
         public void Runner_HandlesFailuresMaxRoundsCancellationAndCustomClient()
         {
@@ -614,6 +745,9 @@ namespace Alis.Extension.Ai.Agent.Test
             Assert.Throws<ArgumentNullException>(() => new OpenAiCompatibleAgentRunner((IAgentChatClient) null));
         }
 
+        /// <summary>
+        /// Tests that runner build helpers normalize names and filter messages
+        /// </summary>
         [Fact]
         public void Runner_BuildHelpersNormalizeNamesAndFilterMessages()
         {

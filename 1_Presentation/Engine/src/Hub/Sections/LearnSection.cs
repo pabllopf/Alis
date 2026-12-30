@@ -75,6 +75,9 @@ namespace Alis.App.Engine.Hub.Sections
         /// The create learning resources
         /// </summary>
         private readonly List<HubContentResource> _resources = HubContentCatalog.CreateLearningResources();
+        /// <summary>
+        /// The last scale
+        /// </summary>
         private float _lastScale = 1f;
         /// <summary>
         /// The empty

@@ -10,8 +10,14 @@ using Alis.Core.Aspect.Math.Definition;
 
 namespace Alis.Sample.RuinsOfTartarus
 {
+    /// <summary>
+    /// The ruins game class
+    /// </summary>
     public sealed partial class RuinsGame
     {
+        /// <summary>
+        /// Starts the encounter
+        /// </summary>
         private void StartEncounter()
         {
             if (_clearedRounds >= TotalRounds || _clearedRounds >= _map.EncounterRooms.Count)
@@ -67,6 +73,13 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Adds the pending spawn using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="delay">The delay</param>
         private void AddPendingSpawn(RuinsEnemyKind kind, float x, float y, float delay)
         {
             _pendingSpawns.Add(new RuinsPendingSpawn
@@ -79,6 +92,14 @@ namespace Alis.Sample.RuinsOfTartarus
             });
         }
 
+        /// <summary>
+        /// Finds the spawn point using the specified room
+        /// </summary>
+        /// <param name="room">The room</param>
+        /// <param name="avoidPlayerDistance">The avoid player distance</param>
+        /// <param name="usedCells">The used cells</param>
+        /// <param name="worldX">The world</param>
+        /// <param name="worldY">The world</param>
         private void FindSpawnPoint(RuinsRoom room, float avoidPlayerDistance, HashSet<int> usedCells, out float worldX, out float worldY)
         {
             for (int attempt = 0; attempt < 80; attempt++)
@@ -115,6 +136,10 @@ namespace Alis.Sample.RuinsOfTartarus
             worldY = room.CenterWorldY + 38f;
         }
 
+        /// <summary>
+        /// Updates the pending spawns using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdatePendingSpawns(float deltaTime)
         {
             for (int i = _pendingSpawns.Count - 1; i >= 0; i--)
@@ -137,6 +162,13 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Spawns the enemy using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The enemy</returns>
         private RuinsEnemy SpawnEnemy(RuinsEnemyKind kind, float x, float y)
         {
             int d = _dungeonIndex;
@@ -223,6 +255,11 @@ namespace Alis.Sample.RuinsOfTartarus
             return enemy;
         }
 
+        /// <summary>
+        /// Enemies the accent using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The color</returns>
         private Color EnemyAccent(RuinsEnemyKind kind)
         {
             switch (kind)
@@ -240,6 +277,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Updates the enemies using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateEnemies(float deltaTime)
         {
             for (int i = _enemies.Count - 1; i >= 0; i--)
@@ -359,6 +400,9 @@ namespace Alis.Sample.RuinsOfTartarus
             _enemies.RemoveAll(e => !e.IsAlive);
         }
 
+        /// <summary>
+        /// Applies the enemy separation
+        /// </summary>
         private void ApplyEnemySeparation()
         {
             for (int i = 0; i < _enemies.Count; i++)
@@ -408,6 +452,15 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Moves the enemy toward using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="targetX">The target</param>
+        /// <param name="targetY">The target</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="deltaTime">The delta time</param>
+        /// <param name="includeObstacles">The include obstacles</param>
         private void MoveEnemyToward(RuinsEnemy enemy, float targetX, float targetY, float speed, float deltaTime,
             bool includeObstacles)
         {
@@ -431,6 +484,11 @@ namespace Alis.Sample.RuinsOfTartarus
             enemy.Y = py;
         }
 
+        /// <summary>
+        /// Updates the mushroom using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateMushroom(RuinsEnemy enemy, float deltaTime)
         {
             float dx = PlayerX - enemy.X;
@@ -496,6 +554,11 @@ namespace Alis.Sample.RuinsOfTartarus
             enemy.State = RuinsEnemyState.Chase;
         }
 
+        /// <summary>
+        /// Updates the bat using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateBat(RuinsEnemy enemy, float deltaTime)
         {
             float dx = PlayerX - enemy.X;
@@ -574,6 +637,11 @@ namespace Alis.Sample.RuinsOfTartarus
             enemy.State = RuinsEnemyState.Chase;
         }
 
+        /// <summary>
+        /// Updates the eye using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateEye(RuinsEnemy enemy, float deltaTime)
         {
             float dx = PlayerX - enemy.X;
@@ -630,6 +698,13 @@ namespace Alis.Sample.RuinsOfTartarus
             enemy.State = RuinsEnemyState.Chase;
         }
 
+        /// <summary>
+        /// Fires the eye volley using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
+        /// <param name="dist">The dist</param>
         private void FireEyeVolley(RuinsEnemy enemy, float dx, float dy, float dist)
         {
             float baseAngle = (float) Math.Atan2(dy, dx);
@@ -657,6 +732,11 @@ namespace Alis.Sample.RuinsOfTartarus
             QueueSound("Hit-001");
         }
 
+        /// <summary>
+        /// Updates the slime using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateSlime(RuinsEnemy enemy, float deltaTime)
         {
             float dx = PlayerX - enemy.X;
@@ -731,6 +811,11 @@ namespace Alis.Sample.RuinsOfTartarus
             enemy.State = RuinsEnemyState.Chase;
         }
 
+        /// <summary>
+        /// Updates the boss using the specified boss
+        /// </summary>
+        /// <param name="boss">The boss</param>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateBoss(RuinsEnemy boss, float deltaTime)
         {
             float dx = PlayerX - boss.X;
@@ -857,6 +942,12 @@ namespace Alis.Sample.RuinsOfTartarus
             boss.State = RuinsEnemyState.Chase;
         }
 
+        /// <summary>
+        /// Chooses the boss pattern using the specified boss
+        /// </summary>
+        /// <param name="boss">The boss</param>
+        /// <param name="dist">The dist</param>
+        /// <returns>The pattern</returns>
         private RuinsBossPattern ChooseBossPattern(RuinsEnemy boss, float dist)
         {
             int index = boss.BossPatternIndex++;
@@ -888,6 +979,13 @@ namespace Alis.Sample.RuinsOfTartarus
             return pattern;
         }
 
+        /// <summary>
+        /// Executes the boss pattern using the specified boss
+        /// </summary>
+        /// <param name="boss">The boss</param>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
+        /// <param name="dist">The dist</param>
         private void ExecuteBossPattern(RuinsEnemy boss, float dx, float dy, float dist)
         {
             switch (boss.BossPattern)
@@ -983,6 +1081,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Updates the shots using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateShots(float deltaTime)
         {
             for (int i = _shots.Count - 1; i >= 0; i--)
@@ -1098,6 +1200,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Updates the pickups using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdatePickups(float deltaTime)
         {
             for (int i = _pickups.Count - 1; i >= 0; i--)
@@ -1143,6 +1249,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Collects the pickup using the specified pickup
+        /// </summary>
+        /// <param name="pickup">The pickup</param>
         private void CollectPickup(RuinsPickup pickup)
         {
             pickup.Collected = true;
@@ -1166,6 +1276,14 @@ namespace Alis.Sample.RuinsOfTartarus
             QueueSound("Take-001");
         }
 
+        /// <summary>
+        /// Spawns the pickup using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="scatter">The scatter</param>
+        /// <returns>The pickup</returns>
         private RuinsPickup SpawnPickup(RuinsPickupKind kind, float x, float y, bool scatter = true)
         {
             RuinsPickup pickup = new RuinsPickup
@@ -1187,6 +1305,10 @@ namespace Alis.Sample.RuinsOfTartarus
             return pickup;
         }
 
+        /// <summary>
+        /// Updates the breakables using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateBreakables(float deltaTime)
         {
             for (int i = 0; i < _map.Breakables.Count; i++)
@@ -1199,6 +1321,9 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Clears the encounter
+        /// </summary>
         private void ClearEncounter()
         {
             RuinsRoom room = _activeRoom;
@@ -1235,6 +1360,13 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Adds the enemy using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="health">The health</param>
+        /// <param name="speed">The speed</param>
         internal void AddEnemy(float x, float y, int health = 2, float speed = 95f)
         {
             RuinsEnemy enemy = new RuinsEnemy
@@ -1252,11 +1384,25 @@ namespace Alis.Sample.RuinsOfTartarus
             _enemies.Add(enemy);
         }
 
+        /// <summary>
+        /// Adds the pickup for test using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         internal void AddPickupForTest(RuinsPickupKind kind, float x, float y)
         {
             SpawnPickup(kind, x, y, false);
         }
 
+        /// <summary>
+        /// Adds the enemy for test using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="health">The health</param>
+        /// <returns>The enemy</returns>
         internal RuinsEnemy AddEnemyForTest(RuinsEnemyKind kind, float x, float y, int? health = null)
         {
             RuinsEnemy enemy = SpawnEnemy(kind, x, y);
@@ -1273,11 +1419,23 @@ namespace Alis.Sample.RuinsOfTartarus
             return enemy;
         }
 
+        /// <summary>
+        /// Hits the breakable for test using the specified breakable
+        /// </summary>
+        /// <param name="breakable">The breakable</param>
+        /// <param name="damage">The damage</param>
+        /// <returns>The bool</returns>
         internal bool HitBreakableForTest(RuinsBreakable breakable, int damage)
         {
             return DamageBreakable(breakable, damage);
         }
 
+        /// <summary>
+        /// Damages the enemy for test using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="damage">The damage</param>
+        /// <returns>The bool</returns>
         internal bool DamageEnemyForTest(RuinsEnemy enemy, int damage)
         {
             return DamageEnemy(enemy, damage, 0f, 0f, false, null);

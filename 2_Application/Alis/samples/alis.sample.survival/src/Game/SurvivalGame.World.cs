@@ -11,8 +11,15 @@ using Alis.Core.Aspect.Math.Vector;
 
 namespace Alis.Sample.Survival
 {
+    /// <summary>
+    /// The survival game class
+    /// </summary>
     public sealed partial class SurvivalGame
     {
+        /// <summary>
+        /// Ons the chunk loaded using the specified chunk
+        /// </summary>
+        /// <param name="chunk">The chunk</param>
         private void OnChunkLoaded(ChunkState chunk)
         {
             for (int i = 0; i < chunk.Resources.Count; i++)
@@ -50,6 +57,10 @@ namespace Alis.Sample.Survival
             RefreshDynamicBlockedTiles();
         }
 
+        /// <summary>
+        /// Ons the chunk unloaded using the specified chunk
+        /// </summary>
+        /// <param name="chunk">The chunk</param>
         private void OnChunkUnloaded(ChunkState chunk)
         {
             for (int i = _activeResources.Count - 1; i >= 0; i--)
@@ -80,12 +91,18 @@ namespace Alis.Sample.Survival
             RefreshDynamicBlockedTiles();
         }
 
+        /// <summary>
+        /// Updates the chunks
+        /// </summary>
         private void UpdateChunks()
         {
             _chunks.RefreshAround(_player.X, _player.Y, OnChunkLoaded, OnChunkUnloaded);
             UpdateDiscovery();
         }
 
+        /// <summary>
+        /// Marks the current chunk discovered
+        /// </summary>
         private void MarkCurrentChunkDiscovered()
         {
             int cx = Math.Max(0, Math.Min(_chunks.ChunkCount - 1,
@@ -96,6 +113,9 @@ namespace Alis.Sample.Survival
             _discoveredBiomes.Add(CurrentBiome);
         }
 
+        /// <summary>
+        /// Updates the discovery
+        /// </summary>
         private void UpdateDiscovery()
         {
             MarkCurrentChunkDiscovered();
@@ -134,6 +154,9 @@ namespace Alis.Sample.Survival
             return _discoveredBiomes.Contains(biome);
         }
 
+        /// <summary>
+        /// Handles the clock transitions
+        /// </summary>
         private void HandleClockTransitions()
         {
             TimePhase phase = _clock.Phase;
@@ -192,6 +215,10 @@ namespace Alis.Sample.Survival
             _lastRainIntensity = _weather.RainIntensity;
         }
 
+        /// <summary>
+        /// Updates the sleep using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateSleep(float deltaTime)
         {
             _player.SleepTimer -= deltaTime;
@@ -214,6 +241,10 @@ namespace Alis.Sample.Survival
             QueueSound("sleep");
         }
 
+        /// <summary>
+        /// Updates the ambient using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateAmbient(float deltaTime)
         {
             _ambientTimer -= deltaTime;
@@ -275,11 +306,20 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Nexts the random int using the specified max exclusive
+        /// </summary>
+        /// <param name="maxExclusive">The max exclusive</param>
+        /// <returns>The int</returns>
         private int NextRandomInt(int maxExclusive)
         {
             return maxExclusive <= 0 ? 0 : _rng.Range(0, maxExclusive);
         }
 
+        /// <summary>
+        /// Updates the enemy spawning using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateEnemySpawning(float deltaTime)
         {
             if (!_clock.IsDuskOrNight)
@@ -338,6 +378,12 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Ises the near cave using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         private bool IsNearCave(float x, float y)
         {
             for (int i = 0; i < _map.PointsOfInterest.Count; i++)
@@ -359,6 +405,12 @@ namespace Alis.Sample.Survival
             return false;
         }
 
+        /// <summary>
+        /// Chooses the enemy kind using the specified biome
+        /// </summary>
+        /// <param name="biome">The biome</param>
+        /// <param name="nearCave">The near cave</param>
+        /// <returns>The enemy kind</returns>
         private EnemyKind ChooseEnemyKind(BiomeType biome, bool nearCave)
         {
             float r = NextRandomFloat();
@@ -436,6 +488,10 @@ namespace Alis.Sample.Survival
             return enemy;
         }
 
+        /// <summary>
+        /// Updates the auto save using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateAutoSave(float deltaTime)
         {
             if (!AutoSaveEnabled || string.IsNullOrEmpty(SaveFilePath))

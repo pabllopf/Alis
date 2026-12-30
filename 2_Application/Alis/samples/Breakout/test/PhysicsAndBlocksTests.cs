@@ -6,10 +6,22 @@ using Xunit;
 
 namespace Alis.Sample.Breakout.Tests
 {
+    /// <summary>
+    /// The physics and blocks tests class
+    /// </summary>
     public sealed class PhysicsAndBlocksTests
     {
+        /// <summary>
+        /// Temps the dir
+        /// </summary>
+        /// <returns>The string</returns>
         private static string TempDir() => Path.Combine(Path.GetTempPath(), "BreakoutTests", Guid.NewGuid().ToString("N"));
 
+        /// <summary>
+        /// Sandboxes the anchor
+        /// </summary>
+        /// <param name="anchor">The anchor</param>
+        /// <returns>The </returns>
         private static BreakoutGame Sandbox(bool anchor = true)
         {
             BreakoutGame g = new BreakoutGame(TempDir());
@@ -26,6 +38,15 @@ namespace Alis.Sample.Breakout.Tests
             return g;
         }
 
+        /// <summary>
+        /// Adds the ball using the specified g
+        /// </summary>
+        /// <param name="g">The </param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="vx">The vx</param>
+        /// <param name="vy">The vy</param>
+        /// <returns>The </returns>
         private static Ball AddBall(BreakoutGame g, float x, float y, float vx, float vy)
         {
             Ball b = new Ball { X = x, Y = y, VX = vx, VY = vy, Radius = 8f, State = BallState.Active };
@@ -33,6 +54,17 @@ namespace Alis.Sample.Breakout.Tests
             return b;
         }
 
+        /// <summary>
+        /// Adds the block using the specified g
+        /// </summary>
+        /// <param name="g">The </param>
+        /// <param name="type">The type</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="hp">The hp</param>
+        /// <param name="maxHp">The max hp</param>
+        /// <param name="score">The score</param>
+        /// <returns>The </returns>
         private static Block AddBlock(BreakoutGame g, BlockType type, float x, float y, int hp, int maxHp, int score)
         {
             Block b = new Block
@@ -44,11 +76,19 @@ namespace Alis.Sample.Breakout.Tests
             return b;
         }
 
+        /// <summary>
+        /// Steps the g
+        /// </summary>
+        /// <param name="g">The </param>
+        /// <param name="steps">The steps</param>
         private static void Step(BreakoutGame g, int steps)
         {
             for (int i = 0; i < steps; i++) g.StepFixed(BreakoutGame.FixedStep);
         }
 
+        /// <summary>
+        /// Tests that paddle should move with keyboard and mouse and clamp
+        /// </summary>
         [Fact]
         public void Paddle_ShouldMoveWithKeyboardAndMouseAndClamp()
         {
@@ -73,6 +113,9 @@ namespace Alis.Sample.Breakout.Tests
             Assert.Equal(BreakoutGame.FieldWidth - g.Paddle.Width * 0.5f, g.Paddle.X, 3);
         }
 
+        /// <summary>
+        /// Tests that launch and paddle bounce should depend on impact position
+        /// </summary>
         [Fact]
         public void LaunchAndPaddleBounce_ShouldDependOnImpactPosition()
         {
@@ -100,6 +143,9 @@ namespace Alis.Sample.Breakout.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that walls top and shield should reflect ball
+        /// </summary>
         [Fact]
         public void WallsTopAndShield_ShouldReflectBall()
         {
@@ -128,6 +174,9 @@ namespace Alis.Sample.Breakout.Tests
             Assert.Equal(3, g.Lives);
         }
 
+        /// <summary>
+        /// Tests that high speed ball should not tunnel through blocks
+        /// </summary>
         [Fact]
         public void HighSpeedBall_ShouldNotTunnelThroughBlocks()
         {
@@ -152,6 +201,9 @@ namespace Alis.Sample.Breakout.Tests
             Assert.True(b2.VY > 0f);
         }
 
+        /// <summary>
+        /// Tests that ball movement should keep minimum vertical speed and resolve penetration
+        /// </summary>
         [Fact]
         public void BallMovement_ShouldKeepMinimumVerticalSpeedAndResolvePenetration()
         {
@@ -171,6 +223,9 @@ namespace Alis.Sample.Breakout.Tests
                 "ball must be pushed out of the block surface");
         }
 
+        /// <summary>
+        /// Tests that life loss and game over should reset ball and record loss
+        /// </summary>
         [Fact]
         public void LifeLossAndGameOver_ShouldResetBallAndRecordLoss()
         {
@@ -195,6 +250,9 @@ namespace Alis.Sample.Breakout.Tests
             Assert.False(h.HasContinue);
         }
 
+        /// <summary>
+        /// Tests that magnet and multiball should work with real state
+        /// </summary>
         [Fact]
         public void MagnetAndMultiball_ShouldWorkWithRealState()
         {
@@ -217,6 +275,9 @@ namespace Alis.Sample.Breakout.Tests
             Assert.True(m.Balls.Count <= BreakoutGame.MaxBalls);
         }
 
+        /// <summary>
+        /// Tests that power ups should apply timers rules and gameplay effects
+        /// </summary>
         [Fact]
         public void PowerUps_ShouldApplyTimersRulesAndGameplayEffects()
         {
@@ -292,6 +353,9 @@ namespace Alis.Sample.Breakout.Tests
             Assert.Equal(livesBefore + 1, dropGame.Lives);
         }
 
+        /// <summary>
+        /// Tests that block types should implement damage scores chains and regeneration
+        /// </summary>
         [Fact]
         public void BlockTypes_ShouldImplementDamageScoresChainsAndRegeneration()
         {
@@ -379,6 +443,9 @@ namespace Alis.Sample.Breakout.Tests
             Assert.Equal(50.0, mc.Score);
         }
 
+        /// <summary>
+        /// Tests that combo multiplier should scale score and reset on life loss
+        /// </summary>
         [Fact]
         public void ComboMultiplier_ShouldScaleScoreAndResetOnLifeLoss()
         {

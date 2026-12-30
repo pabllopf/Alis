@@ -518,6 +518,14 @@ namespace Alis.App.Engine.Test
             Assert.Equal(polygonArea, triangleArea, 3);
         }
 
+        /// <summary>
+        /// Points the in triangle using the specified point
+        /// </summary>
+        /// <param name="point">The point</param>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="c">The </param>
+        /// <returns>The bool</returns>
         private static bool PointInTriangle(Vector2F point, Vector2F a, Vector2F b, Vector2F c)
         {
             float d1 = ((point.X - b.X) * (a.Y - b.Y)) - ((a.X - b.X) * (point.Y - b.Y));

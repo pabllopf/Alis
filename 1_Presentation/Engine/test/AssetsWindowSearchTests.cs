@@ -100,6 +100,10 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        /// <summary>
+        /// Creates the temp project
+        /// </summary>
+        /// <returns>The root</returns>
         private static string CreateTempProject()
         {
             string root = Path.Combine(Path.GetTempPath(), "AlisAssetsSearchTests", Guid.NewGuid().ToString("N"));
@@ -110,6 +114,12 @@ namespace Alis.App.Engine.Test
             return root;
         }
 
+        /// <summary>
+        /// Writes the project root
+        /// </summary>
+        /// <param name="projectRoot">The project root</param>
+        /// <param name="relativePath">The relative path</param>
+        /// <param name="bytes">The bytes</param>
         private static void Write(string projectRoot, string relativePath, byte[] bytes)
         {
             string full = Path.Combine(projectRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
@@ -122,6 +132,10 @@ namespace Alis.App.Engine.Test
             File.WriteAllBytes(full, bytes);
         }
 
+        /// <summary>
+        /// Deletes the temp project using the specified root
+        /// </summary>
+        /// <param name="root">The root</param>
         private static void DeleteTempProject(string root)
         {
             try

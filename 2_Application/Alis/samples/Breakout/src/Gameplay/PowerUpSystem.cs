@@ -9,14 +9,25 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.Breakout
 {
+    /// <summary>
+    /// The power up system class
+    /// </summary>
     public static class PowerUpSystem
     {
+        /// <summary>
+        /// The bonus
+        /// </summary>
         public static readonly PowerUpType[] AllTypes =
         {
             PowerUpType.Expand, PowerUpType.Shrink, PowerUpType.Multiball, PowerUpType.SlowBall, PowerUpType.FastBall,
             PowerUpType.Fireball, PowerUpType.Laser, PowerUpType.ExtraLife, PowerUpType.Magnet, PowerUpType.Shield, PowerUpType.Bonus
         };
 
+        /// <summary>
+        /// Ises the temporary using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The bool</returns>
         public static bool IsTemporary(PowerUpType type)
         {
             switch (type)
@@ -30,6 +41,11 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Bases the duration using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The float</returns>
         public static float BaseDuration(PowerUpType type)
         {
             switch (type)
@@ -46,8 +62,18 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Maxes the duration using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The float</returns>
         public static float MaxDuration(PowerUpType type) => BaseDuration(type) * 2f;
 
+        /// <summary>
+        /// Names the type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The string</returns>
         public static string Name(PowerUpType type)
         {
             switch (type)
@@ -66,6 +92,11 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Shorts the name using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The string</returns>
         public static string ShortName(PowerUpType type)
         {
             switch (type)
@@ -84,6 +115,11 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Icons the key using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The string</returns>
         public static string IconKey(PowerUpType type)
         {
             switch (type)
@@ -102,6 +138,11 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Colors the type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The color rgba</returns>
         public static ColorRgba Color(PowerUpType type)
         {
             switch (type)
@@ -120,6 +161,11 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Descriptions the type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The string</returns>
         public static string Description(PowerUpType type)
         {
             switch (type)

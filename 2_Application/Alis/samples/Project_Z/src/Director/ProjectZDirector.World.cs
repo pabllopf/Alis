@@ -12,19 +12,49 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The project director class
+    /// </summary>
     public sealed partial class ProjectZDirector
     {
+        /// <summary>
+        /// The draw entity class
+        /// </summary>
         private sealed class DrawEntity
         {
+            /// <summary>
+            /// The sort
+            /// </summary>
             public float SortY;
+            /// <summary>
+            /// The kind
+            /// </summary>
             public int Kind;
+            /// <summary>
+            /// The ref
+            /// </summary>
             public object Ref;
+            /// <summary>
+            /// The index
+            /// </summary>
             public int Index;
         }
 
+        /// <summary>
+        /// The draw entity
+        /// </summary>
         private readonly List<DrawEntity> _drawEntities = new List<DrawEntity>();
+        /// <summary>
+        /// The tile size
+        /// </summary>
         private const float Ts = ProjectZConstants.TileSize;
 
+        /// <summary>
+        /// Tiles the hash using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The int</returns>
         private static int TileHash(int x, int y)
         {
             unchecked
@@ -35,12 +65,27 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Varies the c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="hash">The hash</param>
+        /// <param name="amount">The amount</param>
+        /// <returns>The color</returns>
         private static Color Vary(Color c, int hash, int amount)
         {
             int d = (hash % (amount * 2 + 1)) - amount;
             return new Color(Math.Max(0, Math.Min(255, (int)c.R + d)), Math.Max(0, Math.Min(255, (int)c.G + d)), Math.Max(0, Math.Min(255, (int)c.B + d)), c.A);
         }
 
+        /// <summary>
+        /// Tiles the base color using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="t">The </param>
+        /// <returns>The color</returns>
         private static Color TileBaseColor(WorldState w, int x, int y, Tile t)
         {
             int hash = TileHash(x, y);
@@ -90,6 +135,13 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Maps the tile color using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The color</returns>
         private static Color MapTileColor(WorldState w, int x, int y)
         {
             Tile t = w.TileAt(x, y);
@@ -109,6 +161,10 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Draws the world using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawWorld(UiBatch ui)
         {
             WorldState w = _game.World;
@@ -291,6 +347,18 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Draws the furniture tile using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="w">The </param>
+        /// <param name="t">The </param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="sx">The sx</param>
+        /// <param name="sy">The sy</param>
+        /// <param name="explored">The explored</param>
+        /// <param name="ambient">The ambient</param>
         private void DrawFurnitureTile(UiBatch ui, WorldState w, Tile t, int x, int y, float sx, float sy, bool explored, float ambient)
         {
             float ts = Ts;
@@ -382,6 +450,11 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Draws the noise rings using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="w">The </param>
         private void DrawNoiseRings(UiBatch ui, WorldState w)
         {
             float ts = Ts;
@@ -406,6 +479,12 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Draws the entity layer using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
         private void DrawEntityLayer(UiBatch ui, WorldState w, CharacterState p)
         {
             _drawEntities.Clear();
@@ -459,12 +538,24 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Ins the view using the specified wx
+        /// </summary>
+        /// <param name="wx">The wx</param>
+        /// <param name="wy">The wy</param>
+        /// <param name="margin">The margin</param>
+        /// <returns>The bool</returns>
         private bool InView(float wx, float wy, float margin)
         {
             float sx = wx - _cameraX, sy = wy - _cameraY;
             return sx >= -margin && sx <= DesignW + margin && sy >= -margin && sy <= DesignH + margin;
         }
 
+        /// <summary>
+        /// Draws the corpse using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="c">The </param>
         private void DrawCorpse(UiBatch ui, Corpse c)
         {
             float x = c.X - _cameraX, y = c.Y - _cameraY;
@@ -474,6 +565,11 @@ namespace Alis.Sample.ProjectZ
             if (c.Fed) ui.Text("fed", x, y - 24f, new Color(190, 180, 170, 180), 0.5f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the ground item using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="g">The </param>
         private void DrawGroundItem(UiBatch ui, GroundItem g)
         {
             float x = g.X - _cameraX, y = g.Y - _cameraY;
@@ -484,6 +580,11 @@ namespace Alis.Sample.ProjectZ
             else ui.Rect(x - 7f, y - 9f - pulse * 2f, 14f, 14f, new Color(236, 198, 92, 255));
         }
 
+        /// <summary>
+        /// Draws the vehicle using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="v">The </param>
         private void DrawVehicle(UiBatch ui, Vehicle v)
         {
             float x = v.X - _cameraX, y = v.Y - _cameraY;
@@ -515,12 +616,23 @@ namespace Alis.Sample.ProjectZ
             if (v.EngineOn) ui.Text(v.Occupied ? "DRIVING" : "IDLE", x, y - h * 0.5f - 14f, new Color(140, 220, 255, 220), 0.48f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Dirs the name using the specified fx
+        /// </summary>
+        /// <param name="fx">The fx</param>
+        /// <param name="fy">The fy</param>
+        /// <returns>The string</returns>
         private static string DirName(float fx, float fy)
         {
             if (Math.Abs(fx) > Math.Abs(fy)) return fx >= 0f ? "right" : "left";
             return fy >= 0f ? "down" : "up";
         }
 
+        /// <summary>
+        /// Draws the player using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="p">The </param>
         private void DrawPlayer(UiBatch ui, CharacterState p)
         {
             float x = p.X - _cameraX, y = p.Y - _cameraY;
@@ -536,6 +648,11 @@ namespace Alis.Sample.ProjectZ
             if (p.FlashlightOn) ui.Rect(x - 4f, y - 16f, 8f, 6f, new Color(255, 246, 190, 230));
         }
 
+        /// <summary>
+        /// Draws the survivor using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="sv">The sv</param>
         private void DrawSurvivor(UiBatch ui, Survivor sv)
         {
             CharacterState c = sv.Character;
@@ -566,6 +683,11 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Zombies the sprite key using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The string</returns>
         private static string ZombieSpriteKey(ZombieType type)
         {
             switch (type)
@@ -579,6 +701,11 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Draws the zombie using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="z">The </param>
         private void DrawZombie(UiBatch ui, Zombie z)
         {
             float x = z.X - _cameraX, y = z.Y - _cameraY;
@@ -613,6 +740,11 @@ namespace Alis.Sample.ProjectZ
             if (z.ArmsCrippled || z.HeadHp < 10f) ui.Text(z.LegsCrippled ? "crawl" : "hurt", x, y + 22f, new Color(255, 180, 150, 210), 0.44f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the weather overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="w">The </param>
         private void DrawWeatherOverlay(UiBatch ui, WorldState w)
         {
             WeatherState weather = w.Weather;
@@ -661,6 +793,13 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Ises the chunk explored using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="tx">The tx</param>
+        /// <param name="ty">The ty</param>
+        /// <returns>The bool</returns>
         private static bool IsChunkExplored(WorldState w, int tx, int ty)
         {
             if (w == null || w.ChunkExplored == null) return true;
@@ -669,6 +808,16 @@ namespace Alis.Sample.ProjectZ
             return w.ChunkExplored[cy * ProjectZConstants.BlocksPerSide + cx];
         }
 
+        /// <summary>
+        /// Draws the map content using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="w">The </param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="size">The size</param>
+        /// <param name="samples">The samples</param>
+        /// <param name="showBuildings">The show buildings</param>
         private void DrawMapContent(UiBatch ui, WorldState w, float x, float y, float size, int samples, bool showBuildings)
         {
             float cell = size / samples;

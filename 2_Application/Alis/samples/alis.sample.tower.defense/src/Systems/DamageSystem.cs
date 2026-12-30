@@ -197,6 +197,11 @@ namespace Alis.Sample.TowerDefense
             return new DamageResult(target.Id, damage, resistance, killed, target.Health);
         }
 
+        /// <summary>
+        /// Clamps the resistance using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The float</returns>
         private static float ClampResistance(float value)
         {
             return Math.Max(0f, Math.Min(0.9f, value));

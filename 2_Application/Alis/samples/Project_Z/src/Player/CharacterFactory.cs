@@ -9,8 +9,19 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The character factory class
+    /// </summary>
     public static class CharacterFactory
     {
+        /// <summary>
+        /// Creates the name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <param name="profession">The profession</param>
+        /// <param name="traits">The traits</param>
+        /// <param name="fullPlayerKit">The full player kit</param>
+        /// <returns>The </returns>
         public static CharacterState Create(string name, ProfessionType profession, List<TraitType> traits, bool fullPlayerKit = true)
         {
             CharacterState c = new CharacterState
@@ -70,6 +81,11 @@ namespace Alis.Sample.ProjectZ
             return c;
         }
 
+        /// <summary>
+        /// Equips the new using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="itemId">The item id</param>
         private static void EquipNew(CharacterState c, string itemId)
         {
             ItemDefinition def = ItemDatabase.Get(itemId);

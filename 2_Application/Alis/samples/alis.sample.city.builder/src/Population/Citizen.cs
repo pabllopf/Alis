@@ -13,11 +13,29 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Simulated citizen needs in [0, 1].</summary>
     public sealed class CitizenNeeds
     {
+        /// <summary>
+        /// Gets or sets the value of the housing
+        /// </summary>
         public float Housing { get; set; } = 0.7f;
+        /// <summary>
+        /// Gets or sets the value of the food
+        /// </summary>
         public float Food { get; set; } = 0.7f;
+        /// <summary>
+        /// Gets or sets the value of the utilities
+        /// </summary>
         public float Utilities { get; set; } = 0.7f;
+        /// <summary>
+        /// Gets or sets the value of the services
+        /// </summary>
         public float Services { get; set; } = 0.7f;
+        /// <summary>
+        /// Gets or sets the value of the leisure
+        /// </summary>
         public float Leisure { get; set; } = 0.7f;
+        /// <summary>
+        /// Gets or sets the value of the safety
+        /// </summary>
         public float Safety { get; set; } = 0.7f;
 
         /// <summary>Gets average need satisfaction.</summary>
@@ -38,38 +56,122 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Complete simulated resident record.</summary>
     public sealed class Citizen
     {
+        /// <summary>
+        /// Gets or sets the value of the id
+        /// </summary>
         public int Id { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the age
+        /// </summary>
         public int Age { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the home building id
+        /// </summary>
         public int HomeBuildingId { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the job building id
+        /// </summary>
         public int JobBuildingId { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the income
+        /// </summary>
         public float Income { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the needs
+        /// </summary>
         public CitizenNeeds Needs { get; set; } = new CitizenNeeds();
+        /// <summary>
+        /// Gets or sets the value of the satisfaction
+        /// </summary>
         public float Satisfaction { get; set; } = 65f;
+        /// <summary>
+        /// Gets or sets the value of the health
+        /// </summary>
         public float Health { get; set; } = 85f;
+        /// <summary>
+        /// Gets or sets the value of the education
+        /// </summary>
         public float Education { get; set; } = 0.35f;
+        /// <summary>
+        /// Gets or sets the value of the happiness
+        /// </summary>
         public float Happiness { get; set; } = 65f;
+        /// <summary>
+        /// Gets or sets the value of the is student
+        /// </summary>
         public bool IsStudent { get; set; }
+        /// <summary>
+        /// Gets the value of the is employed
+        /// </summary>
         public bool IsEmployed => JobBuildingId > 0;
+        /// <summary>
+        /// Gets the value of the is working age
+        /// </summary>
         public bool IsWorkingAge => Age >= 18 && Age < 65;
+        /// <summary>
+        /// Gets the value of the is school age
+        /// </summary>
         public bool IsSchoolAge => Age >= 6 && Age < 18;
+        /// <summary>
+        /// Gets the value of the is university age
+        /// </summary>
         public bool IsUniversityAge => Age >= 18 && Age < 25;
     }
 
     /// <summary>Visual citizen agent walking along valid street/sidewalk paths near the camera.</summary>
     public sealed class CitizenAgent
     {
+        /// <summary>
+        /// Gets or sets the value of the id
+        /// </summary>
         public int Id { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the citizen id
+        /// </summary>
         public int CitizenId { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the home building id
+        /// </summary>
         public int HomeBuildingId { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the destination building id
+        /// </summary>
         public int DestinationBuildingId { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the activity
+        /// </summary>
         public CitizenActivity Activity { get; set; } = CitizenActivity.Home;
+        /// <summary>
+        /// Gets or sets the value of the path
+        /// </summary>
         public List<GridPos> Path { get; set; } = new List<GridPos>();
+        /// <summary>
+        /// Gets or sets the value of the path index
+        /// </summary>
         public int PathIndex { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the segment progress
+        /// </summary>
         public float SegmentProgress { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the speed cells
+        /// </summary>
         public float SpeedCells { get; set; } = 0.9f;
+        /// <summary>
+        /// Gets or sets the value of the wait seconds
+        /// </summary>
         public float WaitSeconds { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the active
+        /// </summary>
         public bool Active { get; set; } = true;
+        /// <summary>
+        /// Gets or sets the value of the position
+        /// </summary>
         public Vector2F Position { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the color index
+        /// </summary>
         public int ColorIndex { get; set; }
 
         /// <summary>Gets current grid cell along the path.</summary>

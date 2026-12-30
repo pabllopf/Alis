@@ -29,6 +29,9 @@ namespace Alis.Sample.BeatEmUp
     /// </summary>
     public static class DepthSorter
     {
+        /// <summary>
+        /// The compare
+        /// </summary>
         private static readonly System.Comparison<DepthEntry> Comparison = Compare;
 
         /// <summary>Sorts entries in place by ascending Y, then layer, then id.</summary>
@@ -43,6 +46,12 @@ namespace Alis.Sample.BeatEmUp
             entries.Sort(Comparison);
         }
 
+        /// <summary>
+        /// Compares the a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The int</returns>
         private static int Compare(DepthEntry a, DepthEntry b)
         {
             if (a == null && b == null)
@@ -77,6 +86,9 @@ namespace Alis.Sample.BeatEmUp
     /// </summary>
     public sealed class CameraController
     {
+        /// <summary>
+        /// The rng state
+        /// </summary>
         private uint _rngState = 0x51A7C0DEu;
 
         /// <summary>Gets camera left X in world space.</summary>
@@ -194,6 +206,10 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Nexts the random float
+        /// </summary>
+        /// <returns>The float</returns>
         private float NextRandomFloat()
         {
             _rngState = _rngState * 1664525u + 1013904223u;

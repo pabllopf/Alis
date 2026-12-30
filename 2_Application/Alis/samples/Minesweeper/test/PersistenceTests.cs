@@ -11,13 +11,34 @@ using Xunit;
 
 namespace Alis.Sample.Minesweeper.Tests
 {
+    /// <summary>
+    /// The persistence tests class
+    /// </summary>
     public sealed class PersistenceTests
     {
+        /// <summary>
+        /// Temps the dir
+        /// </summary>
+        /// <returns>The string</returns>
         private static string TempDir() => Path.Combine(Path.GetTempPath(), "MinesweeperTests", Guid.NewGuid().ToString("N"));
 
+        /// <summary>
+        /// Configs the w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="mines">The mines</param>
+        /// <param name="questions">The questions</param>
+        /// <param name="noGuessing">The no guessing</param>
+        /// <returns>The board config</returns>
         private static BoardConfig Config(int w, int h, int mines, bool questions = true, bool noGuessing = false)
             => new BoardConfig { Width = w, Height = h, Mines = mines, AllowQuestionMarks = questions, NoGuessing = noGuessing, ProtectNeighbors = true };
 
+        /// <summary>
+        /// Wins the session using the specified session
+        /// </summary>
+        /// <param name="session">The session</param>
+        /// <param name="first">The first</param>
         private static void WinSession(GameSession session, int first = 0)
         {
             if (!session.Board.Generated) session.Reveal(first);
@@ -36,6 +57,9 @@ namespace Alis.Sample.Minesweeper.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that settings stats achievements records and history should round trip
+        /// </summary>
         [Fact]
         public void SettingsStatsAchievementsRecordsAndHistory_ShouldRoundTrip()
         {
@@ -117,6 +141,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.Equal(1, loaded.Data.Buckets[dailyKey].Wins);
         }
 
+        /// <summary>
+        /// Tests that save file should reject corrupt truncated unknown and impossible data
+        /// </summary>
         [Fact]
         public void SaveFile_ShouldRejectCorruptTruncatedUnknownAndImpossibleData()
         {
@@ -168,6 +195,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.Null(rejected.ContinueSnapshot);
         }
 
+        /// <summary>
+        /// Tests that continue game should preserve exact board marks mines timer and rules
+        /// </summary>
         [Fact]
         public void ContinueGame_ShouldPreserveExactBoardMarksMinesTimerAndRules()
         {
@@ -236,6 +266,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.False(new GameConfiguration(dir).TryLoadContinue(out _));
         }
 
+        /// <summary>
+        /// Tests that save continue should reject finished sessions and support delete
+        /// </summary>
         [Fact]
         public void SaveContinue_ShouldRejectFinishedSessionsAndSupportDelete()
         {
@@ -256,6 +289,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.False(reloaded.HasContinue);
         }
 
+        /// <summary>
+        /// Tests that daily record key should separate dates and difficulties
+        /// </summary>
         [Fact]
         public void DailyRecordKey_ShouldSeparateDatesAndDifficulties()
         {
@@ -270,6 +306,9 @@ namespace Alis.Sample.Minesweeper.Tests
             Assert.NotEqual(k1, k3);
         }
 
+        /// <summary>
+        /// Tests that localization tables should exist in english spanish and french with parity
+        /// </summary>
         [Fact]
         public void LocalizationTables_ShouldExistInEnglishSpanishAndFrenchWithParity()
         {
@@ -302,6 +341,9 @@ namespace Alis.Sample.Minesweeper.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that embedded assets should contain all themes cells icons backgrounds audio and logo
+        /// </summary>
         [Fact]
         public void EmbeddedAssets_ShouldContainAllThemesCellsIconsBackgroundsAudioAndLogo()
         {

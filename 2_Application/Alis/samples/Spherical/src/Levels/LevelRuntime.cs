@@ -9,120 +9,376 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.Spherical
 {
+    /// <summary>
+    /// The runtime platform class
+    /// </summary>
     public sealed class RuntimePlatform
     {
+        /// <summary>
+        /// The def
+        /// </summary>
         public PlatformDef Def;
+        /// <summary>
+        /// The body
+        /// </summary>
         public PhysicsBody Body;
+        /// <summary>
+        /// The broken
+        /// </summary>
         public bool Broken;
+        /// <summary>
+        /// The melted
+        /// </summary>
         public bool Melted;
     }
 
+    /// <summary>
+    /// The runtime object class
+    /// </summary>
     public sealed class RuntimeObject
     {
+        /// <summary>
+        /// The def
+        /// </summary>
         public DynamicObjectDef Def;
+        /// <summary>
+        /// The body
+        /// </summary>
         public PhysicsBody Body;
+        /// <summary>
+        /// The destroyed
+        /// </summary>
         public bool Destroyed;
     }
 
+    /// <summary>
+    /// The runtime mechanism class
+    /// </summary>
     public sealed class RuntimeMechanism
     {
+        /// <summary>
+        /// The def
+        /// </summary>
         public MechanismDef Def;
+        /// <summary>
+        /// The body
+        /// </summary>
         public PhysicsBody Body;
+        /// <summary>
+        /// The body
+        /// </summary>
         public PhysicsBody BodyB;
+        /// <summary>
+        /// The base
+        /// </summary>
         public float BaseX, BaseY, BaseX2, BaseY2;
+        /// <summary>
+        /// The progress
+        /// </summary>
         public float Progress;
+        /// <summary>
+        /// The offset
+        /// </summary>
         public float Offset;
+        /// <summary>
+        /// The angle
+        /// </summary>
         public float Angle;
+        /// <summary>
+        /// The gear angle
+        /// </summary>
         public float GearAngle;
+        /// <summary>
+        /// The angular speed
+        /// </summary>
         public float AngularSpeed;
+        /// <summary>
+        /// The timer
+        /// </summary>
         public float Timer;
+        /// <summary>
+        /// The cooldown
+        /// </summary>
         public float Cooldown;
+        /// <summary>
+        /// The pulse
+        /// </summary>
         public float Pulse;
+        /// <summary>
+        /// The open amount
+        /// </summary>
         public float OpenAmount;
+        /// <summary>
+        /// The on
+        /// </summary>
         public bool On;
+        /// <summary>
+        /// The powered
+        /// </summary>
         public bool Powered;
+        /// <summary>
+        /// The broken
+        /// </summary>
         public bool Broken;
+        /// <summary>
+        /// The visible
+        /// </summary>
         public bool Visible = true;
+        /// <summary>
+        /// The output pulse
+        /// </summary>
         public bool OutputPulse;
+        /// <summary>
+        /// The output timer
+        /// </summary>
         public float OutputTimer;
+        /// <summary>
+        /// The 
+        /// </summary>
         public float X, Y; // live centre for non-body mechanisms (levers, gears, fans, magnets, sensors)
+        /// <summary>
+        /// The previous
+        /// </summary>
         public float PreviousX, PreviousY;
     }
 
+    /// <summary>
+    /// The runtime pickup class
+    /// </summary>
     public sealed class RuntimePickup
     {
+        /// <summary>
+        /// The def
+        /// </summary>
         public PickupDef Def;
+        /// <summary>
+        /// The collected
+        /// </summary>
         public bool Collected;
     }
 
+    /// <summary>
+    /// The runtime hazard class
+    /// </summary>
     public sealed class RuntimeHazard
     {
+        /// <summary>
+        /// The def
+        /// </summary>
         public HazardDef Def;
+        /// <summary>
+        /// The body
+        /// </summary>
         public PhysicsBody Body;
+        /// <summary>
+        /// The base
+        /// </summary>
         public float BaseX, BaseY;
+        /// <summary>
+        /// The 
+        /// </summary>
         public float X, Y;
+        /// <summary>
+        /// The angle
+        /// </summary>
         public float Angle;
+        /// <summary>
+        /// The active
+        /// </summary>
         public bool Active = true;
+        /// <summary>
+        /// The triggered
+        /// </summary>
         public bool Triggered;
     }
 
+    /// <summary>
+    /// The runtime checkpoint class
+    /// </summary>
     public sealed class RuntimeCheckpoint
     {
+        /// <summary>
+        /// The def
+        /// </summary>
         public CheckpointDef Def;
+        /// <summary>
+        /// The reached
+        /// </summary>
         public bool Reached;
     }
 
+    /// <summary>
+    /// The runtime secret class
+    /// </summary>
     public sealed class RuntimeSecret
     {
+        /// <summary>
+        /// The def
+        /// </summary>
         public SecretDef Def;
+        /// <summary>
+        /// The found
+        /// </summary>
         public bool Found;
     }
 
+    /// <summary>
+    /// The level runtime class
+    /// </summary>
     public sealed class LevelRuntime
     {
+        /// <summary>
+        /// The data
+        /// </summary>
         public SphericalLevelDef Data;
+        /// <summary>
+        /// The physics world
+        /// </summary>
         public PhysicsWorld Physics = new PhysicsWorld();
+        /// <summary>
+        /// The player
+        /// </summary>
         public SphereController Player;
+        /// <summary>
+        /// The runtime platform
+        /// </summary>
         public List<RuntimePlatform> Platforms = new List<RuntimePlatform>();
+        /// <summary>
+        /// The runtime object
+        /// </summary>
         public List<RuntimeObject> Objects = new List<RuntimeObject>();
+        /// <summary>
+        /// The runtime mechanism
+        /// </summary>
         public List<RuntimeMechanism> Mechanisms = new List<RuntimeMechanism>();
+        /// <summary>
+        /// The runtime pickup
+        /// </summary>
         public List<RuntimePickup> Pickups = new List<RuntimePickup>();
+        /// <summary>
+        /// The runtime hazard
+        /// </summary>
         public List<RuntimeHazard> Hazards = new List<RuntimeHazard>();
+        /// <summary>
+        /// The runtime checkpoint
+        /// </summary>
         public List<RuntimeCheckpoint> Checkpoints = new List<RuntimeCheckpoint>();
+        /// <summary>
+        /// The runtime secret
+        /// </summary>
         public List<RuntimeSecret> Secrets = new List<RuntimeSecret>();
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         public Dictionary<string, bool> Signals = new Dictionary<string, bool>(StringComparer.Ordinal);
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         public Dictionary<string, bool> ExternalSignals = new Dictionary<string, bool>(StringComparer.Ordinal);
+        /// <summary>
+        /// The spherical event
+        /// </summary>
         public List<SphericalEvent> Events = new List<SphericalEvent>();
+        /// <summary>
+        /// The physics body
+        /// </summary>
         public List<PhysicsBody> EnergyBarriers = new List<PhysicsBody>();
+        /// <summary>
+        /// The current sphere index
+        /// </summary>
         public int CurrentSphereIndex;
+        /// <summary>
+        /// The elapsed
+        /// </summary>
         public float Elapsed;
+        /// <summary>
+        /// The since restart
+        /// </summary>
         public float SinceRestart;
+        /// <summary>
+        /// The respawn
+        /// </summary>
         public float RespawnX, RespawnY;
+        /// <summary>
+        /// The secrets found
+        /// </summary>
         public int OrbsCollected, KeysCollected, GoldenCollected, SecretsFound;
+        /// <summary>
+        /// The deaths
+        /// </summary>
         public int Failures, Deaths;
+        /// <summary>
+        /// The completed
+        /// </summary>
         public bool Completed;
+        /// <summary>
+        /// The pre step
+        /// </summary>
         public float PreStepX, PreStepY;
+        /// <summary>
+        /// The hit hazard
+        /// </summary>
         public RuntimeHazard HitHazard;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string LastMessage = string.Empty;
+        /// <summary>
+        /// The message timer
+        /// </summary>
         public float MessageTimer;
+        /// <summary>
+        /// The mechanism activations
+        /// </summary>
         public int MechanismActivations;
+        /// <summary>
+        /// The reached goal blocked by keys
+        /// </summary>
         public bool ReachedGoalBlockedByKeys;
 
+        /// <summary>
+        /// The forced sphere
+        /// </summary>
         public SphereType? ForcedSphere;
+        /// <summary>
+        /// The allowed spheres override
+        /// </summary>
         public List<SphereType> AllowedSpheresOverride;
+        /// <summary>
+        /// Gets the value of the allowed spheres
+        /// </summary>
         public IReadOnlyList<SphereType> AllowedSpheres => AllowedSpheresOverride ?? (IReadOnlyList<SphereType>)Data.AllowedSpheres;
+        /// <summary>
+        /// Gets the value of the current sphere
+        /// </summary>
         public SphereType CurrentSphere => AllowedSpheres.Count > 0 ? AllowedSpheres[Math.Max(0, Math.Min(AllowedSpheres.Count - 1, CurrentSphereIndex))] : Data.StartSphere;
 
+        /// <summary>
+        /// Emits the type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="value">The value</param>
+        /// <param name="text">The text</param>
         public void Emit(SphericalEventType type, float x, float y, float value = 0f, string text = "")
         {
             Events.Add(new SphericalEvent { Type = type, X = x, Y = y, Value = value, Text = text ?? string.Empty });
         }
 
+        /// <summary>
+        /// Sets the message using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="seconds">The seconds</param>
         public void SetMessage(string text, float seconds = 2.6f)
         {
             LastMessage = text ?? string.Empty; MessageTimer = seconds;
         }
 
+        /// <summary>
+        /// Cycles the sphere
+        /// </summary>
         public void CycleSphere()
         {
             if (AllowedSpheres.Count <= 1) return;
@@ -131,12 +387,18 @@ namespace Alis.Sample.Spherical
             Emit(SphericalEventType.Mechanism, Player.Body.X, Player.Body.Y, 0f, "Sphere: " + Player.Def.Name);
         }
 
+        /// <summary>
+        /// Respawns the player
+        /// </summary>
         public void RespawnPlayer()
         {
             Player.Reset(RespawnX, RespawnY, 0f, 0f);
             foreach (PhysicsBody b in EnergyBarriers) b.IgnoreBody = null;
         }
 
+        /// <summary>
+        /// Gets the value of the active objects
+        /// </summary>
         public IEnumerable<RuntimeObject> ActiveObjects
         {
             get
@@ -146,8 +408,17 @@ namespace Alis.Sample.Spherical
         }
     }
 
+    /// <summary>
+    /// The level validator class
+    /// </summary>
     public static class LevelValidator
     {
+        /// <summary>
+        /// Validates the level
+        /// </summary>
+        /// <param name="level">The level</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         public static bool Validate(SphericalLevelDef level, out string error)
         {
             error = string.Empty;
@@ -198,8 +469,17 @@ namespace Alis.Sample.Spherical
         }
     }
 
+    /// <summary>
+    /// The level loader class
+    /// </summary>
     public static class LevelLoader
     {
+        /// <summary>
+        /// Loads the def
+        /// </summary>
+        /// <param name="def">The def</param>
+        /// <exception cref="ArgumentNullException"></exception>
+        /// <returns>The rt</returns>
         public static LevelRuntime Load(SphericalLevelDef def)
         {
             if (def == null) throw new ArgumentNullException(nameof(def));

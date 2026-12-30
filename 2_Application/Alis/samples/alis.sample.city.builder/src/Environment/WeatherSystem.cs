@@ -11,7 +11,13 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Weather state with deterministic transitions and solar/wind/traffic/fire modifiers.</summary>
     public sealed class WeatherSystem
     {
+        /// <summary>
+        /// The city random
+        /// </summary>
         private CityRandom _random = new CityRandom(4401);
+        /// <summary>
+        /// The remaining minutes
+        /// </summary>
         private float _remainingMinutes = 240f;
 
         /// <summary>Gets current weather type.</summary>

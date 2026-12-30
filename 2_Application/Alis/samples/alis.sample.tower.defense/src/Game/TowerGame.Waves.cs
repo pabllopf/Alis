@@ -10,26 +10,77 @@ using Alis.Core.Aspect.Math.Vector;
 
 namespace Alis.Sample.TowerDefense
 {
+    /// <summary>
+    /// The tower game class
+    /// </summary>
     public sealed partial class TowerGame
     {
+        /// <summary>
+        /// The spawn order
+        /// </summary>
         private struct SpawnOrder
         {
+            /// <summary>
+            /// The kind
+            /// </summary>
             public EnemyKind Kind;
+            /// <summary>
+            /// The spawn point
+            /// </summary>
             public int SpawnPoint;
+            /// <summary>
+            /// The interval after
+            /// </summary>
             public float IntervalAfter;
         }
 
+        /// <summary>
+        /// The spawn order
+        /// </summary>
         private readonly List<SpawnOrder> _spawnQueue = new List<SpawnOrder>();
+        /// <summary>
+        /// The wave index
+        /// </summary>
         private int _waveIndex;
+        /// <summary>
+        /// The preparation active
+        /// </summary>
         private bool _preparationActive;
+        /// <summary>
+        /// The preparation timer
+        /// </summary>
         private float _preparationTimer;
+        /// <summary>
+        /// The wave in progress
+        /// </summary>
         private bool _waveInProgress;
+        /// <summary>
+        /// The spawn cursor
+        /// </summary>
         private int _spawnCursor;
+        /// <summary>
+        /// The spawn timer
+        /// </summary>
         private float _spawnTimer;
+        /// <summary>
+        /// The wave health multiplier
+        /// </summary>
         private float _waveHealthMultiplier = 1f;
+        /// <summary>
+        /// The wave speed multiplier
+        /// </summary>
         private float _waveSpeedMultiplier = 1f;
+        /// <summary>
+        /// The wave reward multiplier
+        /// </summary>
         private float _waveRewardMultiplier = 1f;
+        /// <summary>
+        /// The waves cleared
+        /// </summary>
         private int _wavesCleared;
+        /// <summary>
+        /// The all waves complete
+        /// </summary>
         private bool _allWavesComplete;
 
         /// <summary>Gets total number of waves in the campaign.</summary>
@@ -112,6 +163,9 @@ namespace Alis.Sample.TowerDefense
             return true;
         }
 
+        /// <summary>
+        /// Resets the wave state for new run
+        /// </summary>
         private void ResetWaveStateForNewRun()
         {
             _waveIndex = 0;
@@ -128,6 +182,9 @@ namespace Alis.Sample.TowerDefense
             _wavesCleared = 0;
         }
 
+        /// <summary>
+        /// Starts the wave internal
+        /// </summary>
         private void StartWaveInternal()
         {
             if (_allWavesComplete)
@@ -167,6 +224,10 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Updates the waves using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateWaves(float dt)
         {
             if (_allWavesComplete)
@@ -202,6 +263,9 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Checks the wave completion
+        /// </summary>
         private void CheckWaveCompletion()
         {
             if (Screen != TowerScreen.Playing || _allWavesComplete || _preparationActive || !_waveInProgress)
@@ -235,6 +299,12 @@ namespace Alis.Sample.TowerDefense
             _spawnTimer = 0f;
         }
 
+        /// <summary>
+        /// Spawns the enemy from spawn using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="spawnPoint">The spawn point</param>
+        /// <returns>The enemy</returns>
         private EnemyEntity SpawnEnemyFromSpawn(EnemyKind kind, int spawnPoint)
         {
             EnemyDef def = EnemyCatalog.Get(kind);
@@ -275,6 +345,11 @@ namespace Alis.Sample.TowerDefense
             return enemy;
         }
 
+        /// <summary>
+        /// Assigns the enemy path using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="resetIndex">The reset index</param>
         private void AssignEnemyPath(EnemyEntity enemy, bool resetIndex)
         {
             if (enemy.IsFlying)
@@ -314,12 +389,25 @@ namespace Alis.Sample.TowerDefense
             enemy.AssignPath(path, Map.NavigationVersion, resetIndex);
         }
 
+        /// <summary>
+        /// Ises the cell walkable for enemy using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         private bool IsCellWalkableForEnemy(int x, int y)
         {
             GridCell cell = Map.GetCell(x, y);
             return cell != null && cell.IsWalkable;
         }
 
+        /// <summary>
+        /// Finds the nearest walkable cell using the specified world x
+        /// </summary>
+        /// <param name="worldX">The world</param>
+        /// <param name="worldY">The world</param>
+        /// <param name="bestX">The best</param>
+        /// <param name="bestY">The best</param>
         private void FindNearestWalkableCell(float worldX, float worldY, out int bestX, out int bestY)
         {
             Map.WorldToCell(worldX, worldY, out int cx, out int cy);
@@ -376,11 +464,24 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Spawns the enemy for test using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="spawnPoint">The spawn point</param>
+        /// <returns>The enemy entity</returns>
         internal EnemyEntity SpawnEnemyForTest(EnemyKind kind, int spawnPoint = 0)
         {
             return SpawnEnemyFromSpawn(kind, spawnPoint);
         }
 
+        /// <summary>
+        /// Spawns the enemy at for test using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="worldX">The world</param>
+        /// <param name="worldY">The world</param>
+        /// <returns>The enemy</returns>
         internal EnemyEntity SpawnEnemyAtForTest(EnemyKind kind, float worldX, float worldY)
         {
             EnemyEntity enemy = SpawnEnemyFromSpawn(kind, 0);
@@ -393,6 +494,11 @@ namespace Alis.Sample.TowerDefense
             return enemy;
         }
 
+        /// <summary>
+        /// Jumps the to wave for test using the specified wave index
+        /// </summary>
+        /// <param name="waveIndex">The wave index</param>
+        /// <param name="startImmediately">The start immediately</param>
         internal void JumpToWaveForTest(int waveIndex, bool startImmediately)
         {
             _waveIndex = Math.Max(0, Math.Min(WaveCatalog.Count - 1, waveIndex));
@@ -411,22 +517,35 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Clears the enemies for test
+        /// </summary>
         internal void ClearEnemiesForTest()
         {
             _enemies.Clear();
             _enemyById.Clear();
         }
 
+        /// <summary>
+        /// Clears the spawn queue for test
+        /// </summary>
         internal void ClearSpawnQueueForTest()
         {
             _spawnCursor = _spawnQueue.Count;
         }
 
+        /// <summary>
+        /// Clears the projectiles for test
+        /// </summary>
         internal void ClearProjectilesForTest()
         {
             _projectiles.Clear();
         }
 
+        /// <summary>
+        /// Sets the wave prep for test using the specified seconds
+        /// </summary>
+        /// <param name="seconds">The seconds</param>
         internal void SetWavePrepForTest(float seconds)
         {
             _preparationActive = true;

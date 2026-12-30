@@ -12,12 +12,30 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Computes police coverage and city crime from services, unemployment and environment.</summary>
     public sealed class PoliceSystem
     {
+        /// <summary>
+        /// The building
+        /// </summary>
         private readonly List<Building> _stations = new List<Building>();
 
+        /// <summary>
+        /// Gets the value of the stations
+        /// </summary>
         public IReadOnlyList<Building> Stations => _stations;
+        /// <summary>
+        /// Gets the value of the active station count
+        /// </summary>
         public int ActiveStationCount => _stations.Count;
+        /// <summary>
+        /// Gets or sets the value of the coverage
+        /// </summary>
         public float Coverage { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the crime rate
+        /// </summary>
         public float CrimeRate { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the patrol capacity
+        /// </summary>
         public int PatrolCapacity { get; private set; }
 
         /// <summary>Resets police diagnostics.</summary>

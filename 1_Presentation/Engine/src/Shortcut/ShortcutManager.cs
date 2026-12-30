@@ -156,6 +156,12 @@ namespace Alis.App.Engine.Shortcut
             return ImGui.IsKeyPressed(Key, false);
         }
 
+        /// <summary>
+        /// Appends the modifier using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="active">The active</param>
+        /// <param name="label">The label</param>
         private static void AppendModifier(StringBuilder builder, bool active, string label)
         {
             if (!active)
@@ -171,6 +177,12 @@ namespace Alis.App.Engine.Shortcut
             builder.Append(label);
         }
 
+        /// <summary>
+        /// Tries the parse key using the specified token
+        /// </summary>
+        /// <param name="token">The token</param>
+        /// <param name="key">The key</param>
+        /// <returns>The bool</returns>
         private static bool TryParseKey(string token, out ImGuiKey key)
         {
             key = ImGuiKey.None;
@@ -314,6 +326,11 @@ namespace Alis.App.Engine.Shortcut
         /// <summary>Returns the display token for an ImGui key.</summary>
         public static string GetKeyDisplayName(ImGuiKey key) => KeyDisplayName(key);
 
+        /// <summary>
+        /// Keys the display name using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <returns>The string</returns>
         private static string KeyDisplayName(ImGuiKey key)
         {
             if ((int) key >= (int) ImGuiKey.A && (int) key <= (int) ImGuiKey.Z)
@@ -371,13 +388,28 @@ namespace Alis.App.Engine.Shortcut
     /// <summary>Default catalog, overrides, persistence and keyboard dispatch for editor shortcuts.</summary>
     public static class ShortcutManager
     {
+        /// <summary>
+        /// The shortcut definition
+        /// </summary>
         private static readonly List<ShortcutDefinition> Catalog = new List<ShortcutDefinition>();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private static readonly Dictionary<string, ShortcutDefinition> ById =
             new Dictionary<string, ShortcutDefinition>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private static readonly Dictionary<string, ShortcutDefinition> ByAction =
             new Dictionary<string, ShortcutDefinition>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private static readonly Dictionary<string, string> Overrides =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private static readonly Dictionary<string, string> Aliases =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
@@ -386,13 +418,28 @@ namespace Alis.App.Engine.Shortcut
                 ["Frame Selected"] = "Frame Selected"
             };
 
+        /// <summary>
+        /// The compiled shortcut
+        /// </summary>
         private struct CompiledShortcut
         {
+            /// <summary>
+            /// The definition
+            /// </summary>
             public ShortcutDefinition Definition;
+            /// <summary>
+            /// The binding
+            /// </summary>
             public ShortcutBinding Binding;
         }
 
+        /// <summary>
+        /// The compiled shortcut
+        /// </summary>
         private static readonly List<CompiledShortcut> Compiled = new List<CompiledShortcut>();
+        /// <summary>
+        /// The compiled dirty
+        /// </summary>
         private static bool _compiledDirty = true;
 
         /// <summary>Raised after overrides change.</summary>
@@ -414,15 +461,42 @@ namespace Alis.App.Engine.Shortcut
         /// <summary>Gets the currently selected preset label.</summary>
         public static string PresetName => Overrides.Count == 0 ? "Default" : "Custom";
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ShortcutManager"/> class
+        /// </summary>
         static ShortcutManager()
         {
             BuildCatalog();
         }
 
+        /// <summary>
+        /// Primaries the suffix
+        /// </summary>
+        /// <param name="suffix">The suffix</param>
+        /// <returns>The string</returns>
         private static string Primary(string suffix) => (OperatingSystem.IsMacOS() ? "Cmd" : "Ctrl") + suffix;
+        /// <summary>
+        /// Platforms the mac
+        /// </summary>
+        /// <param name="mac">The mac</param>
+        /// <param name="other">The other</param>
+        /// <returns>The string</returns>
         private static string Platform(string mac, string other) => OperatingSystem.IsMacOS() ? mac : other;
+        /// <summary>
+        /// Gets the value of the delete shortcut
+        /// </summary>
         private static string DeleteShortcut => OperatingSystem.IsMacOS() ? "Cmd+Backspace" : "Del";
 
+        /// <summary>
+        /// Adds the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="labelKey">The label key</param>
+        /// <param name="category">The category</param>
+        /// <param name="context">The context</param>
+        /// <param name="type">The type</param>
+        /// <param name="defaultShortcut">The default shortcut</param>
+        /// <param name="actionId">The action id</param>
         private static void Add(string id, string labelKey, string category, string context,
             ShortcutType type, string defaultShortcut, string actionId = null)
         {
@@ -444,6 +518,9 @@ namespace Alis.App.Engine.Shortcut
             }
         }
 
+        /// <summary>
+        /// Builds the catalog
+        /// </summary>
         private static void BuildCatalog()
         {
             // Main menu / global commands.
@@ -818,6 +895,12 @@ namespace Alis.App.Engine.Shortcut
             }
         }
 
+        /// <summary>
+        /// Normalizes the shortcut using the specified shortcut
+        /// </summary>
+        /// <param name="shortcut">The shortcut</param>
+        /// <param name="error">The error</param>
+        /// <returns>The string</returns>
         private static string NormalizeShortcut(string shortcut, out string error)
         {
             error = string.Empty;
@@ -1028,6 +1111,11 @@ namespace Alis.App.Engine.Shortcut
             }
         }
 
+        /// <summary>
+        /// Gets the default for using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The string</returns>
         private static string GetDefaultFor(string id)
         {
             return ById.TryGetValue(id, out ShortcutDefinition definition) ? definition.DefaultShortcut : string.Empty;
@@ -1075,8 +1163,15 @@ namespace Alis.App.Engine.Shortcut
             return false;
         }
 
+        /// <summary>
+        /// The build capture keys
+        /// </summary>
         private static readonly ImGuiKey[] CaptureKeys = BuildCaptureKeys();
 
+        /// <summary>
+        /// Builds the capture keys
+        /// </summary>
+        /// <returns>The im gui key array</returns>
         private static ImGuiKey[] BuildCaptureKeys()
         {
             List<ImGuiKey> keys = new List<ImGuiKey>();
@@ -1162,6 +1257,11 @@ namespace Alis.App.Engine.Shortcut
             _compiledDirty = false;
         }
 
+        /// <summary>
+        /// Escapes the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string Escape(string value)
         {
             string source = value ?? string.Empty;

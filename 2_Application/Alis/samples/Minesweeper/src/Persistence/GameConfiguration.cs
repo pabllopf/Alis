@@ -12,11 +12,27 @@ namespace Alis.Sample.Minesweeper
     /// <summary>Coordinates persistence and progression updates outside the board rules.</summary>
     public sealed class GameConfiguration
     {
+        /// <summary>
+        /// The directory
+        /// </summary>
         public readonly string Directory;
+        /// <summary>
+        /// The data
+        /// </summary>
         public MinesweeperSaveData Data;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string LastError = string.Empty;
+        /// <summary>
+        /// The list
+        /// </summary>
         public readonly List<string> LastUnlocked = new List<string>();
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="GameConfiguration"/> class
+        /// </summary>
+        /// <param name="directory">The directory</param>
         public GameConfiguration(string directory = null)
         {
             Directory = string.IsNullOrWhiteSpace(directory) ? MinesweeperSaveSystem.GetDefaultDirectory() : directory;
@@ -24,9 +40,19 @@ namespace Alis.Sample.Minesweeper
             if (!string.IsNullOrEmpty(error) && error != "No save file.") LastError = error;
         }
 
+        /// <summary>
+        /// Gets the value of the settings
+        /// </summary>
         public MinesweeperSettings Settings => Data.Settings;
+        /// <summary>
+        /// Gets the value of the has continue
+        /// </summary>
         public bool HasContinue => Data.ContinueSnapshot != null;
 
+        /// <summary>
+        /// Saves this instance
+        /// </summary>
+        /// <returns>The ok</returns>
         public bool Save()
         {
             bool ok = MinesweeperSaveSystem.Save(Directory, Data, out string error);
@@ -34,6 +60,9 @@ namespace Alis.Sample.Minesweeper
             return ok;
         }
 
+        /// <summary>
+        /// Reloads this instance
+        /// </summary>
         public void Reload()
         {
             Data = MinesweeperSaveSystem.Load(Directory, out string error);
@@ -99,6 +128,11 @@ namespace Alis.Sample.Minesweeper
             return unlocked;
         }
 
+        /// <summary>
+        /// Updates the stats using the specified stats
+        /// </summary>
+        /// <param name="stats">The stats</param>
+        /// <param name="outcome">The outcome</param>
         private static void UpdateStats(PlayerStats stats, SessionOutcome outcome)
         {
             stats.GamesPlayed++;
@@ -123,14 +157,31 @@ namespace Alis.Sample.Minesweeper
                 stats.BestSurvivalLevel = Math.Max(stats.BestSurvivalLevel, outcome.SurvivalLevel);
         }
 
+        /// <summary>
+        /// Dailies the record key using the specified date key
+        /// </summary>
+        /// <param name="dateKey">The date key</param>
+        /// <param name="difficulty">The difficulty</param>
+        /// <returns>The string</returns>
         public static string DailyRecordKey(string dateKey, DifficultyLevel difficulty) => dateKey + "|" + (int)difficulty;
 
+        /// <summary>
+        /// Gets the daily record using the specified utc date
+        /// </summary>
+        /// <param name="utcDate">The utc date</param>
+        /// <param name="difficulty">The difficulty</param>
+        /// <returns>The record</returns>
         public DailyRecord GetDailyRecord(DateTime utcDate, DifficultyLevel difficulty)
         {
             Data.Daily.TryGetValue(DailyRecordKey(SeedService.DailyKey(utcDate), difficulty), out DailyRecord record);
             return record;
         }
 
+        /// <summary>
+        /// Saves the continue using the specified session
+        /// </summary>
+        /// <param name="session">The session</param>
+        /// <returns>The bool</returns>
         public bool SaveContinue(GameSession session)
         {
             if (session == null || session.IsFinished) { LastError = "Only unfinished games can be continued."; return false; }
@@ -138,6 +189,11 @@ namespace Alis.Sample.Minesweeper
             return Save();
         }
 
+        /// <summary>
+        /// Tries the load continue using the specified session
+        /// </summary>
+        /// <param name="session">The session</param>
+        /// <returns>The ok</returns>
         public bool TryLoadContinue(out GameSession session)
         {
             session = null;
@@ -147,6 +203,9 @@ namespace Alis.Sample.Minesweeper
             return ok;
         }
 
+        /// <summary>
+        /// Deletes the continue
+        /// </summary>
         public void DeleteContinue()
         {
             Data.ContinueSnapshot = null;

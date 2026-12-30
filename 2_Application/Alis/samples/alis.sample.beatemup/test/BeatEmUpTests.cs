@@ -1450,6 +1450,10 @@ namespace Alis.Sample.BeatEmUp.Test
             Assert.Equal(0f, game.RunTime);
         }
 
+        /// <summary>
+        /// News the playing game
+        /// </summary>
+        /// <returns>The game</returns>
         private static BeatGame NewPlayingGame()
         {
             BeatGame game = new BeatGame();
@@ -1458,6 +1462,11 @@ namespace Alis.Sample.BeatEmUp.Test
             return game;
         }
 
+        /// <summary>
+        /// Anies the alive using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <returns>The bool</returns>
         private static bool AnyAlive(BeatGame game)
         {
             for (int i = 0; i < game.Enemies.Count; i++)

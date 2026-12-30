@@ -11,14 +11,38 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Computes public transport coverage from active bus and train stations.</summary>
     public sealed class PublicTransport
     {
+        /// <summary>
+        /// The building
+        /// </summary>
         private readonly List<Building> _stations = new List<Building>();
 
+        /// <summary>
+        /// Gets the value of the stations
+        /// </summary>
         public IReadOnlyList<Building> Stations => _stations;
+        /// <summary>
+        /// Gets the value of the active station count
+        /// </summary>
         public int ActiveStationCount => _stations.Count;
+        /// <summary>
+        /// Gets or sets the value of the bus station count
+        /// </summary>
         public int BusStationCount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the train station count
+        /// </summary>
         public int TrainStationCount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the city coverage
+        /// </summary>
         public float CityCoverage { get; private set; }
+        /// <summary>
+        /// Gets the value of the has active bus station
+        /// </summary>
         public bool HasActiveBusStation => BusStationCount > 0;
+        /// <summary>
+        /// Gets the value of the has active train station
+        /// </summary>
         public bool HasActiveTrainStation => TrainStationCount > 0;
 
         /// <summary>Resets transport diagnostics.</summary>
@@ -123,6 +147,10 @@ namespace Alis.Sample.CityBuilder
             return GetCoverageAt(map, (float)x, (float)y);
         }
 
+        /// <summary>
+        /// Gets the station potential coverage
+        /// </summary>
+        /// <returns>The best</returns>
         private float GetStationPotentialCoverage()
         {
             float best = 0f;

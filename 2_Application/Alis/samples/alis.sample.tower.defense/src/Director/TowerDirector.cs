@@ -22,21 +22,69 @@ namespace Alis.Sample.TowerDefense
     /// </summary>
     public sealed partial class TowerDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The tower game
+        /// </summary>
         private readonly TowerGame _game = new TowerGame();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, Image> _images = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The audio
+        /// </summary>
         private TowerAudio _audio;
+        /// <summary>
+        /// The time
+        /// </summary>
         private float _time;
+        /// <summary>
+        /// The smoothed fps
+        /// </summary>
         private float _smoothedFps = 60f;
+        /// <summary>
+        /// The last delta time
+        /// </summary>
         private float _lastDeltaTime;
+        /// <summary>
+        /// The mouse
+        /// </summary>
         private float _mouseX;
+        /// <summary>
+        /// The mouse
+        /// </summary>
         private float _mouseY;
+        /// <summary>
+        /// The mouse valid
+        /// </summary>
         private bool _mouseValid;
+        /// <summary>
+        /// The last master
+        /// </summary>
         private float _lastMaster = -1f;
+        /// <summary>
+        /// The last music
+        /// </summary>
         private float _lastMusic = -1f;
+        /// <summary>
+        /// The last sfx
+        /// </summary>
         private float _lastSfx = -1f;
+        /// <summary>
+        /// The hurt flash
+        /// </summary>
         private float _hurtFlash;
+        /// <summary>
+        /// The buff flash
+        /// </summary>
         private float _buffFlash;
+        /// <summary>
+        /// The wave flash
+        /// </summary>
         private float _waveFlash;
+        /// <summary>
+        /// The curse flash
+        /// </summary>
         private float _curseFlash;
 
         /// <summary>Gets the simulation driven by this director.</summary>
@@ -224,6 +272,10 @@ namespace Alis.Sample.TowerDefense
             DrawGame(ui, UiViewport.Fit(1280, 720, TowerConfig.DesignWidth, TowerConfig.DesignHeight));
         }
 
+        /// <summary>
+        /// Handles the options key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleOptionsKey(ConsoleKey key)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
@@ -262,6 +314,10 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Handles the playing key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandlePlayingKey(ConsoleKey key)
         {
             if (key == ConsoleKey.Escape)
@@ -339,6 +395,10 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Toggles the build hotkey using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
         private void ToggleBuildHotkey(TowerKind kind)
         {
             if (_game.SelectedBuildKind == kind)
@@ -351,6 +411,9 @@ namespace Alis.Sample.TowerDefense
             _game.SelectBuild(kind);
         }
 
+        /// <summary>
+        /// Handles the pointer
+        /// </summary>
         private void HandlePointer()
         {
             if (Context?.Pointer == null || !Context.Pointer.HasData || !_mouseValid)
@@ -378,6 +441,9 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Handles the left click
+        /// </summary>
         private void HandleLeftClick()
         {
             switch (_game.Screen)
@@ -415,6 +481,9 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Handles the options click
+        /// </summary>
         private void HandleOptionsClick()
         {
             for (int row = 0; row < 3; row++)
@@ -450,6 +519,9 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Handles the playing click
+        /// </summary>
         private void HandlePlayingClick()
         {
             if (TowerUiLayout.StartWaveButton.Contains(_mouseX, _mouseY))
@@ -541,6 +613,9 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Updates the music
+        /// </summary>
         private void UpdateMusic()
         {
             if (_audio == null)
@@ -554,6 +629,9 @@ namespace Alis.Sample.TowerDefense
             _audio.SetMusic(desired);
         }
 
+        /// <summary>
+        /// Caches the volumes
+        /// </summary>
         private void CacheVolumes()
         {
             _lastMaster = _game.Settings.MasterVolume;
@@ -561,6 +639,9 @@ namespace Alis.Sample.TowerDefense
             _lastSfx = _game.Settings.SfxVolume;
         }
 
+        /// <summary>
+        /// Syncs the audio settings
+        /// </summary>
         private void SyncAudioSettings()
         {
             if (_audio == null)
@@ -578,6 +659,9 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Toggles the fullscreen
+        /// </summary>
         private void ToggleFullscreen()
         {
             if (Context?.GraphicManager == null)
@@ -588,11 +672,21 @@ namespace Alis.Sample.TowerDefense
             Context.GraphicManager.SetFullscreen(!Context.GraphicManager.IsFullscreen);
         }
 
+        /// <summary>
+        /// Hases the image for test using the specified resource
+        /// </summary>
+        /// <param name="resource">The resource</param>
+        /// <returns>The bool</returns>
         internal bool HasImageForTest(string resource)
         {
             return GetImage(resource) != null;
         }
 
+        /// <summary>
+        /// Gets the image using the specified resource
+        /// </summary>
+        /// <param name="resource">The resource</param>
+        /// <returns>The loaded</returns>
         private Image GetImage(string resource)
         {
             if (string.IsNullOrEmpty(resource))

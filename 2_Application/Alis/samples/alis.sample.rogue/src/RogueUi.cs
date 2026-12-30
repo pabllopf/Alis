@@ -16,6 +16,9 @@ namespace Alis.Sample.Rogue
     /// </summary>
     internal static class RogueUi
     {
+        /// <summary>
+        /// The ornate
+        /// </summary>
         private static readonly UiWidgetTheme[] FloorThemes =
         {
             BuildTheme(RogueTheme.Cellar, UiWidgetShape.Ornate),
@@ -24,6 +27,9 @@ namespace Alis.Sample.Rogue
             BuildTheme(RogueTheme.ThroneOfAsh, UiWidgetShape.Ornate)
         };
 
+        /// <summary>
+        /// The sharp
+        /// </summary>
         private static readonly UiWidgetTheme[] InsetThemes =
         {
             BuildTheme(RogueTheme.Cellar, UiWidgetShape.Sharp),
@@ -118,6 +124,12 @@ namespace Alis.Sample.Rogue
             return new Color((int) color.R, (int) color.G, (int) color.B, Math.Max(0, Math.Min(255, alpha)));
         }
 
+        /// <summary>
+        /// Builds the theme using the specified floor
+        /// </summary>
+        /// <param name="floor">The floor</param>
+        /// <param name="shape">The shape</param>
+        /// <returns>The ui widget theme</returns>
         private static UiWidgetTheme BuildTheme(RogueTheme floor, UiWidgetShape shape)
         {
             Color accentSoft;

@@ -14,8 +14,16 @@ namespace Alis.Sample.GrandmasterChess
     /// <summary>Parses and writes Forsyth-Edwards Notation while preserving all position state.</summary>
     public static class FENManager
     {
+        /// <summary>
+        /// The start fen
+        /// </summary>
         public const string StartFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
+        /// <summary>
+        /// Returns the fen using the specified pos
+        /// </summary>
+        /// <param name="pos">The pos</param>
+        /// <returns>The string</returns>
         public static string ToFen(ChessPosition pos)
         {
             StringBuilder sb = new StringBuilder();
@@ -47,6 +55,13 @@ namespace Alis.Sample.GrandmasterChess
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Tries the parse using the specified fen
+        /// </summary>
+        /// <param name="fen">The fen</param>
+        /// <param name="position">The position</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         public static bool TryParse(string fen, out ChessPosition position, out string error)
         {
             position = null;
@@ -130,6 +145,12 @@ namespace Alis.Sample.GrandmasterChess
             return true;
         }
 
+        /// <summary>
+        /// Parses the fen
+        /// </summary>
+        /// <param name="fen">The fen</param>
+        /// <exception cref="FormatException"></exception>
+        /// <returns>The pos</returns>
         public static ChessPosition Parse(string fen)
         {
             if (!TryParse(fen, out ChessPosition pos, out string error)) throw new FormatException(error);

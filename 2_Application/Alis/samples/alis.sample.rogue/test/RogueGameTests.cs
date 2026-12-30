@@ -744,6 +744,12 @@ namespace Alis.Sample.Rogue.Test
             Assert.True(game.Gold > goldBefore);
         }
 
+        /// <summary>
+        /// Normalizes the placeholders using the specified regex
+        /// </summary>
+        /// <param name="regex">The regex</param>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string NormalizePlaceholders(Regex regex, string value)
         {
             MatchCollection matches = regex.Matches(value ?? string.Empty);
@@ -757,6 +763,12 @@ namespace Alis.Sample.Rogue.Test
             return string.Join(",", found);
         }
 
+        /// <summary>
+        /// Gets the upgrade using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <exception cref="InvalidOperationException"></exception>
+        /// <returns>The rogue upgrade def</returns>
         private static RogueUpgradeDef GetUpgrade(string id)
         {
             for (int i = 0; i < RogueUpgradeCatalog.All.Count; i++)
@@ -770,6 +782,12 @@ namespace Alis.Sample.Rogue.Test
             throw new InvalidOperationException("Missing upgrade: " + id);
         }
 
+        /// <summary>
+        /// Finds the base using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <exception cref="InvalidOperationException"></exception>
+        /// <returns>The rogue item base</returns>
         private static RogueItemBase FindBase(string id)
         {
             for (int i = 0; i < RogueItemCatalog.Bases.Count; i++)
@@ -783,6 +801,13 @@ namespace Alis.Sample.Rogue.Test
             throw new InvalidOperationException("Missing base item: " + id);
         }
 
+        /// <summary>
+        /// Finds the inventory row using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="item">The item</param>
+        /// <exception cref="InvalidOperationException">Item is not present in the inventory rows.</exception>
+        /// <returns>The int</returns>
         private static int FindInventoryRow(RogueGame game, RogueItem item)
         {
             for (int i = 0; i < game.InventoryEntries.Count; i++)

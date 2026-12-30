@@ -10,24 +10,54 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The infernal director class
+    /// </summary>
     public sealed partial class InfernalDirector
     {
+        /// <summary>
+        /// Opaques the color using the specified color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <returns>The color</returns>
         private static Color OpaqueColor(Color color)
         {
             return new Color((int)color.R, (int)color.G, (int)color.B, 255);
         }
 
+        /// <summary>
+        /// Alphas the color using the specified color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color AlphaColor(Color color, int alpha)
         {
             return new Color((int)color.R, (int)color.G, (int)color.B,
                 Math.Max(0, Math.Min(255, alpha)));
         }
 
+        /// <summary>
+        /// Overlays the scrim using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="alpha">The alpha</param>
+        /// <param name="tint">The tint</param>
         private void OverlayScrim(UiBatch ui, int alpha, Color tint)
         {
             Solid(ui, 0f, 0f, GameConfig.DesignWidth, GameConfig.DesignHeight, AlphaColor(tint, alpha));
         }
 
+        /// <summary>
+        /// Overlays the panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="modal">The modal</param>
         private void OverlayPanel(UiBatch ui, float x, float y, float width, float height, bool selected, bool modal)
         {
             if (width <= 0f || height <= 0f) return;
@@ -60,6 +90,15 @@ namespace Alis.Sample.InfernalProtocol
             Solid(ui, x + width - 3f, y + height - cut * 2f, 3f, cut, border);
         }
 
+        /// <summary>
+        /// Overlays the button using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="rect">The rect</param>
+        /// <param name="label">The label</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="textScale">The text scale</param>
         private void OverlayButton(UiBatch ui, InfernalRect rect, string label, bool selected, bool enabled = true,
             float textScale = 0.68f)
         {
@@ -88,6 +127,17 @@ namespace Alis.Sample.InfernalProtocol
             DrawText(ui, label, rect.CenterX, textY, textColor, scale, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Overlays the bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="value">The value</param>
+        /// <param name="fill">The fill</param>
+        /// <param name="ticks">The ticks</param>
         private void OverlayBar(UiBatch ui, float x, float y, float width, float height, float value, Color fill, int ticks = 0)
         {
             float normalized = Math.Max(0f, Math.Min(1f, value));
@@ -111,6 +161,18 @@ namespace Alis.Sample.InfernalProtocol
             Outline(ui, x, y, width, height, 1.5f, AlphaColor(IndustrialTheme.Border, 235));
         }
 
+        /// <summary>
+        /// Overlays the slider using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="valueText">The value text</param>
+        /// <param name="focused">The focused</param>
+        /// <param name="labelScale">The label scale</param>
         private void OverlaySlider(UiBatch ui, float x, float y, float width, string label, float value,
             string valueText, bool focused, float labelScale = 0.65f)
         {
@@ -144,6 +206,18 @@ namespace Alis.Sample.InfernalProtocol
                 focused ? IndustrialTheme.BorderBright : AlphaColor(IndustrialTheme.Border, 210));
         }
 
+        /// <summary>
+        /// Overlays the toggle using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="label">The label</param>
+        /// <param name="on">The on</param>
+        /// <param name="focused">The focused</param>
+        /// <param name="textScale">The text scale</param>
         private void OverlayToggle(UiBatch ui, float x, float y, float width, float height, string label, bool on,
             bool focused, float textScale = 0.68f)
         {
@@ -165,6 +239,17 @@ namespace Alis.Sample.InfernalProtocol
             Solid(ui, knobX, sy + 2f, 14f, switchH - 4f, on ? IndustrialTheme.Positive : IndustrialTheme.MutedText);
         }
 
+        /// <summary>
+        /// Overlays the chip using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="label">The label</param>
+        /// <param name="accent">The accent</param>
+        /// <param name="textScale">The text scale</param>
         private void OverlayChip(UiBatch ui, float x, float y, float width, float height, string label, Color accent,
             float textScale = 0.65f)
         {

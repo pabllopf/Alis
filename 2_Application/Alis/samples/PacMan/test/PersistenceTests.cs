@@ -10,10 +10,22 @@ using Xunit;
 
 namespace Alis.Sample.PacMan.Tests
 {
+    /// <summary>
+    /// The persistence tests class
+    /// </summary>
     public sealed class PersistenceTests
     {
+        /// <summary>
+        /// Temps the dir
+        /// </summary>
+        /// <returns>The string</returns>
         private static string TempDir() => Path.Combine(Path.GetTempPath(), "PacManTests", Guid.NewGuid().ToString("N"));
 
+        /// <summary>
+        /// Simples the classic using the specified extra life at
+        /// </summary>
+        /// <param name="extraLifeAt">The extra life at</param>
+        /// <returns>The game</returns>
         private static PacManGame SimpleClassic(int extraLifeAt = 0)
         {
             PacManGame game = PacManGame.Create(new PacManGameOptions
@@ -26,12 +38,19 @@ namespace Alis.Sample.PacMan.Tests
             return game;
         }
 
+        /// <summary>
+        /// Collects the all using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
         private static void CollectAll(PacManGame game)
         {
             foreach (MazeCell cell in game.Maze.Cells)
                 if (cell.HasActivePellet) game.Maze.TryCollectPellet(cell.X, cell.Y, out _);
         }
 
+        /// <summary>
+        /// Tests that record finished should update stats leaderboard and history exactly once
+        /// </summary>
         [Fact]
         public void RecordFinished_ShouldUpdateStatsLeaderboardAndHistoryExactlyOnce()
         {
@@ -104,6 +123,9 @@ namespace Alis.Sample.PacMan.Tests
             Assert.Equal(3, config.Stats.GamesPlayed);
         }
 
+        /// <summary>
+        /// Tests that settings stats and leaderboard should persist and validate
+        /// </summary>
         [Fact]
         public void SettingsStatsAndLeaderboard_ShouldPersistAndValidate()
         {
@@ -157,6 +179,9 @@ namespace Alis.Sample.PacMan.Tests
             Assert.Equal(34, loaded.Data.History.Last().Score);
         }
 
+        /// <summary>
+        /// Tests that corrupt truncated unknown and missing files should be rejected safely
+        /// </summary>
         [Fact]
         public void CorruptTruncatedUnknownAndMissingFiles_ShouldBeRejectedSafely()
         {
@@ -189,6 +214,9 @@ namespace Alis.Sample.PacMan.Tests
             Assert.NotNull(none.Stats);
         }
 
+        /// <summary>
+        /// Tests that embedded assets should contain all character frames fruit audio backgrounds and logo
+        /// </summary>
         [Fact]
         public void EmbeddedAssets_ShouldContainAllCharacterFramesFruitAudioBackgroundsAndLogo()
         {

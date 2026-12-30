@@ -13,8 +13,15 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The infernal director class
+    /// </summary>
     public sealed partial class InfernalDirector
     {
+        /// <summary>
+        /// Draws the weapon using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawWeapon(UiBatch ui)
         {
             if (_game.Level == null || _game.Player == null) return;
@@ -159,6 +166,10 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Draws the hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHud(UiBatch ui)
         {
             if (_game.Level == null) return;
@@ -168,6 +179,10 @@ namespace Alis.Sample.InfernalProtocol
             DrawHudPrompts(ui);
         }
 
+        /// <summary>
+        /// Draws the hud top using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHudTop(UiBatch ui)
         {
             InfernalRect obj = InfernalUiLayout.ObjectivePanel;
@@ -192,6 +207,10 @@ namespace Alis.Sample.InfernalProtocol
                 info.Right - 12f, info.Y + 7f, Gold, 0.62f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Draws the boss bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBossBar(UiBatch ui)
         {
             if (!_game.Bosses.IsBossActive) return;
@@ -219,6 +238,10 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Draws the hud bottom using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHudBottom(UiBatch ui)
         {
             // Bottom-left: health & armor.
@@ -285,8 +308,15 @@ namespace Alis.Sample.InfernalProtocol
                 _game.Weapons.ShieldActive ? EnergyCyan : _game.Player.DashReady ? GoodGreen : MutedTrack, 0.65f, true);
         }
 
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color MutedTrack = new Color(150, 170, 192, 255);
 
+        /// <summary>
+        /// Draws the hud prompts using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHudPrompts(UiBatch ui)
         {
             if (!string.IsNullOrEmpty(_game.InteractionPrompt))
@@ -308,6 +338,10 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Draws the notifications using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawNotifications(UiBatch ui)
         {
             float y = _game.Bosses.IsBossActive ? 152f : 92f;
@@ -329,6 +363,10 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Draws the debug overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawDebugOverlay(UiBatch ui)
         {
             float x = 24f, y = 156f;

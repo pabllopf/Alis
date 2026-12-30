@@ -69,6 +69,9 @@ namespace Alis.Sample.Pong
         Win
     }
 
+    /// <summary>
+    /// The pong game class
+    /// </summary>
     public sealed class PongGame
     {
         /// <summary>Logical playfield width.</summary>

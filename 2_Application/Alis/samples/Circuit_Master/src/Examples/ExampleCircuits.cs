@@ -9,26 +9,63 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.CircuitMaster
 {
+    /// <summary>
+    /// The example circuit info class
+    /// </summary>
     public sealed class ExampleCircuitInfo
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Description = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Difficulty = string.Empty;
+        /// <summary>
+        /// The build
+        /// </summary>
         public Func<CircuitProject> Build;
     }
 
+    /// <summary>
+    /// The example circuits class
+    /// </summary>
     public static class ExampleCircuits
     {
+        /// <summary>
+        /// The build list
+        /// </summary>
         private static readonly List<ExampleCircuitInfo> Examples = BuildList();
+        /// <summary>
+        /// Gets the value of the all
+        /// </summary>
         public static IReadOnlyList<ExampleCircuitInfo> All => Examples;
 
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The example circuit info</returns>
         public static ExampleCircuitInfo Get(string id)
         {
             for (int i = 0; i < Examples.Count; i++) if (Examples[i].Id == id) return Examples[i];
             return null;
         }
 
+        /// <summary>
+        /// Creates the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The </returns>
         public static CircuitProject Create(string id)
         {
             ExampleCircuitInfo info = Get(id);
@@ -39,6 +76,10 @@ namespace Alis.Sample.CircuitMaster
             return p;
         }
 
+        /// <summary>
+        /// Builds the list
+        /// </summary>
+        /// <returns>A list of example circuit info</returns>
         private static List<ExampleCircuitInfo> BuildList()
         {
             return new List<ExampleCircuitInfo>
@@ -56,6 +97,17 @@ namespace Alis.Sample.CircuitMaster
             };
         }
 
+        /// <summary>
+        /// Adds the p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <param name="kind">The kind</param>
+        /// <param name="key">The key</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="props">The props</param>
+        /// <returns>The </returns>
         private static CircuitComponent Add(CircuitProject p, ComponentKind kind, string key, float x, float y, string label,
             Dictionary<string, string> props = null)
         {
@@ -64,6 +116,16 @@ namespace Alis.Sample.CircuitMaster
             return c;
         }
 
+        /// <summary>
+        /// Wires the p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <param name="from">The from</param>
+        /// <param name="fromPin">The from pin</param>
+        /// <param name="to">The to</param>
+        /// <param name="toPin">The to pin</param>
+        /// <param name="color">The color</param>
+        /// <exception cref="InvalidOperationException"></exception>
         private static void Wire(CircuitProject p, CircuitComponent from, string fromPin, CircuitComponent to, string toPin, string color = "#ffb347")
         {
             TerminalDefinition a = from.FindTerminal(fromPin);
@@ -72,11 +134,25 @@ namespace Alis.Sample.CircuitMaster
             p.Connect(a.Id, b.Id, color);
         }
 
+        /// <summary>
+        /// Connects the bits using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <param name="from">The from</param>
+        /// <param name="prefix">The prefix</param>
+        /// <param name="to">The to</param>
+        /// <param name="toPrefix">The to prefix</param>
+        /// <param name="count">The count</param>
+        /// <param name="color">The color</param>
         private static void ConnectBits(CircuitProject p, CircuitComponent from, string prefix, CircuitComponent to, string toPrefix, int count, string color = "#56b8e4")
         {
             for (int i = 0; i < count; i++) Wire(p, from, prefix + i, to, toPrefix + i, color);
         }
 
+        /// <summary>
+        /// Builds the and
+        /// </summary>
+        /// <returns>The </returns>
         private static CircuitProject BuildAnd()
         {
             CircuitProject p = new CircuitProject();
@@ -88,6 +164,10 @@ namespace Alis.Sample.CircuitMaster
             return p;
         }
 
+        /// <summary>
+        /// Builds the xor
+        /// </summary>
+        /// <returns>The </returns>
         private static CircuitProject BuildXor()
         {
             CircuitProject p = new CircuitProject();
@@ -99,6 +179,10 @@ namespace Alis.Sample.CircuitMaster
             return p;
         }
 
+        /// <summary>
+        /// Builds the half adder
+        /// </summary>
+        /// <returns>The </returns>
         private static CircuitProject BuildHalfAdder()
         {
             CircuitProject p = new CircuitProject();
@@ -113,6 +197,10 @@ namespace Alis.Sample.CircuitMaster
             return p;
         }
 
+        /// <summary>
+        /// Builds the adder 4
+        /// </summary>
+        /// <returns>The </returns>
         private static CircuitProject BuildAdder4()
         {
             CircuitProject p = new CircuitProject();
@@ -136,6 +224,10 @@ namespace Alis.Sample.CircuitMaster
             return p;
         }
 
+        /// <summary>
+        /// Builds the counter
+        /// </summary>
+        /// <returns>The </returns>
         private static CircuitProject BuildCounter()
         {
             CircuitProject p = new CircuitProject();
@@ -154,6 +246,10 @@ namespace Alis.Sample.CircuitMaster
             return p;
         }
 
+        /// <summary>
+        /// Builds the digital clock
+        /// </summary>
+        /// <returns>The </returns>
         private static CircuitProject BuildDigitalClock()
         {
             CircuitProject p = new CircuitProject();
@@ -167,6 +263,10 @@ namespace Alis.Sample.CircuitMaster
             return p;
         }
 
+        /// <summary>
+        /// Builds the traffic light
+        /// </summary>
+        /// <returns>The </returns>
         private static CircuitProject BuildTrafficLight()
         {
             CircuitProject p = new CircuitProject();
@@ -185,6 +285,10 @@ namespace Alis.Sample.CircuitMaster
             return p;
         }
 
+        /// <summary>
+        /// Builds the calculator
+        /// </summary>
+        /// <returns>The </returns>
         private static CircuitProject BuildCalculator()
         {
             CircuitProject p = new CircuitProject();
@@ -205,6 +309,10 @@ namespace Alis.Sample.CircuitMaster
             return p;
         }
 
+        /// <summary>
+        /// Builds the shift register
+        /// </summary>
+        /// <returns>The </returns>
         private static CircuitProject BuildShiftRegister()
         {
             CircuitProject p = new CircuitProject();
@@ -224,6 +332,10 @@ namespace Alis.Sample.CircuitMaster
             return p;
         }
 
+        /// <summary>
+        /// Builds the access control
+        /// </summary>
+        /// <returns>The </returns>
         private static CircuitProject BuildAccessControl()
         {
             CircuitProject p = new CircuitProject();

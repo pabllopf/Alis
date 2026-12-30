@@ -15,6 +15,9 @@ namespace Alis.Sample.RopePhysics
     /// </summary>
     public sealed class Camera2D
     {
+        /// <summary>
+        /// The default camera zoom
+        /// </summary>
         private float _zoom = RopeConfig.DefaultCameraZoom;
 
         /// <summary>Initializes camera at a position.</summary>

@@ -9,8 +9,18 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.MechanicEmpire
 {
+    /// <summary>
+    /// The disassembly system class
+    /// </summary>
     public static class DisassemblySystem
     {
+        /// <summary>
+        /// Nexts the actions using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="component">The component</param>
+        /// <returns>The actions</returns>
         public static List<string> NextActions(MechanicGame game, VehicleRecord vehicle, VehicleComponent component)
         {
             List<string> actions = new List<string>();
@@ -53,6 +63,13 @@ namespace Alis.Sample.MechanicEmpire
             return actions;
         }
 
+        /// <summary>
+        /// Prerequisiteses the satisfied using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="component">The component</param>
+        /// <returns>The bool</returns>
         public static bool PrerequisitesSatisfied(MechanicGame game, VehicleRecord vehicle, VehicleComponent component)
         {
             if (vehicle == null || component == null) return false;
@@ -83,6 +100,13 @@ namespace Alis.Sample.MechanicEmpire
             return true;
         }
 
+        /// <summary>
+        /// Firsts the blocking prerequisite using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="component">The component</param>
+        /// <returns>The string</returns>
         public static string FirstBlockingPrerequisite(MechanicGame game, VehicleRecord vehicle, VehicleComponent component)
         {
             foreach (string req in component.Prerequisites)
@@ -114,6 +138,13 @@ namespace Alis.Sample.MechanicEmpire
             return string.Empty;
         }
 
+        /// <summary>
+        /// Defaults the tool for using the specified vehicle
+        /// </summary>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="component">The component</param>
+        /// <param name="action">The action</param>
+        /// <returns>The string</returns>
         public static string DefaultToolFor(VehicleRecord vehicle, VehicleComponent component, string action)
         {
             if (action == "extract" || action == "install")
@@ -128,6 +159,15 @@ namespace Alis.Sample.MechanicEmpire
             return "screwdriver";
         }
 
+        /// <summary>
+        /// Starts the action using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <param name="templateId">The template id</param>
+        /// <param name="action">The action</param>
+        /// <param name="toolId">The tool id</param>
+        /// <returns>The service result</returns>
         public static ServiceResult StartAction(MechanicGame game, string vehicleId, string templateId, string action, string toolId)
         {
             VehicleRecord vehicle = game.FindVehicle(vehicleId);
@@ -181,6 +221,11 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(interaction.Label);
         }
 
+        /// <summary>
+        /// Completes the action using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="interaction">The interaction</param>
         public static void CompleteAction(MechanicGame game, ActiveInteraction interaction)
         {
             VehicleRecord vehicle = game.FindVehicle(interaction.VehicleId);
@@ -265,6 +310,12 @@ namespace Alis.Sample.MechanicEmpire
             game.RefreshVehicleFaults(vehicle);
         }
 
+        /// <summary>
+        /// Actions the label using the specified action
+        /// </summary>
+        /// <param name="action">The action</param>
+        /// <param name="componentName">The component name</param>
+        /// <returns>The string</returns>
         public static string ActionLabel(string action, string componentName)
         {
             switch (action)
@@ -284,6 +335,12 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Ises the compatible using the specified vehicle
+        /// </summary>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="component">The component</param>
+        /// <returns>The bool</returns>
         public static bool IsCompatible(VehicleRecord vehicle, VehicleComponent component)
         {
             VehicleModelDefinition model = VehicleDatabase.Get(vehicle.ModelId);
@@ -294,6 +351,12 @@ namespace Alis.Sample.MechanicEmpire
             return string.Equals(template.EngineFamily, model.EngineFamily, StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Cans the install template using the specified vehicle
+        /// </summary>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="templateId">The template id</param>
+        /// <returns>The bool</returns>
         public static bool CanInstallTemplate(VehicleRecord vehicle, string templateId)
         {
             ComponentTemplate template = ComponentDatabase.Get(templateId);
@@ -304,6 +367,13 @@ namespace Alis.Sample.MechanicEmpire
             return string.Equals(template.EngineFamily, model.EngineFamily, StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Installs the part from warehouse using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <param name="templateId">The template id</param>
+        /// <returns>The service result</returns>
         public static ServiceResult InstallPartFromWarehouse(MechanicGame game, string vehicleId, string templateId)
         {
             VehicleRecord vehicle = game.FindVehicle(vehicleId);
@@ -340,6 +410,15 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(component.Name);
         }
 
+        /// <summary>
+        /// Starts the repair using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <param name="templateId">The template id</param>
+        /// <param name="repairId">The repair id</param>
+        /// <param name="toolId">The tool id</param>
+        /// <returns>The service result</returns>
         public static ServiceResult StartRepair(MechanicGame game, string vehicleId, string templateId, string repairId, string toolId)
         {
             VehicleRecord vehicle = game.FindVehicle(vehicleId);
@@ -379,8 +458,18 @@ namespace Alis.Sample.MechanicEmpire
         }
     }
 
+    /// <summary>
+    /// The repair system class
+    /// </summary>
     public static class RepairSystem
     {
+        /// <summary>
+        /// Applies the completed repair using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="component">The component</param>
+        /// <param name="repairId">The repair id</param>
         public static void ApplyCompletedRepair(MechanicGame game, VehicleRecord vehicle, VehicleComponent component, string repairId)
         {
             RepairOptionDefinition option = ToolDatabase.GetRepair(repairId);

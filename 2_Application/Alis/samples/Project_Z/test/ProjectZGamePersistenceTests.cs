@@ -9,8 +9,17 @@ using Xunit;
 
 namespace Alis.Sample.ProjectZ.Tests
 {
+    /// <summary>
+    /// The project game persistence tests class
+    /// </summary>
     public sealed class ProjectZGamePersistenceTests
     {
+        /// <summary>
+        /// Pumps the game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="seconds">The seconds</param>
+        /// <param name="each">The each</param>
         private static void Pump(ProjectZGame game, double seconds, Action each = null)
         {
             double dt = 1.0 / 60.0;
@@ -18,6 +27,12 @@ namespace Alis.Sample.ProjectZ.Tests
             for (int i = 0; i < steps; i++) { game.Update(dt); each?.Invoke(); }
         }
 
+        /// <summary>
+        /// Flats the game using the specified configure
+        /// </summary>
+        /// <param name="configure">The configure</param>
+        /// <param name="setup">The setup</param>
+        /// <returns>The game</returns>
         private static ProjectZGame FlatGame(Action<ProjectZGameOptions> configure = null, Action<WorldState> setup = null)
         {
             WorldState w = TestSupport.FlatWorld();
@@ -26,6 +41,9 @@ namespace Alis.Sample.ProjectZ.Tests
             return game;
         }
 
+        /// <summary>
+        /// Tests that game create new builds deterministic world and options persist
+        /// </summary>
         [Fact]
         public void Game_CreateNewBuildsDeterministicWorldAndOptionsPersist()
         {
@@ -59,6 +77,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.Equal(signatureA, string.Join("|", b.World.Buildings.Select(x => x.Name + "@" + x.X + "," + x.Y)));
         }
 
+        /// <summary>
+        /// Tests that game movement sprint sneak stamina noise and collision work through fixed update
+        /// </summary>
         [Fact]
         public void Game_MovementSprintSneakStaminaNoiseAndCollisionWorkThroughFixedUpdate()
         {
@@ -102,6 +123,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.Equal("idle", p.Animation);
         }
 
+        /// <summary>
+        /// Tests that game timed actions search craft build treat cook read gather and cancel
+        /// </summary>
         [Fact]
         public void Game_TimedActionsSearchCraftBuildTreatCookReadGatherAndCancel()
         {
@@ -181,6 +205,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.NotEmpty(events);
         }
 
+        /// <summary>
+        /// Tests that game direct interactions door window pickup vehicle survivor radio
+        /// </summary>
         [Fact]
         public void Game_DirectInteractionsDoorWindowPickupVehicleSurvivorRadio()
         {
@@ -243,6 +270,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.False(g.EnterNearestVehicle());
         }
 
+        /// <summary>
+        /// Tests that game sleep advances time and restores needs while danger blocks it
+        /// </summary>
         [Fact]
         public void Game_SleepAdvancesTimeAndRestoresNeedsWhileDangerBlocksIt()
         {
@@ -271,6 +301,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.False(w.Player.Survival.IsSleeping);
         }
 
+        /// <summary>
+        /// Tests that game death ends run records cause autosaves and new character keeps the world
+        /// </summary>
         [Fact]
         public void Game_DeathEndsRunRecordsCauseAutosavesAndNewCharacterKeepsTheWorld()
         {
@@ -334,6 +367,9 @@ namespace Alis.Sample.ProjectZ.Tests
             finally { try { Directory.Delete(dir, true); } catch (Exception) { } }
         }
 
+        /// <summary>
+        /// Tests that persistence round trip restores modified world entities and tick state
+        /// </summary>
         [Fact]
         public void Persistence_RoundTripRestoresModifiedWorldEntitiesAndTickState()
         {
@@ -425,8 +461,17 @@ namespace Alis.Sample.ProjectZ.Tests
             finally { try { Directory.Delete(dir, true); } catch (Exception) { } }
         }
 
+        /// <summary>
+        /// Projectzes the save exists using the specified dir
+        /// </summary>
+        /// <param name="dir">The dir</param>
+        /// <param name="slot">The slot</param>
+        /// <returns>The bool</returns>
         private static bool projectzSaveExists(string dir, string slot) => File.Exists(ProjectZSaveSystem.SlotPath(dir, slot));
 
+        /// <summary>
+        /// Tests that persistence slots metadata delete corruption and permadeath policies
+        /// </summary>
         [Fact]
         public void Persistence_SlotsMetadataDeleteCorruptionAndPermadeathPolicies()
         {
@@ -509,8 +554,17 @@ namespace Alis.Sample.ProjectZ.Tests
             finally { try { Directory.Delete(dir, true); } catch (Exception) { } }
         }
 
+        /// <summary>
+        /// Metas the index using the specified list
+        /// </summary>
+        /// <param name="list">The list</param>
+        /// <param name="slot">The slot</param>
+        /// <returns>The project save meta</returns>
         private static ProjectZSaveMeta meta_index(List<ProjectZSaveMeta> list, string slot) => list.First(m => m.Slot == slot);
 
+        /// <summary>
+        /// Tests that performance chunked world simulation handles many entities and retains tile changes
+        /// </summary>
         [Fact]
         public void Performance_ChunkedWorldSimulationHandlesManyEntitiesAndRetainsTileChanges()
         {
@@ -553,6 +607,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.True(g.Chunks.LoadedCount > 0);
         }
 
+        /// <summary>
+        /// Tests that assets embedded asset pack contains sprites backgrounds logo and audio
+        /// </summary>
         [Fact]
         public void Assets_EmbeddedAssetPackContainsSpritesBackgroundsLogoAndAudio()
         {

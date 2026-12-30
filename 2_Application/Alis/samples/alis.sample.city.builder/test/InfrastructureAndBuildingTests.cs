@@ -14,6 +14,9 @@ namespace Alis.Sample.CityBuilder.Test
     /// <summary>Building catalog, placement, demolition, upgrades, power, water, traffic and transit tests.</summary>
     public class InfrastructureAndBuildingTests
     {
+        /// <summary>
+        /// Tests that building catalog should expose all requests with balanced values
+        /// </summary>
         [Fact]
         public void BuildingCatalog_ShouldExposeAllRequestsWithBalancedValues()
         {
@@ -111,6 +114,9 @@ namespace Alis.Sample.CityBuilder.Test
             BuildingDatabase.ResetDefaults();
         }
 
+        /// <summary>
+        /// Tests that placement should validate terrain zone occupation money connections demolish and upgrade
+        /// </summary>
         [Fact]
         public void Placement_ShouldValidateTerrainZoneOccupationMoneyConnectionsDemolishAndUpgrade()
         {
@@ -247,6 +253,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.False(game.DemolishAt(5, 5).Success);
         }
 
+        /// <summary>
+        /// Tests that electricity should generate connect overload blackout and handle solar weather
+        /// </summary>
         [Fact]
         public void Electricity_ShouldGenerateConnectOverloadBlackoutAndHandleSolarWeather()
         {
@@ -331,6 +340,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.Equal(0f, game.Electricity.TotalProduction, 2);
         }
 
+        /// <summary>
+        /// Tests that water should pump distribute via pipes handle disconnected low supply no water tower and treatment
+        /// </summary>
         [Fact]
         public void Water_ShouldPumpDistributeViaPipesHandleDisconnectedLowSupplyNoWaterTowerAndTreatment()
         {
@@ -411,6 +423,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.True(game2.Water.StoredWater > 0f);
         }
 
+        /// <summary>
+        /// Tests that traffic should route vehicles slow in congestion and public transport should spawn buses
+        /// </summary>
         [Fact]
         public void Traffic_ShouldRouteVehiclesSlowInCongestionAndPublicTransportShouldSpawnBuses()
         {

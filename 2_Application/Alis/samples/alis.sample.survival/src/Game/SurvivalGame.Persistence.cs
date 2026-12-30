@@ -10,6 +10,9 @@ using Alis.Core.Aspect.Math.Definition;
 
 namespace Alis.Sample.Survival
 {
+    /// <summary>
+    /// The survival game class
+    /// </summary>
     public sealed partial class SurvivalGame
     {
         /// <summary>Saves the current run to the configured save file.</summary>
@@ -217,6 +220,10 @@ namespace Alis.Sample.Survival
             return true;
         }
 
+        /// <summary>
+        /// Captures the save data
+        /// </summary>
+        /// <returns>The data</returns>
         private SurvivalSaveData CaptureSaveData()
         {
             for (int i = 0; i < _activeResources.Count; i++)
@@ -326,6 +333,11 @@ namespace Alis.Sample.Survival
             return data;
         }
 
+        /// <summary>
+        /// Returns the saved slot using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <returns>The saved slot</returns>
         private static SavedSlot ToSavedSlot(InventorySlot slot)
         {
             if (slot == null)
@@ -344,6 +356,11 @@ namespace Alis.Sample.Survival
             };
         }
 
+        /// <summary>
+        /// Returns the inventory slot using the specified saved
+        /// </summary>
+        /// <param name="saved">The saved</param>
+        /// <returns>The slot</returns>
         private static InventorySlot ToInventorySlot(SavedSlot saved)
         {
             InventorySlot slot = new InventorySlot();

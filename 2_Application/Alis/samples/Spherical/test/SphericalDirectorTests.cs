@@ -6,14 +6,42 @@ using Xunit;
 
 namespace Alis.Sample.Spherical.Tests
 {
+    /// <summary>
+    /// The spherical director tests class
+    /// </summary>
     public sealed class SphericalDirectorTests
     {
+        /// <summary>
+        /// The non public
+        /// </summary>
         private const BindingFlags PrivateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
 
+        /// <summary>
+        /// Sets the field using the specified d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void SetField(SphericalDirector d, string name, object value) => typeof(SphericalDirector).GetField(name, PrivateInstance).SetValue(d, value);
+        /// <summary>
+        /// Gets the field using the specified d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <param name="name">The name</param>
+        /// <returns>The object</returns>
         private static object GetField(SphericalDirector d, string name) => typeof(SphericalDirector).GetField(name, PrivateInstance).GetValue(d);
+        /// <summary>
+        /// Invokes the d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <param name="method">The method</param>
+        /// <param name="args">The args</param>
         private static void Invoke(SphericalDirector d, string method, params object[] args) => typeof(SphericalDirector).GetMethod(method, PrivateInstance).Invoke(d, args);
 
+        /// <summary>
+        /// Draws the d
+        /// </summary>
+        /// <param name="d">The </param>
         private static void Draw(SphericalDirector d)
         {
             UiBatch ui = new UiBatch();
@@ -21,11 +49,19 @@ namespace Alis.Sample.Spherical.Tests
             Assert.True(ui.Count > 0);
         }
 
+        /// <summary>
+        /// Frames the d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <param name="dt">The dt</param>
         private static void Frame(SphericalDirector d, float dt = 1f / 60f)
         {
             Invoke(d, "UpdateGame", dt);
         }
 
+        /// <summary>
+        /// Tests that director renders every menu and screen without exceptions
+        /// </summary>
         [Fact]
         public void Director_RendersEveryMenuAndScreenWithoutExceptions()
         {

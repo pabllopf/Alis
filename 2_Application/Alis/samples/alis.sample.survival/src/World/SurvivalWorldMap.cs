@@ -18,10 +18,25 @@ namespace Alis.Sample.Survival
     /// </summary>
     public sealed class SurvivalWorldMap
     {
+        /// <summary>
+        /// The tiles
+        /// </summary>
         private readonly TileType[,] _tiles;
+        /// <summary>
+        /// The biomes
+        /// </summary>
         private readonly BiomeType[,] _biomes;
+        /// <summary>
+        /// The point of interest
+        /// </summary>
         private readonly List<PointOfInterest> _pointsOfInterest = new List<PointOfInterest>();
+        /// <summary>
+        /// The spawn point
+        /// </summary>
         private Vector2F _spawnPoint;
+        /// <summary>
+        /// The spawn cached
+        /// </summary>
         private bool _spawnCached;
 
         /// <summary>Initializes and generates the island map.</summary>
@@ -256,6 +271,9 @@ namespace Alis.Sample.Survival
             return _spawnPoint;
         }
 
+        /// <summary>
+        /// Generates the tiles
+        /// </summary>
         private void GenerateTiles()
         {
             uint seed = (uint) Seed;
@@ -360,6 +378,23 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Picks the biome using the specified wx
+        /// </summary>
+        /// <param name="wx">The wx</param>
+        /// <param name="wy">The wy</param>
+        /// <param name="fx">The fx</param>
+        /// <param name="fy">The fy</param>
+        /// <param name="sx">The sx</param>
+        /// <param name="sy">The sy</param>
+        /// <param name="mx">The mx</param>
+        /// <param name="my">The my</param>
+        /// <param name="rx">The rx</param>
+        /// <param name="ry">The ry</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="seed">The seed</param>
+        /// <returns>The result</returns>
         private static BiomeType PickBiome(float wx, float wy, float fx, float fy, float sx, float sy, float mx,
             float my, float rx, float ry, int x, int y, uint seed)
         {
@@ -390,6 +425,14 @@ namespace Alis.Sample.Survival
             return result;
         }
 
+        /// <summary>
+        /// Distances the sq using the specified x 1
+        /// </summary>
+        /// <param name="x1">The </param>
+        /// <param name="y1">The </param>
+        /// <param name="x2">The </param>
+        /// <param name="y2">The </param>
+        /// <returns>The float</returns>
         private static float DistanceSq(float x1, float y1, float x2, float y2)
         {
             float dx = x1 - x2;
@@ -397,11 +440,21 @@ namespace Alis.Sample.Survival
             return dx * dx + dy * dy;
         }
 
+        /// <summary>
+        /// Biomes the noise using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="seed">The seed</param>
+        /// <returns>The float</returns>
         private static float BiomeNoise(int x, int y, uint seed)
         {
             return SurvivalNoise.Fbm(x * 0.09f, y * 0.09f, seed, 2);
         }
 
+        /// <summary>
+        /// Generates the points of interest
+        /// </summary>
         private void GeneratePointsOfInterest()
         {
             int chunks = (WidthTiles + SurvivalConfig.ChunkTiles - 1) / SurvivalConfig.ChunkTiles;

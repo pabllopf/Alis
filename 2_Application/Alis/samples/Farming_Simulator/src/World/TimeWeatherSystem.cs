@@ -9,8 +9,16 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.FarmingSimulator
 {
+    /// <summary>
+    /// The farm rng class
+    /// </summary>
     public static class FarmRng
     {
+        /// <summary>
+        /// Nexts the state
+        /// </summary>
+        /// <param name="state">The state</param>
+        /// <returns>The ulong</returns>
         public static ulong Next(ref ulong state)
         {
             state += 0x9E3779B97F4A7C15UL;
@@ -19,19 +27,68 @@ namespace Alis.Sample.FarmingSimulator
             z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
             return z ^ (z >> 31);
         }
+        /// <summary>
+        /// Nexts the double using the specified state
+        /// </summary>
+        /// <param name="state">The state</param>
+        /// <returns>The double</returns>
         public static double NextDouble(ref ulong state) => (Next(ref state) >> 11) * (1.0 / 9007199254740992.0);
+        /// <summary>
+        /// Ranges the state
+        /// </summary>
+        /// <param name="state">The state</param>
+        /// <param name="minInclusive">The min inclusive</param>
+        /// <param name="maxExclusive">The max exclusive</param>
+        /// <returns>The int</returns>
         public static int Range(ref ulong state, int minInclusive, int maxExclusive) => maxExclusive <= minInclusive ? minInclusive : minInclusive + (int)(Next(ref state) % (ulong)(maxExclusive - minInclusive));
+        /// <summary>
+        /// Ranges the state
+        /// </summary>
+        /// <param name="state">The state</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The float</returns>
         public static float Range(ref ulong state, float min, float max) => min + (float)NextDouble(ref state) * (max - min);
+        /// <summary>
+        /// Nexts the double using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <returns>The </returns>
         public static double NextDouble(FarmWorld w) { ulong s = w.RngState; double v = NextDouble(ref s); w.RngState = s; return v; }
+        /// <summary>
+        /// Ranges the w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The double</returns>
         public static double Range(FarmWorld w, double min, double max) => min + NextDouble(w) * (max - min);
     }
 
+    /// <summary>
+    /// The time weather system class
+    /// </summary>
     public static class TimeWeatherSystem
     {
+        /// <summary>
+        /// The day names
+        /// </summary>
         public static string[] DayNames = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
+        /// <summary>
+        /// The season names
+        /// </summary>
         public static string[] SeasonNames = { "Spring", "Summer", "Autumn", "Winter" };
+        /// <summary>
+        /// The weather names
+        /// </summary>
         public static string[] WeatherNames = { "Clear", "Cloudy", "Rain", "Storm", "Wind", "Fog", "Drought", "Frost", "Hail", "Snow" };
 
+        /// <summary>
+        /// Advances the hours using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="hours">The hours</param>
+        /// <returns>The double</returns>
         public static double AdvanceHours(FarmWorld w, double hours)
         {
             if (hours <= 0) return 0;
@@ -40,6 +97,10 @@ namespace Alis.Sample.FarmingSimulator
             return (w.Time.TotalMinutes - before) / 60.0;
         }
 
+        /// <summary>
+        /// Initializes the weather using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         public static void InitializeWeather(FarmWorld w)
         {
             w.Weather.Current = WeatherKind.Cloudy;
@@ -49,6 +110,11 @@ namespace Alis.Sample.FarmingSimulator
             for (int i = 0; i < w.Weather.ForecastDays; i++) w.Weather.Forecast.Add(PickWeather(w, w.Time.Season, i));
         }
 
+        /// <summary>
+        /// Seasons the base temp using the specified s
+        /// </summary>
+        /// <param name="s">The </param>
+        /// <returns>The float</returns>
         public static float SeasonBaseTemp(Season s)
         {
             switch (s)
@@ -60,6 +126,13 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Picks the weather using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="season">The season</param>
+        /// <param name="offsetDays">The offset days</param>
+        /// <returns>The weather kind</returns>
         public static WeatherKind PickWeather(FarmWorld w, Season season, int offsetDays)
         {
             if (w.Mode == FarmMode.Challenge && w.Options.ChallengeId == "drought_year" && season == Season.Summer) return WeatherKind.Drought;
@@ -91,6 +164,11 @@ namespace Alis.Sample.FarmingSimulator
             return season == Season.Autumn ? WeatherKind.Frost : WeatherKind.Rain;
         }
 
+        /// <summary>
+        /// Updates the daily weather using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="day">The day</param>
         public static void UpdateDailyWeather(FarmWorld w, int day)
         {
             if (!w.Options.WeatherEnabled && w.Mode != FarmMode.Challenge)
@@ -116,6 +194,13 @@ namespace Alis.Sample.FarmingSimulator
             w.Emit(FarmEventType.Weather, "Weather: " + WeatherNames[(int)w.Weather.Current] + ", " + Math.Round(w.Weather.TemperatureC) + " C");
         }
 
+        /// <summary>
+        /// Applies the hourly weather using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="hours">The hours</param>
+        /// <param name="moistureDeltas">The moisture deltas</param>
+        /// <param name="parcelCount">The parcel count</param>
         public static void ApplyHourlyWeather(FarmWorld w, double hours, float[] moistureDeltas, int parcelCount)
         {
             float perHourRain = w.Weather.Rain * 0.012f * (float)hours;
@@ -128,12 +213,23 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Ises the field work blocked using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
+        /// <returns>The bool</returns>
         public static bool IsFieldWorkBlocked(FarmWorld w, Parcel p)
         {
             if (w.Weather.Current == WeatherKind.Storm && w.Mode == FarmMode.Realistic) return true;
             return p != null && p.ExcessWater > 0.65f;
         }
 
+        /// <summary>
+        /// Forecasts the text using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <returns>The </returns>
         public static string ForecastText(FarmWorld w)
         {
             string s = WeatherNames[(int)w.Weather.Current];

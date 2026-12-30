@@ -13,13 +13,38 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.PacMan
 {
+    /// <summary>
+    /// The pac man director class
+    /// </summary>
     public sealed partial class PacManDirector
     {
+        /// <summary>
+        /// Labels the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="align">The align</param>
+        /// <param name="shadow">The shadow</param>
         private void Label(UiBatch ui, string text, float x, float y, Color color, float scale = 0.72f, UiTextAlign align = UiTextAlign.Left, bool shadow = true)
         {
             ui.Text(text ?? string.Empty, x, y, color, Math.Max(0.62f, scale), align, shadow);
         }
 
+        /// <summary>
+        /// Draws the wrapped using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="maxWidth">The max width</param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="maxLines">The max lines</param>
         private void DrawWrapped(UiBatch ui, string text, float x, float y, float maxWidth, Color color, float scale, int maxLines)
         {
             string[] words = (text ?? string.Empty).Split(new[] { ' ', '\n' }, StringSplitOptions.RemoveEmptyEntries);
@@ -41,11 +66,33 @@ namespace Alis.Sample.PacMan
             if (current.Length > 0 && lines < maxLines) ui.Text(current, x, y + lines * lineHeight, color, scale);
         }
 
+        /// <summary>
+        /// Hovers the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <returns>The bool</returns>
         private bool Hover(float x, float y, float w, float h)
         {
             return _mouseValid && _mouseX >= x && _mouseX <= x + w && _mouseY >= y && _mouseY <= y + h;
         }
 
+        /// <summary>
+        /// Buttons the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="force">The force</param>
+        /// <returns>The bool</returns>
         private bool Button(UiBatch ui, float x, float y, float w, float h, string label, bool selected = false, bool enabled = true,
             float scale = 0.74f, bool force = false)
         {
@@ -61,6 +108,16 @@ namespace Alis.Sample.PacMan
             return false;
         }
 
+        /// <summary>
+        /// Cards the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="selected">The selected</param>
+        /// <returns>The bool</returns>
         private bool Card(UiBatch ui, float x, float y, float w, float h, bool selected)
         {
             bool hover = !_blockUiInput && Hover(x, y, w, h);
@@ -74,6 +131,11 @@ namespace Alis.Sample.PacMan
             return false;
         }
 
+        /// <summary>
+        /// Draws the game using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="viewport">The viewport</param>
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
             bool overlay = _screen == PacManScreen.Game && _game != null && (_paused || _game.GameEnded);
@@ -102,6 +164,10 @@ namespace Alis.Sample.PacMan
             if (_toastTimer > 0f && !string.IsNullOrEmpty(_toastText)) DrawToast(ui);
         }
 
+        /// <summary>
+        /// Draws the toast using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawToast(UiBatch ui)
         {
             float w = Math.Min(760f, 70f + BitmapFont.MeasureWidth(_toastText, 0.72f));
@@ -110,6 +176,12 @@ namespace Alis.Sample.PacMan
             ui.Text(_toastText, 640f, 700f, new Color(255, 240, 150, 255), 0.72f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the menu header using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="title">The title</param>
+        /// <param name="subtitle">The subtitle</param>
         private void DrawMenuHeader(UiBatch ui, string title, string subtitle)
         {
             Image logo = GetImage("app.bmp");
@@ -120,6 +192,14 @@ namespace Alis.Sample.PacMan
             ui.Text("HI-SCORE  " + _config.Stats.HighScore.ToString("N0", CultureInfo.InvariantCulture), 1240f, 28f, new Color(255, 226, 42, 255), 0.78f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Draws the arcade title using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="scale">The scale</param>
         private void DrawArcadeTitle(UiBatch ui, string text, float x, float y, float scale)
         {
             // Layered offset shadow gives the classic marquee feel.
@@ -128,6 +208,14 @@ namespace Alis.Sample.PacMan
             ui.Text(text, x, y, new Color(255, 226, 42, 255), scale, UiTextAlign.Left, false);
         }
 
+        /// <summary>
+        /// Draws the demo maze using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="maze">The maze</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="tile">The tile</param>
         private void DrawDemoMaze(UiBatch ui, MazeGrid maze, float x, float y, float tile)
         {
             DrawMazeWalls(ui, maze, x, y, tile);
@@ -156,6 +244,10 @@ namespace Alis.Sample.PacMan
             DrawMazeFrame(ui, x, y, tile);
         }
 
+        /// <summary>
+        /// Draws the main menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMainMenu(UiBatch ui)
         {
             Image logo = GetImage("app.bmp");
@@ -204,6 +296,10 @@ namespace Alis.Sample.PacMan
             ui.Text("F11 FULLSCREEN", 640f, 690f, new Color(130, 146, 198, 255), 0.66f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the game modes using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawGameModes(UiBatch ui)
         {
             DrawMenuHeader(ui, "GAME MODES", "Choose an arcade ruleset. Classic Arcade stays faithful to the original timings and scoring.");
@@ -234,6 +330,10 @@ namespace Alis.Sample.PacMan
             ui.Text("Classic Arcade and Endless share classic mechanics; Endless grants an extra life every five cleared levels.", 740f, 668f, new Color(130, 146, 198, 255), 0.62f);
         }
 
+        /// <summary>
+        /// Draws the ghost challenges using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawGhostChallenges(UiBatch ui)
         {
             DrawMenuHeader(ui, "GHOST CHALLENGES", "Five objective-based trials built around ghost patterns, power pellets and survival.");
@@ -254,6 +354,10 @@ namespace Alis.Sample.PacMan
             if (Button(ui, 44f, 664f, 200f, 36f, "BACK", false, true, 0.78f)) GoToScreen(PacManScreen.GameModes);
         }
 
+        /// <summary>
+        /// Draws the custom maze using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawCustomMaze(UiBatch ui)
         {
             DrawMenuHeader(ui, "CUSTOM MAZE", "Configure maze openings, speed/frightened preset, starting lives and starting level.");
@@ -293,6 +397,11 @@ namespace Alis.Sample.PacMan
             ui.Text(previewMaze.TotalPellets + " pellets  •  4 power pellets  •  " + previewMaze.PowerPelletTotal + " ghost house", 686f, 636f, Color.White, 0.66f);
         }
 
+        /// <summary>
+        /// Variants the description using the specified variant
+        /// </summary>
+        /// <param name="variant">The variant</param>
+        /// <returns>The string</returns>
         private static string VariantDescription(MazeVariant variant)
         {
             if (variant == MazeVariant.OpenCore) return "Open Core creates extra vertical shortcuts through the upper side blocks while keeping the ghost house and all 246 pellets reachable.";
@@ -300,6 +409,10 @@ namespace Alis.Sample.PacMan
             return "Classic is the recognizable 28 x 30 arcade maze with 246 pellets, four power pellets, ghost house and wrapping side tunnels.";
         }
 
+        /// <summary>
+        /// Draws the high scores using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHighScores(UiBatch ui)
         {
             DrawMenuHeader(ui, "HIGH SCORES", "Local leaderboard, persistent statistics and recent run history.");
@@ -347,6 +460,14 @@ namespace Alis.Sample.PacMan
             if (Button(ui, 44f, 678f, 180f, 34f, "BACK", false, true, 0.74f)) GoToScreen(PacManScreen.MainMenu);
         }
 
+        /// <summary>
+        /// Draws the stat row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private void DrawStatRow(UiBatch ui, string label, string value, float x, float y)
         {
             ui.Rect(x, y + 24f, 520f, 1f, new Color(255, 255, 255, 18));
@@ -354,6 +475,11 @@ namespace Alis.Sample.PacMan
             ui.Text(value, x + 520f, y + 2f, Color.White, 0.7f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Formats the duration using the specified seconds
+        /// </summary>
+        /// <param name="seconds">The seconds</param>
+        /// <returns>The string</returns>
         private static string FormatDuration(double seconds)
         {
             int total = (int)Math.Max(0, seconds);
@@ -361,6 +487,10 @@ namespace Alis.Sample.PacMan
             return h > 0 ? h + "h " + m + "m" : m + "m " + s + "s";
         }
 
+        /// <summary>
+        /// Draws the instructions using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawInstructions(UiBatch ui)
         {
             DrawMenuHeader(ui, "INSTRUCTIONS", "Classic rules, controls, ghost personalities and scoring.");
@@ -420,6 +550,10 @@ namespace Alis.Sample.PacMan
             if (Button(ui, 44f, 676f, 180f, 34f, "BACK", false, true, 0.74f)) GoToScreen(PacManScreen.MainMenu);
         }
 
+        /// <summary>
+        /// Draws the settings using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawSettings(UiBatch ui)
         {
             DrawMenuHeader(ui, "SETTINGS", "Audio, controls and HUD preferences are saved immediately when you leave this screen.");
@@ -461,6 +595,16 @@ namespace Alis.Sample.PacMan
             if (Button(ui, 672f, 598f, 220f, 38f, "BACK", false, true, 0.76f)) { _config.Save(); GoToScreen(PacManScreen.MainMenu); }
         }
 
+        /// <summary>
+        /// Draws the volume slider using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="dragKind">The drag kind</param>
         private void DrawVolumeSlider(UiBatch ui, float x, float y, float w, string label, int value, int dragKind)
         {
             ui.Text(label, x, y, Color.White, 0.68f);
@@ -490,6 +634,17 @@ namespace Alis.Sample.PacMan
             }
         }
 
+        /// <summary>
+        /// Draws the toggle using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="on">The on</param>
+        /// <param name="toggle">The toggle</param>
         private void DrawToggle(UiBatch ui, float x, float y, float w, float h, string label, bool on, Action toggle)
         {
             bool hover = !_blockUiInput && Hover(x, y, w, h);

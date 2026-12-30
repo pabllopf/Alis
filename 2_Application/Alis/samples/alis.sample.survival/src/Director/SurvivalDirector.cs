@@ -19,30 +19,102 @@ namespace Alis.Sample.Survival
     /// <summary>Immediate-mode input/audio/presentation director for Wilderness.</summary>
     public sealed partial class SurvivalDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The survival game
+        /// </summary>
         private readonly SurvivalGame _game = new SurvivalGame();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, Image> _images =
             new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The audio
+        /// </summary>
         private SurvivalAudio _audio;
+        /// <summary>
+        /// The time
+        /// </summary>
         private float _time;
+        /// <summary>
+        /// The smoothed fps
+        /// </summary>
         private float _smoothedFps = 60f;
+        /// <summary>
+        /// The last delta time
+        /// </summary>
         private float _lastDeltaTime;
+        /// <summary>
+        /// The mouse
+        /// </summary>
         private float _mouseX;
+        /// <summary>
+        /// The mouse
+        /// </summary>
         private float _mouseY;
+        /// <summary>
+        /// The mouse valid
+        /// </summary>
         private bool _mouseValid;
+        /// <summary>
+        /// The up
+        /// </summary>
         private bool _up;
+        /// <summary>
+        /// The down
+        /// </summary>
         private bool _down;
+        /// <summary>
+        /// The left
+        /// </summary>
         private bool _left;
+        /// <summary>
+        /// The right
+        /// </summary>
         private bool _right;
+        /// <summary>
+        /// The run held
+        /// </summary>
         private bool _runHeld;
+        /// <summary>
+        /// The interact held
+        /// </summary>
         private bool _interactHeld;
+        /// <summary>
+        /// The hurt flash
+        /// </summary>
         private float _hurtFlash;
+        /// <summary>
+        /// The pickup flash
+        /// </summary>
         private float _pickupFlash;
+        /// <summary>
+        /// The storm flash
+        /// </summary>
         private float _stormFlash;
+        /// <summary>
+        /// The last master
+        /// </summary>
         private float _lastMaster = -1f;
+        /// <summary>
+        /// The last music
+        /// </summary>
         private float _lastMusic = -1f;
+        /// <summary>
+        /// The last sfx
+        /// </summary>
         private float _lastSfx = -1f;
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private SurvivalScreen _lastScreen = SurvivalScreen.MainMenu;
+        /// <summary>
+        /// The none
+        /// </summary>
         private SurvivalPanel _lastPanel = SurvivalPanel.None;
+        /// <summary>
+        /// The last placement
+        /// </summary>
         private bool _lastPlacement;
 
         /// <summary>Gets the simulation driven by this director.</summary>
@@ -249,6 +321,11 @@ namespace Alis.Sample.Survival
             return GetImage(resource) != null;
         }
 
+        /// <summary>
+        /// Updates the movement using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="down">The down</param>
         private void UpdateMovement(ConsoleKey key, bool down)
         {
             if (key == ConsoleKey.W || key == ConsoleKey.UpArrow)
@@ -274,6 +351,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Handles the menu key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleMenuKey(ConsoleKey key)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
@@ -303,6 +384,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Handles the options key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleOptionsKey(ConsoleKey key)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
@@ -333,6 +418,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Adjusts the option from input using the specified direction
+        /// </summary>
+        /// <param name="direction">The direction</param>
         private void AdjustOptionFromInput(float direction)
         {
             int row = _game.OptionsRowIndex;
@@ -346,6 +435,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Handles the playing key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandlePlayingKey(ConsoleKey key)
         {
             if (_game.Panel != SurvivalPanel.None)
@@ -422,6 +515,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Handles the panel key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandlePanelKey(ConsoleKey key)
         {
             if (key == ConsoleKey.Escape || key == ConsoleKey.Backspace)
@@ -463,6 +560,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Handles the inventory key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleInventoryKey(ConsoleKey key)
         {
             if (key == ConsoleKey.I || key == ConsoleKey.Tab)
@@ -518,6 +619,10 @@ namespace Alis.Sample.Survival
             _game.SelectInventorySlot(row * 8 + col);
         }
 
+        /// <summary>
+        /// Handles the crafting key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleCraftingKey(ConsoleKey key)
         {
             if (key == ConsoleKey.C)
@@ -546,6 +651,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Handles the build key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleBuildKey(ConsoleKey key)
         {
             if (key == ConsoleKey.B)
@@ -566,6 +675,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Handles the station key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleStationKey(ConsoleKey key)
         {
             if (key == ConsoleKey.E)
@@ -586,6 +699,9 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Handles the pointer
+        /// </summary>
         private void HandlePointer()
         {
             if (Context?.Pointer == null || !Context.Pointer.HasData || !_mouseValid)
@@ -655,6 +771,9 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Handles the options click
+        /// </summary>
         private void HandleOptionsClick()
         {
             for (int row = 0; row < 4; row++)
@@ -690,6 +809,11 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Handles the panel pointer using the specified left
+        /// </summary>
+        /// <param name="left">The left</param>
+        /// <param name="right">The right</param>
         private void HandlePanelPointer(bool left, bool right)
         {
             SurvivalUiRect panelRect = CurrentPanelRect();
@@ -864,6 +988,9 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Handles the world left click
+        /// </summary>
         private void HandleWorldLeftClick()
         {
             float wx = ScreenToWorldX(_mouseX);
@@ -879,16 +1006,30 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Screens the to world x using the specified screen x
+        /// </summary>
+        /// <param name="screenX">The screen</param>
+        /// <returns>The float</returns>
         internal float ScreenToWorldX(float screenX)
         {
             return screenX + _game.CameraX - SurvivalConfig.DesignWidth * 0.5f;
         }
 
+        /// <summary>
+        /// Screens the to world y using the specified screen y
+        /// </summary>
+        /// <param name="screenY">The screen</param>
+        /// <returns>The float</returns>
         internal float ScreenToWorldY(float screenY)
         {
             return screenY + _game.CameraY - SurvivalConfig.DesignHeight * 0.5f;
         }
 
+        /// <summary>
+        /// Currents the panel rect
+        /// </summary>
+        /// <returns>The survival ui rect</returns>
         private SurvivalUiRect CurrentPanelRect()
         {
             switch (_game.Panel)
@@ -911,6 +1052,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Gets the recipe scroll offset
+        /// </summary>
+        /// <returns>The int</returns>
         private int GetRecipeScrollOffset()
         {
             int count = _game.DisplayedRecipes.Count;
@@ -922,6 +1067,9 @@ namespace Alis.Sample.Survival
             return Math.Max(0, Math.Min(count - 9, _game.SelectedRecipeIndex - 4));
         }
 
+        /// <summary>
+        /// Updates the music
+        /// </summary>
         private void UpdateMusic()
         {
             if (_audio == null)
@@ -942,6 +1090,9 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Caches the volumes
+        /// </summary>
         private void CacheVolumes()
         {
             _lastMaster = _game.Settings.MasterVolume;
@@ -949,6 +1100,9 @@ namespace Alis.Sample.Survival
             _lastSfx = _game.Settings.SfxVolume;
         }
 
+        /// <summary>
+        /// Syncs the audio settings
+        /// </summary>
         private void SyncAudioSettings()
         {
             if (_audio == null)
@@ -966,6 +1120,9 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Toggles the fullscreen
+        /// </summary>
         private void ToggleFullscreen()
         {
             if (Context?.GraphicManager == null)
@@ -976,6 +1133,11 @@ namespace Alis.Sample.Survival
             Context.GraphicManager.SetFullscreen(!Context.GraphicManager.IsFullscreen);
         }
 
+        /// <summary>
+        /// Gets the image using the specified resource
+        /// </summary>
+        /// <param name="resource">The resource</param>
+        /// <returns>The loaded</returns>
         private Image GetImage(string resource)
         {
             if (string.IsNullOrEmpty(resource))

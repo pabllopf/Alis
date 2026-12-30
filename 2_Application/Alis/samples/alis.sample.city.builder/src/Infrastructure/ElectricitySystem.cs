@@ -13,20 +13,50 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Power grid node data used for overlays and tests.</summary>
     public sealed class PowerNode
     {
+        /// <summary>
+        /// Gets or sets the value of the building
+        /// </summary>
         public Building Building { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the position
+        /// </summary>
         public Vector2F Position { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the component id
+        /// </summary>
         public int ComponentId { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the generation
+        /// </summary>
         public float Generation { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the energized
+        /// </summary>
         public bool Energized { get; set; }
     }
 
     /// <summary>Visual connection between two linked power nodes.</summary>
     public sealed class PowerLink
     {
+        /// <summary>
+        /// Gets or sets the value of the a
+        /// </summary>
         public PowerNode A { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the b
+        /// </summary>
         public PowerNode B { get; set; }
+        /// <summary>
+        /// Gets the value of the from
+        /// </summary>
         public Vector2F From => A.Position;
+        /// <summary>
+        /// Gets the value of the to
+        /// </summary>
         public Vector2F To => B.Position;
+        /// <summary>
+        /// Gets the value of the energized
+        /// </summary>
         public bool Energized => A.Energized && B.Energized;
     }
 
@@ -37,10 +67,25 @@ namespace Alis.Sample.CityBuilder
     /// </summary>
     public sealed class ElectricitySystem
     {
+        /// <summary>
+        /// The power node
+        /// </summary>
         private readonly List<PowerNode> _nodes = new List<PowerNode>();
+        /// <summary>
+        /// The power link
+        /// </summary>
         private readonly List<PowerLink> _links = new List<PowerLink>();
+        /// <summary>
+        /// The dictionary
+        /// </summary>
         private readonly Dictionary<int, float> _componentGeneration = new Dictionary<int, float>();
+        /// <summary>
+        /// The dictionary
+        /// </summary>
         private readonly Dictionary<int, float> _componentDemand = new Dictionary<int, float>();
+        /// <summary>
+        /// The last update game minute
+        /// </summary>
         private int _lastUpdateGameMinute = -1;
 
         /// <summary>Gets current power nodes (generators and substations).</summary>
@@ -453,6 +498,11 @@ namespace Alis.Sample.CityBuilder
             return _componentGeneration.TryGetValue(componentId, out float value) ? value : 0f;
         }
 
+        /// <summary>
+        /// Finds the node generation using the specified building
+        /// </summary>
+        /// <param name="building">The building</param>
+        /// <returns>The float</returns>
         private float FindNodeGeneration(Building building)
         {
             for (int i = 0; i < _nodes.Count; i++)
@@ -466,6 +516,11 @@ namespace Alis.Sample.CityBuilder
             return 0f;
         }
 
+        /// <summary>
+        /// Finds the assigned node using the specified building
+        /// </summary>
+        /// <param name="building">The building</param>
+        /// <returns>The best</returns>
         private int FindAssignedNode(Building building)
         {
             int best = -1;

@@ -10,8 +10,20 @@ using System.Linq;
 
 namespace Alis.Sample.FarmingSimulator
 {
+    /// <summary>
+    /// The animal system class
+    /// </summary>
     public static class AnimalSystem
     {
+        /// <summary>
+        /// Creates the animal using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="species">The species</param>
+        /// <param name="name">The name</param>
+        /// <param name="female">The female</param>
+        /// <param name="ageDays">The age days</param>
+        /// <returns>The </returns>
         public static Animal CreateAnimal(FarmWorld w, AnimalSpecies species, string name = null, bool female = true, float ageDays = -1f)
         {
             AnimalDef d = AnimalCatalog.Get(species);
@@ -26,6 +38,13 @@ namespace Alis.Sample.FarmingSimulator
             return a;
         }
 
+        /// <summary>
+        /// Housings the capacity using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="species">The species</param>
+        /// <param name="used">The used</param>
+        /// <returns>The cap</returns>
         public static int HousingCapacity(FarmWorld w, AnimalSpecies species, out int used)
         {
             AnimalDef ad = AnimalCatalog.Get(species);
@@ -41,6 +60,13 @@ namespace Alis.Sample.FarmingSimulator
             return cap;
         }
 
+        /// <summary>
+        /// Cans the add animal using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="species">The species</param>
+        /// <param name="reason">The reason</param>
+        /// <returns>The bool</returns>
         public static bool CanAddAnimal(FarmWorld w, AnimalSpecies species, out string reason)
         {
             int cap = HousingCapacity(w, species, out int used);
@@ -48,6 +74,15 @@ namespace Alis.Sample.FarmingSimulator
             reason = string.Empty; return true;
         }
 
+        /// <summary>
+        /// Buys the animal using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="species">The species</param>
+        /// <param name="animal">The animal</param>
+        /// <param name="msg">The msg</param>
+        /// <param name="female">The female</param>
+        /// <returns>The bool</returns>
         public static bool BuyAnimal(FarmWorld w, AnimalSpecies species, out Animal animal, out string msg, bool female = true)
         {
             animal = null; msg = string.Empty;
@@ -67,6 +102,13 @@ namespace Alis.Sample.FarmingSimulator
             return false;
         }
 
+        /// <summary>
+        /// Sells the animal using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="animal">The animal</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool SellAnimal(FarmWorld w, Animal animal, out string msg)
         {
             msg = string.Empty;
@@ -79,6 +121,12 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Feeds the all using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool FeedAll(FarmWorld w, out string msg)
         {
             msg = string.Empty;
@@ -115,6 +163,12 @@ namespace Alis.Sample.FarmingSimulator
             return fed > 0;
         }
 
+        /// <summary>
+        /// Waters the all using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool WaterAll(FarmWorld w, out string msg)
         {
             double totalNeed = 0; for (int i = 0; i < w.Animals.Count; i++) totalNeed += AnimalCatalog.Get(w.Animals[i].Species).WaterPerDayL * (w.Animals[i].IsAdult ? 1 : 0.5);
@@ -126,6 +180,12 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Cleans the all using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool CleanAll(FarmWorld w, out string msg)
         {
             double cost = 0; int cleaned = 0;
@@ -146,6 +206,11 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Updates the hourly using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="hours">The hours</param>
         public static void UpdateHourly(FarmWorld w, double hours)
         {
             float h = (float)hours;
@@ -206,6 +271,12 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Housings the cleanliness using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="species">The species</param>
+        /// <returns>The min</returns>
         private static float HousingCleanliness(FarmWorld w, AnimalSpecies species)
         {
             BuildingDef def = BuildingCatalog.Get(AnimalCatalog.Get(species).Housing);
@@ -218,6 +289,10 @@ namespace Alis.Sample.FarmingSimulator
             return min;
         }
 
+        /// <summary>
+        /// Updates the daily using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         public static void UpdateDaily(FarmWorld w)
         {
             // Aging, pregnancy progress at day granularity and daily production.
@@ -232,6 +307,10 @@ namespace Alis.Sample.FarmingSimulator
             TryBreeding(w);
         }
 
+        /// <summary>
+        /// Produces the daily using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         public static void ProduceDaily(FarmWorld w)
         {
             for (int i = 0; i < w.Animals.Count; i++)
@@ -255,6 +334,10 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Tries the breeding using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         public static void TryBreeding(FarmWorld w)
         {
             for (int i = 0; i < w.Animals.Count; i++)
@@ -277,6 +360,11 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Gives the birth using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="mother">The mother</param>
         private static void GiveBirth(FarmWorld w, Animal mother)
         {
             AnimalDef d = AnimalCatalog.Get(mother.Species);
@@ -298,6 +386,11 @@ namespace Alis.Sample.FarmingSimulator
             w.Emit(FarmEventType.Animal, mother.Name + " gave birth to " + baby.Name + ".", 1);
         }
 
+        /// <summary>
+        /// Totals the daily production potential using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <returns>The total</returns>
         public static float TotalDailyProductionPotential(FarmWorld w)
         {
             float total = 0;

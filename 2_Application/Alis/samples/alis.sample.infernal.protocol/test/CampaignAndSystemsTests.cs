@@ -15,8 +15,15 @@ using Xunit;
 
 namespace Alis.Sample.InfernalProtocol.Test
 {
+    /// <summary>
+    /// The campaign and systems tests class
+    /// </summary>
     public class CampaignAndSystemsTests
     {
+        /// <summary>
+        /// Trainings the arena
+        /// </summary>
+        /// <returns>The game</returns>
         private static InfernalGame TrainingArena()
         {
             InfernalGame game = InfernalTestSupport.NewGame();
@@ -29,6 +36,15 @@ namespace Alis.Sample.InfernalProtocol.Test
             return game;
         }
 
+        /// <summary>
+        /// Staggers the target using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="facing">The facing</param>
+        /// <returns>The enemy</returns>
         private static Enemy StaggerTarget(InfernalGame game, EnemyKind kind, float x, float y, float facing = (float)Math.PI)
         {
             Enemy enemy = InfernalTestSupport.SpawnEnemyAt(game, kind, x, y, facing);
@@ -37,6 +53,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             return enemy;
         }
 
+        /// <summary>
+        /// Tests that glory kills should prompt execute heal restore and vary by enemy
+        /// </summary>
         [Fact]
         public void GloryKills_ShouldPromptExecuteHealRestoreAndVaryByEnemy()
         {
@@ -109,6 +128,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             Assert.True(game.Glory.HealthRestored >= GameConfig.GloryHeal);
         }
 
+        /// <summary>
+        /// Tests that chainsaw should equip execute consume fuel restore ammo and block other actions
+        /// </summary>
         [Fact]
         public void Chainsaw_ShouldEquipExecuteConsumeFuelRestoreAmmoAndBlockOtherActions()
         {
@@ -169,6 +191,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             Assert.False(game.Chainsaw.TryActivate(game));
         }
 
+        /// <summary>
+        /// Tests that flamethrower should spray ignite burn generate armor and drain fuel
+        /// </summary>
         [Fact]
         public void Flamethrower_ShouldSprayIgniteBurnGenerateArmorAndDrainFuel()
         {
@@ -229,6 +254,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             Assert.Contains(game.Notifications, n => n.Text.Contains("FLAMETHROWER"));
         }
 
+        /// <summary>
+        /// Tests that mobility should use jump pads platform decks grapple points and swing bars
+        /// </summary>
         [Fact]
         public void Mobility_ShouldUseJumpPadsPlatformDecksGrapplePointsAndSwingBars()
         {
@@ -277,6 +305,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             Assert.False(game.Level.ExitPortal.Active);
         }
 
+        /// <summary>
+        /// Tests that campaign menus should handle main pause options controls level select and results flow
+        /// </summary>
         [Fact]
         public void CampaignMenus_ShouldHandleMainPauseOptionsControlsLevelSelectAndResultsFlow()
         {
@@ -461,6 +492,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             keys.OnKeyReleased(ConsoleKey.F3);
         }
 
+        /// <summary>
+        /// Tests that persistence should round trip checkpoint weapons resources mods stats arenas and corruption
+        /// </summary>
         [Fact]
         public void Persistence_ShouldRoundTripCheckpointWeaponsResourcesModsStatsArenasAndCorruption()
         {
@@ -605,6 +639,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             Assert.Equal(0, small.HighestUnlocked());
         }
 
+        /// <summary>
+        /// Tests that performance should maintain sixty fps budget with crowded arena projectiles and effects
+        /// </summary>
         [Fact]
         public void Performance_ShouldMaintainSixtyFpsBudgetWithCrowdedArenaProjectilesAndEffects()
         {

@@ -45,6 +45,12 @@ namespace Alis.Core.Sample.Validation
             return filePath;
         }
 
+        /// <summary>
+        /// Draws the backdrop using the specified framebuffer
+        /// </summary>
+        /// <param name="framebuffer">The framebuffer</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
         private static void DrawBackdrop(SoftwareFramebuffer framebuffer, int width, int height)
         {
             for (int y = 0; y < height; y++)
@@ -72,6 +78,12 @@ namespace Alis.Core.Sample.Validation
             }
         }
 
+        /// <summary>
+        /// Draws the header using the specified framebuffer
+        /// </summary>
+        /// <param name="framebuffer">The framebuffer</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
         private static void DrawHeader(SoftwareFramebuffer framebuffer, int width, int height)
         {
             framebuffer.FillRect(18, 18, width - 36, 98, new Vector4F(0.07f, 0.11f, 0.2f, 0.92f));
@@ -110,6 +122,14 @@ namespace Alis.Core.Sample.Validation
             framebuffer.FillRect(176, 94, Math.Max(60, width - 700), 6, new Vector4F(0.25f, 0.85f, 0.65f, 1f));
         }
 
+        /// <summary>
+        /// Draws the modules using the specified framebuffer
+        /// </summary>
+        /// <param name="framebuffer">The framebuffer</param>
+        /// <param name="report">The report</param>
+        /// <param name="modules">The modules</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
         private static void DrawModules(SoftwareFramebuffer framebuffer, ValidationReport report,
             IReadOnlyList<ValidationModule> modules, int width, int height)
         {
@@ -182,6 +202,13 @@ namespace Alis.Core.Sample.Validation
             }
         }
 
+        /// <summary>
+        /// Draws the footer using the specified framebuffer
+        /// </summary>
+        /// <param name="framebuffer">The framebuffer</param>
+        /// <param name="report">The report</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
         private static void DrawFooter(SoftwareFramebuffer framebuffer, ValidationReport report, int width, int height)
         {
             float total = Math.Max(1, report.TotalChecks);

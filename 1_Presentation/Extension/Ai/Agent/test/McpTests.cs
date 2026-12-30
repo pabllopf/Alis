@@ -11,20 +11,50 @@ namespace Alis.Extension.Ai.Agent.Test
     /// <summary>Tests for MCP server, transports, client and tool/resource/prompt registries.</summary>
     public class McpTests
     {
+        /// <summary>
+        /// The scripted transport class
+        /// </summary>
+        /// <seealso cref="IMcpClientTransport"/>
         private sealed class ScriptedTransport : IMcpClientTransport
         {
+            /// <summary>
+            /// Gets or sets the value of the responses
+            /// </summary>
             public Queue<string> Responses { get; set; } = new Queue<string>();
 
+            /// <summary>
+            /// Gets or sets the value of the error
+            /// </summary>
             public string Error { get; set; } = "offline";
 
+            /// <summary>
+            /// Gets or sets the value of the succeed
+            /// </summary>
             public bool Succeed { get; set; } = true;
 
+            /// <summary>
+            /// Gets or sets the value of the fail on send
+            /// </summary>
             public int FailOnSend { get; set; }
 
+            /// <summary>
+            /// Gets or sets the value of the sent
+            /// </summary>
             public int Sent { get; private set; }
 
+            /// <summary>
+            /// Gets or sets the value of the disposed
+            /// </summary>
             public bool Disposed { get; private set; }
 
+            /// <summary>
+            /// Sends the message json
+            /// </summary>
+            /// <param name="messageJson">The message json</param>
+            /// <param name="expectsResponse">The expects response</param>
+            /// <param name="responseJson">The response json</param>
+            /// <param name="error">The error</param>
+            /// <returns>The bool</returns>
             public bool Send(string messageJson, bool expectsResponse, out string responseJson, out string error)
             {
                 Sent++;
@@ -40,12 +70,19 @@ namespace Alis.Extension.Ai.Agent.Test
                 return true;
             }
 
+            /// <summary>
+            /// Disposes this instance
+            /// </summary>
             public void Dispose()
             {
                 Disposed = true;
             }
         }
 
+        /// <summary>
+        /// Gets the free port
+        /// </summary>
+        /// <returns>The port</returns>
         private static int GetFreePort()
         {
             TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
@@ -55,6 +92,11 @@ namespace Alis.Extension.Ai.Agent.Test
             return port;
         }
 
+        /// <summary>
+        /// Parses the json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <returns>The obj</returns>
         private static Dictionary<string, object> Parse(string json)
         {
             Assert.True(AgentJson.TryParse(json, out object parsed, out string error), error);
@@ -63,6 +105,14 @@ namespace Alis.Extension.Ai.Agent.Test
             return obj;
         }
 
+        /// <summary>
+        /// Rpcs the call using the specified server
+        /// </summary>
+        /// <param name="server">The server</param>
+        /// <param name="id">The id</param>
+        /// <param name="method">The method</param>
+        /// <param name="parameters">The parameters</param>
+        /// <returns>The response</returns>
         private static string RpcCall(McpServer server, int id, string method, Dictionary<string, object> parameters)
         {
             Dictionary<string, object> request = new Dictionary<string, object>(StringComparer.Ordinal)
@@ -80,6 +130,11 @@ namespace Alis.Extension.Ai.Agent.Test
             return response;
         }
 
+        /// <summary>
+        /// Creates the registry
+        /// </summary>
+        /// <exception cref="InvalidOperationException">boom</exception>
+        /// <returns>The registry</returns>
         private static McpToolRegistry CreateRegistry()
         {
             McpToolRegistry registry = new McpToolRegistry();
@@ -96,6 +151,10 @@ namespace Alis.Extension.Ai.Agent.Test
             return registry;
         }
 
+        /// <summary>
+        /// Creates the server
+        /// </summary>
+        /// <returns>The server</returns>
         private static McpServer CreateServer()
         {
             McpServer server = new McpServer(CreateRegistry(), "Alis test instructions");
@@ -104,6 +163,9 @@ namespace Alis.Extension.Ai.Agent.Test
             return server;
         }
 
+        /// <summary>
+        /// Tests that registry validates and replaces definitions
+        /// </summary>
         [Fact]
         public void Registry_ValidatesAndReplacesDefinitions()
         {
@@ -127,6 +189,9 @@ namespace Alis.Extension.Ai.Agent.Test
             Assert.True(registry.Call("", null).IsError);
         }
 
+        /// <summary>
+        /// Tests that server initialize negotiates version and capabilities
+        /// </summary>
         [Fact]
         public void Server_InitializeNegotiatesVersionAndCapabilities()
         {
@@ -176,6 +241,9 @@ namespace Alis.Extension.Ai.Agent.Test
             Assert.NotNull(AgentJson.GetObject(caps, "prompts"));
         }
 
+        /// <summary>
+        /// Tests that server handles protocol errors notifications and tools
+        /// </summary>
         [Fact]
         public void Server_HandlesProtocolErrorsNotificationsAndTools()
         {
@@ -232,6 +300,11 @@ namespace Alis.Extension.Ai.Agent.Test
             Assert.Equal(-32600, AgentJson.GetInt(AgentJson.GetObject(Parse(missingMethod), "error"), "code", 0));
         }
 
+        /// <summary>
+        /// Tests that server exposes resources and prompts
+        /// </summary>
+        /// <exception cref="InvalidOperationException">prompt boom</exception>
+        /// <exception cref="InvalidOperationException">read boom</exception>
         [Fact]
         public void Server_ExposesResourcesAndPrompts()
         {
@@ -351,6 +424,9 @@ namespace Alis.Extension.Ai.Agent.Test
             Assert.Equal(-32603, AgentJson.GetInt(AgentJson.GetObject(Parse(thrownPrompt), "error"), "code", 0));
         }
 
+        /// <summary>
+        /// Tests that stdio server reads line delimited requests
+        /// </summary>
         [Fact]
         public void StdioServer_ReadsLineDelimitedRequests()
         {
@@ -377,6 +453,9 @@ namespace Alis.Extension.Ai.Agent.Test
             Assert.Equal(string.Empty, defaults.ToString());
         }
 
+        /// <summary>
+        /// Tests that client initializes lists calls imports and reads resources and prompts
+        /// </summary>
         [Fact]
         public void Client_InitializesListsCallsImportsAndReadsResourcesAndPrompts()
         {
@@ -458,6 +537,9 @@ namespace Alis.Extension.Ai.Agent.Test
             Assert.Throws<ArgumentNullException>(() => new McpClient((IMcpClientTransport) null));
         }
 
+        /// <summary>
+        /// Tests that client reports transport and protocol failures
+        /// </summary>
         [Fact]
         public void Client_ReportsTransportAndProtocolFailures()
         {
@@ -520,6 +602,11 @@ namespace Alis.Extension.Ai.Agent.Test
             }
         }
 
+        /// <summary>
+        /// Asserts the initialize failure using the specified response
+        /// </summary>
+        /// <param name="response">The response</param>
+        /// <param name="expectedError">The expected error</param>
         private static void AssertInitializeFailure(string response, string expectedError)
         {
             ScriptedTransport transport = new ScriptedTransport();
@@ -535,6 +622,9 @@ namespace Alis.Extension.Ai.Agent.Test
             }
         }
 
+        /// <summary>
+        /// Tests that http server and client exchange authenticated mcp messages
+        /// </summary>
         [Fact]
         public void HttpServerAndClient_ExchangeAuthenticatedMcpMessages()
         {
@@ -586,6 +676,9 @@ namespace Alis.Extension.Ai.Agent.Test
             }
         }
 
+        /// <summary>
+        /// Tests that stdio client transport reports startup errors and disposes
+        /// </summary>
         [Fact]
         public void StdioClientTransport_ReportsStartupErrorsAndDisposes()
         {

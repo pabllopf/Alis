@@ -21,7 +21,13 @@ namespace Alis.Extension.Ai.Agent
     /// <summary>In-process MCP client transport that dispatches directly to an <see cref="McpServer" />.</summary>
     public sealed class McpLocalClientTransport : IMcpClientTransport
     {
+        /// <summary>
+        /// The server
+        /// </summary>
         private readonly McpServer _server;
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
 
         /// <summary>Initializes an in-process transport around an MCP server.</summary>
@@ -67,13 +73,37 @@ namespace Alis.Extension.Ai.Agent
     /// <summary>Streamable HTTP MCP client transport with optional bearer auth and session tracking.</summary>
     public sealed class McpHttpClientTransport : IMcpClientTransport
     {
+        /// <summary>
+        /// The endpoint url
+        /// </summary>
         private readonly string _endpointUrl;
+        /// <summary>
+        /// The endpoint uri
+        /// </summary>
         private readonly Uri _endpointUri;
+        /// <summary>
+        /// The auth token
+        /// </summary>
         private readonly string _authToken;
+        /// <summary>
+        /// The client
+        /// </summary>
         private readonly HttpClient _client;
+        /// <summary>
+        /// The owns client
+        /// </summary>
         private readonly bool _ownsClient;
+        /// <summary>
+        /// The gate
+        /// </summary>
         private readonly object _gate = new object();
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _sessionId = string.Empty;
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
 
         /// <summary>Initializes an HTTP transport for a Streamable HTTP MCP endpoint URL.</summary>
@@ -196,6 +226,11 @@ namespace Alis.Extension.Ai.Agent
             }
         }
 
+        /// <summary>
+        /// Gets the session header using the specified response
+        /// </summary>
+        /// <param name="response">The response</param>
+        /// <returns>The string</returns>
         private static string GetSessionHeader(HttpResponseMessage response)
         {
             if (response.Headers.TryGetValues("Mcp-Session-Id", out IEnumerable<string> values))
@@ -212,6 +247,11 @@ namespace Alis.Extension.Ai.Agent
             return string.Empty;
         }
 
+        /// <summary>
+        /// Excerpts the text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <returns>The string</returns>
         private static string Excerpt(string text)
         {
             string value = (text ?? string.Empty).Trim();
@@ -222,12 +262,33 @@ namespace Alis.Extension.Ai.Agent
     /// <summary>Newline-delimited JSON MCP client transport that launches a local server process.</summary>
     public sealed class McpStdioClientTransport : IMcpClientTransport
     {
+        /// <summary>
+        /// The command
+        /// </summary>
         private readonly string _command;
+        /// <summary>
+        /// The arguments
+        /// </summary>
         private readonly string _arguments;
+        /// <summary>
+        /// The working directory
+        /// </summary>
         private readonly string _workingDirectory;
+        /// <summary>
+        /// The environment
+        /// </summary>
         private readonly Dictionary<string, string> _environment;
+        /// <summary>
+        /// The gate
+        /// </summary>
         private readonly object _gate = new object();
+        /// <summary>
+        /// The process
+        /// </summary>
         private Process _process;
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
 
         /// <summary>Initializes a stdio client transport for a command and argument string.</summary>
@@ -348,6 +409,11 @@ namespace Alis.Extension.Ai.Agent
             }
         }
 
+        /// <summary>
+        /// Ensures the started using the specified error
+        /// </summary>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private bool EnsureStarted(out string error)
         {
             error = string.Empty;
@@ -408,6 +474,10 @@ namespace Alis.Extension.Ai.Agent
             }
         }
 
+        /// <summary>
+        /// Drains the errors using the specified process
+        /// </summary>
+        /// <param name="process">The process</param>
         private static void DrainErrors(Process process)
         {
             try
@@ -459,11 +529,29 @@ namespace Alis.Extension.Ai.Agent
     /// </summary>
     public sealed class McpClient : IDisposable
     {
+        /// <summary>
+        /// The transport
+        /// </summary>
         private readonly IMcpClientTransport _transport;
+        /// <summary>
+        /// The client name
+        /// </summary>
         private readonly string _clientName;
+        /// <summary>
+        /// The client version
+        /// </summary>
         private readonly string _clientVersion;
+        /// <summary>
+        /// The next id
+        /// </summary>
         private long _nextId;
+        /// <summary>
+        /// The initialized
+        /// </summary>
         private bool _initialized;
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
 
         /// <summary>Initializes an MCP client over an arbitrary transport.</summary>
@@ -932,6 +1020,11 @@ namespace Alis.Extension.Ai.Agent
             _transport.Dispose();
         }
 
+        /// <summary>
+        /// Requires the initialized using the specified error
+        /// </summary>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private bool RequireInitialized(out string error)
         {
             error = string.Empty;
@@ -950,6 +1043,14 @@ namespace Alis.Extension.Ai.Agent
             return true;
         }
 
+        /// <summary>
+        /// Sends the request using the specified method
+        /// </summary>
+        /// <param name="method">The method</param>
+        /// <param name="parameters">The parameters</param>
+        /// <param name="result">The result</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private bool SendRequest(string method, Dictionary<string, object> parameters, out object result,
             out string error)
         {
@@ -1029,6 +1130,13 @@ namespace Alis.Extension.Ai.Agent
             return true;
         }
 
+        /// <summary>
+        /// Sends the notification using the specified method
+        /// </summary>
+        /// <param name="method">The method</param>
+        /// <param name="parameters">The parameters</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private bool SendNotification(string method, Dictionary<string, object> parameters, out string error)
         {
             error = string.Empty;
@@ -1051,6 +1159,11 @@ namespace Alis.Extension.Ai.Agent
             return true;
         }
 
+        /// <summary>
+        /// Extracts the message content using the specified message
+        /// </summary>
+        /// <param name="message">The message</param>
+        /// <returns>The string</returns>
         private static string ExtractMessageContent(Dictionary<string, object> message)
         {
             if (!message.TryGetValue("content", out object value) || value == null)

@@ -8,10 +8,39 @@ using System;
 
 namespace Alis.Sample.InfernalProtocol
 {
-    public enum WeakPointKind { None, Head, Back, Weapon, Eye, Core }
+    /// <summary>
+    /// The weak point kind enum
+    /// </summary>
+    public enum WeakPointKind { /// <summary>
+/// The none weak point kind
+/// </summary>
+None, /// <summary>
+/// The head weak point kind
+/// </summary>
+Head, /// <summary>
+/// The back weak point kind
+/// </summary>
+Back, /// <summary>
+/// The weapon weak point kind
+/// </summary>
+Weapon, /// <summary>
+/// The eye weak point kind
+/// </summary>
+Eye, /// <summary>
+/// The core weak point kind
+/// </summary>
+Core }
 
+    /// <summary>
+    /// The enemy weak points class
+    /// </summary>
     public static class EnemyWeakPoints
     {
+        /// <summary>
+        /// Gets the weak point kind using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <returns>The weak point kind</returns>
         public static WeakPointKind GetWeakPointKind(Enemy enemy)
         {
             if (enemy == null) return WeakPointKind.None;
@@ -49,6 +78,11 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Labels the enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <returns>The string</returns>
         public static string Label(Enemy enemy)
         {
             switch (GetWeakPointKind(enemy))

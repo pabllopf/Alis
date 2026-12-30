@@ -10,20 +10,61 @@ using System.Linq;
 
 namespace Alis.Sample.PoolLegends
 {
+    /// <summary>
+    /// The difficulty profile class
+    /// </summary>
     public sealed class DifficultyProfile
     {
+        /// <summary>
+        /// The difficulty
+        /// </summary>
         public AIDifficulty Difficulty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The aim error radians
+        /// </summary>
         public float AimErrorRadians;
+        /// <summary>
+        /// The power error
+        /// </summary>
         public float PowerError;
+        /// <summary>
+        /// The spin skill
+        /// </summary>
         public float SpinSkill;
+        /// <summary>
+        /// The use banks
+        /// </summary>
         public bool UseBanks;
+        /// <summary>
+        /// The use spin
+        /// </summary>
         public bool UseSpin;
+        /// <summary>
+        /// The use safeties
+        /// </summary>
         public bool UseSafeties;
+        /// <summary>
+        /// The plan position
+        /// </summary>
         public bool PlanPosition;
+        /// <summary>
+        /// The top
+        /// </summary>
         public int TopK = 1;
+        /// <summary>
+        /// The max candidates
+        /// </summary>
         public int MaxCandidates = 40;
 
+        /// <summary>
+        /// Fors the d
+        /// </summary>
+        /// <param name="d">The </param>
+        /// <returns>The difficulty profile</returns>
         public static DifficultyProfile For(AIDifficulty d)
         {
             switch (d)
@@ -36,51 +77,161 @@ namespace Alis.Sample.PoolLegends
         }
     }
 
+    /// <summary>
+    /// The ai shot class
+    /// </summary>
     public sealed class AIShot
     {
+        /// <summary>
+        /// The aim angle
+        /// </summary>
         public float AimAngle;
+        /// <summary>
+        /// The power
+        /// </summary>
         public float Power = 0.5f;
+        /// <summary>
+        /// The masse
+        /// </summary>
         public float SideSpin, TopSpin, Masse;
+        /// <summary>
+        /// The called ball id
+        /// </summary>
         public int CalledBallId = -1;
+        /// <summary>
+        /// The called pocket index
+        /// </summary>
         public int CalledPocketIndex = -1;
+        /// <summary>
+        /// The target ball id
+        /// </summary>
         public int TargetBallId = -1;
+        /// <summary>
+        /// The target pocket index
+        /// </summary>
         public int TargetPocketIndex = -1;
+        /// <summary>
+        /// The score
+        /// </summary>
         public float Score;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Description = string.Empty;
     }
 
+    /// <summary>
+    /// The ai candidate class
+    /// </summary>
     public sealed class AICandidate
     {
+        /// <summary>
+        /// The aim angle
+        /// </summary>
         public float AimAngle;
+        /// <summary>
+        /// The power
+        /// </summary>
         public float Power = 0.5f;
+        /// <summary>
+        /// The masse
+        /// </summary>
         public float SideSpin, TopSpin, Masse;
+        /// <summary>
+        /// The target ball id
+        /// </summary>
         public int TargetBallId = -1;
+        /// <summary>
+        /// The target pocket
+        /// </summary>
         public int TargetPocket = -1;
+        /// <summary>
+        /// The called ball id
+        /// </summary>
         public int CalledBallId = -1;
+        /// <summary>
+        /// The called pocket index
+        /// </summary>
         public int CalledPocketIndex = -1;
+        /// <summary>
+        /// The is bank
+        /// </summary>
         public bool IsBank;
+        /// <summary>
+        /// The is safety
+        /// </summary>
         public bool IsSafety;
+        /// <summary>
+        /// The is break
+        /// </summary>
         public bool IsBreak;
+        /// <summary>
+        /// The score
+        /// </summary>
         public float Score;
     }
 
+    /// <summary>
+    /// The ai simulation result class
+    /// </summary>
     public sealed class AISimulationResult
     {
+        /// <summary>
+        /// The valid
+        /// </summary>
         public bool Valid;
+        /// <summary>
+        /// The candidate
+        /// </summary>
         public AICandidate Candidate;
+        /// <summary>
+        /// The context
+        /// </summary>
         public ShotContext Context;
+        /// <summary>
+        /// The outcome
+        /// </summary>
         public ShotOutcome Outcome;
+        /// <summary>
+        /// The after physics
+        /// </summary>
         public PoolPhysics AfterPhysics;
+        /// <summary>
+        /// The after match
+        /// </summary>
         public MatchState AfterMatch;
+        /// <summary>
+        /// The next potential
+        /// </summary>
         public float NextPotential;
+        /// <summary>
+        /// The pool event
+        /// </summary>
         public List<PoolEvent> Events = new List<PoolEvent>();
     }
 
+    /// <summary>
+    /// The shot evaluator class
+    /// </summary>
     public static class ShotEvaluator
     {
+        /// <summary>
+        /// The sim step
+        /// </summary>
         public const float SimStep = 1f / 90f;
+        /// <summary>
+        /// The sim max seconds
+        /// </summary>
         public const float SimMaxSeconds = 6.5f;
 
+        /// <summary>
+        /// Simulates the physics
+        /// </summary>
+        /// <param name="physics">The physics</param>
+        /// <param name="match">The match</param>
+        /// <param name="rules">The rules</param>
+        /// <param name="candidate">The candidate</param>
+        /// <returns>The result</returns>
         public static AISimulationResult Simulate(PoolPhysics physics, MatchState match, RulesEngine rules, AICandidate candidate)
         {
             AISimulationResult result = new AISimulationResult { Candidate = candidate };
@@ -111,6 +262,14 @@ namespace Alis.Sample.PoolLegends
             return result;
         }
 
+        /// <summary>
+        /// Simples the pot potential using the specified match
+        /// </summary>
+        /// <param name="match">The match</param>
+        /// <param name="rules">The rules</param>
+        /// <param name="physics">The physics</param>
+        /// <param name="playerIndex">The player index</param>
+        /// <returns>The float</returns>
         public static float SimplePotPotential(MatchState match, RulesEngine rules, PoolPhysics physics, int playerIndex)
         {
             if (match == null || physics == null || match.GameOver) return 0f;
@@ -150,6 +309,15 @@ namespace Alis.Sample.PoolLegends
             return PoolMath.Clamp(best, 0f, 1f);
         }
 
+        /// <summary>
+        /// Scores the candidate using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <param name="originalPhysics">The original physics</param>
+        /// <param name="originalMatch">The original match</param>
+        /// <param name="sim">The sim</param>
+        /// <param name="rules">The rules</param>
+        /// <returns>The score</returns>
         public static float ScoreCandidate(DifficultyProfile profile, PoolPhysics originalPhysics, MatchState originalMatch, AISimulationResult sim, RulesEngine rules)
         {
             if (sim == null || !sim.Valid) return -10000f;
@@ -203,8 +371,20 @@ namespace Alis.Sample.PoolLegends
         }
     }
 
+    /// <summary>
+    /// The pool ai class
+    /// </summary>
     public static class PoolAI
     {
+        /// <summary>
+        /// Chooses the shot using the specified physics
+        /// </summary>
+        /// <param name="physics">The physics</param>
+        /// <param name="match">The match</param>
+        /// <param name="rules">The rules</param>
+        /// <param name="difficulty">The difficulty</param>
+        /// <param name="seedOverride">The seed override</param>
+        /// <returns>The shot</returns>
         public static AIShot ChooseShot(PoolPhysics physics, MatchState match, RulesEngine rules, AIDifficulty difficulty = AIDifficulty.Intermediate, int? seedOverride = null)
         {
             DifficultyProfile profile = DifficultyProfile.For(difficulty);
@@ -402,6 +582,11 @@ namespace Alis.Sample.PoolLegends
             return shot;
         }
 
+        /// <summary>
+        /// Pockets the name using the specified pocket index
+        /// </summary>
+        /// <param name="pocketIndex">The pocket index</param>
+        /// <returns>The string</returns>
         public static string PocketName(int pocketIndex)
         {
             switch (pocketIndex)

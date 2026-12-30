@@ -12,8 +12,17 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Isometric camera with smooth panning, zoom, map bounds clamping and screen/world transforms.</summary>
     public sealed class CityCamera
     {
+        /// <summary>
+        /// The target
+        /// </summary>
         private Vector2F _target;
+        /// <summary>
+        /// The zoom
+        /// </summary>
         private float _zoom = 1f;
+        /// <summary>
+        /// The bounds
+        /// </summary>
         private Aabb _bounds;
 
         /// <summary>Initializes the camera at design centre.</summary>

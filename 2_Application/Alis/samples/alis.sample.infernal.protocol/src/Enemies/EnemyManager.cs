@@ -9,13 +9,34 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The enemy manager class
+    /// </summary>
     public sealed class EnemyManager
     {
+        /// <summary>
+        /// The enemy
+        /// </summary>
         private readonly List<Enemy> _enemies = new List<Enemy>();
+        /// <summary>
+        /// The next id
+        /// </summary>
         private int _nextId = 1;
+        /// <summary>
+        /// The frame
+        /// </summary>
         private long _frame;
+        /// <summary>
+        /// Gets the value of the enemies
+        /// </summary>
         public IReadOnlyList<Enemy> Enemies => _enemies;
+        /// <summary>
+        /// Gets the value of the active enemies
+        /// </summary>
         public IReadOnlyList<Enemy> ActiveEnemies => _enemies;
+        /// <summary>
+        /// Gets the value of the alive count
+        /// </summary>
         public int AliveCount
         {
             get
@@ -26,6 +47,9 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Gets the value of the alive non boss count
+        /// </summary>
         public int AliveNonBossCount
         {
             get
@@ -40,10 +64,22 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Gets or sets the value of the total spawned
+        /// </summary>
         public int TotalSpawned { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the far updates skipped
+        /// </summary>
         public int FarUpdatesSkipped { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the active boss
+        /// </summary>
         public Enemy ActiveBoss { get; private set; }
 
+        /// <summary>
+        /// Resets this instance
+        /// </summary>
         public void Reset()
         {
             _enemies.Clear();
@@ -54,6 +90,15 @@ namespace Alis.Sample.InfernalProtocol
             ActiveBoss = null;
         }
 
+        /// <summary>
+        /// Spawns the kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="position">The position</param>
+        /// <param name="facing">The facing</param>
+        /// <param name="spawnDelay">The spawn delay</param>
+        /// <param name="fromSummon">The from summon</param>
+        /// <returns>The </returns>
         public Enemy Spawn(EnemyKind kind, Vec2 position, float facing = 0f, float spawnDelay = 0f, bool fromSummon = false)
         {
             if (_enemies.Count >= GameConfig.MaxEnemies) return null;
@@ -92,6 +137,14 @@ namespace Alis.Sample.InfernalProtocol
             return e;
         }
 
+        /// <summary>
+        /// Spawns the boss using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="position">The position</param>
+        /// <param name="spawnDelay">The spawn delay</param>
+        /// <returns>The </returns>
         public Enemy SpawnBoss(InfernalGame game, BossKind kind, Vec2 position, float spawnDelay = 0.8f)
         {
             if (_enemies.Count >= GameConfig.MaxEnemies) return null;
@@ -130,12 +183,23 @@ namespace Alis.Sample.InfernalProtocol
             return e;
         }
 
+        /// <summary>
+        /// Gets the by id using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The enemy</returns>
         public Enemy GetById(int id)
         {
             for (int i = 0; i < _enemies.Count; i++) if (_enemies[i].RuntimeId == id) return _enemies[i];
             return null;
         }
 
+        /// <summary>
+        /// Nearests the alive using the specified position
+        /// </summary>
+        /// <param name="position">The position</param>
+        /// <param name="maxDistance">The max distance</param>
+        /// <returns>The best</returns>
         public Enemy NearestAlive(Vec2 position, float maxDistance)
         {
             Enemy best = null;
@@ -150,6 +214,14 @@ namespace Alis.Sample.InfernalProtocol
             return best;
         }
 
+        /// <summary>
+        /// Nearests the staggered using the specified position
+        /// </summary>
+        /// <param name="position">The position</param>
+        /// <param name="range">The range</param>
+        /// <param name="forward">The forward</param>
+        /// <param name="requireAim">The require aim</param>
+        /// <returns>The best</returns>
         public Enemy NearestStaggered(Vec2 position, float range, Vec2 forward, bool requireAim)
         {
             Enemy best = null;
@@ -171,6 +243,11 @@ namespace Alis.Sample.InfernalProtocol
             return best;
         }
 
+        /// <summary>
+        /// Updates the game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="dt">The dt</param>
         public void Update(InfernalGame game, float dt)
         {
             if (game == null || dt <= 0f) return;
@@ -266,6 +343,9 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Separates this instance
+        /// </summary>
         public void Separate()
         {
             for (int i = 0; i < _enemies.Count; i++)
@@ -289,6 +369,12 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Summons the minions using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="summoner">The summoner</param>
+        /// <returns>The spawned</returns>
         public int SummonMinions(InfernalGame game, Enemy summoner)
         {
             if (game == null || summoner == null || !summoner.IsAlive) return 0;
@@ -327,6 +413,9 @@ namespace Alis.Sample.InfernalProtocol
             return spawned;
         }
 
+        /// <summary>
+        /// Kills the all
+        /// </summary>
         public void KillAll()
         {
             for (int i = 0; i < _enemies.Count; i++)

@@ -9,13 +9,26 @@ using System.Text.Json;
 
 namespace Alis.Sample.Spherical
 {
+    /// <summary>
+    /// The level serializer class
+    /// </summary>
     public static class LevelSerializer
     {
+        /// <summary>
+        /// Returns the json using the specified level
+        /// </summary>
+        /// <param name="level">The level</param>
+        /// <returns>The string</returns>
         public static string ToJson(SphericalLevelDef level)
         {
             return JsonSerializer.Serialize(level, SphericalJsonContext.Default.SphericalLevelDef);
         }
 
+        /// <summary>
+        /// Creates the json using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <returns>The </returns>
         public static SphericalLevelDef FromJson(string json)
         {
             if (string.IsNullOrWhiteSpace(json)) return null;
@@ -24,11 +37,20 @@ namespace Alis.Sample.Spherical
             return l;
         }
 
+        /// <summary>
+        /// Clones the level
+        /// </summary>
+        /// <param name="level">The level</param>
+        /// <returns>The spherical level def</returns>
         public static SphericalLevelDef Clone(SphericalLevelDef level)
         {
             return level == null ? null : FromJson(ToJson(level));
         }
 
+        /// <summary>
+        /// Normalizes the l
+        /// </summary>
+        /// <param name="l">The </param>
         public static void Normalize(SphericalLevelDef l)
         {
             if (l.Platforms == null) l.Platforms = new System.Collections.Generic.List<PlatformDef>();

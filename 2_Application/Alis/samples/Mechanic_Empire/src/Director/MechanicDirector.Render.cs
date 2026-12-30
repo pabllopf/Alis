@@ -14,10 +14,23 @@ using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.MechanicEmpire
 {
+    /// <summary>
+    /// The mechanic director class
+    /// </summary>
     public sealed partial class MechanicDirector
     {
+        /// <summary>
+        /// Ts the text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <returns>The string</returns>
         private string T(string text) => SampleLocalization.Translate(text);
 
+        /// <summary>
+        /// Draws the game using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="viewport">The viewport</param>
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
             ui.Rect(0f, 0f, MechanicGame.DesignWidth, MechanicGame.DesignHeight, new Color(8, 11, 18, 255));
@@ -43,11 +56,32 @@ namespace Alis.Sample.MechanicEmpire
             if (!string.IsNullOrEmpty(_focus) && _focusTimer > 0f) DrawFocusBanner(ui);
         }
 
+        /// <summary>
+        /// Hovers the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <returns>The bool</returns>
         private bool Hover(float x, float y, float w, float h)
         {
             return _mouseValid && _mouseX >= x && _mouseX <= x + w && _mouseY >= y && _mouseY <= y + h;
         }
 
+        /// <summary>
+        /// Buttons the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="scale">The scale</param>
+        /// <returns>The bool</returns>
         private bool Button(UiBatch ui, float x, float y, float w, float h, string label, bool selected = false,
             bool enabled = true, float scale = 0.72f)
         {
@@ -62,6 +96,16 @@ namespace Alis.Sample.MechanicEmpire
             return false;
         }
 
+        /// <summary>
+        /// Cards the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="selected">The selected</param>
+        /// <returns>The bool</returns>
         private bool Card(UiBatch ui, float x, float y, float w, float h, bool selected)
         {
             bool hover = Hover(x, y, w, h);
@@ -75,14 +119,36 @@ namespace Alis.Sample.MechanicEmpire
             return false;
         }
 
+        /// <summary>
+        /// Labels the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="align">The align</param>
+        /// <param name="translate">The translate</param>
         private void Label(UiBatch ui, string text, float x, float y, Color color, float scale = 0.72f,
             UiTextAlign align = UiTextAlign.Left, bool translate = true)
         {
             ui.Text(translate ? T(text) : text, x, y, color, Math.Max(0.65f, scale), align);
         }
 
+        /// <summary>
+        /// Moneys the color using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The color</returns>
         private static Color MoneyColor(int value) => value >= 0 ? new Color(116, 232, 158, 255) : new Color(255, 112, 112, 255);
 
+        /// <summary>
+        /// Draws the backdrop using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="imageName">The image name</param>
+        /// <param name="dim">The dim</param>
         private void DrawBackdrop(UiBatch ui, string imageName, int dim = 150)
         {
             Image bg = GetImage(imageName);
@@ -91,6 +157,10 @@ namespace Alis.Sample.MechanicEmpire
             if (dim > 0) UiWidgets.ModalScrim(ui, MechanicGame.DesignWidth, MechanicGame.DesignHeight, dim, new Color(4, 7, 14, 255));
         }
 
+        /// <summary>
+        /// Draws the top bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawTopBar(UiBatch ui)
         {
             UiWidgets.Panel(ui, 0f, 0f, MechanicGame.DesignWidth, 64f, Theme, false, false);
@@ -109,6 +179,10 @@ namespace Alis.Sample.MechanicEmpire
             UiWidgets.Chip(ui, 1076f, 16f, 188f, 30f, T("F8") + " " + SampleLocalization.CurrentLanguageName, Theme, Theme.AccentSoft, 0.7f);
         }
 
+        /// <summary>
+        /// Draws the focus banner using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawFocusBanner(UiBatch ui)
         {
             float w = Math.Min(900f, 120f + BitmapFont.MeasureWidth(T(_focus), 0.72f));
@@ -117,6 +191,10 @@ namespace Alis.Sample.MechanicEmpire
             Label(ui, _focus, 640f, 652f, Theme.SelectedText, 0.72f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the interaction bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawInteractionBar(UiBatch ui)
         {
             ActiveInteraction task = _game.ActiveInteraction;
@@ -127,6 +205,10 @@ namespace Alis.Sample.MechanicEmpire
             UiWidgets.ProgressBar(ui, x + 14f, y + 30f, w - 28f, 12f, task.Progress, Theme.Accent, Theme, 4);
         }
 
+        /// <summary>
+        /// Draws the pause overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPauseOverlay(UiBatch ui)
         {
             UiWidgets.ModalScrim(ui, MechanicGame.DesignWidth, MechanicGame.DesignHeight, 215, new Color(4, 7, 14, 255));
@@ -150,6 +232,10 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Draws the main menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMainMenu(UiBatch ui)
         {
             DrawBackdrop(ui, "workshop_bg.bmp", 150);
@@ -181,6 +267,10 @@ namespace Alis.Sample.MechanicEmpire
             Label(ui, "UP/DOWN SELECT   ENTER CONFIRM   ESC EXIT", 640f, 668f, Theme.MutedText, 0.78f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the save select using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawSaveSelect(UiBatch ui)
         {
             DrawBackdrop(ui, "workshop_bg.bmp", 190);
@@ -208,6 +298,10 @@ namespace Alis.Sample.MechanicEmpire
             if (Button(ui, 470f, y + h - 58f, 340f, 40f, "BACK")) _game.Screen = GameScreen.MainMenu;
         }
 
+        /// <summary>
+        /// Draws the settings using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawSettings(UiBatch ui)
         {
             DrawBackdrop(ui, "workshop_bg.bmp", 195);
@@ -229,6 +323,10 @@ namespace Alis.Sample.MechanicEmpire
             if (Button(ui, 470f, y + h - 56f, 340f, 40f, "BACK")) _game.Screen = _settingsReturn;
         }
 
+        /// <summary>
+        /// Draws the credits using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawCredits(UiBatch ui)
         {
             DrawBackdrop(ui, "workshop_bg.bmp", 200);
@@ -252,6 +350,10 @@ namespace Alis.Sample.MechanicEmpire
             if (Button(ui, 470f, y + h - 58f, 340f, 40f, "BACK")) _game.Screen = GameScreen.MainMenu;
         }
 
+        /// <summary>
+        /// Draws the workshop using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawWorkshop(UiBatch ui)
         {
             DrawBackdrop(ui, "workshop_bg.bmp", 0);
@@ -357,6 +459,10 @@ namespace Alis.Sample.MechanicEmpire
             Label(ui, "M Custom  B Economy  E Staff  U Upgrades  T Test Track  ESC Pause", 640f, 692f, Theme.MutedText, 0.7f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the vehicle screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawVehicleScreen(UiBatch ui)
         {
             DrawTopBar(ui);
@@ -459,6 +565,11 @@ namespace Alis.Sample.MechanicEmpire
             Label(ui, "A/D change view  •  W/S select component  •  ESC back", 394f, 668f, Theme.MutedText, 0.72f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Fluids the short using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The string</returns>
         private static string FluidShort(FluidKind kind)
         {
             switch (kind)
@@ -472,6 +583,11 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Actions the name using the specified action
+        /// </summary>
+        /// <param name="action">The action</param>
+        /// <returns>The string</returns>
         private static string ActionName(string action)
         {
             switch (action)

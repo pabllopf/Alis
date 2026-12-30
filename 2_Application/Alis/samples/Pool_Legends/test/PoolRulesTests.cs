@@ -6,8 +6,18 @@ using Xunit;
 
 namespace Alis.Sample.PoolLegends.Tests
 {
+    /// <summary>
+    /// The pool rules tests class
+    /// </summary>
     public sealed class PoolRulesTests
     {
+        /// <summary>
+        /// News the match using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <param name="config">The config</param>
+        /// <param name="players">The players</param>
+        /// <returns>The match state match rules engine rules</returns>
         private static (MatchState match, RulesEngine rules) NewMatch(RulesMode mode, RulesConfig config = null, int players = 2)
         {
             RulesEngine rules = RulesFactory.Create(mode);
@@ -19,6 +29,19 @@ namespace Alis.Sample.PoolLegends.Tests
             return (m, rules);
         }
 
+        /// <summary>
+        /// Ctxes the shooter
+        /// </summary>
+        /// <param name="shooter">The shooter</param>
+        /// <param name="ballsAtStart">The balls at start</param>
+        /// <param name="firstContact">The first contact</param>
+        /// <param name="pockets">The pockets</param>
+        /// <param name="scratch">The scratch</param>
+        /// <param name="cushion">The cushion</param>
+        /// <param name="isBreak">The is break</param>
+        /// <param name="calledBall">The called ball</param>
+        /// <param name="calledPocket">The called pocket</param>
+        /// <returns>The ctx</returns>
         private static ShotContext Ctx(int shooter, int[] ballsAtStart, int firstContact, (int id, int pocket)[] pockets = null, bool scratch = false, bool cushion = false, bool isBreak = false, int calledBall = -1, int calledPocket = -1)
         {
             ShotContext ctx = new ShotContext
@@ -33,8 +56,15 @@ namespace Alis.Sample.PoolLegends.Tests
             return ctx;
         }
 
+        /// <summary>
+        /// Alls the 15
+        /// </summary>
+        /// <returns>The int array</returns>
         private static int[] All15() => Enumerable.Range(1, 15).ToArray();
 
+        /// <summary>
+        /// Tests that eight ball open table assigns groups on first legal pocket
+        /// </summary>
         [Fact]
         public void EightBall_OpenTableAssignsGroupsOnFirstLegalPocket()
         {
@@ -49,6 +79,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.NotEqual(PlayerGroup.None, m.Players[1].Group);
         }
 
+        /// <summary>
+        /// Tests that eight ball legal miss switches turn and foul cue scratch gives ball in hand
+        /// </summary>
         [Fact]
         public void EightBall_LegalMissSwitchesTurnAndFoulCueScratchGivesBallInHand()
         {
@@ -61,6 +94,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.Equal(1, m.CurrentPlayerIndex); Assert.Equal(1, m.Players[0].Fouls); Assert.False(scratch.ContinueTurn);
         }
 
+        /// <summary>
+        /// Tests that eight ball wrong group initial contact is foul
+        /// </summary>
         [Fact]
         public void EightBall_WrongGroupInitialContactIsFoul()
         {
@@ -71,6 +107,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.False(o.ContinueTurn);
         }
 
+        /// <summary>
+        /// Tests that eight ball early eight ball loses and legal eight ball wins
+        /// </summary>
         [Fact]
         public void EightBall_EarlyEightBallLosesAndLegalEightBallWins()
         {
@@ -92,6 +131,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.True(loseOnFoul.GameOver); Assert.Equal(1, loseOnFoul.WinnerIndex);
         }
 
+        /// <summary>
+        /// Tests that eight ball rail requirement and simplified opponent pocket foul
+        /// </summary>
         [Fact]
         public void EightBall_RailRequirementAndSimplifiedOpponentPocketFoul()
         {
@@ -119,6 +161,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.False(st.Foul); Assert.False(st.ContinueTurn); Assert.Equal(1, s2.CurrentPlayerIndex);
         }
 
+        /// <summary>
+        /// Tests that eight ball break rules four cushions and eight respot
+        /// </summary>
         [Fact]
         public void EightBall_BreakRulesFourCushionsAndEightRespot()
         {
@@ -142,6 +187,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.False(pocketOnBreak.Foul); Assert.True(pocketOnBreak.ContinueTurn); Assert.True(m3.IsOpenTable); Assert.Equal(PlayerGroup.None, m3.Players[0].Group);
         }
 
+        /// <summary>
+        /// Tests that nine ball lowest ball order foul and legal combo
+        /// </summary>
         [Fact]
         public void NineBall_LowestBallOrderFoulAndLegalCombo()
         {
@@ -156,6 +204,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.True(noHit.Foul); Assert.Contains("No ball", noHit.FoulReason);
         }
 
+        /// <summary>
+        /// Tests that nine ball legal nine wins foul nine respots and race to two
+        /// </summary>
         [Fact]
         public void NineBall_LegalNineWinsFoulNineRespotsAndRaceToTwo()
         {
@@ -179,6 +230,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.True(rack2.GameOver); Assert.Equal(0, rack2.WinnerIndex); Assert.Equal(2, mr.Players[0].RacksWon);
         }
 
+        /// <summary>
+        /// Tests that nine ball break nine respots when magic nine disabled
+        /// </summary>
         [Fact]
         public void NineBall_BreakNineRespotsWhenMagicNineDisabled()
         {
@@ -189,6 +243,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.False(o.Foul); Assert.False(o.GameOver); Assert.Contains(9, o.RespotBallIds); Assert.Equal(1, m.CurrentPlayerIndex);
         }
 
+        /// <summary>
+        /// Tests that ten ball lowest ball order and direct win
+        /// </summary>
         [Fact]
         public void TenBall_LowestBallOrderAndDirectWin()
         {
@@ -200,6 +257,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.False(win.Foul); Assert.True(win.GameOver); Assert.Equal(0, win.WinnerIndex);
         }
 
+        /// <summary>
+        /// Tests that ten ball called shot requires call and handles wrong pocket and spotting
+        /// </summary>
         [Fact]
         public void TenBall_CalledShotRequiresCallAndHandlesWrongPocketAndSpotting()
         {
@@ -224,6 +284,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.True(spot.Scored);
         }
 
+        /// <summary>
+        /// Tests that straight pool scores balls fouls and wins at target
+        /// </summary>
         [Fact]
         public void StraightPool_ScoresBallsFoulsAndWinsAtTarget()
         {
@@ -242,6 +305,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.True(win.GameOver); Assert.Equal(0, win.WinnerIndex); Assert.Equal(5, mw.Players[0].Score);
         }
 
+        /// <summary>
+        /// Tests that straight pool re racks fourteen or full rack when needed
+        /// </summary>
         [Fact]
         public void StraightPool_ReRacksFourteenOrFullRackWhenNeeded()
         {
@@ -253,6 +319,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.True(full.ReRackFull); Assert.Contains("full re-rack", full.Message);
         }
 
+        /// <summary>
+        /// Tests that one pocket only assigned foot pocket scores and others are spotted
+        /// </summary>
         [Fact]
         public void OnePocket_OnlyAssignedFootPocketScoresAndOthersAreSpotted()
         {
@@ -276,6 +345,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.True(win.GameOver); Assert.Equal(0, win.WinnerIndex);
         }
 
+        /// <summary>
+        /// Tests that cutthroat scores opponent balls eliminates and handles fouls
+        /// </summary>
         [Fact]
         public void Cutthroat_ScoresOpponentBallsEliminatesAndHandlesFouls()
         {
@@ -294,6 +366,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.True(me.Players[1].Eliminated); Assert.True(elim.GameOver); Assert.Equal(2, elim.WinnerIndex); Assert.Equal(2, me.CurrentPlayerIndex);
         }
 
+        /// <summary>
+        /// Tests that free practice ignores fouls and keeps same player
+        /// </summary>
         [Fact]
         public void FreePractice_IgnoresFoulsAndKeepsSamePlayer()
         {
@@ -304,6 +379,9 @@ namespace Alis.Sample.PoolLegends.Tests
             Assert.Empty(rules.GetLegalTargetBallIds(m, All15()).Where(id => id <= 0));
         }
 
+        /// <summary>
+        /// Tests that rules factory provides distinct engines for every mode
+        /// </summary>
         [Fact]
         public void RulesFactory_ProvidesDistinctEnginesForEveryMode()
         {

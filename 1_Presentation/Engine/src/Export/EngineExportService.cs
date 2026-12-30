@@ -296,12 +296,28 @@ namespace Alis.App.Engine.Export
             return false;
         }
 
+        /// <summary>
+        /// Kills the pid
+        /// </summary>
+        /// <param name="pid">The pid</param>
+        /// <param name="signal">The signal</param>
+        /// <returns>The int</returns>
         [System.Runtime.InteropServices.DllImport("libc", EntryPoint = "kill", SetLastError = true)]
         private static extern int Kill(int pid, int signal);
 
+        /// <summary>
+        /// Nts the suspend process using the specified process handle
+        /// </summary>
+        /// <param name="processHandle">The process handle</param>
+        /// <returns>The int</returns>
         [System.Runtime.InteropServices.DllImport("ntdll.dll")]
         private static extern int NtSuspendProcess(IntPtr processHandle);
 
+        /// <summary>
+        /// Nts the resume process using the specified process handle
+        /// </summary>
+        /// <param name="processHandle">The process handle</param>
+        /// <returns>The int</returns>
         [System.Runtime.InteropServices.DllImport("ntdll.dll")]
         private static extern int NtResumeProcess(IntPtr processHandle);
 

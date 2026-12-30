@@ -6,14 +6,27 @@ using Xunit;
 
 namespace Alis.Sample.ProjectZ.Tests
 {
+    /// <summary>
+    /// The project zombie combat tests class
+    /// </summary>
     public sealed class ProjectZZombieCombatTests
     {
+        /// <summary>
+        /// Ticks the zombies using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="seconds">The seconds</param>
+        /// <param name="dt">The dt</param>
+        /// <param name="ev">The ev</param>
         private static void TickZombies(WorldState w, float seconds, float dt = 0.05f, List<GameEvent> ev = null)
         {
             int steps = Math.Max(1, (int)Math.Ceiling(seconds / dt));
             for (int i = 0; i < steps; i++) ZombieSystem.Update(w, dt / 60f, dt, ev, w.Player != null && w.Player.IsDead);
         }
 
+        /// <summary>
+        /// Tests that zombies idle wander investigate search feed and stagger transitions work
+        /// </summary>
         [Fact]
         public void Zombies_IdleWanderInvestigateSearchFeedAndStaggerTransitionsWork()
         {
@@ -55,6 +68,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.NotEqual(ZombieState.Dead, z.State);
         }
 
+        /// <summary>
+        /// Tests that zombies vision uses cone range line of sight light and stealth
+        /// </summary>
         [Fact]
         public void Zombies_VisionUsesConeRangeLineOfSightLightAndStealth()
         {
@@ -120,6 +136,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.True(ZombieSystem.CanSee(w4, watcher, p4));
         }
 
+        /// <summary>
+        /// Tests that zombies hearing responds to noise radius walls weather and then loses the trail
+        /// </summary>
         [Fact]
         public void Zombies_HearingRespondsToNoiseRadiusWallsWeatherAndThenLosesTheTrail()
         {
@@ -178,6 +197,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.NotEqual(ZombieState.Chase, chaser.State);
         }
 
+        /// <summary>
+        /// Tests that zombies types hordes share alerts move with separation and stagger differently
+        /// </summary>
         [Fact]
         public void Zombies_TypesHordesShareAlertsMoveWithSeparationAndStaggerDifferently()
         {
@@ -237,6 +259,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.True(minDist > 0.25f * TestSupport.Ts, "Zombies should separate instead of stacking on top of each other.");
         }
 
+        /// <summary>
+        /// Tests that zombies melee attacks injure the player with cooldown and can be barricaded out
+        /// </summary>
         [Fact]
         public void Zombies_MeleeAttacksInjureThePlayerWithCooldownAndCanBeBarricadedOut()
         {
@@ -287,6 +312,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.True(door.Open);
         }
 
+        /// <summary>
+        /// Tests that combat melee localizes damage cripples knocks down and executes
+        /// </summary>
         [Fact]
         public void Combat_MeleeLocalizesDamageCripplesKnocksDownAndExecutes()
         {
@@ -367,6 +395,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.Null(pp.Equipment.Weapon);
         }
 
+        /// <summary>
+        /// Tests that combat firearms use ammo reload at range noise durability and spread
+        /// </summary>
         [Fact]
         public void Combat_FirearmsUseAmmoReloadAtRangeNoiseDurabilityAndSpread()
         {
@@ -450,6 +481,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.True(CombatSystem.IsFirearmEquipped(mp));
         }
 
+        /// <summary>
+        /// Tests that zombies spike traps damage zombies and wear out
+        /// </summary>
         [Fact]
         public void Zombies_SpikeTrapsDamageZombiesAndWearOut()
         {

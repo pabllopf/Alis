@@ -10,48 +10,158 @@ using System.Linq;
 
 namespace Alis.Sample.PoolLegends
 {
+    /// <summary>
+    /// The player state class
+    /// </summary>
     public sealed class PlayerState
     {
+        /// <summary>
+        /// The index
+        /// </summary>
         public int Index;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The is ai
+        /// </summary>
         public bool IsAI;
+        /// <summary>
+        /// The none
+        /// </summary>
         public PlayerGroup Group = PlayerGroup.None;
+        /// <summary>
+        /// The score
+        /// </summary>
         public int Score;
+        /// <summary>
+        /// The fouls
+        /// </summary>
         public int Fouls;
+        /// <summary>
+        /// The racks won
+        /// </summary>
         public int RacksWon;
+        /// <summary>
+        /// The eliminated
+        /// </summary>
         public bool Eliminated;
+        /// <summary>
+        /// The shots
+        /// </summary>
         public int Shots;
+        /// <summary>
+        /// The balls pocketed
+        /// </summary>
         public int BallsPocketed;
+        /// <summary>
+        /// Gets the value of the fouls this match
+        /// </summary>
         public int FoulsThisMatch => Fouls;
 
+        /// <summary>
+        /// Clones this instance
+        /// </summary>
+        /// <returns>The player state</returns>
         public PlayerState Clone() => (PlayerState)MemberwiseClone();
     }
 
+    /// <summary>
+    /// The match state class
+    /// </summary>
     public sealed class MatchState
     {
+        /// <summary>
+        /// The quick match
+        /// </summary>
         public PoolGameMode Mode = PoolGameMode.QuickMatch;
+        /// <summary>
+        /// The eight ball
+        /// </summary>
         public RulesMode Rules = RulesMode.EightBall;
+        /// <summary>
+        /// The rules config
+        /// </summary>
         public RulesConfig Config = new RulesConfig();
+        /// <summary>
+        /// The player state
+        /// </summary>
         public List<PlayerState> Players = new List<PlayerState>();
+        /// <summary>
+        /// The current player index
+        /// </summary>
         public int CurrentPlayerIndex;
+        /// <summary>
+        /// The is open table
+        /// </summary>
         public bool IsOpenTable = true;
+        /// <summary>
+        /// The is break
+        /// </summary>
         public bool IsBreak = true;
+        /// <summary>
+        /// The is ball in hand
+        /// </summary>
         public bool IsBallInHand;
+        /// <summary>
+        /// The shot number
+        /// </summary>
         public int ShotNumber;
+        /// <summary>
+        /// The rack number
+        /// </summary>
         public int RackNumber = 1;
+        /// <summary>
+        /// The game over
+        /// </summary>
         public bool GameOver;
+        /// <summary>
+        /// The winner index
+        /// </summary>
         public int WinnerIndex = -1;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string StatusMessage = string.Empty;
+        /// <summary>
+        /// The last outcome
+        /// </summary>
         public ShotOutcome LastOutcome;
+        /// <summary>
+        /// The called ball id
+        /// </summary>
         public int CalledBallId = -1;
+        /// <summary>
+        /// The called pocket index
+        /// </summary>
         public int CalledPocketIndex = -1;
+        /// <summary>
+        /// The free practice
+        /// </summary>
         public bool FreePractice;
+        /// <summary>
+        /// The pending ball in hand
+        /// </summary>
         public bool PendingBallInHand;
+        /// <summary>
+        /// The ball in hand behind head string
+        /// </summary>
         public bool BallInHandBehindHeadString;
 
+        /// <summary>
+        /// Gets the value of the current player
+        /// </summary>
         public PlayerState CurrentPlayer => Players.Count == 0 ? null : Players[Math.Max(0, Math.Min(Players.Count - 1, CurrentPlayerIndex))];
+        /// <summary>
+        /// Gets the value of the player count
+        /// </summary>
         public int PlayerCount => Players.Count;
 
+        /// <summary>
+        /// Clones this instance
+        /// </summary>
+        /// <returns>The </returns>
         public MatchState Clone()
         {
             MatchState m = new MatchState
@@ -67,41 +177,137 @@ namespace Alis.Sample.PoolLegends
             return m;
         }
 
+        /// <summary>
+        /// Indexes the of player using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <returns>The int</returns>
         public int IndexOfPlayer(PlayerState p) => p == null ? 0 : Players.IndexOf(p);
     }
 
+    /// <summary>
+    /// The pocketed info class
+    /// </summary>
     public sealed class PocketedInfo
     {
+        /// <summary>
+        /// The ball id
+        /// </summary>
         public int BallId;
+        /// <summary>
+        /// The pocket index
+        /// </summary>
         public int PocketIndex;
+        /// <summary>
+        /// The after first contact
+        /// </summary>
         public bool AfterFirstContact;
     }
 
+    /// <summary>
+    /// The shot context class
+    /// </summary>
     public sealed class ShotContext
     {
+        /// <summary>
+        /// The is break
+        /// </summary>
         public bool IsBreak;
+        /// <summary>
+        /// The shooter index
+        /// </summary>
         public int ShooterIndex;
+        /// <summary>
+        /// The first contact ball id
+        /// </summary>
         public int FirstContactBallId = -1;
+        /// <summary>
+        /// The cue ball pocketed
+        /// </summary>
         public bool CueBallPocketed;
+        /// <summary>
+        /// The cushion after contact
+        /// </summary>
         public bool CushionAfterContact;
+        /// <summary>
+        /// The cushion hit count
+        /// </summary>
         public int CushionHitCount;
+        /// <summary>
+        /// The cushion hits after contact
+        /// </summary>
         public int CushionHitsAfterContact;
+        /// <summary>
+        /// The hash set
+        /// </summary>
         public HashSet<int> CushionBallIdsAfterContact = new HashSet<int>();
+        /// <summary>
+        /// The pocketed info
+        /// </summary>
         public List<PocketedInfo> PocketedInfos = new List<PocketedInfo>();
+        /// <summary>
+        /// The hash set
+        /// </summary>
         public HashSet<int> BallsOnTableAtStart = new HashSet<int>();
+        /// <summary>
+        /// The called ball id
+        /// </summary>
         public int CalledBallId = -1;
+        /// <summary>
+        /// The called pocket index
+        /// </summary>
         public int CalledPocketIndex = -1;
+        /// <summary>
+        /// The cue strike count
+        /// </summary>
         public int CueStrikeCount;
+        /// <summary>
+        /// The cue start
+        /// </summary>
         public float CueStartX, CueStartY;
+        /// <summary>
+        /// The applied power
+        /// </summary>
         public float AppliedPower;
+        /// <summary>
+        /// The applied side spin
+        /// </summary>
         public float AppliedSideSpin;
+        /// <summary>
+        /// The applied top spin
+        /// </summary>
         public float AppliedTopSpin;
+        /// <summary>
+        /// The applied masse
+        /// </summary>
         public float AppliedMasse;
+        /// <summary>
+        /// The hash set
+        /// </summary>
         public HashSet<int> CueContactBallIds = new HashSet<int>();
+        /// <summary>
+        /// Gets the value of the any ball hit
+        /// </summary>
         public bool AnyBallHit => FirstContactBallId >= 0;
+        /// <summary>
+        /// Gets the value of the pocketed ball ids
+        /// </summary>
         public List<int> PocketedBallIds => PocketedInfos.Select(p => p.BallId).ToList();
+        /// <summary>
+        /// Gets the value of the pocketed object ball ids
+        /// </summary>
         public List<int> PocketedObjectBallIds => PocketedInfos.Where(p => p.BallId != 0).Select(p => p.BallId).ToList();
 
+        /// <summary>
+        /// Builds the events
+        /// </summary>
+        /// <param name="events">The events</param>
+        /// <param name="isBreak">The is break</param>
+        /// <param name="shooterIndex">The shooter index</param>
+        /// <param name="ballsAtStart">The balls at start</param>
+        /// <param name="calledBallId">The called ball id</param>
+        /// <param name="calledPocketIndex">The called pocket index</param>
+        /// <returns>The ctx</returns>
         public static ShotContext Build(IEnumerable<PoolEvent> events, bool isBreak, int shooterIndex, IEnumerable<int> ballsAtStart, int calledBallId = -1, int calledPocketIndex = -1)
         {
             ShotContext ctx = new ShotContext { IsBreak = isBreak, ShooterIndex = shooterIndex, CalledBallId = calledBallId, CalledPocketIndex = calledPocketIndex };
@@ -145,25 +351,80 @@ namespace Alis.Sample.PoolLegends
         }
     }
 
+    /// <summary>
+    /// The shot outcome class
+    /// </summary>
     public sealed class ShotOutcome
     {
+        /// <summary>
+        /// The foul
+        /// </summary>
         public bool Foul;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string FoulReason = string.Empty;
+        /// <summary>
+        /// The continue turn
+        /// </summary>
         public bool ContinueTurn;
+        /// <summary>
+        /// The game over
+        /// </summary>
         public bool GameOver;
+        /// <summary>
+        /// The winner index
+        /// </summary>
         public int WinnerIndex = -1;
+        /// <summary>
+        /// The ball in hand
+        /// </summary>
         public bool BallInHand;
+        /// <summary>
+        /// The re rack
+        /// </summary>
         public bool ReRack;
+        /// <summary>
+        /// The re rack 14
+        /// </summary>
         public bool ReRack14;
+        /// <summary>
+        /// The re rack full
+        /// </summary>
         public bool ReRackFull;
+        /// <summary>
+        /// The rack won
+        /// </summary>
         public bool RackWon;
+        /// <summary>
+        /// The rack winner index
+        /// </summary>
         public int RackWinnerIndex = -1;
+        /// <summary>
+        /// The next player index
+        /// </summary>
         public int NextPlayerIndex;
+        /// <summary>
+        /// The points scored
+        /// </summary>
         public int PointsScored;
+        /// <summary>
+        /// The list
+        /// </summary>
         public List<int> RespotBallIds = new List<int>();
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Message = string.Empty;
+        /// <summary>
+        /// The scored
+        /// </summary>
         public bool Scored;
 
+        /// <summary>
+        /// Clones this instance
+        /// </summary>
+        /// <returns>The shot outcome</returns>
         public ShotOutcome Clone() => new ShotOutcome
         {
             Foul = Foul, FoulReason = FoulReason, ContinueTurn = ContinueTurn, GameOver = GameOver, WinnerIndex = WinnerIndex,
@@ -173,16 +434,32 @@ namespace Alis.Sample.PoolLegends
         };
     }
 
+    /// <summary>
+    /// The rules engine class
+    /// </summary>
     public abstract class RulesEngine
     {
+        /// <summary>
+        /// Gets or sets the value of the config
+        /// </summary>
         public RulesConfig Config { get; set; }
+        /// <summary>
+        /// Gets the value of the mode
+        /// </summary>
         public abstract RulesMode Mode { get; }
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="RulesEngine"/> class
+        /// </summary>
         protected RulesEngine()
         {
             Config = new RulesConfig();
         }
 
+        /// <summary>
+        /// Initializes the match using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
         public virtual void InitializeMatch(MatchState m)
         {
             m.Config = Config;
@@ -203,13 +480,31 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Processes the shot using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="ctx">The ctx</param>
+        /// <returns>The shot outcome</returns>
         public abstract ShotOutcome ProcessShot(MatchState m, ShotContext ctx);
 
+        /// <summary>
+        /// Gets the legal target ball ids using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="ballsOnTable">The balls on table</param>
+        /// <returns>A list of int</returns>
         public virtual List<int> GetLegalTargetBallIds(MatchState m, ICollection<int> ballsOnTable)
         {
             return ballsOnTable == null ? new List<int>() : ballsOnTable.Where(id => id >= 1 && id <= 15).OrderBy(id => id).ToList();
         }
 
+        /// <summary>
+        /// Objectives the text using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="ballsOnTable">The balls on table</param>
+        /// <returns>The string</returns>
         public virtual string ObjectiveText(MatchState m, ICollection<int> ballsOnTable)
         {
             List<int> legal = GetLegalTargetBallIds(m, ballsOnTable);
@@ -217,8 +512,20 @@ namespace Alis.Sample.PoolLegends
             return "Legal targets: " + string.Join(", ", legal.Select(id => id == 8 ? "8-ball" : id.ToString()));
         }
 
+        /// <summary>
+        /// Others the player using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="shooter">The shooter</param>
+        /// <returns>The int</returns>
         protected static int OtherPlayer(MatchState m, int shooter) => m.Players.Count <= 1 ? shooter : (shooter + 1) % m.Players.Count;
 
+        /// <summary>
+        /// Nexts the active player using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="shooter">The shooter</param>
+        /// <returns>The shooter</returns>
         protected static int NextActivePlayer(MatchState m, int shooter)
         {
             if (m.Players.Count == 0) return 0;
@@ -230,6 +537,12 @@ namespace Alis.Sample.PoolLegends
             return shooter;
         }
 
+        /// <summary>
+        /// Rails the foul using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
+        /// <param name="cfg">The cfg</param>
+        /// <returns>The bool</returns>
         protected static bool RailFoul(ShotContext ctx, RulesConfig cfg)
         {
             if (!cfg.RequireRailAfterContact) return false;
@@ -238,12 +551,25 @@ namespace Alis.Sample.PoolLegends
             return !ctx.CushionAfterContact;
         }
 
+        /// <summary>
+        /// Breaks the cushion foul using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
+        /// <param name="cfg">The cfg</param>
+        /// <returns>The bool</returns>
         protected static bool BreakCushionFoul(ShotContext ctx, RulesConfig cfg)
         {
             if (!ctx.IsBreak || !cfg.BreakRequiresFourCushions) return false;
             return ctx.CushionBallIdsAfterContact.Count < 4;
         }
 
+        /// <summary>
+        /// Finishes the turn using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="shooter">The shooter</param>
+        /// <param name="continueTurn">The continue turn</param>
+        /// <param name="outcome">The outcome</param>
         protected void FinishTurn(MatchState m, int shooter, bool continueTurn, ShotOutcome outcome)
         {
             if (outcome.GameOver) { outcome.ContinueTurn = false; if (outcome.NextPlayerIndex < 0) outcome.NextPlayerIndex = outcome.WinnerIndex; m.CurrentPlayerIndex = outcome.NextPlayerIndex; m.IsBallInHand = false; m.StatusMessage = outcome.Message; m.LastOutcome = outcome; return; }
@@ -256,17 +582,35 @@ namespace Alis.Sample.PoolLegends
         }
     }
 
+    /// <summary>
+    /// The eight ball rules class
+    /// </summary>
+    /// <seealso cref="RulesEngine"/>
     public sealed class EightBallRules : RulesEngine
     {
+        /// <summary>
+        /// The simplified
+        /// </summary>
         private readonly bool _simplified;
+        /// <summary>
+        /// Gets the value of the mode
+        /// </summary>
         public override RulesMode Mode => _simplified ? RulesMode.SimplifiedEightBall : RulesMode.EightBall;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="EightBallRules"/> class
+        /// </summary>
+        /// <param name="simplified">The simplified</param>
         public EightBallRules(bool simplified = false)
         {
             _simplified = simplified;
             Config = RulesConfig.ForMode(Mode);
         }
 
+        /// <summary>
+        /// Initializes the match using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
         public override void InitializeMatch(MatchState m)
         {
             base.InitializeMatch(m);
@@ -274,6 +618,12 @@ namespace Alis.Sample.PoolLegends
             for (int i = 0; i < m.Players.Count; i++) m.Players[i].Group = PlayerGroup.None;
         }
 
+        /// <summary>
+        /// Gets the legal target ball ids using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="ballsOnTable">The balls on table</param>
+        /// <returns>The result</returns>
         public override List<int> GetLegalTargetBallIds(MatchState m, ICollection<int> ballsOnTable)
         {
             List<int> result = new List<int>();
@@ -290,6 +640,12 @@ namespace Alis.Sample.PoolLegends
             return result;
         }
 
+        /// <summary>
+        /// Objectives the text using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="ballsOnTable">The balls on table</param>
+        /// <returns>The string</returns>
         public override string ObjectiveText(MatchState m, ICollection<int> ballsOnTable)
         {
             PlayerState p = m.CurrentPlayer;
@@ -299,6 +655,12 @@ namespace Alis.Sample.PoolLegends
             return "Group: " + PoolNames.GroupName(p.Group) + " - hit your group first";
         }
 
+        /// <summary>
+        /// Processes the shot using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="ctx">The ctx</param>
+        /// <returns>The outcome</returns>
         public override ShotOutcome ProcessShot(MatchState m, ShotContext ctx)
         {
             ShotOutcome outcome = new ShotOutcome();
@@ -411,17 +773,37 @@ namespace Alis.Sample.PoolLegends
         }
     }
 
+    /// <summary>
+    /// The nine ball rules class
+    /// </summary>
+    /// <seealso cref="RulesEngine"/>
     public sealed class NineBallRules : RulesEngine
     {
+        /// <summary>
+        /// The quick
+        /// </summary>
         private readonly bool _quick;
+        /// <summary>
+        /// Gets the value of the mode
+        /// </summary>
         public override RulesMode Mode => _quick ? RulesMode.QuickNine : RulesMode.NineBall;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="NineBallRules"/> class
+        /// </summary>
+        /// <param name="quick">The quick</param>
         public NineBallRules(bool quick = false)
         {
             _quick = quick;
             Config = RulesConfig.ForMode(Mode);
         }
 
+        /// <summary>
+        /// Gets the legal target ball ids using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="ballsOnTable">The balls on table</param>
+        /// <returns>The result</returns>
         public override List<int> GetLegalTargetBallIds(MatchState m, ICollection<int> ballsOnTable)
         {
             List<int> result = new List<int>();
@@ -432,12 +814,24 @@ namespace Alis.Sample.PoolLegends
             return result;
         }
 
+        /// <summary>
+        /// Objectives the text using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="ballsOnTable">The balls on table</param>
+        /// <returns>The string</returns>
         public override string ObjectiveText(MatchState m, ICollection<int> ballsOnTable)
         {
             List<int> legal = GetLegalTargetBallIds(m, ballsOnTable);
             return legal.Count == 0 ? "No object balls remaining" : "Must hit the lowest ball first: " + legal[0];
         }
 
+        /// <summary>
+        /// Prepares the next rack using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="winner">The winner</param>
+        /// <param name="outcome">The outcome</param>
         private void PrepareNextRack(MatchState m, int winner, ShotOutcome outcome)
         {
             outcome.RackWon = true; outcome.RackWinnerIndex = winner; outcome.ReRack = true; outcome.ContinueTurn = false;
@@ -445,6 +839,12 @@ namespace Alis.Sample.PoolLegends
             m.RackNumber++; m.IsBreak = true; m.IsOpenTable = true; m.IsBallInHand = false; m.IsBallInHand = false;
         }
 
+        /// <summary>
+        /// Processes the shot using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="ctx">The ctx</param>
+        /// <returns>The outcome</returns>
         public override ShotOutcome ProcessShot(MatchState m, ShotContext ctx)
         {
             ShotOutcome outcome = new ShotOutcome();
@@ -508,11 +908,27 @@ namespace Alis.Sample.PoolLegends
         }
     }
 
+    /// <summary>
+    /// The ten ball rules class
+    /// </summary>
+    /// <seealso cref="RulesEngine"/>
     public sealed class TenBallRules : RulesEngine
     {
+        /// <summary>
+        /// Gets the value of the mode
+        /// </summary>
         public override RulesMode Mode => RulesMode.TenBall;
+        /// <summary>
+        /// Initializes a new instance of the <see cref="TenBallRules"/> class
+        /// </summary>
         public TenBallRules() { Config = RulesConfig.ForMode(Mode); }
 
+        /// <summary>
+        /// Gets the legal target ball ids using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="ballsOnTable">The balls on table</param>
+        /// <returns>The result</returns>
         public override List<int> GetLegalTargetBallIds(MatchState m, ICollection<int> ballsOnTable)
         {
             List<int> result = new List<int>();
@@ -523,6 +939,12 @@ namespace Alis.Sample.PoolLegends
             return result;
         }
 
+        /// <summary>
+        /// Objectives the text using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="ballsOnTable">The balls on table</param>
+        /// <returns>The string</returns>
         public override string ObjectiveText(MatchState m, ICollection<int> ballsOnTable)
         {
             List<int> legal = GetLegalTargetBallIds(m, ballsOnTable);
@@ -530,6 +952,12 @@ namespace Alis.Sample.PoolLegends
             return legal.Count == 0 ? "No object balls remaining" : "Lowest ball first: " + legal[0] + call;
         }
 
+        /// <summary>
+        /// Processes the shot using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="ctx">The ctx</param>
+        /// <returns>The outcome</returns>
         public override ShotOutcome ProcessShot(MatchState m, ShotContext ctx)
         {
             ShotOutcome outcome = new ShotOutcome();
@@ -634,17 +1062,39 @@ namespace Alis.Sample.PoolLegends
         }
     }
 
+    /// <summary>
+    /// The straight pool rules class
+    /// </summary>
+    /// <seealso cref="RulesEngine"/>
     public sealed class StraightPoolRules : RulesEngine
     {
+        /// <summary>
+        /// Gets the value of the mode
+        /// </summary>
         public override RulesMode Mode => RulesMode.StraightPool;
+        /// <summary>
+        /// Initializes a new instance of the <see cref="StraightPoolRules"/> class
+        /// </summary>
         public StraightPoolRules() { Config = RulesConfig.ForMode(Mode); }
 
+        /// <summary>
+        /// Objectives the text using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="ballsOnTable">The balls on table</param>
+        /// <returns>The string</returns>
         public override string ObjectiveText(MatchState m, ICollection<int> ballsOnTable)
         {
             PlayerState p = m.CurrentPlayer;
             return "Any object ball is legal - target " + Config.StraightPoolTarget + " points (score " + (p != null ? p.Score : 0) + ")";
         }
 
+        /// <summary>
+        /// Processes the shot using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="ctx">The ctx</param>
+        /// <returns>The outcome</returns>
         public override ShotOutcome ProcessShot(MatchState m, ShotContext ctx)
         {
             ShotOutcome outcome = new ShotOutcome();
@@ -687,13 +1137,34 @@ namespace Alis.Sample.PoolLegends
         }
     }
 
+    /// <summary>
+    /// The one pocket rules class
+    /// </summary>
+    /// <seealso cref="RulesEngine"/>
     public sealed class OnePocketRules : RulesEngine
     {
+        /// <summary>
+        /// Gets the value of the mode
+        /// </summary>
         public override RulesMode Mode => RulesMode.OnePocket;
+        /// <summary>
+        /// Initializes a new instance of the <see cref="OnePocketRules"/> class
+        /// </summary>
         public OnePocketRules() { Config = RulesConfig.ForMode(Mode); }
 
+        /// <summary>
+        /// Targets the pocket for player using the specified player index
+        /// </summary>
+        /// <param name="playerIndex">The player index</param>
+        /// <returns>The int</returns>
         public static int TargetPocketForPlayer(int playerIndex) => playerIndex == 0 ? 2 : 5;
 
+        /// <summary>
+        /// Objectives the text using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="ballsOnTable">The balls on table</param>
+        /// <returns>The string</returns>
         public override string ObjectiveText(MatchState m, ICollection<int> ballsOnTable)
         {
             PlayerState p = m.CurrentPlayer;
@@ -702,6 +1173,12 @@ namespace Alis.Sample.PoolLegends
             return "Any ball legal - only balls in your " + pname + " pocket score (target " + Config.OnePocketTarget + "). Score " + (p != null ? p.Score : 0);
         }
 
+        /// <summary>
+        /// Processes the shot using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="ctx">The ctx</param>
+        /// <returns>The outcome</returns>
         public override ShotOutcome ProcessShot(MatchState m, ShotContext ctx)
         {
             ShotOutcome outcome = new ShotOutcome();
@@ -748,11 +1225,26 @@ namespace Alis.Sample.PoolLegends
         }
     }
 
+    /// <summary>
+    /// The cutthroat rules class
+    /// </summary>
+    /// <seealso cref="RulesEngine"/>
     public sealed class CutthroatRules : RulesEngine
     {
+        /// <summary>
+        /// Gets the value of the mode
+        /// </summary>
         public override RulesMode Mode => RulesMode.Cutthroat;
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CutthroatRules"/> class
+        /// </summary>
         public CutthroatRules() { Config = RulesConfig.ForMode(Mode); }
 
+        /// <summary>
+        /// Owners the of ball using the specified ball id
+        /// </summary>
+        /// <param name="ballId">The ball id</param>
+        /// <returns>The int</returns>
         public static int OwnerOfBall(int ballId)
         {
             if (ballId >= 1 && ballId <= 5) return 0;
@@ -761,6 +1253,12 @@ namespace Alis.Sample.PoolLegends
             return -1;
         }
 
+        /// <summary>
+        /// Objectives the text using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="ballsOnTable">The balls on table</param>
+        /// <returns>The string</returns>
         public override string ObjectiveText(MatchState m, ICollection<int> ballsOnTable)
         {
             PlayerState p = m.CurrentPlayer;
@@ -769,6 +1267,12 @@ namespace Alis.Sample.PoolLegends
             return "Any ball legal - protect your group (" + own + " left) and eliminate rivals";
         }
 
+        /// <summary>
+        /// Processes the shot using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="ctx">The ctx</param>
+        /// <returns>The outcome</returns>
         public override ShotOutcome ProcessShot(MatchState m, ShotContext ctx)
         {
             ShotOutcome outcome = new ShotOutcome();
@@ -837,16 +1341,38 @@ namespace Alis.Sample.PoolLegends
         }
     }
 
+    /// <summary>
+    /// The free practice rules class
+    /// </summary>
+    /// <seealso cref="RulesEngine"/>
     public sealed class FreePracticeRules : RulesEngine
     {
+        /// <summary>
+        /// Gets the value of the mode
+        /// </summary>
         public override RulesMode Mode => RulesMode.FreePractice;
+        /// <summary>
+        /// Initializes a new instance of the <see cref="FreePracticeRules"/> class
+        /// </summary>
         public FreePracticeRules() { Config = RulesConfig.ForMode(Mode); }
 
+        /// <summary>
+        /// Objectives the text using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="ballsOnTable">The balls on table</param>
+        /// <returns>The string</returns>
         public override string ObjectiveText(MatchState m, ICollection<int> ballsOnTable)
         {
             return "Free practice - place balls, try shots and use trajectory prediction";
         }
 
+        /// <summary>
+        /// Processes the shot using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="ctx">The ctx</param>
+        /// <returns>The outcome</returns>
         public override ShotOutcome ProcessShot(MatchState m, ShotContext ctx)
         {
             ShotOutcome outcome = new ShotOutcome();
@@ -861,8 +1387,16 @@ namespace Alis.Sample.PoolLegends
         }
     }
 
+    /// <summary>
+    /// The rules factory class
+    /// </summary>
     public static class RulesFactory
     {
+        /// <summary>
+        /// Creates the mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <returns>The rules engine</returns>
         public static RulesEngine Create(RulesMode mode)
         {
             switch (mode)
@@ -879,6 +1413,11 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Ruleses the summary using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <returns>The string</returns>
         public static string RulesSummary(RulesMode mode)
         {
             switch (mode)
@@ -896,8 +1435,15 @@ namespace Alis.Sample.PoolLegends
         }
     }
 
+    /// <summary>
+    /// The match state extensions class
+    /// </summary>
     internal static class MatchStateExtensions
     {
+        /// <summary>
+        /// Opens the table reset using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
         public static void OpenTableReset(this MatchState m)
         {
             m.IsOpenTable = true; m.IsBreak = true; m.IsBallInHand = false;

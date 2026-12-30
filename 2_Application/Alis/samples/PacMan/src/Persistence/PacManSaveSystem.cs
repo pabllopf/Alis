@@ -13,79 +13,251 @@ using System.Text;
 
 namespace Alis.Sample.PacMan
 {
+    /// <summary>
+    /// The pac man settings class
+    /// </summary>
     public sealed class PacManSettings
     {
+        /// <summary>
+        /// The music enabled
+        /// </summary>
         public bool MusicEnabled = true;
+        /// <summary>
+        /// The sfx enabled
+        /// </summary>
         public bool SfxEnabled = true;
+        /// <summary>
+        /// The music volume
+        /// </summary>
         public int MusicVolume = 45;
+        /// <summary>
+        /// The sfx volume
+        /// </summary>
         public int SfxVolume = 72;
+        /// <summary>
+        /// The alternative controls
+        /// </summary>
         public bool AlternativeControls = true;
+        /// <summary>
+        /// The show ghost states
+        /// </summary>
         public bool ShowGhostStates = true;
     }
 
+    /// <summary>
+    /// The pac man stats class
+    /// </summary>
     public sealed class PacManStats
     {
+        /// <summary>
+        /// The high score
+        /// </summary>
         public int HighScore;
+        /// <summary>
+        /// The games played
+        /// </summary>
         public int GamesPlayed;
+        /// <summary>
+        /// The games completed
+        /// </summary>
         public int GamesCompleted;
+        /// <summary>
+        /// The levels reached
+        /// </summary>
         public int LevelsReached = 1;
+        /// <summary>
+        /// The total levels cleared
+        /// </summary>
         public int TotalLevelsCleared;
+        /// <summary>
+        /// The ghosts eaten
+        /// </summary>
         public int GhostsEaten;
+        /// <summary>
+        /// The fruits collected
+        /// </summary>
         public int FruitsCollected;
+        /// <summary>
+        /// The pellets collected
+        /// </summary>
         public int PelletsCollected;
+        /// <summary>
+        /// The max ghost chain
+        /// </summary>
         public int MaxGhostChain;
+        /// <summary>
+        /// The total play time
+        /// </summary>
         public double TotalPlayTime;
     }
 
+    /// <summary>
+    /// The pac man score entry class
+    /// </summary>
     public sealed class PacManScoreEntry
     {
+        /// <summary>
+        /// The score
+        /// </summary>
         public int Score;
+        /// <summary>
+        /// The mode
+        /// </summary>
         public GameMode Mode;
+        /// <summary>
+        /// The level
+        /// </summary>
         public int Level;
+        /// <summary>
+        /// The ghosts eaten
+        /// </summary>
         public int GhostsEaten;
+        /// <summary>
+        /// The fruits collected
+        /// </summary>
         public int FruitsCollected;
+        /// <summary>
+        /// The duration seconds
+        /// </summary>
         public double DurationSeconds;
+        /// <summary>
+        /// The date utc
+        /// </summary>
         public DateTime DateUtc;
+        /// <summary>
+        /// The variant
+        /// </summary>
         public MazeVariant Variant;
+        /// <summary>
+        /// The difficulty
+        /// </summary>
         public DifficultyPreset Difficulty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string ChallengeId = string.Empty;
     }
 
+    /// <summary>
+    /// The pac man history entry class
+    /// </summary>
     public sealed class PacManHistoryEntry
     {
+        /// <summary>
+        /// The score
+        /// </summary>
         public int Score;
+        /// <summary>
+        /// The mode
+        /// </summary>
         public GameMode Mode;
+        /// <summary>
+        /// The level
+        /// </summary>
         public int Level;
+        /// <summary>
+        /// The levels cleared
+        /// </summary>
         public int LevelsCleared;
+        /// <summary>
+        /// The ghosts eaten
+        /// </summary>
         public int GhostsEaten;
+        /// <summary>
+        /// The fruits collected
+        /// </summary>
         public int FruitsCollected;
+        /// <summary>
+        /// The pellets collected
+        /// </summary>
         public int PelletsCollected;
+        /// <summary>
+        /// The duration seconds
+        /// </summary>
         public double DurationSeconds;
+        /// <summary>
+        /// The max ghost chain
+        /// </summary>
         public int MaxGhostChain;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string ChallengeId = string.Empty;
+        /// <summary>
+        /// The challenge won
+        /// </summary>
         public bool ChallengeWon;
+        /// <summary>
+        /// The challenge failed
+        /// </summary>
         public bool ChallengeFailed;
+        /// <summary>
+        /// The ended by abandon
+        /// </summary>
         public bool EndedByAbandon;
+        /// <summary>
+        /// The time up
+        /// </summary>
         public bool TimeUp;
+        /// <summary>
+        /// The variant
+        /// </summary>
         public MazeVariant Variant;
+        /// <summary>
+        /// The difficulty
+        /// </summary>
         public DifficultyPreset Difficulty;
+        /// <summary>
+        /// The date utc
+        /// </summary>
         public DateTime DateUtc;
     }
 
+    /// <summary>
+    /// The pac man save data class
+    /// </summary>
     public sealed class PacManSaveData
     {
+        /// <summary>
+        /// The pac man settings
+        /// </summary>
         public PacManSettings Settings = new PacManSettings();
+        /// <summary>
+        /// The pac man stats
+        /// </summary>
         public PacManStats Stats = new PacManStats();
+        /// <summary>
+        /// The pac man score entry
+        /// </summary>
         public readonly List<PacManScoreEntry> Leaderboard = new List<PacManScoreEntry>();
+        /// <summary>
+        /// The pac man history entry
+        /// </summary>
         public readonly List<PacManHistoryEntry> History = new List<PacManHistoryEntry>();
     }
 
+    /// <summary>
+    /// The pac man save system class
+    /// </summary>
     public static class PacManSaveSystem
     {
+        /// <summary>
+        /// The header
+        /// </summary>
         public const string Header = "PACMAN_MAZE_MASTER_SAVE_V1";
+        /// <summary>
+        /// The file name
+        /// </summary>
         private const string FileName = "pacman_maze_master_v1.sav";
+        /// <summary>
+        /// The invariant culture
+        /// </summary>
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
+        /// <summary>
+        /// Gets the default directory
+        /// </summary>
+        /// <returns>The string</returns>
         public static string GetDefaultDirectory()
         {
             string root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -93,16 +265,45 @@ namespace Alis.Sample.PacMan
             return Path.Combine(root, "PacManMazeMaster", "Save");
         }
 
+        /// <summary>
+        /// Saves the path using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <returns>The string</returns>
         public static string SavePath(string directory)
         {
             if (string.IsNullOrWhiteSpace(directory)) directory = GetDefaultDirectory();
             return Path.Combine(directory, FileName);
         }
 
+        /// <summary>
+        /// Bs the 64 using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string B64(string value) => Convert.ToBase64String(Encoding.UTF8.GetBytes(value ?? string.Empty));
+        /// <summary>
+        /// Uns the b 64 using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string UnB64(string value) => Encoding.UTF8.GetString(Convert.FromBase64String(value ?? string.Empty));
+        /// <summary>
+        /// Clamps the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The int</returns>
         private static int Clamp(int value, int min, int max) => Math.Max(min, Math.Min(max, value));
 
+        /// <summary>
+        /// Saves the directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="data">The data</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         public static bool Save(string directory, PacManSaveData data, out string error)
         {
             error = string.Empty;
@@ -136,6 +337,12 @@ namespace Alis.Sample.PacMan
             catch (Exception ex) { error = "Save failed: " + ex.Message; return false; }
         }
 
+        /// <summary>
+        /// Loads the directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="error">The error</param>
+        /// <returns>The pac man save data</returns>
         public static PacManSaveData Load(string directory, out string error)
         {
             error = string.Empty;
@@ -255,11 +462,27 @@ namespace Alis.Sample.PacMan
     /// <summary>Coordinates saves, statistics, leaderboard placement and run history outside the simulation.</summary>
     public sealed class GameConfiguration
     {
+        /// <summary>
+        /// The directory
+        /// </summary>
         public readonly string Directory;
+        /// <summary>
+        /// The data
+        /// </summary>
         public PacManSaveData Data;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string LastError = string.Empty;
+        /// <summary>
+        /// The last run new high score
+        /// </summary>
         public bool LastRunNewHighScore;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="GameConfiguration"/> class
+        /// </summary>
+        /// <param name="directory">The directory</param>
         public GameConfiguration(string directory = null)
         {
             Directory = string.IsNullOrWhiteSpace(directory) ? PacManSaveSystem.GetDefaultDirectory() : directory;
@@ -267,9 +490,19 @@ namespace Alis.Sample.PacMan
             if (!string.IsNullOrEmpty(error) && error != "No save file.") LastError = error;
         }
 
+        /// <summary>
+        /// Gets the value of the settings
+        /// </summary>
         public PacManSettings Settings => Data.Settings;
+        /// <summary>
+        /// Gets the value of the stats
+        /// </summary>
         public PacManStats Stats => Data.Stats;
 
+        /// <summary>
+        /// Saves this instance
+        /// </summary>
+        /// <returns>The ok</returns>
         public bool Save()
         {
             bool ok = PacManSaveSystem.Save(Directory, Data, out string error);
@@ -277,6 +510,9 @@ namespace Alis.Sample.PacMan
             return ok;
         }
 
+        /// <summary>
+        /// Reloads this instance
+        /// </summary>
         public void Reload()
         {
             Data = PacManSaveSystem.Load(Directory, out string error);

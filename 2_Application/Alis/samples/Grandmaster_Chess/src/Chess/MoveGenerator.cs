@@ -12,15 +12,49 @@ namespace Alis.Sample.GrandmasterChess
     /// <summary>Generates all legal and pseudo-legal chess moves without external libraries.</summary>
     public static class MoveGenerator
     {
+        /// <summary>
+        /// The knight offsets
+        /// </summary>
         private static readonly int[] KnightOffsets = { -17, -15, -10, -6, 6, 10, 15, 17 };
+        /// <summary>
+        /// The king offsets
+        /// </summary>
         private static readonly int[] KingOffsets = { -9, -8, -7, -1, 1, 7, 8, 9 };
+        /// <summary>
+        /// The bishop dirs
+        /// </summary>
         private static readonly int[] BishopDirs = { -9, -7, 7, 9 };
+        /// <summary>
+        /// The rook dirs
+        /// </summary>
         private static readonly int[] RookDirs = { -8, -1, 1, 8 };
+        /// <summary>
+        /// The queen dirs
+        /// </summary>
         private static readonly int[] QueenDirs = { -9, -8, -7, -1, 1, 7, 8, 9 };
+        /// <summary>
+        /// The knight
+        /// </summary>
         private static readonly PieceType[] PromotionTypes = { PieceType.Queen, PieceType.Rook, PieceType.Bishop, PieceType.Knight };
 
+        /// <summary>
+        /// Files the of using the specified square
+        /// </summary>
+        /// <param name="square">The square</param>
+        /// <returns>The int</returns>
         public static int FileOf(int square) => square & 7;
+        /// <summary>
+        /// Ranks the of using the specified square
+        /// </summary>
+        /// <param name="square">The square</param>
+        /// <returns>The int</returns>
         public static int RankOf(int square) => square >> 3;
+        /// <summary>
+        /// Ons the board using the specified file
+        /// </summary>
+        /// <param name="file">The file</param>
+        /// <param name="rank">The rank</param>
+        /// <returns>The bool</returns>
         public static bool OnBoard(int file, int rank) => file >= 0 && file < 8 && rank >= 0 && rank < 8;
 
         /// <summary>Returns true when a square is attacked by any piece of the supplied color.</summary>
@@ -111,6 +145,12 @@ namespace Alis.Sample.GrandmasterChess
             return false;
         }
 
+        /// <summary>
+        /// Ins the check using the specified pos
+        /// </summary>
+        /// <param name="pos">The pos</param>
+        /// <param name="color">The color</param>
+        /// <returns>The bool</returns>
         public static bool InCheck(ChessPosition pos, PieceColor color)
         {
             int king = pos.FindKing(color);
@@ -159,6 +199,13 @@ namespace Alis.Sample.GrandmasterChess
             return moves;
         }
 
+        /// <summary>
+        /// Generates the pawn using the specified pos
+        /// </summary>
+        /// <param name="pos">The pos</param>
+        /// <param name="from">The from</param>
+        /// <param name="p">The </param>
+        /// <param name="moves">The moves</param>
         private static void GeneratePawn(ChessPosition pos, int from, Piece p, List<ChessMove> moves)
         {
             int file = FileOf(from), rank = RankOf(from);
@@ -194,6 +241,14 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Adds the pawn move using the specified from
+        /// </summary>
+        /// <param name="from">The from</param>
+        /// <param name="to">The to</param>
+        /// <param name="flags">The flags</param>
+        /// <param name="promotion">The promotion</param>
+        /// <param name="moves">The moves</param>
         private static void AddPawnMove(int from, int to, MoveFlags flags, bool promotion, List<ChessMove> moves)
         {
             if (!promotion)
@@ -205,6 +260,14 @@ namespace Alis.Sample.GrandmasterChess
                 moves.Add(new ChessMove(from, to, PromotionTypes[i], flags | MoveFlags.Promotion));
         }
 
+        /// <summary>
+        /// Generates the jumps using the specified pos
+        /// </summary>
+        /// <param name="pos">The pos</param>
+        /// <param name="from">The from</param>
+        /// <param name="p">The </param>
+        /// <param name="offsets">The offsets</param>
+        /// <param name="moves">The moves</param>
         private static void GenerateJumps(ChessPosition pos, int from, Piece p, int[] offsets, List<ChessMove> moves)
         {
             int f = FileOf(from), r = RankOf(from);
@@ -222,6 +285,14 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Generates the slides using the specified pos
+        /// </summary>
+        /// <param name="pos">The pos</param>
+        /// <param name="from">The from</param>
+        /// <param name="p">The </param>
+        /// <param name="dirs">The dirs</param>
+        /// <param name="moves">The moves</param>
         private static void GenerateSlides(ChessPosition pos, int from, Piece p, int[] dirs, List<ChessMove> moves)
         {
             for (int i = 0; i < dirs.Length; i++)
@@ -252,6 +323,13 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Generates the castling using the specified pos
+        /// </summary>
+        /// <param name="pos">The pos</param>
+        /// <param name="from">The from</param>
+        /// <param name="king">The king</param>
+        /// <param name="moves">The moves</param>
         private static void GenerateCastling(ChessPosition pos, int from, Piece king, List<ChessMove> moves)
         {
             if (king.Type != PieceType.King) return;

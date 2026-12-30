@@ -17,80 +17,262 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.FarmingSimulator
 {
+    /// <summary>
+    /// The farm particle class
+    /// </summary>
     internal sealed class FarmParticle
     {
+        /// <summary>
+        /// The vy
+        /// </summary>
         public float X, Y, VX, VY;
+        /// <summary>
+        /// The size
+        /// </summary>
         public float Life, MaxLife, Size;
+        /// <summary>
+        /// The color
+        /// </summary>
         public Color Color;
+        /// <summary>
+        /// The image
+        /// </summary>
         public string Image = "Props/dot.bmp";
+        /// <summary>
+        /// The gravity
+        /// </summary>
         public float Gravity;
     }
 
+    /// <summary>
+    /// The farm toast class
+    /// </summary>
     internal sealed class FarmToast
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Text = string.Empty;
+        /// <summary>
+        /// The color
+        /// </summary>
         public Color Color;
+        /// <summary>
+        /// The life
+        /// </summary>
         public float Life;
+        /// <summary>
+        /// The max life
+        /// </summary>
         public float MaxLife;
     }
 
+    /// <summary>
+    /// The farm director class
+    /// </summary>
+    /// <seealso cref="ImmediateModeGame"/>
     public sealed partial class FarmDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The design
+        /// </summary>
         public const float DesignW = 1280f;
+        /// <summary>
+        /// The design
+        /// </summary>
         public const float DesignH = 720f;
 
+        /// <summary>
+        /// The config
+        /// </summary>
         private readonly FarmConfiguration _config;
+        /// <summary>
+        /// The farm game
+        /// </summary>
         private readonly FarmGame _game = new FarmGame();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, Image> _images = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The farm particle
+        /// </summary>
         private readonly List<FarmParticle> _particles = new List<FarmParticle>();
+        /// <summary>
+        /// The farm toast
+        /// </summary>
         private readonly List<FarmToast> _toasts = new List<FarmToast>();
+        /// <summary>
+        /// The console key
+        /// </summary>
         private readonly HashSet<ConsoleKey> _keysDown = new HashSet<ConsoleKey>();
+        /// <summary>
+        /// The random
+        /// </summary>
         private readonly Random _rng = new Random(20260417);
 
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private FarmScreen _screen = FarmScreen.MainMenu;
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private FarmScreen _settingsReturn = FarmScreen.MainMenu;
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private FarmScreen _loadReturn = FarmScreen.MainMenu;
+        /// <summary>
+        /// The career
+        /// </summary>
         private FarmMode _selectedMode = FarmMode.Career;
+        /// <summary>
+        /// The challenge index
+        /// </summary>
         private int _challengeIndex;
+        /// <summary>
+        /// The new farm name
+        /// </summary>
         private string _newFarmName = "Oak Valley Farm";
+        /// <summary>
+        /// The new game name editing
+        /// </summary>
         private bool _newGameNameEditing;
 
+        /// <summary>
+        /// The family ui state
+        /// </summary>
         private FamilyUiState _ui = new FamilyUiState();
 
+        /// <summary>
+        /// The time
+        /// </summary>
         private float _time;
+        /// <summary>
+        /// The screen fade
+        /// </summary>
         private float _screenFade = 1f;
+        /// <summary>
+        /// The camera
+        /// </summary>
         private float _cameraX, _cameraY;
+        /// <summary>
+        /// The camera zoom
+        /// </summary>
         private float _cameraZoom = 30f;
+        /// <summary>
+        /// The follow vehicle
+        /// </summary>
         private bool _followVehicle = true;
+        /// <summary>
+        /// The frame time smoothed
+        /// </summary>
         private float _frameTimeSmoothed = 1f / 60f;
+        /// <summary>
+        /// The prev mouse
+        /// </summary>
         private float _mouseX, _mouseY, _prevMouseX, _prevMouseY;
+        /// <summary>
+        /// The right down
+        /// </summary>
         private bool _mouseValid, _leftPressed, _leftDown, _rightPressed, _rightDown;
+        /// <summary>
+        /// The world click
+        /// </summary>
         private float _worldClickX, _worldClickY;
+        /// <summary>
+        /// The world click pending
+        /// </summary>
         private bool _worldClickPending;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _bannerText = string.Empty;
+        /// <summary>
+        /// The color
+        /// </summary>
         private Color _bannerColor = new Color(255, 214, 120, 255);
+        /// <summary>
+        /// The banner timer
+        /// </summary>
         private float _bannerTimer;
+        /// <summary>
+        /// The rain timer
+        /// </summary>
         private float _rainTimer;
+        /// <summary>
+        /// The engine sound timer
+        /// </summary>
         private float _engineSoundTimer;
+        /// <summary>
+        /// The last fuel warning time
+        /// </summary>
         private float _lastFuelWarningTime;
+        /// <summary>
+        /// The last day seen
+        /// </summary>
         private int _lastDaySeen = -1;
+        /// <summary>
+        /// The result handled
+        /// </summary>
         private bool _resultHandled;
 
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The music ready
+        /// </summary>
         private bool _musicReady;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _musicTrack = string.Empty;
+        /// <summary>
+        /// The last music volume
+        /// </summary>
         private float _lastMusicVolume = -1f;
+        /// <summary>
+        /// The real game hours
+        /// </summary>
         private float _realGameHours;
 
+        /// <summary>
+        /// Gets the value of the configuration
+        /// </summary>
         public FarmConfiguration Configuration => _config;
+        /// <summary>
+        /// Gets the value of the game
+        /// </summary>
         public FarmGame Game => _game;
+        /// <summary>
+        /// Gets the value of the screen
+        /// </summary>
         public FarmScreen Screen => _screen;
+        /// <summary>
+        /// Gets the value of the world
+        /// </summary>
         public FarmWorld World => _game.World;
+        /// <summary>
+        /// Gets the value of the design width
+        /// </summary>
         protected override float DesignWidth => DesignW;
+        /// <summary>
+        /// Gets the value of the design height
+        /// </summary>
         protected override float DesignHeight => DesignH;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="FarmDirector"/> class
+        /// </summary>
         public FarmDirector() : this(null) { }
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="FarmDirector"/> class
+        /// </summary>
+        /// <param name="config">The config</param>
         public FarmDirector(FarmConfiguration config)
         {
             _config = config ?? new FarmConfiguration();
@@ -98,22 +280,70 @@ namespace Alis.Sample.FarmingSimulator
             _newFarmName = "Oak Valley Farm";
         }
 
+        /// <summary>
+        /// The family ui state class
+        /// </summary>
         private sealed class FamilyUiState
         {
+            /// <summary>
+            /// The market tab
+            /// </summary>
             public int MarketTab;
+            /// <summary>
+            /// The market selected product
+            /// </summary>
             public int MarketSelectedProduct;
+            /// <summary>
+            /// The market page
+            /// </summary>
             public int MarketPage;
+            /// <summary>
+            /// The vehicle shop tab
+            /// </summary>
             public int VehicleShopTab;
+            /// <summary>
+            /// The vehicle shop page
+            /// </summary>
             public int VehicleShopPage;
+            /// <summary>
+            /// The implement shop page
+            /// </summary>
             public int ImplementShopPage;
+            /// <summary>
+            /// The contract selected
+            /// </summary>
             public int ContractSelected;
+            /// <summary>
+            /// The contracts tab
+            /// </summary>
             public int ContractsTab;
+            /// <summary>
+            /// The vehicle shop index
+            /// </summary>
             public int VehicleShopIndex;
+            /// <summary>
+            /// The implement shop index
+            /// </summary>
             public int ImplementShopIndex;
+            /// <summary>
+            /// The trade quantity
+            /// </summary>
             public double TradeQuantity = 20;
+            /// <summary>
+            /// The build index
+            /// </summary>
             public int BuildIndex;
+            /// <summary>
+            /// The animal buy index
+            /// </summary>
             public int AnimalBuyIndex;
+            /// <summary>
+            /// The worker selected
+            /// </summary>
             public int WorkerSelected;
+            /// <summary>
+            /// The market buyer index
+            /// </summary>
             public int MarketBuyerIndex;
         }
 
@@ -121,6 +351,9 @@ namespace Alis.Sample.FarmingSimulator
         //  Lifecycle, assets and audio
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Ons the game start
+        /// </summary>
         protected override void OnGameStart()
         {
             _config.Settings.Sanitize();
@@ -129,12 +362,20 @@ namespace Alis.Sample.FarmingSimulator
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Ons the game exit
+        /// </summary>
         protected override void OnGameExit()
         {
             try { _config.SaveSettings(); } catch (Exception) { }
             try { if (_musicReady) _music.Stop(); } catch (Exception) { }
         }
 
+        /// <summary>
+        /// Gets the image using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <returns>The loaded</returns>
         private Image GetImage(string name)
         {
             if (string.IsNullOrWhiteSpace(name)) return null;
@@ -144,6 +385,11 @@ namespace Alis.Sample.FarmingSimulator
             return loaded;
         }
 
+        /// <summary>
+        /// Sfxes the file
+        /// </summary>
+        /// <param name="file">The file</param>
+        /// <param name="scale">The scale</param>
         private void Sfx(string file, float scale = 1f)
         {
             if (string.IsNullOrEmpty(file)) return;
@@ -151,6 +397,9 @@ namespace Alis.Sample.FarmingSimulator
             try { PlaySound(file, Math.Max(2f, Math.Min(100f, _config.Settings.SfxVolume * scale))); } catch (Exception) { }
         }
 
+        /// <summary>
+        /// Updates the music track
+        /// </summary>
         private void UpdateMusicTrack()
         {
             string wanted = "Audio/music_menu.wav";
@@ -188,6 +437,12 @@ namespace Alis.Sample.FarmingSimulator
             catch (Exception) { }
         }
 
+        /// <summary>
+        /// Shows the toast using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="color">The color</param>
+        /// <param name="life">The life</param>
         private void ShowToast(string text, Color color, float life = 3.4f)
         {
             if (string.IsNullOrWhiteSpace(text)) return;
@@ -196,17 +451,44 @@ namespace Alis.Sample.FarmingSimulator
             while (_toasts.Count > 7) _toasts.RemoveAt(0);
         }
 
+        /// <summary>
+        /// Shows the banner using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="color">The color</param>
+        /// <param name="seconds">The seconds</param>
         private void ShowBanner(string text, Color color, float seconds = 2.4f)
         {
             _bannerText = text ?? string.Empty; _bannerColor = color; _bannerTimer = seconds;
         }
 
+        /// <summary>
+        /// Spawns the particle using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="vx">The vx</param>
+        /// <param name="vy">The vy</param>
+        /// <param name="life">The life</param>
+        /// <param name="size">The size</param>
+        /// <param name="color">The color</param>
+        /// <param name="image">The image</param>
+        /// <param name="gravity">The gravity</param>
         private void SpawnParticle(float x, float y, float vx, float vy, float life, float size, Color color, string image = "Props/dot.bmp", float gravity = 0f)
         {
             if (!_config.Settings.ShowParticles || _particles.Count >= 360) return;
             _particles.Add(new FarmParticle { X = x, Y = y, VX = vx, VY = vy, Life = life, MaxLife = life, Size = size, Color = color, Image = image, Gravity = gravity });
         }
 
+        /// <summary>
+        /// Spawns the burst using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="color">The color</param>
+        /// <param name="count">The count</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="image">The image</param>
         private void SpawnBurst(float x, float y, Color color, int count = 12, float speed = 110f, string image = "Props/spark.bmp")
         {
             for (int i = 0; i < count; i++)
@@ -217,6 +499,10 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Updates the particles using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateParticles(float dt)
         {
             for (int i = _particles.Count - 1; i >= 0; i--)
@@ -229,6 +515,9 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Reads the pointer
+        /// </summary>
         private void ReadPointer()
         {
             _prevMouseX = _mouseX; _prevMouseY = _mouseY;
@@ -250,6 +539,10 @@ namespace Alis.Sample.FarmingSimulator
         //  Frame update
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Updates the game using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         protected override void UpdateGame(float deltaTime)
         {
             _time += deltaTime;
@@ -268,6 +561,10 @@ namespace Alis.Sample.FarmingSimulator
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Ises the gameplay screen
+        /// </summary>
+        /// <returns>The bool</returns>
         private bool IsGameplayScreen()
         {
             return _screen == FarmScreen.Game || _screen == FarmScreen.Management || _screen == FarmScreen.Map || _screen == FarmScreen.Market ||
@@ -275,6 +572,10 @@ namespace Alis.Sample.FarmingSimulator
                    _screen == FarmScreen.ContractsUI || _screen == FarmScreen.BuildMode || _screen == FarmScreen.Statistics;
         }
 
+        /// <summary>
+        /// Updates the gameplay using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateGameplay(float dt)
         {
             FarmWorld w = _game.World;
@@ -326,6 +627,11 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Updates the ambient engine using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        /// <param name="throttle">The throttle</param>
         private void UpdateAmbientEngine(float dt, float throttle)
         {
             VehicleInstance v = _game.World?.GetVehicle(_game.World.SelectedVehicleId);
@@ -346,6 +652,10 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Updates the ambient weather using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateAmbientWeather(float dt)
         {
             FarmWorld w = _game.World;
@@ -369,6 +679,9 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Processes the events
+        /// </summary>
         private void ProcessEvents()
         {
             if (_game.World == null) return;
@@ -395,6 +708,10 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Updates the camera using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateCamera(float dt)
         {
             FarmWorld w = _game.World;
@@ -414,6 +731,10 @@ namespace Alis.Sample.FarmingSimulator
             _cameraY = Math.Max(0f, Math.Min(Math.Max(0f, w.Height - viewH), _cameraY));
         }
 
+        /// <summary>
+        /// Snaps the camera to parcel using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
         private void SnapCameraToParcel(Parcel p)
         {
             FarmWorld w = _game.World; if (w == null || p == null) return;
@@ -422,6 +743,10 @@ namespace Alis.Sample.FarmingSimulator
             _cameraX = p.X + p.Width * 0.5f - viewW * 0.5f; _cameraY = p.Y + p.Height * 0.5f - viewH * 0.5f;
         }
 
+        /// <summary>
+        /// Snaps the camera to vehicle using the specified v
+        /// </summary>
+        /// <param name="v">The </param>
         private void SnapCameraToVehicle(VehicleInstance v)
         {
             FarmWorld w = _game.World; if (w == null || v == null) return;
@@ -429,6 +754,9 @@ namespace Alis.Sample.FarmingSimulator
             _cameraX = v.X - viewW * 0.5f; _cameraY = v.Y - viewH * 0.5f;
         }
 
+        /// <summary>
+        /// Cycles the view
+        /// </summary>
         private void CycleView()
         {
             FarmWorld w = _game.World; if (w == null) return;
@@ -436,6 +764,10 @@ namespace Alis.Sample.FarmingSimulator
             ApplyViewMode(w.ViewMode);
         }
 
+        /// <summary>
+        /// Applies the view mode using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
         private void ApplyViewMode(FarmViewMode mode)
         {
             FarmWorld w = _game.World; if (w == null) return;
@@ -448,6 +780,11 @@ namespace Alis.Sample.FarmingSimulator
             ShowToast("View: " + ViewName(mode), new Color(158, 212, 255, 255), 1.4f);
         }
 
+        /// <summary>
+        /// Views the name using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <returns>The string</returns>
         public static string ViewName(FarmViewMode mode)
         {
             switch (mode)
@@ -460,6 +797,12 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Animals the position using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="a">The </param>
+        /// <returns>The float float</returns>
         private (float x, float y) AnimalPosition(FarmWorld w, Animal a)
         {
             BuildingInstance baseB = w.Buildings.FirstOrDefault(b => b.Completed && BuildingCatalog.Get(b.Type).AnimalCapacity > 0);
@@ -468,6 +811,13 @@ namespace Alis.Sample.FarmingSimulator
             return (bx + 1.0f + (idx % 5) * 1.25f, by + 0.8f + (idx / 5) * 1.25f);
         }
 
+        /// <summary>
+        /// Finds the animal at using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="wx">The wx</param>
+        /// <param name="wy">The wy</param>
+        /// <returns>The best</returns>
         private Animal FindAnimalAt(FarmWorld w, float wx, float wy)
         {
             Animal best = null; float bestD = 1.6f;
@@ -480,6 +830,10 @@ namespace Alis.Sample.FarmingSimulator
             return best;
         }
 
+        /// <summary>
+        /// Selecteds the parcel
+        /// </summary>
+        /// <returns>The </returns>
         private Parcel SelectedParcel()
         {
             FarmWorld w = _game.World;
@@ -493,16 +847,34 @@ namespace Alis.Sample.FarmingSimulator
         //  Navigation and actions
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Goes the to screen using the specified screen
+        /// </summary>
+        /// <param name="screen">The screen</param>
         private void GoToScreen(FarmScreen screen)
         {
             _screen = screen; _screenFade = 0.65f;
             if (IsGameplayScreen() && _game.World != null) _game.Resume();
         }
 
+        /// <summary>
+        /// Opens the settings using the specified return to
+        /// </summary>
+        /// <param name="returnTo">The return to</param>
         private void OpenSettings(FarmScreen returnTo) { _settingsReturn = returnTo; GoToScreen(FarmScreen.Settings); }
+        /// <summary>
+        /// Opens the load using the specified return to
+        /// </summary>
+        /// <param name="returnTo">The return to</param>
         private void OpenLoad(FarmScreen returnTo) { _loadReturn = returnTo; GoToScreen(FarmScreen.LoadGame); }
+        /// <summary>
+        /// Opens the new game
+        /// </summary>
         private void OpenNewGame() { _screen = FarmScreen.NewGame; _screenFade = 0.65f; _newGameNameEditing = false; }
 
+        /// <summary>
+        /// Starts the new game
+        /// </summary>
         private void StartNewGame()
         {
             FarmOptions opt = new FarmOptions
@@ -528,6 +900,11 @@ namespace Alis.Sample.FarmingSimulator
             ShowBanner("WELCOME TO " + _game.World.FarmName.ToUpperInvariant(), new Color(255, 214, 120, 255), 3f);
         }
 
+        /// <summary>
+        /// Loads the slot using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <returns>The bool</returns>
         private bool LoadSlot(int slot)
         {
             FarmWorld w = FarmSaveSystem.LoadWorld(_config.Directory, slot, out string err);
@@ -535,6 +912,10 @@ namespace Alis.Sample.FarmingSimulator
             ApplyLoadedWorld(w); return true;
         }
 
+        /// <summary>
+        /// Loads the auto save
+        /// </summary>
+        /// <returns>The bool</returns>
         private bool LoadAutoSave()
         {
             FarmWorld w = FarmSaveSystem.LoadAuto(_config.Directory, out string err);
@@ -542,6 +923,10 @@ namespace Alis.Sample.FarmingSimulator
             ApplyLoadedWorld(w); return true;
         }
 
+        /// <summary>
+        /// Applies the loaded world using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         private void ApplyLoadedWorld(FarmWorld w)
         {
             _game.Load(w); _lastDaySeen = w.Time.Day; _resultHandled = false;
@@ -551,6 +936,11 @@ namespace Alis.Sample.FarmingSimulator
             ProcessEvents(); ShowBanner("LOADED " + w.FarmName.ToUpperInvariant(), new Color(158, 212, 255, 255), 2.2f); Sfx("Audio/pickup.wav", 0.4f);
         }
 
+        /// <summary>
+        /// Saves the slot using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <returns>The ok</returns>
         private bool SaveSlot(int slot)
         {
             if (_game.World == null) return false;
@@ -560,6 +950,9 @@ namespace Alis.Sample.FarmingSimulator
             return ok;
         }
 
+        /// <summary>
+        /// Exits the to menu
+        /// </summary>
         private void ExitToMenu()
         {
             if (_game.World != null && _config.Settings.AutoSave) FarmSaveSystem.SaveAuto(_config.Directory, _game.World, out _);
@@ -568,6 +961,10 @@ namespace Alis.Sample.FarmingSimulator
 
         // -------------------------- Field quick actions --------------------------
 
+        /// <summary>
+        /// Does the quick land using the specified op
+        /// </summary>
+        /// <param name="op">The op</param>
         private void DoQuickLand(ToolOperation op)
         {
             Parcel p = SelectedParcel();
@@ -576,6 +973,9 @@ namespace Alis.Sample.FarmingSimulator
             FinishQuick(ok, msg, ok ? "Audio/work_plow.wav" : "Audio/error.wav");
         }
 
+        /// <summary>
+        /// Does the quick seed
+        /// </summary>
         private void DoQuickSeed()
         {
             FarmWorld w = _game.World; Parcel p = SelectedParcel(); if (w == null || p == null) return;
@@ -585,6 +985,9 @@ namespace Alis.Sample.FarmingSimulator
             FinishQuick(used > 0, msg, used > 0 ? "Audio/work_seed.wav" : "Audio/error.wav");
         }
 
+        /// <summary>
+        /// Does the quick fertilize
+        /// </summary>
         private void DoQuickFertilize()
         {
             FarmWorld w = _game.World; Parcel p = SelectedParcel(); if (w == null || p == null) return;
@@ -597,6 +1000,9 @@ namespace Alis.Sample.FarmingSimulator
             FinishQuick(ok, msg, ok ? "Audio/pickup.wav" : "Audio/error.wav");
         }
 
+        /// <summary>
+        /// Does the quick spray
+        /// </summary>
         private void DoQuickSpray()
         {
             FarmWorld w = _game.World; Parcel p = SelectedParcel(); if (w == null || p == null) return;
@@ -609,6 +1015,9 @@ namespace Alis.Sample.FarmingSimulator
             FinishQuick(ok, msg, ok ? "Audio/work_spray.wav" : "Audio/error.wav");
         }
 
+        /// <summary>
+        /// Does the quick irrigate
+        /// </summary>
         private void DoQuickIrrigate()
         {
             Parcel p = SelectedParcel(); if (p == null) return;
@@ -616,6 +1025,9 @@ namespace Alis.Sample.FarmingSimulator
             FinishQuick(ok, msg, ok ? "Audio/rain.wav" : "Audio/error.wav");
         }
 
+        /// <summary>
+        /// Does the quick harvest
+        /// </summary>
         private void DoQuickHarvest()
         {
             FarmWorld w = _game.World; Parcel p = SelectedParcel(); if (w == null || p == null) return;
@@ -643,6 +1055,13 @@ namespace Alis.Sample.FarmingSimulator
             FinishQuick(harvested, string.IsNullOrEmpty(autoMsg) ? "Use a compatible harvester (Vehicle View or assign a Harvester Operator)." : autoMsg, harvested ? "Audio/work_harvest.wav" : "Audio/error.wav");
         }
 
+        /// <summary>
+        /// Autoes the harvest parcel using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         private bool AutoHarvestParcel(FarmWorld w, Parcel p, out string msg)
         {
             msg = string.Empty;
@@ -661,6 +1080,12 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Finishes the quick using the specified ok
+        /// </summary>
+        /// <param name="ok">The ok</param>
+        /// <param name="msg">The msg</param>
+        /// <param name="sound">The sound</param>
         private void FinishQuick(bool ok, string msg, string sound)
         {
             if (!string.IsNullOrWhiteSpace(msg)) { ShowToast(msg, ok ? new Color(142, 236, 170, 255) : new Color(255, 120, 120, 255)); }
@@ -668,6 +1093,11 @@ namespace Alis.Sample.FarmingSimulator
             ProcessEvents();
         }
 
+        /// <summary>
+        /// Selects the crop using the specified crop id
+        /// </summary>
+        /// <param name="cropId">The crop id</param>
+        /// <param name="delta">The delta</param>
         private void SelectCrop(string cropId, int delta)
         {
             CropDef[] all = CropCatalog.All;
@@ -680,9 +1110,19 @@ namespace Alis.Sample.FarmingSimulator
             w.SelectedCropId = all[idx].Id; w.SelectedSeedProductId = "seed_" + all[idx].Id;
         }
 
+        /// <summary>
+        /// The fertilizers
+        /// </summary>
         private static readonly string[] Fertilizers = { "fertilizer_mineral", "fertilizer_organic", "fertilizer_nitrogen", "fertilizer_phosphorus", "fertilizer_potassium", "fertilizer_liquid" };
+        /// <summary>
+        /// The sprays
+        /// </summary>
         private static readonly string[] Sprays = { "pesticide", "herbicide", "fungicide" };
 
+        /// <summary>
+        /// Cycles the fertilizer using the specified delta
+        /// </summary>
+        /// <param name="delta">The delta</param>
         private void CycleFertilizer(int delta)
         {
             FarmWorld w = _game.World; if (w == null) return;
@@ -691,6 +1131,10 @@ namespace Alis.Sample.FarmingSimulator
             ShowToast("Fertilizer: " + ProductCatalog.Get(w.SelectedFertilizer).Name, new Color(255, 218, 144, 255), 1.6f);
         }
 
+        /// <summary>
+        /// Cycles the spray using the specified delta
+        /// </summary>
+        /// <param name="delta">The delta</param>
         private void CycleSpray(int delta)
         {
             FarmWorld w = _game.World; if (w == null) return;
@@ -701,6 +1145,11 @@ namespace Alis.Sample.FarmingSimulator
 
         // -------------------------- World selection --------------------------
 
+        /// <summary>
+        /// Handles the world click using the specified sx
+        /// </summary>
+        /// <param name="sx">The sx</param>
+        /// <param name="sy">The sy</param>
         private void HandleWorldClick(float sx, float sy)
         {
             FarmWorld w = _game.World; if (w == null) return;
@@ -725,6 +1174,11 @@ namespace Alis.Sample.FarmingSimulator
 
         // -------------------------- Market actions --------------------------
 
+        /// <summary>
+        /// Trades the sell using the specified product id
+        /// </summary>
+        /// <param name="productId">The product id</param>
+        /// <param name="qty">The qty</param>
         private void TradeSell(string productId, double qty)
         {
             FarmWorld w = _game.World; if (w == null) return;
@@ -733,6 +1187,10 @@ namespace Alis.Sample.FarmingSimulator
             FinishQuick(ok, msg, ok ? "Audio/sell.wav" : "Audio/error.wav");
         }
 
+        /// <summary>
+        /// Trades the sell all using the specified product id
+        /// </summary>
+        /// <param name="productId">The product id</param>
         private void TradeSellAll(string productId)
         {
             FarmWorld w = _game.World; if (w == null) return;
@@ -741,6 +1199,11 @@ namespace Alis.Sample.FarmingSimulator
             TradeSell(productId, have);
         }
 
+        /// <summary>
+        /// Trades the buy using the specified product id
+        /// </summary>
+        /// <param name="productId">The product id</param>
+        /// <param name="qty">The qty</param>
         private void TradeBuy(string productId, double qty)
         {
             FarmWorld w = _game.World; if (w == null) return;
@@ -749,6 +1212,11 @@ namespace Alis.Sample.FarmingSimulator
             FinishQuick(ok, msg, ok ? "Audio/sell.wav" : "Audio/error.wav");
         }
 
+        /// <summary>
+        /// Buys the input using the specified product id
+        /// </summary>
+        /// <param name="productId">The product id</param>
+        /// <param name="qty">The qty</param>
         private void BuyInput(string productId, double qty)
         {
             bool ok = EconomySystem.BuyInput(_game.World, productId, qty, out string msg);
@@ -757,8 +1225,14 @@ namespace Alis.Sample.FarmingSimulator
 
         // -------------------------- Build / vehicle / animal / production / worker / contracts actions --------------------------
 
+        /// <summary>
+        /// The build cursor
+        /// </summary>
         private float _buildCursorX = 17f, _buildCursorY = 34f;
 
+        /// <summary>
+        /// Tries the build selected
+        /// </summary>
         private void TryBuildSelected()
         {
             FarmWorld w = _game.World; if (w == null) return;
@@ -771,6 +1245,9 @@ namespace Alis.Sample.FarmingSimulator
             FinishQuick(ok, msg, ok ? "Audio/build.wav" : "Audio/error.wav");
         }
 
+        /// <summary>
+        /// Buys the vehicle selected
+        /// </summary>
         private void BuyVehicleSelected()
         {
             VehicleDef def = VehicleCatalog.All[Math.Max(0, Math.Min(VehicleCatalog.All.Length - 1, _ui.VehicleShopIndex))];
@@ -782,6 +1259,9 @@ namespace Alis.Sample.FarmingSimulator
             FinishQuick(ok, msg, ok ? "Audio/coin.wav" : "Audio/error.wav");
         }
 
+        /// <summary>
+        /// Buys the implement selected
+        /// </summary>
         private void BuyImplementSelected()
         {
             ImplementDef def = ImplementCatalog.All[Math.Max(0, Math.Min(ImplementCatalog.All.Length - 1, _ui.ImplementShopIndex))];
@@ -789,6 +1269,9 @@ namespace Alis.Sample.FarmingSimulator
             FinishQuick(ok, msg, ok ? "Audio/coin.wav" : "Audio/error.wav");
         }
 
+        /// <summary>
+        /// Sells the selected vehicle
+        /// </summary>
         private void SellSelectedVehicle()
         {
             FarmWorld w = _game.World; if (w == null) return;
@@ -796,6 +1279,9 @@ namespace Alis.Sample.FarmingSimulator
             FinishQuick(ok, msg, ok ? "Audio/sell.wav" : "Audio/error.wav");
         }
 
+        /// <summary>
+        /// Attaches the first compatible
+        /// </summary>
         private void AttachFirstCompatible()
         {
             FarmWorld w = _game.World; if (w == null) return;
@@ -807,6 +1293,9 @@ namespace Alis.Sample.FarmingSimulator
             ShowToast("No compatible implement available for " + v.Name + ".", new Color(255, 170, 90, 255));
         }
 
+        /// <summary>
+        /// Refuels the selected
+        /// </summary>
         private void RefuelSelected()
         {
             FarmWorld w = _game.World; if (w == null) return;
@@ -815,12 +1304,19 @@ namespace Alis.Sample.FarmingSimulator
             FinishQuick(ok, msg, ok ? "Audio/pickup.wav" : "Audio/error.wav");
         }
 
+        /// <summary>
+        /// Services the selected using the specified service
+        /// </summary>
+        /// <param name="service">The service</param>
         private void ServiceSelected(string service)
         {
             bool ok = VehicleSystem.Maintain(_game.World, _game.World?.GetVehicle(_game.World.SelectedVehicleId), service, out string msg);
             FinishQuick(ok, msg, ok ? "Audio/build.wav" : "Audio/error.wav");
         }
 
+        /// <summary>
+        /// Buys the animal selected
+        /// </summary>
         private void BuyAnimalSelected()
         {
             AnimalSpecies sp = (AnimalSpecies)Math.Max(0, Math.Min(5, _ui.AnimalBuyIndex));
@@ -829,6 +1325,9 @@ namespace Alis.Sample.FarmingSimulator
             FinishQuick(ok, msg, ok ? "Audio/animal_cow.wav" : "Audio/error.wav");
         }
 
+        /// <summary>
+        /// Sells the selected animal
+        /// </summary>
         private void SellSelectedAnimal()
         {
             FarmWorld w = _game.World; if (w == null) return;
@@ -837,34 +1336,64 @@ namespace Alis.Sample.FarmingSimulator
             FinishQuick(ok, msg, ok ? "Audio/sell.wav" : "Audio/error.wav");
         }
 
+        /// <summary>
+        /// Feeds the animals
+        /// </summary>
         private void FeedAnimals() { bool ok = AnimalSystem.FeedAll(_game.World, out string msg); FinishQuick(ok, msg, ok ? "Audio/pickup.wav" : "Audio/error.wav"); }
+        /// <summary>
+        /// Waters the animals
+        /// </summary>
         private void WaterAnimals() { bool ok = AnimalSystem.WaterAll(_game.World, out string msg); FinishQuick(ok, msg, ok ? "Audio/rain.wav" : "Audio/error.wav"); }
+        /// <summary>
+        /// Cleans the animals
+        /// </summary>
         private void CleanAnimals() { bool ok = AnimalSystem.CleanAll(_game.World, out string msg); FinishQuick(ok, msg, ok ? "Audio/pickup.wav" : "Audio/error.wav"); }
 
+        /// <summary>
+        /// Starts the recipe for building using the specified b
+        /// </summary>
+        /// <param name="b">The </param>
+        /// <param name="recipeId">The recipe id</param>
         private void StartRecipeForBuilding(BuildingInstance b, string recipeId)
         {
             bool ok = ProductionSystem.StartProduction(_game.World, b.Id, recipeId, out string msg);
             FinishQuick(ok, msg, ok ? "Audio/build.wav" : "Audio/error.wav");
         }
 
+        /// <summary>
+        /// Upgrades the building using the specified b
+        /// </summary>
+        /// <param name="b">The </param>
         private void UpgradeBuilding(BuildingInstance b)
         {
             bool ok = ProductionSystem.UpgradeBuilding(_game.World, b, out string msg);
             FinishQuick(ok, msg, ok ? "Audio/build.wav" : "Audio/error.wav");
         }
 
+        /// <summary>
+        /// Hires the worker using the specified wk
+        /// </summary>
+        /// <param name="wk">The wk</param>
         private void HireWorker(Worker wk)
         {
             bool ok = WorkerSystem.Hire(_game.World, wk.Id, out string msg);
             FinishQuick(ok, msg, ok ? "Audio/coin.wav" : "Audio/error.wav");
         }
 
+        /// <summary>
+        /// Fires the worker using the specified wk
+        /// </summary>
+        /// <param name="wk">The wk</param>
         private void FireWorker(Worker wk)
         {
             bool ok = WorkerSystem.Fire(_game.World, wk.Id, out string msg);
             FinishQuick(ok, msg, ok ? "Audio/sell.wav" : "Audio/error.wav");
         }
 
+        /// <summary>
+        /// Assigns the auto job using the specified wk
+        /// </summary>
+        /// <param name="wk">The wk</param>
         private void AssignAutoJob(Worker wk)
         {
             FarmWorld w = _game.World; if (w == null) return;
@@ -933,6 +1462,10 @@ namespace Alis.Sample.FarmingSimulator
             FinishQuick(ok, msg, ok ? "Audio/ui_button.wav" : "Audio/error.wav");
         }
 
+        /// <summary>
+        /// Markets the buyer cycle using the specified delta
+        /// </summary>
+        /// <param name="delta">The delta</param>
         private void MarketBuyerCycle(int delta)
         {
             _ui.MarketBuyerIndex = (_ui.MarketBuyerIndex + delta + BuyerCatalog.All.Length) % BuyerCatalog.All.Length;
@@ -940,6 +1473,10 @@ namespace Alis.Sample.FarmingSimulator
 
         // -------------------------- Keyboard --------------------------
 
+        /// <summary>
+        /// Ons the game key pressed using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
             if (key == ConsoleKey.F11)
@@ -1022,6 +1559,10 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Ons the game key released using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyReleased(ConsoleKey key)
         {
             _keysDown.Remove(key);

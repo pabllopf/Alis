@@ -9,8 +9,15 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The survival system class
+    /// </summary>
     public static class SurvivalSystem
     {
+        /// <summary>
+        /// Initializes the c
+        /// </summary>
+        /// <param name="c">The </param>
         public static void Initialize(CharacterState c)
         {
             if (c == null) return;
@@ -28,9 +35,26 @@ namespace Alis.Sample.ProjectZ
             RefreshPain(c);
         }
 
+        /// <summary>
+        /// Clamps the 01 using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The float</returns>
         public static float Clamp01(float value) => Math.Max(0f, Math.Min(1f, value));
+        /// <summary>
+        /// Clamps the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The float</returns>
         public static float Clamp(float value, float min, float max) => Math.Max(min, Math.Min(max, value));
 
+        /// <summary>
+        /// Maxes the stamina using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The float</returns>
         public static float MaxStamina(CharacterState c)
         {
             if (c == null) return 100f;
@@ -55,6 +79,11 @@ namespace Alis.Sample.ProjectZ
             return Math.Max(20f, max * Math.Max(0.25f, factor));
         }
 
+        /// <summary>
+        /// Staminas the recovery per hour using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The float</returns>
         public static float StaminaRecoveryPerHour(CharacterState c)
         {
             SurvivalState s = c.Survival;
@@ -72,12 +101,23 @@ namespace Alis.Sample.ProjectZ
             return Math.Max(0.5f, rate);
         }
 
+        /// <summary>
+        /// Drains the stamina using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="amount">The amount</param>
         public static void DrainStamina(CharacterState c, float amount)
         {
             if (c == null || amount <= 0f) return;
             c.Survival.Stamina = Clamp(c.Survival.Stamina - amount, 0f, MaxStamina(c));
         }
 
+        /// <summary>
+        /// Records the exertion using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="staminaCost">The stamina cost</param>
+        /// <param name="calories">The calories</param>
         public static void RecordExertion(CharacterState c, float staminaCost, float calories)
         {
             if (c == null) return;
@@ -90,6 +130,11 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Adds the fear using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="amount">The amount</param>
         public static void AddFear(CharacterState c, float amount)
         {
             if (c == null) return;
@@ -99,6 +144,11 @@ namespace Alis.Sample.ProjectZ
             if (c.Survival.Fear > 70f) c.Survival.Stress = Clamp(c.Survival.Stress + amount * 0.18f, 0f, 100f);
         }
 
+        /// <summary>
+        /// Adds the stress using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="amount">The amount</param>
         public static void AddStress(CharacterState c, float amount)
         {
             if (c == null) return;
@@ -108,6 +158,10 @@ namespace Alis.Sample.ProjectZ
             c.Survival.Stress = Clamp(c.Survival.Stress + amount, 0f, 100f);
         }
 
+        /// <summary>
+        /// Refreshes the pain using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         public static void RefreshPain(CharacterState c)
         {
             if (c == null) return;
@@ -137,6 +191,11 @@ namespace Alis.Sample.ProjectZ
             if (c.Survival.Stamina > cap) c.Survival.Stamina = cap;
         }
 
+        /// <summary>
+        /// Gets the clothing insulation using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The insulation</returns>
         public static float GetClothingInsulation(CharacterState c)
         {
             float insulation = 0f;
@@ -153,6 +212,11 @@ namespace Alis.Sample.ProjectZ
             return insulation;
         }
 
+        /// <summary>
+        /// Gets the clothing waterproof using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The float</returns>
         public static float GetClothingWaterproof(CharacterState c)
         {
             float wp = 0f;
@@ -166,6 +230,12 @@ namespace Alis.Sample.ProjectZ
             return Clamp(wp, 0f, 1.2f);
         }
 
+        /// <summary>
+        /// Ises the sheltered using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <returns>The bool</returns>
         public static bool IsSheltered(WorldState world, CharacterState c)
         {
             if (world == null || c == null) return false;
@@ -175,6 +245,11 @@ namespace Alis.Sample.ProjectZ
             return tile.IsIndoor() && tile.BuildingId >= 0;
         }
 
+        /// <summary>
+        /// Gets the effective insulation using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The effective</returns>
         public static float GetEffectiveInsulation(CharacterState c)
         {
             float insulation = GetClothingInsulation(c);
@@ -184,6 +259,12 @@ namespace Alis.Sample.ProjectZ
             return effective;
         }
 
+        /// <summary>
+        /// Gets the temperature target using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <returns>The float</returns>
         public static float GetTemperatureTarget(WorldState world, CharacterState c)
         {
             float ambient = world != null && world.Weather != null ? world.Weather.TemperatureC : 20f;
@@ -198,6 +279,12 @@ namespace Alis.Sample.ProjectZ
             return Clamp(36.8f + (ambient - 21f) * exposure, 28f, 43f);
         }
 
+        /// <summary>
+        /// Gets the move speed multiplier using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <returns>The float</returns>
         public static float GetMoveSpeedMultiplier(WorldState world, CharacterState c)
         {
             if (c == null) return 1f;
@@ -222,6 +309,11 @@ namespace Alis.Sample.ProjectZ
             return Clamp(m, 0.25f, 1.32f);
         }
 
+        /// <summary>
+        /// Legs the penalty using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The float</returns>
         public static float LegPenalty(CharacterState c)
         {
             if (c?.Body == null) return 0f;
@@ -246,6 +338,11 @@ namespace Alis.Sample.ProjectZ
             return Math.Min(0.55f, penalty);
         }
 
+        /// <summary>
+        /// Gets the limb combat penalty using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The float</returns>
         public static float GetLimbCombatPenalty(CharacterState c)
         {
             float penalty = 0f;
@@ -268,6 +365,11 @@ namespace Alis.Sample.ProjectZ
             return Math.Min(0.6f, penalty);
         }
 
+        /// <summary>
+        /// Gets the accuracy modifier using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The float</returns>
         public static float GetAccuracyModifier(CharacterState c)
         {
             if (c == null) return 1f;
@@ -284,6 +386,11 @@ namespace Alis.Sample.ProjectZ
             return Clamp(m, 0.35f, 1.15f);
         }
 
+        /// <summary>
+        /// Gets the noise multiplier using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The float</returns>
         public static float GetNoiseMultiplier(CharacterState c)
         {
             if (c == null) return 1f;
@@ -300,6 +407,11 @@ namespace Alis.Sample.ProjectZ
             return Math.Max(0.2f, m);
         }
 
+        /// <summary>
+        /// Gets the stealth visibility multiplier using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The </returns>
         public static float GetStealthVisibilityMultiplier(CharacterState c)
         {
             if (c == null) return 1f;
@@ -312,8 +424,19 @@ namespace Alis.Sample.ProjectZ
             return m;
         }
 
+        /// <summary>
+        /// Healths the light on using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The bool</returns>
         public static bool HealthLightOn(this CharacterState c) => c != null && c.FlashlightOn;
 
+        /// <summary>
+        /// Ticks the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="gameHours">The game hours</param>
         public static void Tick(WorldState world, CharacterState c, float gameHours)
         {
             if (world == null || c == null || c.IsDead || gameHours <= 0f) return;
@@ -413,6 +536,10 @@ namespace Alis.Sample.ProjectZ
             HealthSystem.CheckDeath(c, world);
         }
 
+        /// <summary>
+        /// Applies the weight balance using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void ApplyWeightBalance(CharacterState c)
         {
             SurvivalState s = c.Survival;
@@ -435,12 +562,25 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Moves the towards using the specified current
+        /// </summary>
+        /// <param name="current">The current</param>
+        /// <param name="target">The target</param>
+        /// <param name="maxDelta">The max delta</param>
+        /// <returns>The float</returns>
         public static float MoveTowards(float current, float target, float maxDelta)
         {
             if (Math.Abs(target - current) <= maxDelta) return target;
             return current + Math.Sign(target - current) * maxDelta;
         }
 
+        /// <summary>
+        /// Gets the vision radius tiles using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <returns>The float</returns>
         public static float GetVisionRadiusTiles(WorldState world, CharacterState c)
         {
             float baseRadius = 11.5f;
@@ -457,6 +597,12 @@ namespace Alis.Sample.ProjectZ
             return Math.Max(2.5f, baseRadius);
         }
 
+        /// <summary>
+        /// Gets the hearing multiplier using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <returns>The float</returns>
         public static float GetHearingMultiplier(WorldState world, CharacterState c) => WeatherSystem.GetHearingMultiplier(world);
 
         /// <summary>Helper used by the HUD and tests to describe overall condition.</summary>
@@ -474,8 +620,16 @@ namespace Alis.Sample.ProjectZ
         }
     }
 
+    /// <summary>
+    /// The weather exposure extensions class
+    /// </summary>
     internal static class WeatherExposureExtensions
     {
+        /// <summary>
+        /// Wetnesses the factor for exposure using the specified weather
+        /// </summary>
+        /// <param name="weather">The weather</param>
+        /// <returns>The float</returns>
         public static float WetnessFactorForExposure(this WeatherState weather)
         {
             if (weather == null) return 0f;

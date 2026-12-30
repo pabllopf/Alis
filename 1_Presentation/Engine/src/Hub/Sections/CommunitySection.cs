@@ -55,6 +55,9 @@ namespace Alis.App.Engine.Hub.Sections
         /// The create community resources
         /// </summary>
         private readonly List<HubContentResource> _resources = HubContentCatalog.CreateCommunityResources();
+        /// <summary>
+        /// The last scale
+        /// </summary>
         private float _lastScale = 1f;
         /// <summary>
         /// The ui text buffer
@@ -212,6 +215,10 @@ namespace Alis.App.Engine.Hub.Sections
             RenderFeedback();
         }
 
+        /// <summary>
+        /// Renders the quick links using the specified scale
+        /// </summary>
+        /// <param name="scale">The scale</param>
         private void RenderQuickLinks(float scale)
         {
             HubContentResource website = FindResource("website");
@@ -226,6 +233,16 @@ namespace Alis.App.Engine.Hub.Sections
             RenderQuickLink(releases, FontAwesome5.CloudDownloadAlt, EditorTheme.Success, width, height, scale, ref first);
         }
 
+        /// <summary>
+        /// Renders the quick link using the specified resource
+        /// </summary>
+        /// <param name="resource">The resource</param>
+        /// <param name="icon">The icon</param>
+        /// <param name="accent">The accent</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="first">The first</param>
         private void RenderQuickLink(HubContentResource resource, string icon, Vector4F accent, float width, float height,
             float scale, ref bool first)
         {
@@ -248,6 +265,11 @@ namespace Alis.App.Engine.Hub.Sections
             }
         }
 
+        /// <summary>
+        /// Finds the resource using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The hub content resource</returns>
         private HubContentResource FindResource(string id)
         {
             for (int i = 0; i < _resources.Count; i++)

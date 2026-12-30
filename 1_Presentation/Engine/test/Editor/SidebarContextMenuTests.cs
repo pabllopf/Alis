@@ -15,6 +15,11 @@ namespace Alis.App.Engine.Test.Editor
     /// </summary>
     public class SidebarContextMenuTests
     {
+        /// <summary>
+        /// Prepares the engine using the specified session
+        /// </summary>
+        /// <param name="session">The session</param>
+        /// <param name="engine">The engine</param>
         private static void PrepareEngine(NativeImGuiSession session, Engine engine)
         {
             SpaceWork scaffold = session.CreateSpaceWorkWithFonts();
@@ -264,6 +269,12 @@ namespace Alis.App.Engine.Test.Editor
             Assert.False(manager.IsFocused(EditorToolWindowId.Inspector));
         }
 
+        /// <summary>
+        /// Containses the color using the specified draw data
+        /// </summary>
+        /// <param name="drawData">The draw data</param>
+        /// <param name="color">The color</param>
+        /// <returns>The bool</returns>
         private static bool ContainsColor(ImDrawData drawData, uint color)
         {
             for (int i = 0; i < drawData.CmdListsCount; i++)

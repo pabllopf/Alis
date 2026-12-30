@@ -13,17 +13,38 @@ namespace Alis.Sample.GrandmasterChess
     /// <summary>Imported PGN game description.</summary>
     public sealed class PgnGame
     {
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         public readonly Dictionary<string, string> Tags = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The list
+        /// </summary>
         public readonly List<string> SanMoves = new List<string>();
+        /// <summary>
+        /// The chess move
+        /// </summary>
         public readonly List<ChessMove> Moves = new List<ChessMove>();
+        /// <summary>
+        /// The list
+        /// </summary>
         public readonly List<string> Fens = new List<string>();
+        /// <summary>
+        /// The result
+        /// </summary>
         public string Result = "*";
+        /// <summary>
+        /// The start fen
+        /// </summary>
         public string InitialFen = FENManager.StartFen;
     }
 
     /// <summary>Standard Algebraic Notation and Portable Game Notation support.</summary>
     public static class PGNManager
     {
+        /// <summary>
+        /// The knight
+        /// </summary>
         private static readonly PieceType[] Promotions = { PieceType.Queen, PieceType.Rook, PieceType.Bishop, PieceType.Knight };
 
         /// <summary>Converts a legal move in the supplied position to SAN, including check/mate suffixes.</summary>
@@ -100,6 +121,11 @@ namespace Alis.Sample.GrandmasterChess
             return false;
         }
 
+        /// <summary>
+        /// Normalizes the san using the specified san
+        /// </summary>
+        /// <param name="san">The san</param>
+        /// <returns>The </returns>
         public static string NormalizeSan(string san)
         {
             string s = (san ?? string.Empty).Trim();
@@ -111,6 +137,16 @@ namespace Alis.Sample.GrandmasterChess
             return s;
         }
 
+        /// <summary>
+        /// Exports the pgn using the specified event name
+        /// </summary>
+        /// <param name="eventName">The event name</param>
+        /// <param name="white">The white</param>
+        /// <param name="black">The black</param>
+        /// <param name="result">The result</param>
+        /// <param name="initialFen">The initial fen</param>
+        /// <param name="sanMoves">The san moves</param>
+        /// <returns>The string</returns>
         public static string ExportPgn(string eventName, string white, string black, string result,
             string initialFen, IReadOnlyList<string> sanMoves)
         {
@@ -149,6 +185,11 @@ namespace Alis.Sample.GrandmasterChess
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Escapes the text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <returns>The string</returns>
         private static string Escape(string text) => (text ?? string.Empty).Replace("\\", "\\\\").Replace("\"", "\\\"");
 
         /// <summary>Imports a PGN with headers, comments and SAN movetext, validating every move.</summary>
@@ -229,6 +270,11 @@ namespace Alis.Sample.GrandmasterChess
             return true;
         }
 
+        /// <summary>
+        /// Ises the move number using the specified token
+        /// </summary>
+        /// <param name="token">The token</param>
+        /// <returns>The bool</returns>
         private static bool IsMoveNumber(string token)
         {
             int i = 0;
@@ -238,6 +284,11 @@ namespace Alis.Sample.GrandmasterChess
             return i == token.Length;
         }
 
+        /// <summary>
+        /// Strips the comments and variations using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <returns>The string</returns>
         private static string StripCommentsAndVariations(string text)
         {
             StringBuilder sb = new StringBuilder();

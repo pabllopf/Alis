@@ -13,34 +13,116 @@ namespace Alis.Sample.Minesweeper
     /// <summary>Complete Minesweeper board independent from rendering. All public operations are deterministic.</summary>
     public sealed class MinesweeperBoard
     {
+        /// <summary>
+        /// The config
+        /// </summary>
         private BoardConfig _config;
+        /// <summary>
+        /// The mine
+        /// </summary>
         private bool[] _mine = new bool[0];
+        /// <summary>
+        /// The adjacent
+        /// </summary>
         private byte[] _adjacent = new byte[0];
+        /// <summary>
+        /// The revealed
+        /// </summary>
         private bool[] _revealed = new bool[0];
+        /// <summary>
+        /// The mark state
+        /// </summary>
         private MarkState[] _marks = new MarkState[0];
 
+        /// <summary>
+        /// Gets the value of the adjacent internal
+        /// </summary>
         internal byte[] AdjacentInternal => _adjacent;
+        /// <summary>
+        /// Gets the value of the revealed internal
+        /// </summary>
         internal bool[] RevealedInternal => _revealed;
+        /// <summary>
+        /// Gets the value of the marks internal
+        /// </summary>
         internal MarkState[] MarksInternal => _marks;
 
+        /// <summary>
+        /// Gets the value of the config
+        /// </summary>
         public BoardConfig Config => _config;
+        /// <summary>
+        /// Gets the value of the width
+        /// </summary>
         public int Width => _config.Width;
+        /// <summary>
+        /// Gets the value of the height
+        /// </summary>
         public int Height => _config.Height;
+        /// <summary>
+        /// Gets the value of the cell count
+        /// </summary>
         public int CellCount => _config.CellCount;
+        /// <summary>
+        /// Gets the value of the mine count
+        /// </summary>
         public int MineCount => _config.Mines;
+        /// <summary>
+        /// Gets or sets the value of the seed
+        /// </summary>
         public ulong Seed { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the generated
+        /// </summary>
         public bool Generated { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the no guess proven
+        /// </summary>
         public bool NoGuessProven { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the no guess attempts
+        /// </summary>
         public int NoGuessAttempts { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the status
+        /// </summary>
         public BoardStatus Status { get; private set; } = BoardStatus.Ready;
+        /// <summary>
+        /// Gets or sets the value of the loss reason
+        /// </summary>
         public LossReason LossReason { get; private set; } = LossReason.None;
+        /// <summary>
+        /// Gets or sets the value of the detonated index
+        /// </summary>
         public int DetonatedIndex { get; private set; } = -1;
+        /// <summary>
+        /// Gets or sets the value of the first reveal index
+        /// </summary>
         public int FirstRevealIndex { get; private set; } = -1;
+        /// <summary>
+        /// Gets or sets the value of the flags placed
+        /// </summary>
         public int FlagsPlaced { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the questions placed
+        /// </summary>
         public int QuestionsPlaced { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the revealed safe count
+        /// </summary>
         public int RevealedSafeCount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the revision
+        /// </summary>
         public int Revision { get; private set; }
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="MinesweeperBoard"/> class
+        /// </summary>
+        /// <param name="config">The config</param>
+        /// <param name="seed">The seed</param>
+        /// <exception cref="ArgumentException"></exception>
+        /// <exception cref="ArgumentNullException"></exception>
         public MinesweeperBoard(BoardConfig config, ulong seed)
         {
             if (config == null) throw new ArgumentNullException(nameof(config));
@@ -50,6 +132,9 @@ namespace Alis.Sample.Minesweeper
             InitializeArrays();
         }
 
+        /// <summary>
+        /// Initializes the arrays
+        /// </summary>
         private void InitializeArrays()
         {
             _mine = new bool[CellCount];
@@ -69,19 +154,82 @@ namespace Alis.Sample.Minesweeper
             Revision++;
         }
 
+        /// <summary>
+        /// Ins the bounds using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The bool</returns>
         public bool InBounds(int index) => index >= 0 && index < CellCount;
+        /// <summary>
+        /// Xes the of using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The int</returns>
         public int XOf(int index) => index % Width;
+        /// <summary>
+        /// Ys the of using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The int</returns>
         public int YOf(int index) => index / Width;
+        /// <summary>
+        /// Indexes the of using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The int</returns>
         public int IndexOf(int x, int y) => y * Width + x;
+        /// <summary>
+        /// Coordinates the name using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The string</returns>
         public string CoordinateName(int index) => InBounds(index) ? "(" + (XOf(index) + 1) + "," + (YOf(index) + 1) + ")" : "(?)";
+        /// <summary>
+        /// Ises the mine at using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The bool</returns>
         public bool IsMineAt(int index) => InBounds(index) && _mine[index];
+        /// <summary>
+        /// Adjacents the at using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The int</returns>
         public int AdjacentAt(int index) => InBounds(index) ? _adjacent[index] : 0;
+        /// <summary>
+        /// Ises the revealed at using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The bool</returns>
         public bool IsRevealedAt(int index) => InBounds(index) && _revealed[index];
+        /// <summary>
+        /// Marks the at using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The mark state</returns>
         public MarkState MarkAt(int index) => InBounds(index) ? _marks[index] : MarkState.None;
+        /// <summary>
+        /// Ises the flagged using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The bool</returns>
         public bool IsFlagged(int index) => MarkAt(index) == MarkState.Flag;
+        /// <summary>
+        /// Ises the questioned using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The bool</returns>
         public bool IsQuestioned(int index) => MarkAt(index) == MarkState.Question;
+        /// <summary>
+        /// Gets the value of the mines remaining
+        /// </summary>
         public int MinesRemaining => MineCount - FlagsPlaced;
 
+        /// <summary>
+        /// Corrects the flag count
+        /// </summary>
+        /// <returns>The </returns>
         public int CorrectFlagCount()
         {
             int n = 0;
@@ -90,6 +238,10 @@ namespace Alis.Sample.Minesweeper
             return n;
         }
 
+        /// <summary>
+        /// Incorrects the flag count
+        /// </summary>
+        /// <returns>The </returns>
         public int IncorrectFlagCount()
         {
             int n = 0;
@@ -98,6 +250,10 @@ namespace Alis.Sample.Minesweeper
             return n;
         }
 
+        /// <summary>
+        /// Unrevealeds the safe count
+        /// </summary>
+        /// <returns>The int</returns>
         public int UnrevealedSafeCount()
         {
             if (!Generated) return CellCount - MineCount;
@@ -111,6 +267,10 @@ namespace Alis.Sample.Minesweeper
             InitializeArrays();
         }
 
+        /// <summary>
+        /// Ensures the generated using the specified first index
+        /// </summary>
+        /// <param name="firstIndex">The first index</param>
         private void EnsureGenerated(int firstIndex)
         {
             if (Generated) return;
@@ -202,6 +362,11 @@ namespace Alis.Sample.Minesweeper
             return result;
         }
 
+        /// <summary>
+        /// Reveals the safe cell using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <param name="result">The result</param>
         internal void RevealSafeCell(int index, MoveResult result)
         {
             if (_revealed[index] || _mine[index]) return;
@@ -260,6 +425,11 @@ namespace Alis.Sample.Minesweeper
             return change;
         }
 
+        /// <summary>
+        /// Sets the mark internal using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <param name="state">The state</param>
         private void SetMarkInternal(int index, MarkState state)
         {
             MarkState old = _marks[index];
@@ -318,6 +488,10 @@ namespace Alis.Sample.Minesweeper
             Revision++;
         }
 
+        /// <summary>
+        /// Clones this instance
+        /// </summary>
+        /// <returns>The copy</returns>
         public MinesweeperBoard Clone()
         {
             MinesweeperBoard copy = new MinesweeperBoard(_config, Seed);
@@ -340,6 +514,10 @@ namespace Alis.Sample.Minesweeper
             return copy;
         }
 
+        /// <summary>
+        /// Mines the bits
+        /// </summary>
+        /// <returns>The string</returns>
         public string MineBits()
         {
             StringBuilder sb = new StringBuilder(CellCount);
@@ -347,6 +525,10 @@ namespace Alis.Sample.Minesweeper
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Revealeds the bits
+        /// </summary>
+        /// <returns>The string</returns>
         public string RevealedBits()
         {
             StringBuilder sb = new StringBuilder(CellCount);
@@ -354,6 +536,10 @@ namespace Alis.Sample.Minesweeper
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Marks the digits
+        /// </summary>
+        /// <returns>The string</returns>
         public string MarkDigits()
         {
             StringBuilder sb = new StringBuilder(CellCount);

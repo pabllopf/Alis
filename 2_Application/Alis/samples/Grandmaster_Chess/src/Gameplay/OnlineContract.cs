@@ -16,15 +16,33 @@ namespace Alis.Sample.GrandmasterChess
     /// </summary>
     public interface IMatchTransport
     {
+        /// <summary>
+        /// Gets the value of the is connected
+        /// </summary>
         bool IsConnected { get; }
+        /// <summary>
+        /// Sends the move using the specified move
+        /// </summary>
+        /// <param name="move">The move</param>
         Task SendMoveAsync(ChessMove move);
         event Action<ChessMove> MoveReceived;
         event Action<string> PeerDisconnected;
     }
 
+    /// <summary>
+    /// The online capabilities class
+    /// </summary>
     public static class OnlineCapabilities
     {
+        /// <summary>
+        /// Ises the available using the specified transport
+        /// </summary>
+        /// <param name="transport">The transport</param>
+        /// <returns>The bool</returns>
         public static bool IsAvailable(IMatchTransport transport) => transport != null && transport.IsConnected;
+        /// <summary>
+        /// The unavailable message
+        /// </summary>
         public const string UnavailableMessage = "Online multiplayer is not available: this ALIS sample has no network transport configured.";
     }
 }

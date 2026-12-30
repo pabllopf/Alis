@@ -11,34 +11,118 @@ using Alis.Core.Aspect.Math.Vector;
 
 namespace Alis.Sample.RopePhysics
 {
+    /// <summary>
+    /// The rope game class
+    /// </summary>
     public sealed partial class RopeGame
     {
+        /// <summary>
+        /// The hash set
+        /// </summary>
         private readonly HashSet<int> _reportedBrokenRopes = new HashSet<int>();
+        /// <summary>
+        /// The level
+        /// </summary>
         private LevelRuntime _level;
+        /// <summary>
+        /// The player body
+        /// </summary>
         private PhysicsBody _playerBody;
+        /// <summary>
+        /// The grab
+        /// </summary>
         private GrabSystem _grab;
+        /// <summary>
+        /// The player
+        /// </summary>
         private PlayerController _player;
+        /// <summary>
+        /// The level time
+        /// </summary>
         private float _levelTime;
+        /// <summary>
+        /// The attempts
+        /// </summary>
         private int _attempts;
+        /// <summary>
+        /// The rope grabs
+        /// </summary>
         private int _ropeGrabs;
+        /// <summary>
+        /// The pushes
+        /// </summary>
         private int _pushes;
+        /// <summary>
+        /// The deaths
+        /// </summary>
         private int _deaths;
+        /// <summary>
+        /// The accumulator
+        /// </summary>
         private float _accumulator;
+        /// <summary>
+        /// The interpolation alpha
+        /// </summary>
         private float _interpolationAlpha;
+        /// <summary>
+        /// The respawn timer
+        /// </summary>
         private float _respawnTimer;
+        /// <summary>
+        /// The death handled
+        /// </summary>
         private bool _deathHandled;
+        /// <summary>
+        /// The puzzle banner shown
+        /// </summary>
         private bool _puzzleBannerShown;
+        /// <summary>
+        /// The move
+        /// </summary>
         private float _moveX;
+        /// <summary>
+        /// The move
+        /// </summary>
         private float _moveY;
+        /// <summary>
+        /// The run held
+        /// </summary>
         private bool _runHeld;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _interactionPrompt = string.Empty;
+        /// <summary>
+        /// The has grip candidate
+        /// </summary>
         private bool _hasGripCandidate;
+        /// <summary>
+        /// The grip candidate point
+        /// </summary>
         private Vector2F _gripCandidatePoint;
+        /// <summary>
+        /// The has push candidate
+        /// </summary>
         private bool _hasPushCandidate;
+        /// <summary>
+        /// The push candidate
+        /// </summary>
         private PhysicsBody _pushCandidate;
+        /// <summary>
+        /// The nearby anchor
+        /// </summary>
         private AnchorPoint _nearbyAnchor;
+        /// <summary>
+        /// The rope creak cooldown
+        /// </summary>
         private float _ropeCreakCooldown;
+        /// <summary>
+        /// The pulley sound cooldown
+        /// </summary>
         private float _pulleySoundCooldown;
+        /// <summary>
+        /// The climb sound timer
+        /// </summary>
         private float _climbSoundTimer;
 
         /// <summary>Gets current loaded level runtime, or null.</summary>
@@ -375,6 +459,11 @@ namespace Alis.Sample.RopePhysics
             return best;
         }
 
+        /// <summary>
+        /// Starts the level internal using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <param name="attempts">The attempts</param>
         private void StartLevelInternal(int index, int attempts)
         {
             LevelDefinition check = LevelCatalog.Get(index);
@@ -433,6 +522,11 @@ namespace Alis.Sample.RopePhysics
             QueueSound("checkpoint");
         }
 
+        /// <summary>
+        /// Cams the reset using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <param name="runtime">The runtime</param>
         private void _camReset(int index, LevelRuntime runtime)
         {
             _camera.ViewWidth = RopeConfig.DesignWidth;
@@ -443,6 +537,10 @@ namespace Alis.Sample.RopePhysics
             _ = index;
         }
 
+        /// <summary>
+        /// Updates the play frame using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdatePlayFrame(float dt)
         {
             if (_level == null || _player == null)
@@ -482,6 +580,10 @@ namespace Alis.Sample.RopePhysics
             UpdateInteractionPrompt();
         }
 
+        /// <summary>
+        /// Fixeds the step gameplay using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void FixedStepGameplay(float dt)
         {
             if (_level == null || _player == null)
@@ -495,6 +597,10 @@ namespace Alis.Sample.RopePhysics
             PostPhysicsGameplay(dt);
         }
 
+        /// <summary>
+        /// Posts the physics gameplay using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void PostPhysicsGameplay(float dt)
         {
             // Player events: jumps, landings, footsteps, pushes, swings.
@@ -777,6 +883,9 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Starts the death if needed
+        /// </summary>
         private void StartDeathIfNeeded()
         {
             if (_player == null || !_player.IsDead || _deathHandled)
@@ -800,6 +909,9 @@ namespace Alis.Sample.RopePhysics
             QueueSound("death");
         }
 
+        /// <summary>
+        /// Kills the player
+        /// </summary>
         private void KillPlayer()
         {
             if (_player == null || _player.IsDead)
@@ -811,6 +923,9 @@ namespace Alis.Sample.RopePhysics
             StartDeathIfNeeded();
         }
 
+        /// <summary>
+        /// Respawns the player
+        /// </summary>
         private void RespawnPlayer()
         {
             if (_player == null || _level == null)

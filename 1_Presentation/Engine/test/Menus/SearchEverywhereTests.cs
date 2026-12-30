@@ -224,6 +224,10 @@ namespace Alis.App.Engine.Test.Menus
             }
         }
 
+        /// <summary>
+        /// Creates the temp root
+        /// </summary>
+        /// <returns>The root</returns>
         private static string CreateTempRoot()
         {
             string root = Path.Combine(Path.GetTempPath(), "AlisSearchTests", Guid.NewGuid().ToString("N"));
@@ -231,6 +235,10 @@ namespace Alis.App.Engine.Test.Menus
             return root;
         }
 
+        /// <summary>
+        /// Deletes the temp root using the specified root
+        /// </summary>
+        /// <param name="root">The root</param>
         private static void DeleteTempRoot(string root)
         {
             try
@@ -246,6 +254,12 @@ namespace Alis.App.Engine.Test.Menus
             }
         }
 
+        /// <summary>
+        /// Writes the asset using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="relativePath">The relative path</param>
+        /// <param name="bytes">The bytes</param>
         private static void WriteAsset(string project, string relativePath, byte[] bytes)
         {
             string full = Path.Combine(project, relativePath.Replace('/', Path.DirectorySeparatorChar));
@@ -258,11 +272,21 @@ namespace Alis.App.Engine.Test.Menus
             File.WriteAllBytes(full, bytes);
         }
 
+        /// <summary>
+        /// Writes the text using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="relativePath">The relative path</param>
+        /// <param name="text">The text</param>
         private static void WriteText(string project, string relativePath, string text)
         {
             WriteAsset(project, relativePath, Encoding.UTF8.GetBytes(text));
         }
 
+        /// <summary>
+        /// Creates the minimal wav
+        /// </summary>
+        /// <returns>The byte array</returns>
         private static byte[] CreateMinimalWav()
         {
             const int sampleRate = 8000;

@@ -10,59 +10,166 @@ using System.Globalization;
 
 namespace Alis.Sample.CircuitMaster
 {
+    /// <summary>
+    /// The pending output update class
+    /// </summary>
     public sealed class PendingOutputUpdate
     {
+        /// <summary>
+        /// The due tick
+        /// </summary>
         public int DueTick;
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         public Dictionary<string, LogicSignal> Outputs = new Dictionary<string, LogicSignal>(StringComparer.OrdinalIgnoreCase);
     }
 
+    /// <summary>
+    /// The circuit simulation class
+    /// </summary>
     public sealed class CircuitSimulation
     {
+        /// <summary>
+        /// The history capacity
+        /// </summary>
         public const int HistoryCapacity = 240;
+        /// <summary>
+        /// Gets or sets the value of the settings
+        /// </summary>
         public SimulationSettings Settings { get; set; } = new SimulationSettings();
+        /// <summary>
+        /// Gets or sets the value of the project
+        /// </summary>
         public CircuitProject Project { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the sim time ms
+        /// </summary>
         public float SimTimeMs { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the tick count
+        /// </summary>
         public long TickCount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last tick evaluations
+        /// </summary>
         public int LastTickEvaluations { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the had oscillation
+        /// </summary>
         public bool HadOscillation { get; private set; }
+        /// <summary>
+        /// Gets the value of the net conflict count
+        /// </summary>
         public int NetConflictCount => _netConflicts.Count;
 
+        /// <summary>
+        /// The sim node
+        /// </summary>
         internal List<SimNode> NodeList = new List<SimNode>();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         internal Dictionary<string, SimNode> Nodes = new Dictionary<string, SimNode>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         internal Dictionary<string, SimTerminal> TerminalMap = new Dictionary<string, SimTerminal>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         internal Dictionary<string, SimNode> TerminalOwners = new Dictionary<string, SimNode>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The sim terminal
+        /// </summary>
         internal List<List<SimTerminal>> Nets = new List<List<SimTerminal>>();
+        /// <summary>
+        /// The sim node
+        /// </summary>
         internal List<SimNode> SequentialNodeList = new List<SimNode>();
+        /// <summary>
+        /// The sim node
+        /// </summary>
         internal List<SimNode> TimeNodeList = new List<SimNode>();
+        /// <summary>
+        /// The sim node
+        /// </summary>
         internal List<SimNode> CombinationalNodeList = new List<SimNode>();
+        /// <summary>
+        /// Gets the value of the net conflicts
+        /// </summary>
         internal Dictionary<int, List<string>> NetConflicts => _netConflicts;
 
+        /// <summary>
+        /// The sim node
+        /// </summary>
         private readonly Queue<SimNode> _queue = new Queue<SimNode>();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly HashSet<string> _queuedIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, PendingOutputUpdate> _pending = new Dictionary<string, PendingOutputUpdate>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly HashSet<string> _oscillating = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly Dictionary<int, List<string>> _netConflicts = new Dictionary<int, List<string>>();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, Queue<int>> _history = new Dictionary<string, Queue<int>>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The realtime accumulator
+        /// </summary>
         private float _realtimeAccumulator;
+        /// <summary>
+        /// The initializing
+        /// </summary>
         private bool _initializing;
+        /// <summary>
+        /// The evaluation total
+        /// </summary>
         private int _evaluationTotal;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CircuitSimulation"/> class
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="settings">The settings</param>
         public CircuitSimulation(CircuitProject project = null, SimulationSettings settings = null)
         {
             if (settings != null) Settings = settings;
             if (project != null) Rebuild(project);
         }
 
+        /// <summary>
+        /// Sets the project using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
         public void SetProject(CircuitProject project)
         {
             Rebuild(project);
         }
 
+        /// <summary>
+        /// Reapplies the settings using the specified settings
+        /// </summary>
+        /// <param name="settings">The settings</param>
         public void ReapplySettings(SimulationSettings settings)
         {
             if (settings != null) Settings = settings;
         }
 
+        /// <summary>
+        /// Rebuilds the project
+        /// </summary>
+        /// <param name="project">The project</param>
         public void Rebuild(CircuitProject project)
         {
             Dictionary<string, NodeStateSnapshot> oldStates = new Dictionary<string, NodeStateSnapshot>(StringComparer.OrdinalIgnoreCase);
@@ -142,6 +249,9 @@ namespace Alis.Sample.CircuitMaster
             ResolveAllNets();
         }
 
+        /// <summary>
+        /// Resets the simulation
+        /// </summary>
         public void ResetSimulation()
         {
             if (Project == null) return;
@@ -160,8 +270,22 @@ namespace Alis.Sample.CircuitMaster
             Rebuild(Project);
         }
 
+        /// <summary>
+        /// Gets or sets the value of the delta ticked
+        /// </summary>
         public int DeltaTicked { get; private set; }
 
+        /// <summary>
+        /// Expands the container using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="comps">The comps</param>
+        /// <param name="wires">The wires</param>
+        /// <param name="prefix">The prefix</param>
+        /// <param name="depth">The depth</param>
+        /// <param name="allWires">The all wires</param>
+        /// <param name="localMap">The local map</param>
+        /// <returns>The result</returns>
         private List<CircuitComponent> ExpandContainer(CircuitProject project, IList<CircuitComponent> comps, IList<CircuitWire> wires,
             string prefix, int depth, List<CircuitWire> allWires, Dictionary<string, string> localMap)
         {
@@ -217,6 +341,13 @@ namespace Alis.Sample.CircuitMaster
             return result;
         }
 
+        /// <summary>
+        /// Copies the for simulation using the specified src
+        /// </summary>
+        /// <param name="src">The src</param>
+        /// <param name="fullId">The full id</param>
+        /// <param name="project">The project</param>
+        /// <returns>The copy</returns>
         private static CircuitComponent CopyForSimulation(CircuitComponent src, string fullId, CircuitProject project)
         {
             CircuitComponent copy = new CircuitComponent
@@ -229,6 +360,10 @@ namespace Alis.Sample.CircuitMaster
             return copy;
         }
 
+        /// <summary>
+        /// Builds the nets using the specified wires
+        /// </summary>
+        /// <param name="wires">The wires</param>
         private void BuildNets(List<CircuitWire> wires)
         {
             List<SimTerminal> allTerminals = new List<SimTerminal>();
@@ -262,6 +397,11 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Ises the time only kind using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The bool</returns>
         internal static bool IsTimeOnlyKind(ComponentKind kind)
         {
             switch (kind)
@@ -279,6 +419,11 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Ises the sequential edge kind using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The bool</returns>
         internal static bool IsSequentialEdgeKind(ComponentKind kind)
         {
             switch (kind)
@@ -302,6 +447,9 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Initializes the sequential and time outputs
+        /// </summary>
         private void InitializeSequentialAndTimeOutputs()
         {
             foreach (SimNode node in SequentialNodeList)
@@ -317,6 +465,9 @@ namespace Alis.Sample.CircuitMaster
             PropagateInternal();
         }
 
+        /// <summary>
+        /// Marks the all dirty
+        /// </summary>
         public void MarkAllDirty()
         {
             _queue.Clear();
@@ -324,6 +475,10 @@ namespace Alis.Sample.CircuitMaster
             foreach (SimNode node in NodeList) MarkDirty(node);
         }
 
+        /// <summary>
+        /// Marks the dirty using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
         private void MarkDirty(SimNode node)
         {
             if (node == null) return;
@@ -331,6 +486,9 @@ namespace Alis.Sample.CircuitMaster
             _queue.Enqueue(node);
         }
 
+        /// <summary>
+        /// Resets the oscillation flags
+        /// </summary>
         private void ResetOscillationFlags()
         {
             _oscillating.Clear();
@@ -342,6 +500,9 @@ namespace Alis.Sample.CircuitMaster
             _evaluationTotal = 0;
         }
 
+        /// <summary>
+        /// Propagates the internal
+        /// </summary>
         private void PropagateInternal()
         {
             int safety = Math.Max(1000, Settings.MaxEvaluationsPerTick * Math.Max(8, NodeList.Count) * 2);
@@ -391,6 +552,11 @@ namespace Alis.Sample.CircuitMaster
             LastTickEvaluations = _evaluationTotal;
         }
 
+        /// <summary>
+        /// Captures the outputs using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <returns>The dict</returns>
         private static Dictionary<string, LogicSignal> CaptureOutputs(SimNode node)
         {
             Dictionary<string, LogicSignal> dict = new Dictionary<string, LogicSignal>(StringComparer.OrdinalIgnoreCase);
@@ -398,6 +564,11 @@ namespace Alis.Sample.CircuitMaster
             return dict;
         }
 
+        /// <summary>
+        /// Restores the outputs using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="old">The old</param>
         private static void RestoreOutputs(SimNode node, Dictionary<string, LogicSignal> old)
         {
             if (old == null) return;
@@ -408,6 +579,10 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Marks the output consumers using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
         private void MarkOutputConsumers(SimNode node)
         {
             if (node == null) return;
@@ -434,6 +609,9 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Applies the pending updates
+        /// </summary>
         private void ApplyPendingUpdates()
         {
             List<string> due = new List<string>();
@@ -465,17 +643,31 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Resolves the inputs using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
         private void ResolveInputs(SimNode node)
         {
             for (int i = 0; i < node.Inputs.Count; i++) ResolveTerminal(node.Inputs[i]);
         }
 
+        /// <summary>
+        /// Resolves the terminal using the specified terminal
+        /// </summary>
+        /// <param name="terminal">The terminal</param>
+        /// <returns>The logic signal</returns>
         internal LogicSignal ResolveTerminal(SimTerminal terminal)
         {
             if (terminal == null) return LogicSignal.HighZ;
             return ResolveNet(terminal.NetId);
         }
 
+        /// <summary>
+        /// Resolves the net using the specified net id
+        /// </summary>
+        /// <param name="netId">The net id</param>
+        /// <returns>The resolved</returns>
         private LogicSignal ResolveNet(int netId)
         {
             if (netId < 0 || netId >= Nets.Count) return LogicSignal.HighZ;
@@ -521,12 +713,18 @@ namespace Alis.Sample.CircuitMaster
             return resolved;
         }
 
+        /// <summary>
+        /// Resolves the all nets
+        /// </summary>
         internal void ResolveAllNets()
         {
             _netConflicts.Clear();
             for (int i = 0; i < Nets.Count; i++) ResolveNet(i);
         }
 
+        /// <summary>
+        /// Steps the tick
+        /// </summary>
         public void StepTick()
         {
             if (Project == null) return;
@@ -556,8 +754,15 @@ namespace Alis.Sample.CircuitMaster
             RecordHistory();
         }
 
+        /// <summary>
+        /// Steps this instance
+        /// </summary>
         public void Step() => StepTick();
 
+        /// <summary>
+        /// Advances the real delta seconds
+        /// </summary>
+        /// <param name="realDeltaSeconds">The real delta seconds</param>
         public void Advance(float realDeltaSeconds)
         {
             if (Project == null || Settings.Paused || realDeltaSeconds <= 0f) return;
@@ -575,6 +780,10 @@ namespace Alis.Sample.CircuitMaster
             DeltaTicked = ticks;
         }
 
+        /// <summary>
+        /// Advances the milliseconds using the specified ms
+        /// </summary>
+        /// <param name="ms">The ms</param>
         public void AdvanceMilliseconds(float ms)
         {
             if (ms <= 0f) return;
@@ -583,6 +792,9 @@ namespace Alis.Sample.CircuitMaster
             for (int i = 0; i < ticks; i++) StepTick();
         }
 
+        /// <summary>
+        /// Stabilizes this instance
+        /// </summary>
         public void Stabilize()
         {
             if (Project == null) return;
@@ -591,6 +803,11 @@ namespace Alis.Sample.CircuitMaster
             ResolveAllNets();
         }
 
+        /// <summary>
+        /// Sets the input using the specified component id
+        /// </summary>
+        /// <param name="componentId">The component id</param>
+        /// <param name="value">The value</param>
         public void SetInput(string componentId, bool value)
         {
             SimNode node = FindNode(componentId);
@@ -603,6 +820,11 @@ namespace Alis.Sample.CircuitMaster
             Stabilize();
         }
 
+        /// <summary>
+        /// Sets the input value using the specified component id
+        /// </summary>
+        /// <param name="componentId">The component id</param>
+        /// <param name="value">The value</param>
         public void SetInputValue(string componentId, uint value)
         {
             SimNode node = FindNode(componentId);
@@ -614,6 +836,11 @@ namespace Alis.Sample.CircuitMaster
             Stabilize();
         }
 
+        /// <summary>
+        /// Sets the temperature using the specified component id
+        /// </summary>
+        /// <param name="componentId">The component id</param>
+        /// <param name="temperature">The temperature</param>
         public void SetTemperature(string componentId, float temperature)
         {
             SimNode node = FindNode(componentId);
@@ -625,6 +852,12 @@ namespace Alis.Sample.CircuitMaster
             Stabilize();
         }
 
+        /// <summary>
+        /// Sets the property using the specified component id
+        /// </summary>
+        /// <param name="componentId">The component id</param>
+        /// <param name="key">The key</param>
+        /// <param name="value">The value</param>
         public void SetProperty(string componentId, string key, string value)
         {
             SimNode node = FindNode(componentId);
@@ -637,6 +870,10 @@ namespace Alis.Sample.CircuitMaster
             Stabilize();
         }
 
+        /// <summary>
+        /// Sets the global clock frequency using the specified frequency
+        /// </summary>
+        /// <param name="frequency">The frequency</param>
         public void SetGlobalClockFrequency(float frequency)
         {
             Settings.GlobalClockFrequency = Math.Max(0.05f, Math.Min(1000f, frequency));
@@ -652,6 +889,10 @@ namespace Alis.Sample.CircuitMaster
             Stabilize();
         }
 
+        /// <summary>
+        /// Sets the all clocks enabled using the specified enabled
+        /// </summary>
+        /// <param name="enabled">The enabled</param>
         public void SetAllClocksEnabled(bool enabled)
         {
             foreach (SimNode node in NodeList)
@@ -666,12 +907,22 @@ namespace Alis.Sample.CircuitMaster
             Stabilize();
         }
 
+        /// <summary>
+        /// Finds the node using the specified component id
+        /// </summary>
+        /// <param name="componentId">The component id</param>
+        /// <returns>The sim node</returns>
         internal SimNode FindNode(string componentId)
         {
             if (string.IsNullOrEmpty(componentId)) return null;
             return Nodes.TryGetValue(componentId, out SimNode node) ? node : null;
         }
 
+        /// <summary>
+        /// Gets the terminal signal using the specified terminal id
+        /// </summary>
+        /// <param name="terminalId">The terminal id</param>
+        /// <returns>The logic signal</returns>
         public LogicSignal GetTerminalSignal(string terminalId)
         {
             if (string.IsNullOrEmpty(terminalId) || !TerminalMap.TryGetValue(terminalId, out SimTerminal terminal))
@@ -679,12 +930,22 @@ namespace Alis.Sample.CircuitMaster
             return ResolveTerminal(terminal);
         }
 
+        /// <summary>
+        /// Gets the sink state using the specified component id
+        /// </summary>
+        /// <param name="componentId">The component id</param>
+        /// <returns>The logic state</returns>
         public LogicState GetSinkState(string componentId)
         {
             SimNode node = FindNode(componentId);
             return node != null ? node.State : LogicState.HighZ;
         }
 
+        /// <summary>
+        /// Gets the component value using the specified component id
+        /// </summary>
+        /// <param name="componentId">The component id</param>
+        /// <returns>The uint</returns>
         public uint GetComponentValue(string componentId)
         {
             SimNode node = FindNode(componentId);
@@ -702,18 +963,35 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Gets the component phase using the specified component id
+        /// </summary>
+        /// <param name="componentId">The component id</param>
+        /// <returns>The float</returns>
         public float GetComponentPhase(string componentId)
         {
             SimNode node = FindNode(componentId);
             return node != null ? node.Phase : 0f;
         }
 
+        /// <summary>
+        /// Gets the component memory using the specified component id
+        /// </summary>
+        /// <param name="componentId">The component id</param>
+        /// <returns>The uint array</returns>
         public uint[] GetComponentMemory(string componentId)
         {
             SimNode node = FindNode(componentId);
             return node?.Memory != null ? (uint[])node.Memory.Clone() : Array.Empty<uint>();
         }
 
+        /// <summary>
+        /// Writes the memory value using the specified component id
+        /// </summary>
+        /// <param name="componentId">The component id</param>
+        /// <param name="address">The address</param>
+        /// <param name="value">The value</param>
+        /// <returns>The bool</returns>
         public bool WriteMemoryValue(string componentId, int address, uint value)
         {
             SimNode node = FindNode(componentId);
@@ -730,16 +1008,30 @@ namespace Alis.Sample.CircuitMaster
             return true;
         }
 
+        /// <summary>
+        /// Hases the oscillation using the specified component id
+        /// </summary>
+        /// <param name="componentId">The component id</param>
+        /// <returns>The bool</returns>
         public bool HasOscillation(string componentId)
         {
             return _oscillating.Contains(componentId ?? string.Empty);
         }
 
+        /// <summary>
+        /// Gets the oscillating components
+        /// </summary>
+        /// <returns>A read only collection of string</returns>
         public IReadOnlyCollection<string> GetOscillatingComponents()
         {
             return new List<string>(_oscillating);
         }
 
+        /// <summary>
+        /// Ises the floating input using the specified terminal id
+        /// </summary>
+        /// <param name="terminalId">The terminal id</param>
+        /// <returns>The bool</returns>
         public bool IsFloatingInput(string terminalId)
         {
             if (!TerminalMap.TryGetValue(terminalId, out SimTerminal t) || t.Direction != TerminalDirection.Input) return false;
@@ -747,6 +1039,11 @@ namespace Alis.Sample.CircuitMaster
             return s.State == LogicState.HighZ;
         }
 
+        /// <summary>
+        /// Ises the terminal connected using the specified terminal id
+        /// </summary>
+        /// <param name="terminalId">The terminal id</param>
+        /// <returns>The bool</returns>
         public bool IsTerminalConnected(string terminalId)
         {
             if (!TerminalMap.TryGetValue(terminalId, out SimTerminal t)) return false;
@@ -755,11 +1052,21 @@ namespace Alis.Sample.CircuitMaster
             return false;
         }
 
+        /// <summary>
+        /// Gets the net id using the specified terminal id
+        /// </summary>
+        /// <param name="terminalId">The terminal id</param>
+        /// <returns>The int</returns>
         public int GetNetId(string terminalId)
         {
             return TerminalMap.TryGetValue(terminalId, out SimTerminal t) ? t.NetId : -1;
         }
 
+        /// <summary>
+        /// Gets the net terminal ids using the specified terminal id
+        /// </summary>
+        /// <param name="terminalId">The terminal id</param>
+        /// <returns>The ids</returns>
         public List<string> GetNetTerminalIds(string terminalId)
         {
             List<string> ids = new List<string>();
@@ -769,6 +1076,11 @@ namespace Alis.Sample.CircuitMaster
             return ids;
         }
 
+        /// <summary>
+        /// Hases the driver on net using the specified terminal id
+        /// </summary>
+        /// <param name="terminalId">The terminal id</param>
+        /// <returns>The bool</returns>
         public bool HasDriverOnNet(string terminalId)
         {
             if (!TerminalMap.TryGetValue(terminalId, out SimTerminal t)) return false;
@@ -780,6 +1092,9 @@ namespace Alis.Sample.CircuitMaster
             return false;
         }
 
+        /// <summary>
+        /// Records the history
+        /// </summary>
         private void RecordHistory()
         {
             if (!Settings.CaptureHistory) return;
@@ -801,6 +1116,11 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Samples the code using the specified s
+        /// </summary>
+        /// <param name="s">The </param>
+        /// <returns>The int</returns>
         private static int SampleCode(LogicSignal s)
         {
             if (s.State == LogicState.Low) return 0;
@@ -808,22 +1128,40 @@ namespace Alis.Sample.CircuitMaster
             return s.State == LogicState.Unknown ? 2 : 3;
         }
 
+        /// <summary>
+        /// Gets the history using the specified terminal id
+        /// </summary>
+        /// <param name="terminalId">The terminal id</param>
+        /// <returns>The int array</returns>
         public int[] GetHistory(string terminalId)
         {
             if (string.IsNullOrEmpty(terminalId) || !_history.TryGetValue(terminalId, out Queue<int> q)) return Array.Empty<int>();
             return q.ToArray();
         }
 
+        /// <summary>
+        /// Gets the history count using the specified terminal id
+        /// </summary>
+        /// <param name="terminalId">The terminal id</param>
+        /// <returns>The int</returns>
         public int GetHistoryCount(string terminalId)
         {
             return _history.TryGetValue(terminalId ?? string.Empty, out Queue<int> q) ? q.Count : 0;
         }
 
+        /// <summary>
+        /// Clears the history
+        /// </summary>
         public void ClearHistory()
         {
             _history.Clear();
         }
 
+        /// <summary>
+        /// Hases the floating clock using the specified component id
+        /// </summary>
+        /// <param name="componentId">The component id</param>
+        /// <returns>The bool</returns>
         public bool HasFloatingClock(string componentId)
         {
             SimNode node = FindNode(componentId);
@@ -834,12 +1172,22 @@ namespace Alis.Sample.CircuitMaster
             return s.State == LogicState.HighZ || !HasDriverOnNet(clk.Id);
         }
 
+        /// <summary>
+        /// Gets the output count using the specified component id
+        /// </summary>
+        /// <param name="componentId">The component id</param>
+        /// <returns>The int</returns>
         public int GetOutputCount(string componentId)
         {
             SimNode node = FindNode(componentId);
             return node != null ? node.Outputs.Count : 0;
         }
 
+        /// <summary>
+        /// Hases the any output connected using the specified component id
+        /// </summary>
+        /// <param name="componentId">The component id</param>
+        /// <returns>The bool</returns>
         public bool HasAnyOutputConnected(string componentId)
         {
             SimNode node = FindNode(componentId);
@@ -851,6 +1199,11 @@ namespace Alis.Sample.CircuitMaster
             return false;
         }
 
+        /// <summary>
+        /// Gets the net driver count for terminal using the specified terminal id
+        /// </summary>
+        /// <param name="terminalId">The terminal id</param>
+        /// <returns>The count</returns>
         public int GetNetDriverCountForTerminal(string terminalId)
         {
             if (!TerminalMap.TryGetValue(terminalId, out SimTerminal t)) return 0;

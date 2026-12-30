@@ -11,8 +11,15 @@ using Alis.Core.Aspect.Math.Vector;
 
 namespace Alis.Sample.TowerDefense
 {
+    /// <summary>
+    /// The tower game class
+    /// </summary>
     public sealed partial class TowerGame
     {
+        /// <summary>
+        /// Updates the towers using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateTowers(float dt)
         {
             for (int i = 0; i < _towers.Count; i++)
@@ -125,6 +132,12 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Fires the tower shot using the specified tower
+        /// </summary>
+        /// <param name="tower">The tower</param>
+        /// <param name="target">The target</param>
+        /// <param name="stats">The stats</param>
         private void FireTowerShot(TowerEntity tower, EnemyEntity target, TowerStats stats)
         {
             TowerDef def = tower.Def;
@@ -231,6 +244,14 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Fires the lightning using the specified tower
+        /// </summary>
+        /// <param name="tower">The tower</param>
+        /// <param name="primary">The primary</param>
+        /// <param name="stats">The stats</param>
+        /// <param name="muzzleX">The muzzle</param>
+        /// <param name="muzzleY">The muzzle</param>
         private void FireLightning(TowerEntity tower, EnemyEntity primary, TowerStats stats, float muzzleX, float muzzleY)
         {
             List<EnemyEntity> chain = TargetingSystem.SelectChainTargets(tower, primary, _enemies, stats.ChainTargets,
@@ -283,6 +304,10 @@ namespace Alis.Sample.TowerDefense
             Shake(1.8f, 0.1f);
         }
 
+        /// <summary>
+        /// Adds the projectile using the specified projectile
+        /// </summary>
+        /// <param name="projectile">The projectile</param>
         private void AddProjectile(ProjectileEntity projectile)
         {
             projectile.Id = _nextProjectileId++;
@@ -296,6 +321,10 @@ namespace Alis.Sample.TowerDefense
             _projectiles.Add(projectile);
         }
 
+        /// <summary>
+        /// Updates the projectiles using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateProjectiles(float dt)
         {
             for (int i = _projectiles.Count - 1; i >= 0; i--)
@@ -366,6 +395,11 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Resolves the projectile impact using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <param name="target">The target</param>
         private void ResolveProjectileImpact(ProjectileEntity p, EnemyEntity target)
         {
             float hitAngle = (float) Math.Atan2(target.Y - p.PrevY, target.X - p.PrevX) * 57.29578f;
@@ -447,6 +481,12 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Applies the damage to enemy using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="request">The request</param>
+        /// <returns>The bool</returns>
         private bool ApplyDamageToEnemy(EnemyEntity enemy, DamageRequest request)
         {
             if (enemy == null || !enemy.IsAlive || request.BaseDamage <= 0f)
@@ -482,6 +522,10 @@ namespace Alis.Sample.TowerDefense
             return true;
         }
 
+        /// <summary>
+        /// Handles the enemy killed using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
         private void HandleEnemyKilled(EnemyEntity enemy)
         {
             enemy.State = EnemyState.Dead;
@@ -511,6 +555,10 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Updates the enemies using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateEnemies(float dt)
         {
             for (int i = 0; i < _enemies.Count; i++)
@@ -595,6 +643,11 @@ namespace Alis.Sample.TowerDefense
             CleanupDeadEnemies();
         }
 
+        /// <summary>
+        /// Moves the enemy along path using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="dt">The dt</param>
         private void MoveEnemyAlongPath(EnemyEntity enemy, float dt)
         {
             if (enemy.Path == null || enemy.Path.Count == 0)
@@ -654,6 +707,10 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Enters the attack state using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
         private void EnterAttackState(EnemyEntity enemy)
         {
             enemy.State = EnemyState.Attack;
@@ -663,6 +720,10 @@ namespace Alis.Sample.TowerDefense
             enemy.RemainingDistance = 0f;
         }
 
+        /// <summary>
+        /// Resolves the enemy reach base using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
         private void ResolveEnemyReachBase(EnemyEntity enemy)
         {
             enemy.Leaked = true;
@@ -674,6 +735,10 @@ namespace Alis.Sample.TowerDefense
             DamageBase(enemy.Def.BaseDamage, enemy);
         }
 
+        /// <summary>
+        /// Triggers the boss stun using the specified boss
+        /// </summary>
+        /// <param name="boss">The boss</param>
         private void TriggerBossStun(EnemyEntity boss)
         {
             boss.SpecialTimer = TowerConfig.BossSpecialInterval;
@@ -699,6 +764,9 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Applies the enemy separation
+        /// </summary>
         private void ApplyEnemySeparation()
         {
             for (int i = 0; i < _enemies.Count; i++)
@@ -767,6 +835,9 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Cleanups the dead enemies
+        /// </summary>
         private void CleanupDeadEnemies()
         {
             for (int i = _enemies.Count - 1; i >= 0; i--)
@@ -788,6 +859,11 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Gets the enemy by id using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The enemy entity</returns>
         private EnemyEntity GetEnemyById(int id)
         {
             if (id <= 0)
@@ -798,11 +874,22 @@ namespace Alis.Sample.TowerDefense
             return _enemyById.TryGetValue(id, out EnemyEntity enemy) ? enemy : null;
         }
 
+        /// <summary>
+        /// Applies the damage for test using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="request">The request</param>
+        /// <returns>The bool</returns>
         internal bool ApplyDamageForTest(EnemyEntity enemy, DamageRequest request)
         {
             return ApplyDamageToEnemy(enemy, request);
         }
 
+        /// <summary>
+        /// Damages the text color using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The color</returns>
         private static Color DamageTextColor(DamageType type)
         {
             switch (type)

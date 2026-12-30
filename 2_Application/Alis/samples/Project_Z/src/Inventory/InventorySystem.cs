@@ -9,10 +9,21 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The inventory system class
+    /// </summary>
     public static class InventorySystem
     {
+        /// <summary>
+        /// The max overburden multiplier
+        /// </summary>
         public const float MaxOverburdenMultiplier = 1.6f;
 
+        /// <summary>
+        /// Stacks the weight using the specified stack
+        /// </summary>
+        /// <param name="stack">The stack</param>
+        /// <returns>The float</returns>
         public static float StackWeight(ItemStack stack)
         {
             if (stack == null) return 0f;
@@ -20,6 +31,11 @@ namespace Alis.Sample.ProjectZ
             return def == null ? 0f : def.Weight * Math.Max(0, stack.Quantity);
         }
 
+        /// <summary>
+        /// Inventories the weight using the specified inv
+        /// </summary>
+        /// <param name="inv">The inv</param>
+        /// <returns>The total</returns>
         public static float InventoryWeight(Inventory inv)
         {
             if (inv == null) return 0f;
@@ -28,6 +44,11 @@ namespace Alis.Sample.ProjectZ
             return total;
         }
 
+        /// <summary>
+        /// Equipments the weight using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The total</returns>
         public static float EquipmentWeight(CharacterState c)
         {
             if (c == null || c.Equipment == null) return 0f;
@@ -36,8 +57,18 @@ namespace Alis.Sample.ProjectZ
             return total;
         }
 
+        /// <summary>
+        /// Totals the weight using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The float</returns>
         public static float TotalWeight(CharacterState c) => InventoryWeight(c?.Inventory) + EquipmentWeight(c);
 
+        /// <summary>
+        /// Capacities the kg using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The float</returns>
         public static float CapacityKg(CharacterState c)
         {
             if (c == null) return 7f;
@@ -59,14 +90,29 @@ namespace Alis.Sample.ProjectZ
             return Math.Max(3f, baseCapacity);
         }
 
+        /// <summary>
+        /// Overburdens the ratio using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The float</returns>
         public static float OverburdenRatio(CharacterState c)
         {
             float capacity = Math.Max(0.1f, CapacityKg(c));
             return TotalWeight(c) / capacity;
         }
 
+        /// <summary>
+        /// Ises the overburdened using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The bool</returns>
         public static bool IsOverburdened(CharacterState c) => OverburdenRatio(c) > 1.0f;
 
+        /// <summary>
+        /// Carries the penalty using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The float</returns>
         public static float CarryPenalty(CharacterState c)
         {
             float ratio = OverburdenRatio(c);
@@ -74,20 +120,43 @@ namespace Alis.Sample.ProjectZ
             return Math.Min(0.75f, (ratio - 1f) * 0.55f);
         }
 
+        /// <summary>
+        /// Maxes the carry kg using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The float</returns>
         public static float MaxCarryKg(CharacterState c) => CapacityKg(c) * MaxOverburdenMultiplier;
 
+        /// <summary>
+        /// Cans the carry using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="additionalWeight">The additional weight</param>
+        /// <returns>The bool</returns>
         public static bool CanCarry(CharacterState c, float additionalWeight)
         {
             if (c == null) return false;
             return TotalWeight(c) + Math.Max(0f, additionalWeight) <= MaxCarryKg(c) + 0.0001f;
         }
 
+        /// <summary>
+        /// Counts the item using the specified inv
+        /// </summary>
+        /// <param name="inv">The inv</param>
+        /// <param name="itemId">The item id</param>
+        /// <returns>The int</returns>
         public static int CountItem(Inventory inv, string itemId)
         {
             if (inv == null) return 0;
             return CountItem(inv.Items, itemId);
         }
 
+        /// <summary>
+        /// Counts the item using the specified items
+        /// </summary>
+        /// <param name="items">The items</param>
+        /// <param name="itemId">The item id</param>
+        /// <returns>The count</returns>
         public static int CountItem(List<ItemStack> items, string itemId)
         {
             if (items == null || string.IsNullOrEmpty(itemId)) return 0;
@@ -96,12 +165,37 @@ namespace Alis.Sample.ProjectZ
             return count;
         }
 
+        /// <summary>
+        /// Counts the item using the specified container
+        /// </summary>
+        /// <param name="container">The container</param>
+        /// <param name="itemId">The item id</param>
+        /// <returns>The int</returns>
         public static int CountItem(WorldContainer container, string itemId) => container == null ? 0 : CountItem(container.Items, itemId);
 
+        /// <summary>
+        /// Counts the item using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="itemId">The item id</param>
+        /// <returns>The int</returns>
         public static int CountItem(CharacterState c, string itemId) => CountItem(c?.Inventory, itemId);
 
+        /// <summary>
+        /// Hases the item using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="itemId">The item id</param>
+        /// <param name="quantity">The quantity</param>
+        /// <returns>The bool</returns>
         public static bool HasItem(CharacterState c, string itemId, int quantity = 1) => CountItem(c, itemId) >= quantity;
 
+        /// <summary>
+        /// Finds the stacks using the specified inv
+        /// </summary>
+        /// <param name="inv">The inv</param>
+        /// <param name="itemId">The item id</param>
+        /// <returns>The result</returns>
         public static List<ItemStack> FindStacks(Inventory inv, string itemId)
         {
             List<ItemStack> result = new List<ItemStack>();
@@ -110,6 +204,14 @@ namespace Alis.Sample.ProjectZ
             return result;
         }
 
+        /// <summary>
+        /// Makes the stack using the specified item id
+        /// </summary>
+        /// <param name="itemId">The item id</param>
+        /// <param name="quantity">The quantity</param>
+        /// <param name="condition">The condition</param>
+        /// <param name="freshness">The freshness</param>
+        /// <returns>The stack</returns>
         public static ItemStack MakeStack(string itemId, int quantity = 1, float condition = 1f, float freshness = 1f)
         {
             ItemDefinition def = ItemDatabase.Get(itemId);
@@ -133,6 +235,15 @@ namespace Alis.Sample.ProjectZ
             return AddItems(inv.Items, itemId, quantity, condition, freshness);
         }
 
+        /// <summary>
+        /// Adds the items using the specified items
+        /// </summary>
+        /// <param name="items">The items</param>
+        /// <param name="itemId">The item id</param>
+        /// <param name="quantity">The quantity</param>
+        /// <param name="condition">The condition</param>
+        /// <param name="freshness">The freshness</param>
+        /// <returns>The int</returns>
         public static int AddItems(List<ItemStack> items, string itemId, int quantity, float condition = 1f, float freshness = 1f)
         {
             ItemDefinition def = ItemDatabase.Get(itemId);
@@ -176,6 +287,13 @@ namespace Alis.Sample.ProjectZ
             return AddItems(c.Inventory, itemId, quantity, condition, freshness);
         }
 
+        /// <summary>
+        /// Removes the item using the specified inv
+        /// </summary>
+        /// <param name="inv">The inv</param>
+        /// <param name="itemId">The item id</param>
+        /// <param name="quantity">The quantity</param>
+        /// <returns>The removed</returns>
         public static int RemoveItem(Inventory inv, string itemId, int quantity)
         {
             if (inv == null || string.IsNullOrEmpty(itemId) || quantity <= 0) return 0;
@@ -192,12 +310,25 @@ namespace Alis.Sample.ProjectZ
             return removed;
         }
 
+        /// <summary>
+        /// Consumes the item using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="itemId">The item id</param>
+        /// <param name="quantity">The quantity</param>
+        /// <returns>The bool</returns>
         public static bool ConsumeItem(CharacterState c, string itemId, int quantity = 1)
         {
             if (c == null || !HasItem(c, itemId, quantity)) return false;
             return RemoveItem(c.Inventory, itemId, quantity) == quantity;
         }
 
+        /// <summary>
+        /// Takes the one stack using the specified inv
+        /// </summary>
+        /// <param name="inv">The inv</param>
+        /// <param name="itemId">The item id</param>
+        /// <returns>The item stack</returns>
         public static ItemStack TakeOneStack(Inventory inv, string itemId)
         {
             if (inv == null) return null;
@@ -235,29 +366,72 @@ namespace Alis.Sample.ProjectZ
             return moved;
         }
 
+        /// <summary>
+        /// Transfers the to inventory using the specified source
+        /// </summary>
+        /// <param name="source">The source</param>
+        /// <param name="destination">The destination</param>
+        /// <param name="sourceStack">The source stack</param>
+        /// <param name="quantity">The quantity</param>
+        /// <param name="destinationCapacityKg">The destination capacity kg</param>
+        /// <returns>The int</returns>
         public static int TransferToInventory(Inventory source, Inventory destination, ItemStack sourceStack, int quantity, float destinationCapacityKg = -1f)
         {
             if (source == null || destination == null) return 0;
             return TransferToList(source.Items, destination.Items, sourceStack, quantity, destinationCapacityKg);
         }
 
+        /// <summary>
+        /// Transfers the to inventory using the specified source
+        /// </summary>
+        /// <param name="source">The source</param>
+        /// <param name="destination">The destination</param>
+        /// <param name="sourceStack">The source stack</param>
+        /// <param name="quantity">The quantity</param>
+        /// <param name="destinationCapacityKg">The destination capacity kg</param>
+        /// <returns>The int</returns>
         public static int TransferToInventory(Inventory source, List<ItemStack> destination, ItemStack sourceStack, int quantity, float destinationCapacityKg = -1f)
         {
             if (source == null) return 0;
             return TransferToList(source.Items, destination, sourceStack, quantity, destinationCapacityKg);
         }
 
+        /// <summary>
+        /// Transfers the to inventory using the specified source
+        /// </summary>
+        /// <param name="source">The source</param>
+        /// <param name="destination">The destination</param>
+        /// <param name="sourceStack">The source stack</param>
+        /// <param name="quantity">The quantity</param>
+        /// <param name="destinationCapacityKg">The destination capacity kg</param>
+        /// <returns>The int</returns>
         public static int TransferToInventory(List<ItemStack> source, Inventory destination, ItemStack sourceStack, int quantity, float destinationCapacityKg = -1f)
         {
             if (destination == null) return 0;
             return TransferToList(source, destination.Items, sourceStack, quantity, destinationCapacityKg);
         }
 
+        /// <summary>
+        /// Transfers the to inventory using the specified source
+        /// </summary>
+        /// <param name="source">The source</param>
+        /// <param name="destination">The destination</param>
+        /// <param name="sourceStack">The source stack</param>
+        /// <param name="quantity">The quantity</param>
+        /// <param name="destinationCapacityKg">The destination capacity kg</param>
+        /// <returns>The int</returns>
         public static int TransferToInventory(List<ItemStack> source, List<ItemStack> destination, ItemStack sourceStack, int quantity, float destinationCapacityKg = -1f)
         {
             return TransferToList(source, destination, sourceStack, quantity, destinationCapacityKg);
         }
 
+        /// <summary>
+        /// Adds the stack copy using the specified destination
+        /// </summary>
+        /// <param name="destination">The destination</param>
+        /// <param name="sourceStack">The source stack</param>
+        /// <param name="quantity">The quantity</param>
+        /// <returns>The int</returns>
         private static int AddStackCopy(List<ItemStack> destination, ItemStack sourceStack, int quantity)
         {
             ItemDefinition def = ItemDatabase.Get(sourceStack.ItemId);
@@ -285,17 +459,41 @@ namespace Alis.Sample.ProjectZ
             return quantity - remaining;
         }
 
+        /// <summary>
+        /// Transfers the to character using the specified character
+        /// </summary>
+        /// <param name="character">The character</param>
+        /// <param name="source">The source</param>
+        /// <param name="sourceStack">The source stack</param>
+        /// <param name="quantity">The quantity</param>
+        /// <returns>The int</returns>
         public static int TransferToCharacter(CharacterState character, Inventory source, ItemStack sourceStack, int quantity)
         {
             if (character == null || source == null) return 0;
             return TransferToCharacter(character, source.Items, sourceStack, quantity);
         }
 
+        /// <summary>
+        /// Transfers the to character using the specified character
+        /// </summary>
+        /// <param name="character">The character</param>
+        /// <param name="source">The source</param>
+        /// <param name="sourceStack">The source stack</param>
+        /// <param name="quantity">The quantity</param>
+        /// <returns>The int</returns>
         public static int TransferToCharacter(CharacterState character, WorldContainer source, ItemStack sourceStack, int quantity)
         {
             return source == null ? 0 : TransferToCharacter(character, source.Items, sourceStack, quantity);
         }
 
+        /// <summary>
+        /// Transfers the to character using the specified character
+        /// </summary>
+        /// <param name="character">The character</param>
+        /// <param name="source">The source</param>
+        /// <param name="sourceStack">The source stack</param>
+        /// <param name="quantity">The quantity</param>
+        /// <returns>The int</returns>
         public static int TransferToCharacter(CharacterState character, List<ItemStack> source, ItemStack sourceStack, int quantity)
         {
             if (character == null || source == null || sourceStack == null) return 0;
@@ -308,24 +506,54 @@ namespace Alis.Sample.ProjectZ
             return TransferToList(source, character.Inventory.Items, sourceStack, quantity);
         }
 
+        /// <summary>
+        /// Transfers the from character using the specified character
+        /// </summary>
+        /// <param name="character">The character</param>
+        /// <param name="container">The container</param>
+        /// <param name="sourceStack">The source stack</param>
+        /// <param name="quantity">The quantity</param>
+        /// <returns>The int</returns>
         public static int TransferFromCharacter(CharacterState character, WorldContainer container, ItemStack sourceStack, int quantity)
         {
             if (character == null || container == null || sourceStack == null) return 0;
             return TransferToList(character.Inventory.Items, container.Items, sourceStack, quantity, container.CapacityKg);
         }
 
+        /// <summary>
+        /// Transfers the character to vehicle using the specified character
+        /// </summary>
+        /// <param name="character">The character</param>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="sourceStack">The source stack</param>
+        /// <param name="quantity">The quantity</param>
+        /// <returns>The int</returns>
         public static int TransferCharacterToVehicle(CharacterState character, Vehicle vehicle, ItemStack sourceStack, int quantity)
         {
             if (character == null || vehicle == null || sourceStack == null) return 0;
             return TransferToList(character.Inventory.Items, vehicle.Cargo, sourceStack, quantity, vehicle.CargoCapacityKg);
         }
 
+        /// <summary>
+        /// Transfers the vehicle to character using the specified character
+        /// </summary>
+        /// <param name="character">The character</param>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="sourceStack">The source stack</param>
+        /// <param name="quantity">The quantity</param>
+        /// <returns>The int</returns>
         public static int TransferVehicleToCharacter(CharacterState character, Vehicle vehicle, ItemStack sourceStack, int quantity)
         {
             if (character == null || vehicle == null || sourceStack == null) return 0;
             return TransferToCharacter(character, vehicle.Cargo, sourceStack, quantity);
         }
 
+        /// <summary>
+        /// Hases the tool tag using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="tag">The tag</param>
+        /// <returns>The bool</returns>
         public static bool HasToolTag(CharacterState c, string tag)
         {
             if (c == null) return false;
@@ -348,8 +576,19 @@ namespace Alis.Sample.ProjectZ
             return false;
         }
 
+        /// <summary>
+        /// Hases the tool using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="tag">The tag</param>
+        /// <returns>The bool</returns>
         public static bool HasTool(CharacterState c, string tag) => HasToolTag(c, tag);
 
+        /// <summary>
+        /// Slots the for using the specified def
+        /// </summary>
+        /// <param name="def">The def</param>
+        /// <returns>The equipment slot</returns>
         public static EquipmentSlot? SlotFor(ItemDefinition def)
         {
             if (def == null) return null;
@@ -385,6 +624,12 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Unequips the c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="slot">The slot</param>
+        /// <returns>The bool</returns>
         public static bool Unequip(CharacterState c, EquipmentSlot slot)
         {
             if (c == null) return false;
@@ -401,8 +646,18 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Gets the equipped weapon using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The item stack</returns>
         public static ItemStack GetEquippedWeapon(CharacterState c) => c?.Equipment?.Weapon;
 
+        /// <summary>
+        /// Gets the equipped light using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The item stack</returns>
         public static ItemStack GetEquippedLight(CharacterState c)
         {
             if (c == null) return null;
@@ -412,6 +667,13 @@ namespace Alis.Sample.ProjectZ
             return null;
         }
 
+        /// <summary>
+        /// Drops the from inventory using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="itemId">The item id</param>
+        /// <param name="quantity">The quantity</param>
         public static void DropFromInventory(WorldState world, CharacterState c, string itemId, int quantity)
         {
             if (world == null || c == null || quantity <= 0) return;
@@ -430,6 +692,13 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Finds the nearest ground item using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="maxDistanceTiles">The max distance tiles</param>
+        /// <returns>The found</returns>
         public static GroundItem FindNearestGroundItem(WorldState world, CharacterState c, float maxDistanceTiles)
         {
             if (world == null || c == null) return null;
@@ -444,6 +713,13 @@ namespace Alis.Sample.ProjectZ
             return found;
         }
 
+        /// <summary>
+        /// Picks the up ground item using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="ground">The ground</param>
+        /// <returns>The bool</returns>
         public static bool PickUpGroundItem(WorldState world, CharacterState c, GroundItem ground)
         {
             if (world == null || c == null || ground == null || ground.Stack == null) return false;

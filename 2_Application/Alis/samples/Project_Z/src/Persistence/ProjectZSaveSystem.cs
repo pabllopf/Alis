@@ -13,57 +13,189 @@ using System.Text.Json;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The project save container class
+    /// </summary>
     public sealed class ProjectZSaveContainer
     {
+        /// <summary>
+        /// The header
+        /// </summary>
         public string Format = ProjectZSaveSystem.Header;
+        /// <summary>
+        /// The version
+        /// </summary>
         public int Version = ProjectZConstants.Version;
+        /// <summary>
+        /// The autosave
+        /// </summary>
         public bool Autosave;
+        /// <summary>
+        /// The dead
+        /// </summary>
         public bool Dead;
+        /// <summary>
+        /// The slot
+        /// </summary>
         public string Slot = "slot1";
+        /// <summary>
+        /// The player name
+        /// </summary>
         public string PlayerName = "Alex";
+        /// <summary>
+        /// The world name
+        /// </summary>
         public string WorldName = "Willow Creek";
+        /// <summary>
+        /// The mode name
+        /// </summary>
         public string ModeName = "Survival";
+        /// <summary>
+        /// The total hours
+        /// </summary>
         public double TotalHours;
+        /// <summary>
+        /// The days
+        /// </summary>
         public int Days = 1;
+        /// <summary>
+        /// The character generation
+        /// </summary>
         public int CharacterGeneration = 1;
+        /// <summary>
+        /// The survival score
+        /// </summary>
         public int SurvivalScore;
+        /// <summary>
+        /// The zombies killed
+        /// </summary>
         public int ZombiesKilled;
+        /// <summary>
+        /// The buildings discovered
+        /// </summary>
         public int BuildingsDiscovered;
+        /// <summary>
+        /// The saved utc
+        /// </summary>
         public DateTime SavedUtc;
+        /// <summary>
+        /// The project rules
+        /// </summary>
         public ProjectZRules Rules = new ProjectZRules();
+        /// <summary>
+        /// The world state
+        /// </summary>
         public WorldState World = new WorldState();
     }
 
+    /// <summary>
+    /// The project save meta class
+    /// </summary>
     public sealed class ProjectZSaveMeta
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Slot = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string PlayerName = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string WorldName = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string ModeName = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Status = string.Empty;
+        /// <summary>
+        /// The total hours
+        /// </summary>
         public double TotalHours;
+        /// <summary>
+        /// The days
+        /// </summary>
         public int Days = 1;
+        /// <summary>
+        /// The character generation
+        /// </summary>
         public int CharacterGeneration = 1;
+        /// <summary>
+        /// The survival score
+        /// </summary>
         public int SurvivalScore;
+        /// <summary>
+        /// The zombies killed
+        /// </summary>
         public int ZombiesKilled;
+        /// <summary>
+        /// The autosave
+        /// </summary>
         public bool Autosave;
+        /// <summary>
+        /// The dead
+        /// </summary>
         public bool Dead;
+        /// <summary>
+        /// The permadeath
+        /// </summary>
         public bool Permadeath;
+        /// <summary>
+        /// The saved utc
+        /// </summary>
         public DateTime SavedUtc;
+        /// <summary>
+        /// The file bytes
+        /// </summary>
         public long FileBytes;
     }
 
+    /// <summary>
+    /// The project settings class
+    /// </summary>
     public sealed class ProjectZSettings
     {
+        /// <summary>
+        /// The music enabled
+        /// </summary>
         public bool MusicEnabled = true;
+        /// <summary>
+        /// The sfx enabled
+        /// </summary>
         public bool SfxEnabled = true;
+        /// <summary>
+        /// The music volume
+        /// </summary>
         public int MusicVolume = 42;
+        /// <summary>
+        /// The sfx volume
+        /// </summary>
         public int SfxVolume = 72;
+        /// <summary>
+        /// The show hints
+        /// </summary>
         public bool ShowHints = true;
+        /// <summary>
+        /// The show minimap
+        /// </summary>
         public bool ShowMinimap = true;
+        /// <summary>
+        /// The show fps
+        /// </summary>
         public bool ShowFps = false;
+        /// <summary>
+        /// The autosave minutes
+        /// </summary>
         public int AutosaveMinutes = 2;
 
+        /// <summary>
+        /// Sanitizes this instance
+        /// </summary>
         public void Sanitize()
         {
             MusicVolume = Math.Max(0, Math.Min(100, MusicVolume));
@@ -72,13 +204,32 @@ namespace Alis.Sample.ProjectZ
         }
     }
 
+    /// <summary>
+    /// The project save system class
+    /// </summary>
     public static class ProjectZSaveSystem
     {
+        /// <summary>
+        /// The header
+        /// </summary>
         public const string Header = "PROJECTZ_SAVE_V1";
+        /// <summary>
+        /// The end marker
+        /// </summary>
         public const string EndMarker = "END";
+        /// <summary>
+        /// The slots
+        /// </summary>
         public static readonly string[] Slots = { "slot1", "slot2", "slot3", "autosave" };
+        /// <summary>
+        /// The options
+        /// </summary>
         public static readonly JsonSerializerOptions JsonOptions = ProjectZJsonContext.Default.Options;
 
+        /// <summary>
+        /// Gets the default directory
+        /// </summary>
+        /// <returns>The string</returns>
         public static string GetDefaultDirectory()
         {
             string root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -86,6 +237,11 @@ namespace Alis.Sample.ProjectZ
             return Path.Combine(root, "ProjectZ", "Saves");
         }
 
+        /// <summary>
+        /// Normalizes the slot using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <returns>The clean</returns>
         public static string NormalizeSlot(string slot)
         {
             if (string.IsNullOrWhiteSpace(slot)) return "slot1";
@@ -94,18 +250,38 @@ namespace Alis.Sample.ProjectZ
             return clean;
         }
 
+        /// <summary>
+        /// Slots the path using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="slot">The slot</param>
+        /// <returns>The string</returns>
         public static string SlotPath(string directory, string slot)
         {
             if (string.IsNullOrWhiteSpace(directory)) directory = GetDefaultDirectory();
             return Path.Combine(directory, NormalizeSlot(slot) + ".pzsav");
         }
 
+        /// <summary>
+        /// Settingses the path using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <returns>The string</returns>
         public static string SettingsPath(string directory)
         {
             if (string.IsNullOrWhiteSpace(directory)) directory = GetDefaultDirectory();
             return Path.Combine(directory, "settings.json");
         }
 
+        /// <summary>
+        /// Saves the directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="slot">The slot</param>
+        /// <param name="game">The game</param>
+        /// <param name="autosave">The autosave</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         public static bool Save(string directory, string slot, ProjectZGame game, bool autosave, out string error)
         {
             error = string.Empty;
@@ -142,6 +318,13 @@ namespace Alis.Sample.ProjectZ
             catch (Exception ex) { error = "Save failed: " + ex.Message; return false; }
         }
 
+        /// <summary>
+        /// Loads the directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="slot">The slot</param>
+        /// <param name="error">The error</param>
+        /// <returns>The project game</returns>
         public static ProjectZGame Load(string directory, string slot, out string error)
         {
             error = string.Empty;
@@ -167,6 +350,12 @@ namespace Alis.Sample.ProjectZ
             catch (Exception ex) { error = "Load failed: " + ex.Message; return null; }
         }
 
+        /// <summary>
+        /// Validates the world using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private static bool ValidateWorld(WorldState world, out string error)
         {
             error = string.Empty;
@@ -219,6 +408,12 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Reads the meta using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="slot">The slot</param>
+        /// <returns>The project save meta</returns>
         public static ProjectZSaveMeta ReadMeta(string directory, string slot)
         {
             string path = SlotPath(string.IsNullOrWhiteSpace(directory) ? GetDefaultDirectory() : directory, slot);
@@ -242,6 +437,11 @@ namespace Alis.Sample.ProjectZ
             catch (Exception) { return null; }
         }
 
+        /// <summary>
+        /// Lists the slots using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <returns>The list</returns>
         public static List<ProjectZSaveMeta> ListSlots(string directory)
         {
             List<ProjectZSaveMeta> list = new List<ProjectZSaveMeta>();
@@ -253,6 +453,12 @@ namespace Alis.Sample.ProjectZ
             return list;
         }
 
+        /// <summary>
+        /// Deletes the slot using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="slot">The slot</param>
+        /// <returns>The bool</returns>
         public static bool DeleteSlot(string directory, string slot)
         {
             try
@@ -264,6 +470,12 @@ namespace Alis.Sample.ProjectZ
             catch (Exception) { return false; }
         }
 
+        /// <summary>
+        /// Loads the settings using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="error">The error</param>
+        /// <returns>The project settings</returns>
         public static ProjectZSettings LoadSettings(string directory, out string error)
         {
             error = string.Empty;
@@ -279,6 +491,13 @@ namespace Alis.Sample.ProjectZ
             catch (Exception ex) { error = "Settings load failed: " + ex.Message; return new ProjectZSettings(); }
         }
 
+        /// <summary>
+        /// Saves the settings using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="settings">The settings</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         public static bool SaveSettings(string directory, ProjectZSettings settings, out string error)
         {
             error = string.Empty;
@@ -297,11 +516,27 @@ namespace Alis.Sample.ProjectZ
     /// <summary>Runtime configuration facade: save directory, persisted settings and slot helpers shared by the director and tests.</summary>
     public sealed class ProjectZConfiguration
     {
+        /// <summary>
+        /// The directory
+        /// </summary>
         public readonly string Directory;
+        /// <summary>
+        /// The settings
+        /// </summary>
         public ProjectZSettings Settings;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string LastError = string.Empty;
+        /// <summary>
+        /// The last run new best
+        /// </summary>
         public bool LastRunNewBest;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ProjectZConfiguration"/> class
+        /// </summary>
+        /// <param name="directory">The directory</param>
         public ProjectZConfiguration(string directory = null)
         {
             Directory = string.IsNullOrWhiteSpace(directory) ? ProjectZSaveSystem.GetDefaultDirectory() : directory;
@@ -309,6 +544,10 @@ namespace Alis.Sample.ProjectZ
             if (!string.IsNullOrEmpty(error)) LastError = error;
         }
 
+        /// <summary>
+        /// Saves the settings
+        /// </summary>
+        /// <returns>The ok</returns>
         public bool SaveSettings()
         {
             bool ok = ProjectZSaveSystem.SaveSettings(Directory, Settings, out string error);
@@ -316,15 +555,41 @@ namespace Alis.Sample.ProjectZ
             return ok;
         }
 
+        /// <summary>
+        /// Saves the game using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <param name="game">The game</param>
+        /// <param name="autosave">The autosave</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         public bool SaveGame(string slot, ProjectZGame game, bool autosave, out string error)
         {
             return ProjectZSaveSystem.Save(Directory, slot, game, autosave, out error);
         }
 
+        /// <summary>
+        /// Loads the game using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <param name="error">The error</param>
+        /// <returns>The project game</returns>
         public ProjectZGame LoadGame(string slot, out string error) => ProjectZSaveSystem.Load(Directory, slot, out error);
 
+        /// <summary>
+        /// Lists the slots
+        /// </summary>
+        /// <returns>A list of project z save meta</returns>
         public List<ProjectZSaveMeta> ListSlots() => ProjectZSaveSystem.ListSlots(Directory);
+        /// <summary>
+        /// Deletes the slot using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <returns>The bool</returns>
         public bool DeleteSlot(string slot) => ProjectZSaveSystem.DeleteSlot(Directory, slot);
+        /// <summary>
+        /// Gets the value of the has any save
+        /// </summary>
         public bool HasAnySave => ProjectZSaveSystem.ListSlots(Directory).Count > 0;
     }
 }

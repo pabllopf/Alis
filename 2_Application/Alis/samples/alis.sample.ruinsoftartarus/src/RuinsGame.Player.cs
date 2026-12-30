@@ -10,39 +10,138 @@ using Alis.Core.Aspect.Math.Definition;
 
 namespace Alis.Sample.RuinsOfTartarus
 {
+    /// <summary>
+    /// The ruins game class
+    /// </summary>
     public sealed partial class RuinsGame
     {
+        /// <summary>
+        /// The facing
+        /// </summary>
         private float _facingX = 1f;
+        /// <summary>
+        /// The facing
+        /// </summary>
         private float _facingY;
+        /// <summary>
+        /// The velocity
+        /// </summary>
         private float _velocityX;
+        /// <summary>
+        /// The velocity
+        /// </summary>
         private float _velocityY;
+        /// <summary>
+        /// The invulnerable
+        /// </summary>
         private float _invulnerable;
+        /// <summary>
+        /// The shot cooldown
+        /// </summary>
         private float _shotCooldown;
+        /// <summary>
+        /// The attack timer
+        /// </summary>
         private float _attackTimer;
+        /// <summary>
+        /// The attack duration
+        /// </summary>
         private float _attackDuration;
+        /// <summary>
+        /// The attack step
+        /// </summary>
         private int _attackStep;
+        /// <summary>
+        /// The last combo step
+        /// </summary>
         private int _lastComboStep;
+        /// <summary>
+        /// The attack angle
+        /// </summary>
         private float _attackAngle;
+        /// <summary>
+        /// The attack arc
+        /// </summary>
         private float _attackArc;
+        /// <summary>
+        /// The attack range
+        /// </summary>
         private float _attackRange;
+        /// <summary>
+        /// The attack buffered
+        /// </summary>
         private bool _attackBuffered;
+        /// <summary>
+        /// The attack buffer timer
+        /// </summary>
         private float _attackBufferTimer;
+        /// <summary>
+        /// The combo timer
+        /// </summary>
         private float _comboTimer;
+        /// <summary>
+        /// The hash set
+        /// </summary>
         private readonly HashSet<int> _attackHitEnemies = new HashSet<int>();
+        /// <summary>
+        /// The hash set
+        /// </summary>
         private readonly HashSet<int> _attackHitBreakables = new HashSet<int>();
+        /// <summary>
+        /// The whirlwind timer
+        /// </summary>
         private float _whirlwindTimer;
+        /// <summary>
+        /// The whirlwind cooldown
+        /// </summary>
         private float _whirlwindCooldown;
+        /// <summary>
+        /// The hash set
+        /// </summary>
         private readonly HashSet<int> _whirlwindHitEnemies = new HashSet<int>();
+        /// <summary>
+        /// The hash set
+        /// </summary>
         private readonly HashSet<int> _whirlwindHitBreakables = new HashSet<int>();
+        /// <summary>
+        /// The dash timer
+        /// </summary>
         private float _dashTimer;
+        /// <summary>
+        /// The dash cooldown
+        /// </summary>
         private float _dashCooldown;
+        /// <summary>
+        /// The dash dir
+        /// </summary>
         private float _dashDirX = 1f;
+        /// <summary>
+        /// The dash dir
+        /// </summary>
         private float _dashDirY;
+        /// <summary>
+        /// The player animation time
+        /// </summary>
         private float _playerAnimationTime;
+        /// <summary>
+        /// The player spin angle
+        /// </summary>
         private float _playerSpinAngle;
+        /// <summary>
+        /// The hit combo timer
+        /// </summary>
         private float _hitComboTimer;
+        /// <summary>
+        /// The hit combo hits
+        /// </summary>
         private int _hitComboHits;
+        /// <summary>
+        /// The dash trail timer
+        /// </summary>
         private float _dashTrailTimer;
+        /// <summary>
+        /// The shot variant
+        /// </summary>
         private int _shotVariant;
 
         /// <summary>Gets whether the player is swinging the sword.</summary>
@@ -93,6 +192,9 @@ namespace Alis.Sample.RuinsOfTartarus
         /// <summary>Gets the sword combo input window.</summary>
         public float SwordComboWindow => _comboTimer;
 
+        /// <summary>
+        /// Resets the player combat state
+        /// </summary>
         private void ResetPlayerCombatState()
         {
             _attackTimer = 0f;
@@ -177,6 +279,11 @@ namespace Alis.Sample.RuinsOfTartarus
             return true;
         }
 
+        /// <summary>
+        /// Updates the player using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
+        /// <param name="input">The input</param>
         private void UpdatePlayer(float deltaTime, RuinsInput input)
         {
             _playerAnimationTime += deltaTime;
@@ -304,6 +411,12 @@ namespace Alis.Sample.RuinsOfTartarus
             PlayerY = py;
         }
 
+        /// <summary>
+        /// Hots the timer using the specified timer
+        /// </summary>
+        /// <param name="timer">The timer</param>
+        /// <param name="deltaTime">The delta time</param>
+        /// <returns>The bool</returns>
         private bool _hotTimer(ref float timer, float deltaTime)
         {
             if (timer <= 0f)
@@ -315,6 +428,10 @@ namespace Alis.Sample.RuinsOfTartarus
             return timer <= 0f;
         }
 
+        /// <summary>
+        /// Updates the facing using the specified input
+        /// </summary>
+        /// <param name="input">The input</param>
         private void UpdateFacing(RuinsInput input)
         {
             if (_attackTimer > 0f || _whirlwindTimer > 0f || _dashTimer > 0f)
@@ -343,6 +460,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Faces the nearest if needed using the specified input
+        /// </summary>
+        /// <param name="input">The input</param>
         private void FaceNearestIfNeeded(RuinsInput input)
         {
             if (input.AimValid)
@@ -388,6 +509,11 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Tries the start dash using the specified input
+        /// </summary>
+        /// <param name="input">The input</param>
+        /// <returns>The bool</returns>
         private bool TryStartDash(RuinsInput input)
         {
             if (_dashCooldown > 0f || _dashTimer > 0f || Energy < 18f || Screen != RuinsScreen.Playing)
@@ -439,6 +565,10 @@ namespace Alis.Sample.RuinsOfTartarus
             return true;
         }
 
+        /// <summary>
+        /// Updates the dash using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateDash(float deltaTime)
         {
             float t = _dashTimer / 0.22f;
@@ -474,6 +604,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Tries the start whirlwind
+        /// </summary>
+        /// <returns>The bool</returns>
         private bool TryStartWhirlwind()
         {
             if (_whirlwindCooldown > 0f || _whirlwindTimer > 0f || Energy < 30f || _dashTimer > 0f)
@@ -496,6 +630,10 @@ namespace Alis.Sample.RuinsOfTartarus
             return true;
         }
 
+        /// <summary>
+        /// Updates the whirlwind using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateWhirlwind(float deltaTime)
         {
             _whirlwindTimer -= deltaTime;
@@ -523,6 +661,9 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Hits the whirlwind targets
+        /// </summary>
         private void HitWhirlwindTargets()
         {
             float radius = 96f;
@@ -573,6 +714,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Updates the sword attack using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateSwordAttack(float deltaTime)
         {
             _attackTimer -= deltaTime;
@@ -615,6 +760,11 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Starts the sword attack using the specified step
+        /// </summary>
+        /// <param name="step">The step</param>
+        /// <param name="input">The input</param>
         private void StartSwordAttack(int step, RuinsInput input)
         {
             step = Math.Max(1, Math.Min(3, step));
@@ -650,6 +800,9 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Hits the arc targets
+        /// </summary>
         private void HitArcTargets()
         {
             bool anyHit = false;
@@ -708,6 +861,14 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Ins the attack arc using the specified dx
+        /// </summary>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
+        /// <param name="dist">The dist</param>
+        /// <param name="halfArc">The half arc</param>
+        /// <returns>The bool</returns>
         private bool InAttackArc(float dx, float dy, float dist, float halfArc)
         {
             if (dist <= 24f)
@@ -730,6 +891,12 @@ namespace Alis.Sample.RuinsOfTartarus
             return angle <= halfArc;
         }
 
+        /// <summary>
+        /// Damages the player using the specified amount
+        /// </summary>
+        /// <param name="amount">The amount</param>
+        /// <param name="sourceX">The source</param>
+        /// <param name="sourceY">The source</param>
         private void DamagePlayer(int amount, float sourceX, float sourceY)
         {
             if (Screen != RuinsScreen.Playing || _invulnerable > 0f || amount <= 0)
@@ -783,6 +950,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Damages the player for test using the specified amount
+        /// </summary>
+        /// <param name="amount">The amount</param>
         internal void DamagePlayerForTest(int amount)
         {
             _invulnerable = 0f;

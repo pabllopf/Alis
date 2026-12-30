@@ -9,8 +9,16 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.GrandmasterChess
 {
+    /// <summary>
+    /// The statistics manager class
+    /// </summary>
     public static class StatisticsManager
     {
+        /// <summary>
+        /// Opponents the rating using the specified level
+        /// </summary>
+        /// <param name="level">The level</param>
+        /// <returns>The int</returns>
         public static int OpponentRating(DifficultyLevel level)
         {
             switch (level)
@@ -24,6 +32,12 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Expecteds the score using the specified player rating
+        /// </summary>
+        /// <param name="playerRating">The player rating</param>
+        /// <param name="opponentRating">The opponent rating</param>
+        /// <returns>The int</returns>
         public static int ExpectedScore(int playerRating, int opponentRating)
         {
             double expected = 1.0 / (1.0 + Math.Pow(10.0, (opponentRating - playerRating) / 400.0));
@@ -75,6 +89,13 @@ namespace Alis.Sample.GrandmasterChess
             return unlocked;
         }
 
+        /// <summary>
+        /// Games the checks using the specified st
+        /// </summary>
+        /// <param name="st">The st</param>
+        /// <param name="match">The match</param>
+        /// <param name="outcome">The outcome</param>
+        /// <param name="unlocked">The unlocked</param>
         private static void game_checks(PlayerStatistics st, ChessMatch match, GameOutcome outcome, List<string> unlocked)
         {
             bool won = match.Mode == GameMode.VsAI ? outcome.PlayerWon : outcome.Result != GameResultKind.Draw;
@@ -96,6 +117,12 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Records the puzzle using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="session">The session</param>
+        /// <returns>The unlocked</returns>
         public static List<string> RecordPuzzle(ChessSaveData data, PuzzleSession session)
         {
             List<string> unlocked = new List<string>();
@@ -122,18 +149,34 @@ namespace Alis.Sample.GrandmasterChess
             return unlocked;
         }
 
+        /// <summary>
+        /// Records the lesson using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="lesson">The lesson</param>
         public static void RecordLesson(ChessSaveData data, TrainingLesson lesson)
         {
             if (data == null || lesson == null) return;
             data.CompletedLessons.Add(lesson.Exercise.Id);
         }
 
+        /// <summary>
+        /// Progresses the summary using the specified stats
+        /// </summary>
+        /// <param name="stats">The stats</param>
+        /// <returns>The string</returns>
         public static string ProgressSummary(PlayerStatistics stats)
         {
             if (stats.GamesPlayed == 0) return "No games yet. Your estimated rating starts at 1200.";
             return "Estimated rating: " + stats.EstimatedRating + " (not a FIDE rating)";
         }
 
+        /// <summary>
+        /// Unlocks the st
+        /// </summary>
+        /// <param name="st">The st</param>
+        /// <param name="unlocked">The unlocked</param>
+        /// <param name="id">The id</param>
         private static void Unlock(PlayerStatistics st, List<string> unlocked, string id)
         {
             if (st.Achievements.Add(id)) unlocked.Add(id);

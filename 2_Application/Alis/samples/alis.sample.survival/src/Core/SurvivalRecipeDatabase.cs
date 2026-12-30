@@ -55,8 +55,17 @@ namespace Alis.Sample.Survival
     /// <summary>Complete recipe database for item crafting, cooking, smelting and building.</summary>
     public static class RecipeDatabase
     {
+        /// <summary>
+        /// The build
+        /// </summary>
         private static readonly List<RecipeDef> List = Build();
+        /// <summary>
+        /// The index by id
+        /// </summary>
         private static readonly Dictionary<string, RecipeDef> ById = IndexById();
+        /// <summary>
+        /// The index by structure
+        /// </summary>
         private static readonly Dictionary<StructureKind, RecipeDef> ByStructure = IndexByStructure();
 
         /// <summary>Gets all recipes.</summary>
@@ -119,6 +128,10 @@ namespace Alis.Sample.Survival
             return result;
         }
 
+        /// <summary>
+        /// Indexes the by id
+        /// </summary>
+        /// <returns>The map</returns>
         private static Dictionary<string, RecipeDef> IndexById()
         {
             Dictionary<string, RecipeDef> map = new Dictionary<string, RecipeDef>(StringComparer.OrdinalIgnoreCase);
@@ -130,6 +143,10 @@ namespace Alis.Sample.Survival
             return map;
         }
 
+        /// <summary>
+        /// Indexes the by structure
+        /// </summary>
+        /// <returns>The map</returns>
         private static Dictionary<StructureKind, RecipeDef> IndexByStructure()
         {
             Dictionary<StructureKind, RecipeDef> map = new Dictionary<StructureKind, RecipeDef>();
@@ -144,6 +161,20 @@ namespace Alis.Sample.Survival
             return map;
         }
 
+        /// <summary>
+        /// Items the recipe using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="category">The category</param>
+        /// <param name="resultId">The result id</param>
+        /// <param name="resultCount">The result count</param>
+        /// <param name="seconds">The seconds</param>
+        /// <param name="tier">The tier</param>
+        /// <param name="station">The station</param>
+        /// <param name="description">The description</param>
+        /// <param name="ingredients">The ingredients</param>
+        /// <returns>The recipe def</returns>
         private static RecipeDef ItemRecipe(string id, string name, RecipeCategory category, string resultId, int resultCount,
             float seconds, ProgressionTier tier, StationType station, string description, params ItemRequirement[] ingredients)
         {
@@ -162,6 +193,17 @@ namespace Alis.Sample.Survival
             };
         }
 
+        /// <summary>
+        /// Structures the recipe using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="seconds">The seconds</param>
+        /// <param name="tier">The tier</param>
+        /// <param name="description">The description</param>
+        /// <param name="ingredients">The ingredients</param>
+        /// <returns>The recipe def</returns>
         private static RecipeDef StructureRecipe(string id, string name, StructureKind kind, float seconds,
             ProgressionTier tier, string description, params ItemRequirement[] ingredients)
         {
@@ -180,6 +222,10 @@ namespace Alis.Sample.Survival
             };
         }
 
+        /// <summary>
+        /// Builds
+        /// </summary>
+        /// <returns>A list of recipe def</returns>
         private static List<RecipeDef> Build()
         {
             return new List<RecipeDef>

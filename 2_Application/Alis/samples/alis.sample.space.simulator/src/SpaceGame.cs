@@ -39,11 +39,29 @@ namespace Alis.Sample.Space.Simulator
         /// <summary>Maximum number of editable planets.</summary>
         public const int MaxPlanets = 12;
 
+        /// <summary>
+        /// The space body
+        /// </summary>
         private readonly List<SpaceBody> _planets = new List<SpaceBody>();
+        /// <summary>
+        /// The sun
+        /// </summary>
         private SpaceBody _sun;
+        /// <summary>
+        /// The selected body
+        /// </summary>
         private SpaceBody _selectedBody;
+        /// <summary>
+        /// The last event
+        /// </summary>
         private SpaceEvent _lastEvent;
+        /// <summary>
+        /// The next planet number
+        /// </summary>
         private int _nextPlanetNumber = 9;
+        /// <summary>
+        /// The next body id
+        /// </summary>
         private int _nextBodyId = 1;
 
         /// <summary>Initializes the simulator menu and the real Earth-system baseline.</summary>
@@ -1024,11 +1042,25 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Linears the fraction using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The float</returns>
         private static float LinearFraction(float value, float min, float max)
         {
             return max <= min ? 0f : Clamp((value - min) / (max - min), 0f, 1f);
         }
 
+        /// <summary>
+        /// Logs the fraction using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The float</returns>
         private static float LogFraction(float value, float min, float max)
         {
             if (max <= min || value <= 0f || min <= 0f)
@@ -1041,6 +1073,13 @@ namespace Alis.Sample.Space.Simulator
             return high <= low ? 0f : Clamp((float)((Math.Log(Math.Max(value, min)) - low) / (high - low)), 0f, 1f);
         }
 
+        /// <summary>
+        /// Creates the log fraction using the specified fraction
+        /// </summary>
+        /// <param name="fraction">The fraction</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The float</returns>
         private static float FromLogFraction(float fraction, float min, float max)
         {
             float t = Clamp(fraction, 0f, 1f);
@@ -1130,6 +1169,9 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Builds the baseline system
+        /// </summary>
         private void BuildBaselineSystem()
         {
             _planets.Clear();
@@ -1184,6 +1226,20 @@ namespace Alis.Sample.Space.Simulator
             SetSelectedBody(earth ?? _sun);
         }
 
+        /// <summary>
+        /// Adds the baseline planet using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <param name="sprite">The sprite</param>
+        /// <param name="axisAu">The axis au</param>
+        /// <param name="eccentricity">The eccentricity</param>
+        /// <param name="massEarths">The mass earths</param>
+        /// <param name="radiusEarths">The radius earths</param>
+        /// <param name="axialTilt">The axial tilt</param>
+        /// <param name="orbitRotation">The orbit rotation</param>
+        /// <param name="phase">The phase</param>
+        /// <param name="periodDays">The period days</param>
+        /// <returns>The body</returns>
         private SpaceBody AddBaselinePlanet(string name, string sprite, float axisAu, float eccentricity,
             float massEarths, float radiusEarths, float axialTilt, float orbitRotation, float phase,
             float periodDays)
@@ -1208,6 +1264,11 @@ namespace Alis.Sample.Space.Simulator
             return body;
         }
 
+        /// <summary>
+        /// Selects the body internal using the specified body
+        /// </summary>
+        /// <param name="body">The body</param>
+        /// <returns>The changed</returns>
         private bool SelectBodyInternal(SpaceBody body)
         {
             if (body == null)
@@ -1225,6 +1286,10 @@ namespace Alis.Sample.Space.Simulator
             return changed;
         }
 
+        /// <summary>
+        /// Sets the selected body using the specified body
+        /// </summary>
+        /// <param name="body">The body</param>
         private void SetSelectedBody(SpaceBody body)
         {
             _selectedBody = body;
@@ -1487,22 +1552,49 @@ namespace Alis.Sample.Space.Simulator
             return rows;
         }
 
+        /// <summary>
+        /// Adds the row using the specified rows
+        /// </summary>
+        /// <param name="rows">The rows</param>
+        /// <param name="id">The id</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="global">The global</param>
         private static void AddRow(List<SpaceInspectorRow> rows, SpacePropertyId id, string label, string value,
             bool global)
         {
             rows.Add(new SpaceInspectorRow { Id = id, Label = label, Value = value, IsGlobal = global });
         }
 
+        /// <summary>
+        /// Adds the info using the specified rows
+        /// </summary>
+        /// <param name="rows">The rows</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
         private static void AddInfo(List<SpaceInfoRow> rows, string label, string value)
         {
             rows.Add(new SpaceInfoRow { Label = label, Value = value });
         }
 
+        /// <summary>
+        /// Fs the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="format">The format</param>
+        /// <returns>The string</returns>
         private static string F(float value, string format)
         {
             return value.ToString(format, CultureInfo.InvariantCulture);
         }
 
+        /// <summary>
+        /// Clamps the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The float</returns>
         private static float Clamp(float value, float min, float max)
         {
             if (value < min)
@@ -1513,18 +1605,37 @@ namespace Alis.Sample.Space.Simulator
             return value > max ? max : value;
         }
 
+        /// <summary>
+        /// Scales the value using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="direction">The direction</param>
+        /// <param name="factor">The factor</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The float</returns>
         private static float ScaleValue(float value, int direction, float factor, float min, float max)
         {
             float scaled = direction > 0 ? value * factor : value / factor;
             return Clamp(scaled, min, max);
         }
 
+        /// <summary>
+        /// Wraps the degrees using the specified degrees
+        /// </summary>
+        /// <param name="degrees">The degrees</param>
+        /// <returns>The float</returns>
         private static float WrapDegrees(float degrees)
         {
             float wrapped = degrees % 360f;
             return wrapped < 0f ? wrapped + 360f : wrapped;
         }
 
+        /// <summary>
+        /// Wraps the degrees using the specified degrees
+        /// </summary>
+        /// <param name="degrees">The degrees</param>
+        /// <returns>The double</returns>
         private static double WrapDegrees(double degrees)
         {
             double wrapped = degrees % 360.0;

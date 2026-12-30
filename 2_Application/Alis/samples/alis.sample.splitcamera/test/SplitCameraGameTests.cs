@@ -22,6 +22,10 @@ namespace Alis.Sample.SplitCamera.Test
     /// </summary>
     public class SplitCameraGameTests
     {
+        /// <summary>
+        /// Starteds
+        /// </summary>
+        /// <returns>The game</returns>
         private static SplitCameraGame Started()
         {
             SplitCameraGame game = new SplitCameraGame();
@@ -29,6 +33,16 @@ namespace Alis.Sample.SplitCamera.Test
             return game;
         }
 
+        /// <summary>
+        /// Steps the game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="seconds">The seconds</param>
+        /// <param name="p1X">The </param>
+        /// <param name="p1Y">The </param>
+        /// <param name="p2X">The </param>
+        /// <param name="p2Y">The </param>
+        /// <param name="deltaTime">The delta time</param>
         private static void Step(SplitCameraGame game, float seconds, float p1X = 0f, float p1Y = 0f,
             float p2X = 0f, float p2Y = 0f, float deltaTime = 0.02f)
         {

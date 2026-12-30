@@ -17,18 +17,34 @@ namespace Alis.Sample.RopePhysics.Test
     /// <summary>Structural, solvability, puzzle, save and performance tests for all eight levels.</summary>
     public class LevelTests
     {
+        /// <summary>
+        /// The test save class
+        /// </summary>
+        /// <seealso cref="IDisposable"/>
         private sealed class TestSave : IDisposable
         {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="TestSave"/> class
+            /// </summary>
             public TestSave()
             {
                 Directory = Path.Combine(Path.GetTempPath(), "alis-ropebound-tests", Guid.NewGuid().ToString("N"));
                 FilePath = Path.Combine(Directory, "progress.txt");
             }
 
+            /// <summary>
+            /// Gets the value of the directory
+            /// </summary>
             public string Directory { get; }
 
+            /// <summary>
+            /// Gets the value of the file path
+            /// </summary>
             public string FilePath { get; }
 
+            /// <summary>
+            /// Disposes this instance
+            /// </summary>
             public void Dispose()
             {
                 try
@@ -44,6 +60,12 @@ namespace Alis.Sample.RopePhysics.Test
             }
         }
 
+        /// <summary>
+        /// Steps the game using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="seconds">The seconds</param>
+        /// <param name="dt">The dt</param>
         private static void StepGame(RopeGame game, float seconds, float dt = RopeConfig.FixedDeltaTime)
         {
             int frames = Math.Max(1, (int) Math.Ceiling(seconds / dt));
@@ -53,6 +75,12 @@ namespace Alis.Sample.RopePhysics.Test
             }
         }
 
+        /// <summary>
+        /// Teleports the player using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private static void TeleportPlayer(RopeGame game, float x, float y)
         {
             PhysicsBody body = game.PlayerBody;
@@ -64,6 +92,9 @@ namespace Alis.Sample.RopePhysics.Test
             game.Player.Grab.Release();
         }
 
+        /// <summary>
+        /// Tests that level catalog should define eight complete distinct physical puzzles
+        /// </summary>
         [Fact]
         public void LevelCatalog_ShouldDefineEightCompleteDistinctPhysicalPuzzles()
         {
@@ -165,6 +196,13 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.Equal("THE FINAL SWING", l7.Name);
         }
 
+        /// <summary>
+        /// Loads the index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <param name="world">The world</param>
+        /// <param name="ropes">The ropes</param>
+        /// <returns>The level runtime</returns>
         private static LevelRuntime Load(int index, out PhysicsWorld world, out RopeManager ropes)
         {
             world = new PhysicsWorld();
@@ -172,6 +210,9 @@ namespace Alis.Sample.RopePhysics.Test
             return LevelLoader.Load(LevelCatalog.Get(index), world, ropes);
         }
 
+        /// <summary>
+        /// Tests that level two heavy box should drag crate onto plate and open gate
+        /// </summary>
         [Fact]
         public void LevelTwo_HeavyBox_ShouldDragCrateOntoPlateAndOpenGate()
         {
@@ -230,6 +271,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.True(Vec.IsFinite(game.PlayerBody.Position));
         }
 
+        /// <summary>
+        /// Tests that level three pendulum should shatter barrier and puzzle solve
+        /// </summary>
         [Fact]
         public void LevelThree_Pendulum_ShouldShatterBarrierAndPuzzleSolve()
         {
@@ -265,6 +309,9 @@ namespace Alis.Sample.RopePhysics.Test
             }
         }
 
+        /// <summary>
+        /// Tests that level four bridge should support player crossing safely
+        /// </summary>
         [Fact]
         public void LevelFour_Bridge_ShouldSupportPlayerCrossingSafely()
         {
@@ -305,6 +352,9 @@ namespace Alis.Sample.RopePhysics.Test
             }
         }
 
+        /// <summary>
+        /// Tests that level five pulley should release counterweight lock and lift platform
+        /// </summary>
         [Fact]
         public void LevelFive_Pulley_ShouldReleaseCounterweightLockAndLiftPlatform()
         {
@@ -355,6 +405,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.True(Vec.IsFinite(lift.Position) && Vec.IsFinite(counter.Position));
         }
 
+        /// <summary>
+        /// Tests that level six counterweight should raise gate to solve puzzle
+        /// </summary>
         [Fact]
         public void LevelSix_Counterweight_ShouldRaiseGateToSolvePuzzle()
         {
@@ -398,6 +451,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.True(Vec.IsFinite(gate.Position) && Vec.IsFinite(counter.Position));
         }
 
+        /// <summary>
+        /// Tests that level seven broken rope should create and remove dynamic route rope
+        /// </summary>
         [Fact]
         public void LevelSeven_BrokenRope_ShouldCreateAndRemoveDynamicRouteRope()
         {
@@ -450,6 +506,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.Contains("rope_snap", game.DrainSoundCues());
         }
 
+        /// <summary>
+        /// Tests that level eight final swing should combine pendulum moving platform and ropes
+        /// </summary>
         [Fact]
         public void LevelEight_FinalSwing_ShouldCombinePendulumMovingPlatformAndRopes()
         {
@@ -491,6 +550,9 @@ namespace Alis.Sample.RopePhysics.Test
             }
         }
 
+        /// <summary>
+        /// Tests that levels should reset cleanly restart and run stably
+        /// </summary>
         [Fact]
         public void Levels_ShouldResetCleanlyRestartAndRunStably()
         {
@@ -535,6 +597,9 @@ namespace Alis.Sample.RopePhysics.Test
                                                    b.Tag == "barrel"));
         }
 
+        /// <summary>
+        /// Tests that progress should track best times unlock and persist versioned save
+        /// </summary>
         [Fact]
         public void Progress_ShouldTrackBestTimesUnlockAndPersistVersionedSave()
         {
@@ -617,6 +682,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.Equal(0, fresh.Progress.CompletedCount);
         }
 
+        /// <summary>
+        /// Tests that level select should gate locked cards and start unlocked levels
+        /// </summary>
         [Fact]
         public void LevelSelect_ShouldGateLockedCardsAndStartUnlockedLevels()
         {
@@ -678,6 +746,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.Equal(RopeScreen.LevelSelect, final.Screen);
         }
 
+        /// <summary>
+        /// Tests that performance should step all levels within 60 fps budget
+        /// </summary>
         [Fact]
         public void Performance_ShouldStepAllLevelsWithin60FpsBudget()
         {

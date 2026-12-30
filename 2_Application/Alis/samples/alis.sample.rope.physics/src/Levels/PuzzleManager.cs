@@ -15,7 +15,13 @@ namespace Alis.Sample.RopePhysics
     /// </summary>
     public sealed class PuzzleManager
     {
+        /// <summary>
+        /// The rope event
+        /// </summary>
         private readonly List<RopeEvent> _events = new List<RopeEvent>();
+        /// <summary>
+        /// The vector
+        /// </summary>
         private readonly List<Vector2F> _brokenPoints = new List<Vector2F>();
 
         /// <summary>Gets pending puzzle events.</summary>
@@ -243,6 +249,12 @@ namespace Alis.Sample.RopePhysics
             return null;
         }
 
+        /// <summary>
+        /// Finds the barrier using the specified runtime
+        /// </summary>
+        /// <param name="runtime">The runtime</param>
+        /// <param name="collider">The collider</param>
+        /// <returns>The breakable barrier</returns>
         private static BreakableBarrier FindBarrier(LevelRuntime runtime, StaticCollider collider)
         {
             for (int i = 0; i < runtime.Breakables.Count; i++)

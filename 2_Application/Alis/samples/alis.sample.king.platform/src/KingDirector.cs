@@ -144,18 +144,54 @@ namespace Alis.Sample.King.Platform
         /// <summary>Whether the pointer has reported data.</summary>
         private bool _hasPointer;
 
+        /// <summary>
+        /// The king particle class
+        /// </summary>
         private sealed class KingParticle
         {
+            /// <summary>
+            /// Gets or sets the value of the x
+            /// </summary>
             public float X { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the y
+            /// </summary>
             public float Y { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the vx
+            /// </summary>
             public float Vx { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the vy
+            /// </summary>
             public float Vy { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the age
+            /// </summary>
             public float Age { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the duration
+            /// </summary>
             public float Duration { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the size
+            /// </summary>
             public float Size { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the rotation
+            /// </summary>
             public float Rotation { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the rotation speed
+            /// </summary>
             public float RotationSpeed { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the color
+            /// </summary>
             public Color Color { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the ring
+            /// </summary>
             public bool Ring { get; set; }
         }
 
@@ -559,6 +595,11 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Handles the screen transition using the specified before
+        /// </summary>
+        /// <param name="before">The before</param>
+        /// <param name="after">The after</param>
         private void HandleScreenTransition(KingScreen before, KingScreen after)
         {
             if (before == after)
@@ -590,6 +631,10 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Handles the game event using the specified game event
+        /// </summary>
+        /// <param name="gameEvent">The game event</param>
         private void HandleGameEvent(KingEvent gameEvent)
         {
             if (gameEvent == KingEvent.Jump)
@@ -638,6 +683,13 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Spawns the dust using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="count">The count</param>
+        /// <param name="scale">The scale</param>
         private void SpawnDust(float x, float y, int count, float scale)
         {
             for (int i = 0; i < count; i++)
@@ -655,6 +707,12 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Spawns the coin burst using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="count">The count</param>
         private void SpawnCoinBurst(float x, float y, int count)
         {
             for (int i = 0; i < count; i++)
@@ -677,6 +735,14 @@ namespace Alis.Sample.King.Platform
             SpawnRing(x, y, 42f, 0.26f, new Color(255, 226, 118, 255));
         }
 
+        /// <summary>
+        /// Spawns the burst using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="count">The count</param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
         private void SpawnBurst(float x, float y, int count, Color color, float scale)
         {
             for (int i = 0; i < count; i++)
@@ -696,6 +762,14 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Spawns the ring using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="size">The size</param>
+        /// <param name="duration">The duration</param>
+        /// <param name="color">The color</param>
         private void SpawnRing(float x, float y, float size, float duration, Color color)
         {
             _particles.Add(new KingParticle
@@ -709,6 +783,12 @@ namespace Alis.Sample.King.Platform
             });
         }
 
+        /// <summary>
+        /// Spawns the confetti using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="count">The count</param>
         private void SpawnConfetti(float x, float y, int count)
         {
             for (int i = 0; i < count; i++)
@@ -730,6 +810,10 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Updates the particles using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateParticles(float deltaTime)
         {
             for (int i = _particles.Count - 1; i >= 0; i--)
@@ -747,6 +831,11 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Draws the particles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="cameraX">The camera</param>
         private void DrawParticles(UiBatch ui, float cameraX)
         {
             for (int i = 0; i < _particles.Count; i++)
@@ -773,6 +862,14 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Draws the ring using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="color">The color</param>
         private static void DrawRing(UiBatch ui, float centerX, float centerY, float radius, Color color)
         {
             const int segments = 24;
@@ -789,6 +886,10 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Nexts the visual
+        /// </summary>
+        /// <returns>The float</returns>
         private float NextVisual()
         {
             _visualRandom = _visualRandom * 1664525u + 1013904223u;

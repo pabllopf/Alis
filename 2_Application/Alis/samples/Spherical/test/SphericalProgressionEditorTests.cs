@@ -8,8 +8,14 @@ using Xunit;
 
 namespace Alis.Sample.Spherical.Tests
 {
+    /// <summary>
+    /// The spherical progression editor tests class
+    /// </summary>
     public sealed class SphericalProgressionEditorTests
     {
+        /// <summary>
+        /// Tests that persistence save load preserves stars records collectibles settings achievements challenges and custom levels
+        /// </summary>
         [Fact]
         public void Persistence_SaveLoadPreservesStarsRecordsCollectiblesSettingsAchievementsChallengesAndCustomLevels()
         {
@@ -91,6 +97,9 @@ namespace Alis.Sample.Spherical.Tests
             finally { try { Directory.Delete(dir, true); } catch (Exception) { } }
         }
 
+        /// <summary>
+        /// Tests that editor places selects transforms saves loads and playtests custom levels
+        /// </summary>
         [Fact]
         public void Editor_PlacesSelectsTransformsSavesLoadsAndPlaytestsCustomLevels()
         {
@@ -186,6 +195,9 @@ namespace Alis.Sample.Spherical.Tests
             finally { try { Directory.Delete(dir, true); } catch (Exception) { } }
         }
 
+        /// <summary>
+        /// Tests that stability all levels load fast and complex simulation stays bounded
+        /// </summary>
         [Fact]
         public void Stability_AllLevelsLoadFastAndComplexSimulationStaysBounded()
         {

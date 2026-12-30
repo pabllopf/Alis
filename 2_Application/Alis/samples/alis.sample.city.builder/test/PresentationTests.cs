@@ -22,6 +22,9 @@ namespace Alis.Sample.CityBuilder.Test
     /// <summary>Presentation layer tests: layout, director rendering/input, audio, particles, debug and assets.</summary>
     public class PresentationTests
     {
+        /// <summary>
+        /// The audio ids
+        /// </summary>
         private static readonly string[] AudioIds =
         {
             "music_menu", "music_city", "music_night", "ambience_city",
@@ -29,6 +32,10 @@ namespace Alis.Sample.CityBuilder.Test
             "fire_start", "fire_out", "event_positive", "event_negative", "goal", "vehicle"
         };
 
+        /// <summary>
+        /// Alls the image resources
+        /// </summary>
+        /// <returns>The resources</returns>
         private static List<string> AllImageResources()
         {
             List<string> resources = new List<string>
@@ -64,6 +71,11 @@ namespace Alis.Sample.CityBuilder.Test
             return resources;
         }
 
+        /// <summary>
+        /// Renders the director
+        /// </summary>
+        /// <param name="director">The director</param>
+        /// <returns>The int</returns>
         private static int Render(CityDirector director)
         {
             UiBatch ui = new UiBatch();
@@ -71,11 +83,23 @@ namespace Alis.Sample.CityBuilder.Test
             return ui.Count;
         }
 
+        /// <summary>
+        /// Centers the rect
+        /// </summary>
+        /// <param name="rect">The rect</param>
+        /// <returns>The vector</returns>
         private static Vector2F Center(CityUiRect rect)
         {
             return new Vector2F(rect.CenterX, rect.CenterY);
         }
 
+        /// <summary>
+        /// Menus the center using the specified menu
+        /// </summary>
+        /// <param name="menu">The menu</param>
+        /// <param name="index">The index</param>
+        /// <param name="mainMenu">The main menu</param>
+        /// <returns>The vector</returns>
         private static Vector2F MenuCenter(UiMenu menu, int index, bool mainMenu)
         {
             UiRect item = UiMenu.GetItemRect(index,
@@ -88,6 +112,9 @@ namespace Alis.Sample.CityBuilder.Test
             return new Vector2F(item.X + item.Width * 0.5f, item.Y + item.Height * 0.5f);
         }
 
+        /// <summary>
+        /// Tests that ui layout should expose valid hitboxes inside canvas and panels
+        /// </summary>
         [Fact]
         public void UiLayout_ShouldExposeValidHitboxesInsideCanvasAndPanels()
         {
@@ -258,6 +285,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.Equal(-1, CityUiLayout.HitTestMenu(null, 500f, 200f, true));
         }
 
+        /// <summary>
+        /// Tests that city audio and effects should configure mixer catalog and particle families
+        /// </summary>
         [Fact]
         public void CityAudioAndEffects_ShouldConfigureMixerCatalogAndParticleFamilies()
         {
@@ -410,6 +440,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.Equal(0, tiny.ParticleCount);
         }
 
+        /// <summary>
+        /// Tests that debug and notifications should toggle flags build stats and manage messages
+        /// </summary>
         [Fact]
         public void DebugAndNotifications_ShouldToggleFlagsBuildStatsAndManageMessages()
         {
@@ -514,6 +547,12 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.True(game.ExitRequested);
         }
 
+        /// <summary>
+        /// Indexes the of notification using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="text">The text</param>
+        /// <returns>The int</returns>
         private static int IndexOfNotification(CityGame game, string text)
         {
             for (int i = 0; i < game.Notifications.Count; i++)
@@ -524,6 +563,9 @@ namespace Alis.Sample.CityBuilder.Test
             return -1;
         }
 
+        /// <summary>
+        /// Tests that director should render every screen panel layer state and preview
+        /// </summary>
         [Fact]
         public void Director_ShouldRenderEveryScreenPanelLayerStateAndPreview()
         {
@@ -752,6 +794,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.True(Render(director) > 30);
         }
 
+        /// <summary>
+        /// Tests that director should route clicks and keys across menus panels build bar and world
+        /// </summary>
         [Fact]
         public void Director_ShouldRouteClicksAndKeysAcrossMenusPanelsBuildBarAndWorld()
         {
@@ -1085,6 +1130,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.True(game.ExitRequested);
         }
 
+        /// <summary>
+        /// Tests that embedded assets should contain complete validated bmp and wav set
+        /// </summary>
         [Fact]
         public void EmbeddedAssets_ShouldContainCompleteValidatedBmpAndWavSet()
         {
@@ -1190,6 +1238,12 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.All(images, r => RequireAsset(entries, r));
         }
 
+        /// <summary>
+        /// Requires the asset using the specified entries
+        /// </summary>
+        /// <param name="entries">The entries</param>
+        /// <param name="resource">The resource</param>
+        /// <returns>The entry</returns>
         private static ZipArchiveEntry RequireAsset(Dictionary<string, ZipArchiveEntry> entries, string resource)
         {
             Assert.False(string.IsNullOrWhiteSpace(resource));
@@ -1200,6 +1254,12 @@ namespace Alis.Sample.CityBuilder.Test
             return entry;
         }
 
+        /// <summary>
+        /// Asserts the expected dimensions using the specified resource
+        /// </summary>
+        /// <param name="resource">The resource</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
         private static void AssertExpectedDimensions(string resource, int width, int height)
         {
             if (resource == "UI/bg_title.bmp")

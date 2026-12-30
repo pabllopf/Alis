@@ -13,6 +13,9 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Configurable urban grid storing terrain, zoning, occupation, roads and infrastructure flags per cell.</summary>
     public sealed class CityMap
     {
+        /// <summary>
+        /// The city cell
+        /// </summary>
         private CityCell[,] _cells = new CityCell[0, 0];
 
         /// <summary>Initializes an empty map with default dimensions.</summary>

@@ -10,28 +10,78 @@ using System.Linq;
 
 namespace Alis.Sample.PoolLegends
 {
+    /// <summary>
+    /// The scenario ball def class
+    /// </summary>
     public sealed class ScenarioBallDef
     {
+        /// <summary>
+        /// The ball id
+        /// </summary>
         public int BallId;
+        /// <summary>
+        /// The 
+        /// </summary>
         public float X, Y;
+        /// <summary>
+        /// The cue
+        /// </summary>
         public BallKind Kind = BallKind.Cue;
     }
 
+    /// <summary>
+    /// The pool scenario class
+    /// </summary>
     public sealed class PoolScenario
     {
+        /// <summary>
+        /// The id
+        /// </summary>
         public string Id = "custom";
+        /// <summary>
+        /// The name
+        /// </summary>
         public string Name = "Custom Scenario";
+        /// <summary>
+        /// The description
+        /// </summary>
         public string Description = "Custom billiards situation";
+        /// <summary>
+        /// The free practice
+        /// </summary>
         public ScenarioPlayMode PlayMode = ScenarioPlayMode.FreePractice;
+        /// <summary>
+        /// The seed
+        /// </summary>
         public int Seed = 20260501;
+        /// <summary>
+        /// The scenario ball def
+        /// </summary>
         public List<ScenarioBallDef> Balls = new List<ScenarioBallDef>();
     }
 
+    /// <summary>
+    /// The scenario catalog class
+    /// </summary>
     public static class ScenarioCatalog
     {
+        /// <summary>
+        /// The build
+        /// </summary>
         public static readonly PoolScenario[] All = Build();
+        /// <summary>
+        /// Bs the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The scenario ball def</returns>
         private static ScenarioBallDef B(int id, float x, float y) => new ScenarioBallDef { BallId = id, X = x, Y = y, Kind = PoolPhysics.KindForId(id) };
 
+        /// <summary>
+        /// Builds
+        /// </summary>
+        /// <returns>The pool scenario array</returns>
         private static PoolScenario[] Build()
         {
             PoolScenario rack8 = new PoolScenario { Id = "rack8", Name = "8-Ball Break", Description = "Standard 8-ball rack with the cue ball behind the head string.", PlayMode = ScenarioPlayMode.EightBall };
@@ -59,12 +109,22 @@ namespace Alis.Sample.PoolLegends
             return new[] { rack8, cut, bank, cluster, straight, cutthroat };
         }
 
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The pool scenario</returns>
         public static PoolScenario Get(string id)
         {
             for (int i = 0; i < All.Length; i++) if (All[i].Id == id) return All[i];
             return null;
         }
 
+        /// <summary>
+        /// Clones the s
+        /// </summary>
+        /// <param name="s">The </param>
+        /// <returns>The </returns>
         public static PoolScenario Clone(PoolScenario s)
         {
             if (s == null) return null;
@@ -74,18 +134,40 @@ namespace Alis.Sample.PoolLegends
         }
     }
 
+    /// <summary>
+    /// The scenario editor class
+    /// </summary>
     public sealed class ScenarioEditor
     {
+        /// <summary>
+        /// The pool scenario
+        /// </summary>
         public PoolScenario Scenario = new PoolScenario();
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Status = string.Empty;
+        /// <summary>
+        /// The selected ball id
+        /// </summary>
         public int SelectedBallId = -1;
+        /// <summary>
+        /// The pool table
+        /// </summary>
         public PoolTable Table = new PoolTable();
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ScenarioEditor"/> class
+        /// </summary>
         public ScenarioEditor()
         {
             LoadPredefined(0);
         }
 
+        /// <summary>
+        /// News the empty using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
         public void NewEmpty(string name = "New Scenario")
         {
             Scenario = new PoolScenario { Id = "custom", Name = name, Description = "Custom scenario", PlayMode = ScenarioPlayMode.FreePractice };
@@ -93,6 +175,10 @@ namespace Alis.Sample.PoolLegends
             SelectedBallId = 0; Status = "New empty scenario.";
         }
 
+        /// <summary>
+        /// Loads the predefined using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
         public void LoadPredefined(int index)
         {
             if (ScenarioCatalog.All.Length == 0) { NewEmpty(); return; }
@@ -102,6 +188,11 @@ namespace Alis.Sample.PoolLegends
             Status = "Loaded preset: " + Scenario.Name;
         }
 
+        /// <summary>
+        /// Loads the scenario using the specified scenario
+        /// </summary>
+        /// <param name="scenario">The scenario</param>
+        /// <returns>The bool</returns>
         public bool LoadScenario(PoolScenario scenario)
         {
             if (scenario == null) { Status = "Scenario is null."; return false; }
@@ -117,8 +208,20 @@ namespace Alis.Sample.PoolLegends
             return true;
         }
 
+        /// <summary>
+        /// Finds the ball using the specified ball id
+        /// </summary>
+        /// <param name="ballId">The ball id</param>
+        /// <returns>The scenario ball def</returns>
         public ScenarioBallDef FindBall(int ballId) => Scenario.Balls.FirstOrDefault(b => b.BallId == ballId);
 
+        /// <summary>
+        /// Adds the ball using the specified ball id
+        /// </summary>
+        /// <param name="ballId">The ball id</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         public bool AddBall(int ballId, float x, float y)
         {
             if (ballId < 0 || ballId > 15) { Status = "Ball number must be 0-15."; return false; }
@@ -129,6 +232,13 @@ namespace Alis.Sample.PoolLegends
             return true;
         }
 
+        /// <summary>
+        /// Moves the ball using the specified ball id
+        /// </summary>
+        /// <param name="ballId">The ball id</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         public bool MoveBall(int ballId, float x, float y)
         {
             ScenarioBallDef b = FindBall(ballId);
@@ -138,6 +248,11 @@ namespace Alis.Sample.PoolLegends
             return true;
         }
 
+        /// <summary>
+        /// Removes the ball using the specified ball id
+        /// </summary>
+        /// <param name="ballId">The ball id</param>
+        /// <returns>The bool</returns>
         public bool RemoveBall(int ballId)
         {
             ScenarioBallDef b = FindBall(ballId);
@@ -149,6 +264,12 @@ namespace Alis.Sample.PoolLegends
             return true;
         }
 
+        /// <summary>
+        /// Changes the ball number using the specified old id
+        /// </summary>
+        /// <param name="oldId">The old id</param>
+        /// <param name="newId">The new id</param>
+        /// <returns>The bool</returns>
         public bool ChangeBallNumber(int oldId, int newId)
         {
             if (newId < 0 || newId > 15) { Status = "Ball number must be 0-15."; return false; }
@@ -163,6 +284,12 @@ namespace Alis.Sample.PoolLegends
             return true;
         }
 
+        /// <summary>
+        /// Sets the ball kind using the specified ball id
+        /// </summary>
+        /// <param name="ballId">The ball id</param>
+        /// <param name="kind">The kind</param>
+        /// <returns>The bool</returns>
         public bool SetBallKind(int ballId, BallKind kind)
         {
             ScenarioBallDef b = FindBall(ballId);
@@ -171,8 +298,21 @@ namespace Alis.Sample.PoolLegends
             return true;
         }
 
+        /// <summary>
+        /// Sets the cue position using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         public bool SetCuePosition(float x, float y) => MoveBall(0, x, y);
 
+        /// <summary>
+        /// Ises the placement free using the specified ball id
+        /// </summary>
+        /// <param name="ballId">The ball id</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         public bool IsPlacementFree(int ballId, float x, float y)
         {
             if (x < Table.BallRadius || x > Table.Width - Table.BallRadius || y < Table.BallRadius || y > Table.Height - Table.BallRadius) return false;
@@ -189,6 +329,10 @@ namespace Alis.Sample.PoolLegends
             return true;
         }
 
+        /// <summary>
+        /// Applies the to physics using the specified physics
+        /// </summary>
+        /// <param name="physics">The physics</param>
         public void ApplyToPhysics(PoolPhysics physics)
         {
             physics.ClearAll();
@@ -200,6 +344,12 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Captures the from physics using the specified physics
+        /// </summary>
+        /// <param name="physics">The physics</param>
+        /// <param name="name">The name</param>
+        /// <returns>The pool scenario</returns>
         public PoolScenario CaptureFromPhysics(PoolPhysics physics, string name)
         {
             Scenario = new PoolScenario { Id = "custom", Name = string.IsNullOrWhiteSpace(name) ? "Custom Scenario" : name, Description = "Captured from table", PlayMode = ScenarioPlayMode.FreePractice };

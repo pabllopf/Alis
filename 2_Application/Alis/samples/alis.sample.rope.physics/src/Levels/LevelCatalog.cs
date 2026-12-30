@@ -13,6 +13,9 @@ namespace Alis.Sample.RopePhysics
     /// <summary>Builds the eight campaign level definitions in progressive difficulty order.</summary>
     public static class LevelCatalog
     {
+        /// <summary>
+        /// The build
+        /// </summary>
         private static readonly LevelDefinition[] Definitions = Build();
 
         /// <summary>Gets number of campaign levels.</summary>
@@ -27,6 +30,10 @@ namespace Alis.Sample.RopePhysics
             return index >= 0 && index < Definitions.Length ? Definitions[index] : null;
         }
 
+        /// <summary>
+        /// Builds
+        /// </summary>
+        /// <returns>The level definition array</returns>
         private static LevelDefinition[] Build()
         {
             return new[]
@@ -42,6 +49,10 @@ namespace Alis.Sample.RopePhysics
             };
         }
 
+        /// <summary>
+        /// Builds the first rope
+        /// </summary>
+        /// <returns>The level definition</returns>
         private static LevelDefinition BuildFirstRope()
         {
             return new LevelDefinition
@@ -79,6 +90,10 @@ namespace Alis.Sample.RopePhysics
             };
         }
 
+        /// <summary>
+        /// Builds the heavy box
+        /// </summary>
+        /// <returns>The level definition</returns>
         private static LevelDefinition BuildHeavyBox()
         {
             return new LevelDefinition
@@ -117,6 +132,10 @@ namespace Alis.Sample.RopePhysics
             };
         }
 
+        /// <summary>
+        /// Builds the pendulum
+        /// </summary>
+        /// <returns>The level definition</returns>
         private static LevelDefinition BuildPendulum()
         {
             return new LevelDefinition
@@ -149,6 +168,10 @@ namespace Alis.Sample.RopePhysics
             };
         }
 
+        /// <summary>
+        /// Builds the bridge
+        /// </summary>
+        /// <returns>The level definition</returns>
         private static LevelDefinition BuildBridge()
         {
             return new LevelDefinition
@@ -180,6 +203,10 @@ namespace Alis.Sample.RopePhysics
             };
         }
 
+        /// <summary>
+        /// Builds the pulley
+        /// </summary>
+        /// <returns>The level definition</returns>
         private static LevelDefinition BuildPulley()
         {
             return new LevelDefinition
@@ -244,6 +271,10 @@ namespace Alis.Sample.RopePhysics
             };
         }
 
+        /// <summary>
+        /// Builds the counterweight
+        /// </summary>
+        /// <returns>The level definition</returns>
         private static LevelDefinition BuildCounterweight()
         {
             return new LevelDefinition
@@ -315,6 +346,10 @@ namespace Alis.Sample.RopePhysics
             };
         }
 
+        /// <summary>
+        /// Builds the broken rope
+        /// </summary>
+        /// <returns>The level definition</returns>
         private static LevelDefinition BuildBrokenRope()
         {
             return new LevelDefinition
@@ -349,6 +384,10 @@ namespace Alis.Sample.RopePhysics
             };
         }
 
+        /// <summary>
+        /// Builds the final swing
+        /// </summary>
+        /// <returns>The level definition</returns>
         private static LevelDefinition BuildFinalSwing()
         {
             return new LevelDefinition

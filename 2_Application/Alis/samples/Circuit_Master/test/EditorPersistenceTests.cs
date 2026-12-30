@@ -6,8 +6,17 @@ using Xunit;
 
 namespace Alis.Sample.CircuitMaster.Tests
 {
+    /// <summary>
+    /// The editor persistence tests class
+    /// </summary>
     public sealed class EditorPersistenceTests
     {
+        /// <summary>
+        /// Builds the gate project using the specified gate kind
+        /// </summary>
+        /// <param name="gateKind">The gate kind</param>
+        /// <param name="gateKey">The gate key</param>
+        /// <returns>The </returns>
         private static CircuitProject BuildGateProject(ComponentKind gateKind, string gateKey)
         {
             CircuitProject p = new CircuitProject { Name = "Gate Test" };
@@ -22,6 +31,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             return p;
         }
 
+        /// <summary>
+        /// Tests that connection validation should reject invalid wires
+        /// </summary>
         [Fact]
         public void ConnectionValidation_ShouldRejectInvalidWires()
         {
@@ -45,6 +57,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             Assert.Empty(p.Wires);
         }
 
+        /// <summary>
+        /// Tests that editor commands should place connect move rotate duplicate group undo and paste
+        /// </summary>
         [Fact]
         public void EditorCommands_ShouldPlaceConnectMoveRotateDuplicateGroupUndoAndPaste()
         {
@@ -97,6 +112,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             Assert.Equal(beforeWireCount, game.CurrentWires.Count);
         }
 
+        /// <summary>
+        /// Tests that subcircuits should retarget wires simulate reuse and persist
+        /// </summary>
         [Fact]
         public void Subcircuits_ShouldRetargetWiresSimulateReuseAndPersist()
         {
@@ -176,6 +194,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
         }
 
+        /// <summary>
+        /// Tests that project persistence should round trip and reject corrupt files
+        /// </summary>
         [Fact]
         public void ProjectPersistence_ShouldRoundTripAndRejectCorruptFiles()
         {
@@ -249,6 +270,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
         }
 
+        /// <summary>
+        /// Tests that tutorials should progress interactively when user builds circuit
+        /// </summary>
         [Fact]
         public void Tutorials_ShouldProgressInteractivelyWhenUserBuildsCircuit()
         {

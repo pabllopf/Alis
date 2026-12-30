@@ -8,6 +8,9 @@ using Alis.Core.Aspect.Math.Vector;
 
 namespace Alis.Sample.RopePhysics
 {
+    /// <summary>
+    /// The rope game class
+    /// </summary>
     public sealed partial class RopeGame
     {
         /// <summary>Handles a click in logical screen coordinates while in the Physics Lab.</summary>
@@ -96,6 +99,10 @@ namespace Alis.Sample.RopePhysics
             return true;
         }
 
+        /// <summary>
+        /// Updates the lab frame using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateLabFrame(float dt)
         {
             if (_screen != RopeScreen.PhysicsLab || !_isLabMode)

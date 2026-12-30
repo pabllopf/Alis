@@ -13,82 +13,265 @@ using System.Text;
 
 namespace Alis.Sample.GrandmasterChess
 {
+    /// <summary>
+    /// The chess settings class
+    /// </summary>
     public sealed class ChessSettings
     {
+        /// <summary>
+        /// The classic wood
+        /// </summary>
         public BotTheme Theme = BotTheme.ClassicWood;
+        /// <summary>
+        /// The music volume
+        /// </summary>
         public int MusicVolume = 55;
+        /// <summary>
+        /// The sfx volume
+        /// </summary>
         public int SfxVolume = 75;
+        /// <summary>
+        /// The show coordinates
+        /// </summary>
         public bool ShowCoordinates = true;
+        /// <summary>
+        /// The show legal moves
+        /// </summary>
         public bool ShowLegalMoves = true;
+        /// <summary>
+        /// The show evaluation
+        /// </summary>
         public bool ShowEvaluation = true;
+        /// <summary>
+        /// The animations
+        /// </summary>
         public bool Animations = true;
+        /// <summary>
+        /// The auto promote queen
+        /// </summary>
         public bool AutoPromoteQueen = false;
+        /// <summary>
+        /// The show hints
+        /// </summary>
         public bool ShowHints = true;
+        /// <summary>
+        /// The normal
+        /// </summary>
         public DifficultyLevel DefaultDifficulty = DifficultyLevel.Normal;
     }
 
+    /// <summary>
+    /// The player statistics class
+    /// </summary>
     public sealed class PlayerStatistics
     {
+        /// <summary>
+        /// The games played
+        /// </summary>
         public int GamesPlayed;
+        /// <summary>
+        /// The wins
+        /// </summary>
         public int Wins;
+        /// <summary>
+        /// The losses
+        /// </summary>
         public int Losses;
+        /// <summary>
+        /// The draws
+        /// </summary>
         public int Draws;
+        /// <summary>
+        /// The elapsed seconds
+        /// </summary>
         public double ElapsedSeconds;
+        /// <summary>
+        /// The moves played
+        /// </summary>
         public int MovesPlayed;
+        /// <summary>
+        /// The puzzles solved
+        /// </summary>
         public int PuzzlesSolved;
+        /// <summary>
+        /// The puzzle points
+        /// </summary>
         public int PuzzlePoints;
+        /// <summary>
+        /// The best puzzle streak
+        /// </summary>
         public int BestPuzzleStreak;
+        /// <summary>
+        /// The current puzzle streak
+        /// </summary>
         public int CurrentPuzzleStreak;
+        /// <summary>
+        /// The highest difficulty beaten
+        /// </summary>
         public int HighestDifficultyBeaten;
+        /// <summary>
+        /// The estimated rating
+        /// </summary>
         public int EstimatedRating = 1200;
+        /// <summary>
+        /// The list
+        /// </summary>
         public readonly List<int> RatingHistory = new List<int>();
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         public readonly HashSet<string> Achievements = new HashSet<string>(StringComparer.Ordinal);
+        /// <summary>
+        /// Gets the value of the win rate
+        /// </summary>
         public double WinRate => GamesPlayed <= 0 ? 0.0 : (Wins * 100.0) / GamesPlayed;
     }
 
+    /// <summary>
+    /// The saved game class
+    /// </summary>
     public sealed class SavedGame
     {
+        /// <summary>
+        /// The to string
+        /// </summary>
         public string Id = Guid.NewGuid().ToString("N");
+        /// <summary>
+        /// The name
+        /// </summary>
         public string Name = "Saved game";
+        /// <summary>
+        /// The utc now
+        /// </summary>
         public DateTime SavedUtc = DateTime.UtcNow;
+        /// <summary>
+        /// The vs ai
+        /// </summary>
         public GameMode Mode = GameMode.VsAI;
+        /// <summary>
+        /// The normal
+        /// </summary>
         public DifficultyLevel Difficulty = DifficultyLevel.Normal;
+        /// <summary>
+        /// The white
+        /// </summary>
         public PieceColor HumanColor = PieceColor.White;
+        /// <summary>
+        /// The start fen
+        /// </summary>
         public string InitialFen = FENManager.StartFen;
+        /// <summary>
+        /// The list
+        /// </summary>
         public readonly List<string> MovesUci = new List<string>();
+        /// <summary>
+        /// The none
+        /// </summary>
         public TimeControl TimeControlConfig = TimeControl.None();
+        /// <summary>
+        /// The white ms
+        /// </summary>
         public double WhiteMs;
+        /// <summary>
+        /// The black ms
+        /// </summary>
         public double BlackMs;
+        /// <summary>
+        /// The ongoing
+        /// </summary>
         public GameResultKind Result = GameResultKind.Ongoing;
+        /// <summary>
+        /// The none
+        /// </summary>
         public TerminationReason Reason = TerminationReason.None;
+        /// <summary>
+        /// The elapsed seconds
+        /// </summary>
         public double ElapsedSeconds;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Summary = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string WhiteName = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string BlackName = string.Empty;
     }
 
+    /// <summary>
+    /// The chess save data class
+    /// </summary>
     public sealed class ChessSaveData
     {
+        /// <summary>
+        /// The chess settings
+        /// </summary>
         public ChessSettings Settings = new ChessSettings();
+        /// <summary>
+        /// The player statistics
+        /// </summary>
         public PlayerStatistics Stats = new PlayerStatistics();
+        /// <summary>
+        /// The saved game
+        /// </summary>
         public readonly List<SavedGame> SavedGames = new List<SavedGame>();
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         public readonly Dictionary<string, int> PuzzleScores = new Dictionary<string, int>(StringComparer.Ordinal);
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         public readonly HashSet<string> CompletedPuzzles = new HashSet<string>(StringComparer.Ordinal);
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         public readonly HashSet<string> CompletedLessons = new HashSet<string>(StringComparer.Ordinal);
     }
 
+    /// <summary>
+    /// The achievement definition class
+    /// </summary>
     public sealed class AchievementDefinition
     {
+        /// <summary>
+        /// The description
+        /// </summary>
         public string Id, Title, Description;
+        /// <summary>
+        /// Initializes a new instance of the <see cref="AchievementDefinition"/> class
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="title">The title</param>
+        /// <param name="description">The description</param>
         public AchievementDefinition(string id, string title, string description) { Id = id; Title = title; Description = description; }
     }
 
+    /// <summary>
+    /// The save manager class
+    /// </summary>
     public static class SaveManager
     {
+        /// <summary>
+        /// The header
+        /// </summary>
         public const string Header = "GRANDMASTER_CHESS_SAVE_V1";
+        /// <summary>
+        /// The file name
+        /// </summary>
         private const string FileName = "grandmaster_chess_v1.sav";
+        /// <summary>
+        /// The invariant culture
+        /// </summary>
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
+        /// <summary>
+        /// The achievement definition
+        /// </summary>
         public static readonly AchievementDefinition[] Achievements =
         {
             new AchievementDefinition("first_win", "First victory", "Win your first game."),
@@ -102,6 +285,10 @@ namespace Alis.Sample.GrandmasterChess
             new AchievementDefinition("queen_mate", "Queen mate", "Finish a game with a queen checkmate.")
         };
 
+        /// <summary>
+        /// Gets the default directory
+        /// </summary>
+        /// <returns>The string</returns>
         public static string GetDefaultDirectory()
         {
             string root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -109,16 +296,43 @@ namespace Alis.Sample.GrandmasterChess
             return Path.Combine(root, "GrandmasterChess", "Save");
         }
 
+        /// <summary>
+        /// Saves the path using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <returns>The string</returns>
         public static string SavePath(string directory)
         {
             if (string.IsNullOrWhiteSpace(directory)) directory = GetDefaultDirectory();
             return Path.Combine(directory, FileName);
         }
 
+        /// <summary>
+        /// Bs the 64 using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string B64(string value) => Convert.ToBase64String(Encoding.UTF8.GetBytes(value ?? string.Empty));
+        /// <summary>
+        /// Uns the b 64 using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string UnB64(string value) => Encoding.UTF8.GetString(Convert.FromBase64String(value ?? string.Empty));
+        /// <summary>
+        /// Bools the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string Bool(bool value) => value ? "1" : "0";
 
+        /// <summary>
+        /// Saves the directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="data">The data</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         public static bool Save(string directory, ChessSaveData data, out string error)
         {
             error = string.Empty;
@@ -159,6 +373,12 @@ namespace Alis.Sample.GrandmasterChess
             catch (Exception ex) { error = "Save failed: " + ex.Message; return false; }
         }
 
+        /// <summary>
+        /// Loads the directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="error">The error</param>
+        /// <returns>The chess save data</returns>
         public static ChessSaveData Load(string directory, out string error)
         {
             error = string.Empty;
@@ -280,9 +500,25 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Clamps the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The int</returns>
         private static int Clamp(int value, int min, int max) => Math.Max(min, Math.Min(max, value));
 
 
+        /// <summary>
+        /// Exports the text using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="fileName">The file name</param>
+        /// <param name="content">The content</param>
+        /// <param name="path">The path</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         public static bool ExportText(string directory, string fileName, string content, out string path, out string error)
         {
             path = string.Empty; error = string.Empty;
@@ -299,6 +535,13 @@ namespace Alis.Sample.GrandmasterChess
             catch (Exception ex) { error = ex.Message; return false; }
         }
 
+        /// <summary>
+        /// Tries the read text using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <param name="content">The content</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         public static bool TryReadText(string path, out string content, out string error)
         {
             content = string.Empty; error = string.Empty;
@@ -313,6 +556,11 @@ namespace Alis.Sample.GrandmasterChess
             catch (Exception ex) { error = ex.Message; return false; }
         }
 
+        /// <summary>
+        /// Lists the exports using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <returns>The files</returns>
         public static List<string> ListExports(string directory)
         {
             List<string> files = new List<string>();
@@ -332,6 +580,12 @@ namespace Alis.Sample.GrandmasterChess
             return files;
         }
 
+        /// <summary>
+        /// Captures the match using the specified match
+        /// </summary>
+        /// <param name="match">The match</param>
+        /// <param name="name">The name</param>
+        /// <returns>The </returns>
         public static SavedGame CaptureMatch(ChessMatch match, string name = null)
         {
             if (match == null || match.IsFinished) return null;

@@ -6,16 +6,46 @@
 
 namespace Alis.Sample.Tetris
 {
+    /// <summary>
+    /// The rotation result
+    /// </summary>
     public struct RotationResult
     {
+        /// <summary>
+        /// The success
+        /// </summary>
         public bool Success;
+        /// <summary>
+        /// The clockwise
+        /// </summary>
         public bool Clockwise;
+        /// <summary>
+        /// The from
+        /// </summary>
         public RotationState From;
+        /// <summary>
+        /// The to
+        /// </summary>
         public RotationState To;
+        /// <summary>
+        /// The kick
+        /// </summary>
         public int KickX;
+        /// <summary>
+        /// The kick
+        /// </summary>
         public int KickY;
+        /// <summary>
+        /// The kick index
+        /// </summary>
         public int KickIndex;
+        /// <summary>
+        /// The final
+        /// </summary>
         public int FinalX;
+        /// <summary>
+        /// The final
+        /// </summary>
         public int FinalY;
     }
 
@@ -27,10 +57,23 @@ namespace Alis.Sample.Tetris
     public static class RotationSystem
     {
         // Indexed by [fromState][toState]. Only 90-degree neighbours are used.
+        /// <summary>
+        /// The build jlstz
+        /// </summary>
         private static readonly int[][][][] JLSTZ = BuildJlstz();
+        /// <summary>
+        /// The build
+        /// </summary>
         private static readonly int[][][][] I = BuildI();
+        /// <summary>
+        /// The no kick
+        /// </summary>
         private static readonly int[][] NoKick = { new[] { 0, 0 } };
 
+        /// <summary>
+        /// Builds the jlstz
+        /// </summary>
+        /// <returns>The </returns>
         private static int[][][][] BuildJlstz()
         {
             int[][][][] t = new int[4][][][];
@@ -50,6 +93,10 @@ namespace Alis.Sample.Tetris
             return t;
         }
 
+        /// <summary>
+        /// Builds the i
+        /// </summary>
+        /// <returns>The </returns>
         private static int[][][][] BuildI()
         {
             int[][][][] t = new int[4][][][];

@@ -9,15 +9,40 @@ using Alis.Core.Aspect.Math.Definition;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The lighting sample
+    /// </summary>
     public struct LightingSample
     {
+        /// <summary>
+        /// The 
+        /// </summary>
         public float R;
+        /// <summary>
+        /// The 
+        /// </summary>
         public float G;
+        /// <summary>
+        /// The 
+        /// </summary>
         public float B;
     }
 
+    /// <summary>
+    /// The lighting renderer class
+    /// </summary>
     public sealed class LightingRenderer
     {
+        /// <summary>
+        /// Samples the definition
+        /// </summary>
+        /// <param name="definition">The definition</param>
+        /// <param name="map">The map</param>
+        /// <param name="effects">The effects</param>
+        /// <param name="time">The time</param>
+        /// <param name="worldPos">The world pos</param>
+        /// <param name="worldZ">The world</param>
+        /// <returns>The sample</returns>
         public LightingSample Sample(LevelDefinition definition, WorldMap map, ExplosionSystem effects, float time, Vec2 worldPos, float worldZ)
         {
             float ar = definition != null ? definition.AmbientR : 0.45f;
@@ -52,6 +77,16 @@ namespace Alis.Sample.InfernalProtocol
             return sample;
         }
 
+        /// <summary>
+        /// Adds the light using the specified l
+        /// </summary>
+        /// <param name="l">The </param>
+        /// <param name="time">The time</param>
+        /// <param name="pos">The pos</param>
+        /// <param name="z">The </param>
+        /// <param name="r">The </param>
+        /// <param name="g">The </param>
+        /// <param name="b">The </param>
         private static void AddLight(LightSource l, float time, Vec2 pos, float z, ref float r, ref float g, ref float b)
         {
             float dx = l.Position.X - pos.X;
@@ -76,11 +111,23 @@ namespace Alis.Sample.InfernalProtocol
             b += l.B * intensity;
         }
 
+        /// <summary>
+        /// Fogs the factor using the specified distance
+        /// </summary>
+        /// <param name="distance">The distance</param>
+        /// <returns>The float</returns>
         public static float FogFactor(float distance)
         {
             return GameConfig.Clamp(1f - distance / GameConfig.FogDistance, GameConfig.FogMinFactor, 1f);
         }
 
+        /// <summary>
+        /// Returns the tint using the specified light
+        /// </summary>
+        /// <param name="light">The light</param>
+        /// <param name="distance">The distance</param>
+        /// <param name="sideShade">The side shade</param>
+        /// <returns>The color</returns>
         public static Color ToTint(LightingSample light, float distance, float sideShade = 1f)
         {
             float fog = FogFactor(distance) * sideShade;
@@ -91,6 +138,14 @@ namespace Alis.Sample.InfernalProtocol
                 255);
         }
 
+        /// <summary>
+        /// Shades the sample using the specified base color
+        /// </summary>
+        /// <param name="baseColor">The base color</param>
+        /// <param name="light">The light</param>
+        /// <param name="distance">The distance</param>
+        /// <param name="emissive">The emissive</param>
+        /// <returns>The color</returns>
         public static Color ShadeSample(Color32 baseColor, LightingSample light, float distance, float emissive = 0f)
         {
             float fog = FogFactor(distance);

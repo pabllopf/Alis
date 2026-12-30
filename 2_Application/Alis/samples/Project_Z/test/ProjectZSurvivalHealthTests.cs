@@ -6,8 +6,14 @@ using Xunit;
 
 namespace Alis.Sample.ProjectZ.Tests
 {
+    /// <summary>
+    /// The project survival health tests class
+    /// </summary>
     public sealed class ProjectZSurvivalHealthTests
     {
+        /// <summary>
+        /// Tests that survival needs evolve over time and reduce speed and stamina
+        /// </summary>
         [Fact]
         public void Survival_NeedsEvolveOverTimeAndReduceSpeedAndStamina()
         {
@@ -59,6 +65,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.False(InventorySystem.AddToCharacter(plain, "tire", 5) > 0);
         }
 
+        /// <summary>
+        /// Tests that survival starvation and dehydration cause systemic damage and death
+        /// </summary>
         [Fact]
         public void Survival_StarvationAndDehydrationCauseSystemicDamageAndDeath()
         {
@@ -89,6 +98,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.Equal(DeathCause.Dehydration, p2.DeathCause);
         }
 
+        /// <summary>
+        /// Tests that survival calorie balance changes weight and exercise drains stamina
+        /// </summary>
         [Fact]
         public void Survival_CalorieBalanceChangesWeightAndExerciseDrainsStamina()
         {
@@ -124,6 +136,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.True(p.Survival.Stamina <= 55.01f);
         }
 
+        /// <summary>
+        /// Tests that weather and temperature affect exposure wetness visibility and movement
+        /// </summary>
         [Fact]
         public void WeatherAndTemperature_AffectExposureWetnessVisibilityAndMovement()
         {
@@ -179,6 +194,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.True(WeatherSystem.GetVisibilityMultiplier(w) < 0.7f);
         }
 
+        /// <summary>
+        /// Tests that food eating drinking spoilage and refrigeration change needs and health risk
+        /// </summary>
         [Fact]
         public void Food_EatingDrinkingSpoilageAndRefrigerationChangeNeedsAndHealthRisk()
         {
@@ -239,6 +257,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.True(FoodSystem.GetFoodPoisoningChance(w, cook, dirty) < FoodSystem.GetFoodPoisoningChance(w, p, dirty));
         }
 
+        /// <summary>
+        /// Tests that cooking boiling purifying and cooking consume ingredients and require tools
+        /// </summary>
         [Fact]
         public void Cooking_BoilingPurifyingAndCookingConsumeIngredientsAndRequireTools()
         {
@@ -283,6 +304,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.True(p2.Skills.Level(SkillType.Cooking) >= 1 || p2.Skills.Experience(SkillType.Cooking) > 0f);
         }
 
+        /// <summary>
+        /// Tests that utilities grid collapse generators fridges and water collection work
+        /// </summary>
         [Fact]
         public void Utilities_GridCollapseGeneratorsFridgesAndWaterCollectionWork()
         {

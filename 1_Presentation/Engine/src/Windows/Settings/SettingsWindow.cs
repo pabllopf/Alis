@@ -46,19 +46,31 @@ namespace Alis.App.Engine.Windows.Settings
         /// </summary>
         private static readonly string[] TextureFilterValues = {"Nearest", "Linear"};
 
+        /// <summary>
+        /// The theme preset values
+        /// </summary>
         private static readonly string[] ThemePresetValues =
         {
             "Dark", "Midnight", "Nord", "Light", "HighContrast", "Dracula", "Monokai",
             "SolarizedDark", "SolarizedLight", "Gruvbox", "OneDark", "Classic", "Custom"
         };
 
+        /// <summary>
+        /// The theme preset labels
+        /// </summary>
         private static readonly string[] ThemePresetLabels =
         {
             "Dark", "Midnight", "Nord", "Light", "High contrast", "Dracula", "Monokai",
             "Solarized dark", "Solarized light", "Gruvbox", "One Dark", "Classic", "Custom"
         };
 
+        /// <summary>
+        /// The direction none values
+        /// </summary>
         private static readonly string[] DirectionNoneValues = {"None", "Left", "Right"};
+        /// <summary>
+        /// The direction values
+        /// </summary>
         private static readonly string[] DirectionValues = {"Left", "Right"};
 
         /// <summary>
@@ -74,12 +86,18 @@ namespace Alis.App.Engine.Windows.Settings
         /// </summary>
         private string _preferenceError = string.Empty;
 
+        /// <summary>
+        /// The category keys
+        /// </summary>
         private static readonly string[] CategoryKeys =
         {
             "General", "Appearance", "Colors", "2D Scene View", "Code Editor", "Shortcuts & Input",
             "Graphics", "Audio", "Extensions", "Diagnostics"
         };
 
+        /// <summary>
+        /// The clipboard list
+        /// </summary>
         private static readonly string[] CategoryIcons =
         {
             FontAwesome5.SlidersH, FontAwesome5.PaintBrush, FontAwesome5.Tint, FontAwesome5.LayerGroup,
@@ -87,6 +105,9 @@ namespace Alis.App.Engine.Windows.Settings
             FontAwesome5.PuzzlePiece, FontAwesome5.ClipboardList
         };
 
+        /// <summary>
+        /// The category search terms
+        /// </summary>
         private static readonly string[] CategorySearchTerms =
         {
             "language translations interface scale ui tool windows workspace layout reset compact default large",
@@ -104,15 +125,45 @@ namespace Alis.App.Engine.Windows.Settings
         /// <summary>Gets the number of settings categories.</summary>
         internal static int CategoryCount => CategoryKeys.Length;
 
+        /// <summary>
+        /// The active category
+        /// </summary>
         private int _activeCategory;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _searchQuery = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _statusMessage = string.Empty;
+        /// <summary>
+        /// The session snapshot
+        /// </summary>
         private ScenePreferences _sessionSnapshot;
+        /// <summary>
+        /// The style library
+        /// </summary>
         private EditorStyleLibrary _styleLibrary;
+        /// <summary>
+        /// The style store
+        /// </summary>
         private EditorStyleLibraryStore _styleStore;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _newStyleName = string.Empty;
+        /// <summary>
+        /// The style profile cache
+        /// </summary>
         private EditorStyleProfile _styleProfileCache;
+        /// <summary>
+        /// The style profile revision
+        /// </summary>
         private int _styleProfileRevision = -1;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _styleMessage = string.Empty;
 
         /// <summary>
@@ -813,6 +864,16 @@ namespace Alis.App.Engine.Windows.Settings
             ApplyAndSaveDiagnostics(false);
         }
 
+        /// <summary>
+        /// Styles the float using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="label">The label</param>
+        /// <param name="current">The current</param>
+        /// <param name="set">The set</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <param name="format">The format</param>
         private void StyleFloat(string id, string label, float current, Action<float> set, float min, float max,
             string format = "%.2f")
         {
@@ -824,6 +885,16 @@ namespace Alis.App.Engine.Windows.Settings
             }
         }
 
+        /// <summary>
+        /// Styles the vector 2 using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="label">The label</param>
+        /// <param name="current">The current</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <param name="set">The set</param>
         private void StyleVector2(string id, string label, Vector2F current, float speed, float min, float max,
             Action<Vector2F> set)
         {
@@ -835,6 +906,13 @@ namespace Alis.App.Engine.Windows.Settings
             }
         }
 
+        /// <summary>
+        /// Styles the toggle byte using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="label">The label</param>
+        /// <param name="current">The current</param>
+        /// <param name="set">The set</param>
         private void StyleToggleByte(string id, string label, byte current, Action<byte> set)
         {
             bool value = current != 0;
@@ -845,6 +923,14 @@ namespace Alis.App.Engine.Windows.Settings
             }
         }
 
+        /// <summary>
+        /// Styles the direction using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="label">The label</param>
+        /// <param name="current">The current</param>
+        /// <param name="set">The set</param>
+        /// <param name="includeNone">The include none</param>
         private void StyleDirection(string id, string label, ImGuiDir current, Action<ImGuiDir> set, bool includeNone)
         {
             string[] values = includeNone ? DirectionNoneValues : DirectionValues;

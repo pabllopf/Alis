@@ -6,10 +6,24 @@ using Xunit;
 
 namespace Alis.Sample.GrandmasterChess.Tests
 {
+    /// <summary>
+    /// The rules engine tests class
+    /// </summary>
     public sealed class RulesEngineTests
     {
+        /// <summary>
+        /// Parses the fen
+        /// </summary>
+        /// <param name="fen">The fen</param>
+        /// <returns>The chess position</returns>
         private static ChessPosition Parse(string fen) => FENManager.Parse(fen);
 
+        /// <summary>
+        /// Plays the pos
+        /// </summary>
+        /// <param name="pos">The pos</param>
+        /// <param name="sans">The sans</param>
+        /// <returns>The pos</returns>
         private static ChessPosition Play(ChessPosition pos, params string[] sans)
         {
             foreach (string san in sans)
@@ -20,6 +34,12 @@ namespace Alis.Sample.GrandmasterChess.Tests
             return pos;
         }
 
+        /// <summary>
+        /// Tests that perft should match reference values
+        /// </summary>
+        /// <param name="fen">The fen</param>
+        /// <param name="depth">The depth</param>
+        /// <param name="expected">The expected</param>
         [Theory]
         [InlineData("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", 4, 197281L)]
         [InlineData("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1", 3, 97862L)]
@@ -35,6 +55,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.Equal(fen, FENManager.ToFen(pos));
         }
 
+        /// <summary>
+        /// Tests that perft initial shallow counts should match
+        /// </summary>
         [Fact]
         public void Perft_InitialShallowCountsShouldMatch()
         {
@@ -44,6 +67,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.Equal(8902, MoveGenerator.Perft(pos, 3));
         }
 
+        /// <summary>
+        /// Tests that all piece types should move and capture correctly
+        /// </summary>
         [Fact]
         public void AllPieceTypes_ShouldMoveAndCaptureCorrectly()
         {
@@ -70,6 +96,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.Equal(8, pawnMoves.Count(m => m.Flags.HasFlag(MoveFlags.DoublePawnPush)));
         }
 
+        /// <summary>
+        /// Tests that sliders should not jump over pieces
+        /// </summary>
         [Fact]
         public void Sliders_ShouldNotJumpOverPieces()
         {
@@ -87,6 +116,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.Contains(queenMoves, m => m.From == 62 && m.To == 44);
         }
 
+        /// <summary>
+        /// Tests that king safety should reject moves leaving king in check and allow blocking
+        /// </summary>
         [Fact]
         public void KingSafety_ShouldRejectMovesLeavingKingInCheckAndAllowBlocking()
         {
@@ -101,6 +133,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.NotEmpty(evasions);
         }
 
+        /// <summary>
+        /// Tests that castling should enforce rights empty squares and attacks
+        /// </summary>
         [Fact]
         public void Castling_ShouldEnforceRightsEmptySquaresAndAttacks()
         {
@@ -133,6 +168,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.Contains(qMoves, m => (m.Flags & MoveFlags.CastleQueenSide) != 0);
         }
 
+        /// <summary>
+        /// Tests that en passant should only be available immediately and never expose the king
+        /// </summary>
         [Fact]
         public void EnPassant_ShouldOnlyBeAvailableImmediatelyAndNeverExposeTheKing()
         {
@@ -160,6 +198,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.True(MoveGenerator.GenerateLegalMoves(pinned2).Count > 0);
         }
 
+        /// <summary>
+        /// Tests that promotion should offer all four pieces and apply them
+        /// </summary>
         [Fact]
         public void Promotion_ShouldOfferAllFourPiecesAndApplyThem()
         {
@@ -181,6 +222,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that check checkmate and stalemate should be detected
+        /// </summary>
         [Fact]
         public void CheckCheckmateAndStalemate_ShouldBeDetected()
         {
@@ -204,6 +248,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.False(ChessRules.Evaluate(check).IsCheckmate);
         }
 
+        /// <summary>
+        /// Tests that draw rules should separate claimable and automatic endings
+        /// </summary>
         [Fact]
         public void DrawRules_ShouldSeparateClaimableAndAutomaticEndings()
         {
@@ -233,6 +280,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.Equal(GameResultKind.WhiteWins, mateStatus.Result);
         }
 
+        /// <summary>
+        /// Tests that threefold and fivefold repetition should be detected from real move history
+        /// </summary>
         [Fact]
         public void ThreefoldAndFivefoldRepetition_ShouldBeDetectedFromRealMoveHistory()
         {
@@ -263,6 +313,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.Equal(4, three.RepetitionCount());
         }
 
+        /// <summary>
+        /// Tests that fen should round trip special state and reject invalid input
+        /// </summary>
         [Fact]
         public void Fen_ShouldRoundTripSpecialStateAndRejectInvalidInput()
         {
@@ -283,6 +336,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.Equal(PieceColor.Black, black.SideToMove);
         }
 
+        /// <summary>
+        /// Tests that zobrist should be deterministic and transposition sensitive
+        /// </summary>
         [Fact]
         public void Zobrist_ShouldBeDeterministicAndTranspositionSensitive()
         {
@@ -298,6 +354,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             foreach (ChessMove m in MoveGenerator.GenerateLegalMoves(a)) { a.MakeMove(m); a.UndoMove(); Assert.Equal(a.ComputeHash(), a.Hash); }
         }
 
+        /// <summary>
+        /// Tests that san should disambiguate capture castle promotion check and mate
+        /// </summary>
         [Fact]
         public void San_ShouldDisambiguateCaptureCastlePromotionCheckAndMate()
         {
@@ -327,6 +386,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.Equal("Ra8+", PGNManager.ToSan(check, ra8));
         }
 
+        /// <summary>
+        /// Tests that pgn import export should round trip moves tags and comments
+        /// </summary>
         [Fact]
         public void PgnImportExport_ShouldRoundTripMovesTagsAndComments()
         {
@@ -374,6 +436,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.True(castledPos.Get(2).Is(PieceColor.Black, PieceType.King));
         }
 
+        /// <summary>
+        /// Tests that match history should restore any ply with special rights clocks and captures
+        /// </summary>
         [Fact]
         public void MatchHistory_ShouldRestoreAnyPlyWithSpecialRightsClocksAndCaptures()
         {
@@ -402,9 +467,26 @@ namespace Alis.Sample.GrandmasterChess.Tests
         }
     }
 
+    /// <summary>
+    /// The test extensions class
+    /// </summary>
     internal static class TestExtensions
     {
+        /// <summary>
+        /// Alsoes the pos
+        /// </summary>
+        /// <param name="pos">The pos</param>
+        /// <param name="action">The action</param>
+        /// <returns>The pos</returns>
         public static ChessPosition Also(this ChessPosition pos, Action<ChessPosition> action) { action(pos); return pos; }
+        /// <summary>
+        /// Lets the value
+        /// </summary>
+        /// <typeparam name="T">The </typeparam>
+        /// <typeparam name="TResult">The result</typeparam>
+        /// <param name="value">The value</param>
+        /// <param name="fn">The fn</param>
+        /// <returns>The result</returns>
         public static TResult Let<T, TResult>(this T value, Func<T, TResult> fn) => fn(value);
     }
 }

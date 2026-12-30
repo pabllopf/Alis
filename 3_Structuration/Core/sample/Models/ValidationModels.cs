@@ -9,8 +9,17 @@ namespace Alis.Core.Sample.Models
     /// </summary>
     public enum ValidationTier
     {
+        /// <summary>
+        /// The basic validation tier
+        /// </summary>
         Basic,
+        /// <summary>
+        /// The advanced validation tier
+        /// </summary>
         Advanced,
+        /// <summary>
+        /// The boss validation tier
+        /// </summary>
         Boss
     }
 

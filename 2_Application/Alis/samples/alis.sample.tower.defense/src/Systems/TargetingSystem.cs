@@ -138,6 +138,12 @@ namespace Alis.Sample.TowerDefense
             return chain;
         }
 
+        /// <summary>
+        /// Ises the valid target using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="stats">The stats</param>
+        /// <returns>The bool</returns>
         private static bool IsValidTarget(EnemyEntity enemy, TowerStats stats)
         {
             if (enemy == null || !enemy.IsTargetable)
@@ -148,6 +154,15 @@ namespace Alis.Sample.TowerDefense
             return !enemy.IsFlying || stats.CanTargetAir;
         }
 
+        /// <summary>
+        /// Ises the better using the specified candidate
+        /// </summary>
+        /// <param name="candidate">The candidate</param>
+        /// <param name="candidateDistSq">The candidate dist sq</param>
+        /// <param name="current">The current</param>
+        /// <param name="currentDistSq">The current dist sq</param>
+        /// <param name="mode">The mode</param>
+        /// <returns>The bool</returns>
         private static bool IsBetter(EnemyEntity candidate, float candidateDistSq, EnemyEntity current,
             float currentDistSq, TargetingMode mode)
         {
@@ -207,6 +222,12 @@ namespace Alis.Sample.TowerDefense
             return candidate.Id < current.Id;
         }
 
+        /// <summary>
+        /// Containses the list
+        /// </summary>
+        /// <param name="list">The list</param>
+        /// <param name="enemy">The enemy</param>
+        /// <returns>The bool</returns>
         private static bool Contains(List<EnemyEntity> list, EnemyEntity enemy)
         {
             for (int i = 0; i < list.Count; i++)

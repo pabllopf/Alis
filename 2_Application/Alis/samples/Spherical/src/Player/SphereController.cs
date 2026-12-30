@@ -9,35 +9,107 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.Spherical
 {
+    /// <summary>
+    /// The sphere controller class
+    /// </summary>
     public sealed class SphereController
     {
+        /// <summary>
+        /// Gets or sets the value of the def
+        /// </summary>
         public SphereDef Def { get; private set; } = SphereCatalog.Get(SphereType.Normal);
+        /// <summary>
+        /// Gets the value of the type
+        /// </summary>
         public SphereType Type => Def.Type;
+        /// <summary>
+        /// Gets or sets the value of the body
+        /// </summary>
         public PhysicsBody Body { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the roll angle
+        /// </summary>
         public float RollAngle { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the roll visual speed
+        /// </summary>
         public float RollVisualSpeed { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the squash
+        /// </summary>
         public float Squash { get; private set; }
+        /// <summary>
+        /// The magnet polarity
+        /// </summary>
         public float MagnetPolarity = 1f;
+        /// <summary>
+        /// The magnet pulse
+        /// </summary>
         public float MagnetPulse;
+        /// <summary>
+        /// The energy charge
+        /// </summary>
         public float EnergyCharge = 100f;
+        /// <summary>
+        /// The energy phasing
+        /// </summary>
         public bool EnergyPhasing;
+        /// <summary>
+        /// The coyote timer
+        /// </summary>
         public float CoyoteTimer;
+        /// <summary>
+        /// The jump buffer
+        /// </summary>
         public float JumpBuffer;
+        /// <summary>
+        /// The jump hold timer
+        /// </summary>
         public float JumpHoldTimer;
+        /// <summary>
+        /// The was grounded
+        /// </summary>
         public bool WasGrounded;
+        /// <summary>
+        /// The last land speed
+        /// </summary>
         public float LastLandSpeed;
+        /// <summary>
+        /// The air time
+        /// </summary>
         public float AirTime;
+        /// <summary>
+        /// The jumps
+        /// </summary>
         public int Jumps;
+        /// <summary>
+        /// The bounce count
+        /// </summary>
         public int BounceCount;
+        /// <summary>
+        /// The last ground friction
+        /// </summary>
         public float LastGroundFriction = 0.6f;
+        /// <summary>
+        /// The spherical event
+        /// </summary>
         public readonly List<SphericalEvent> Events = new List<SphericalEvent>();
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SphereController"/> class
+        /// </summary>
+        /// <param name="body">The body</param>
+        /// <param name="type">The type</param>
         public SphereController(PhysicsBody body, SphereType type)
         {
             Body = body;
             SetType(type);
         }
 
+        /// <summary>
+        /// Sets the type using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
         public void SetType(SphereType type)
         {
             Def = SphereCatalog.Get(type);
@@ -58,6 +130,13 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Resets the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="vx">The vx</param>
+        /// <param name="vy">The vy</param>
         public void Reset(float x, float y, float vx = 0f, float vy = 0f)
         {
             if (Body == null) return;
@@ -68,6 +147,13 @@ namespace Alis.Sample.Spherical
             MagnetPolarity = 1f; MagnetPulse = 0f;
         }
 
+        /// <summary>
+        /// Steps the dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        /// <param name="input">The input</param>
+        /// <param name="world">The world</param>
+        /// <param name="settings">The settings</param>
         public void Step(float dt, SphericalInput input, PhysicsWorld world, ControlSettings settings)
         {
             if (Body == null) return;
@@ -189,12 +275,23 @@ namespace Alis.Sample.Spherical
             if (MagnetPulse > 0f) MagnetPulse = Math.Max(0f, MagnetPulse - dt * 3f);
         }
 
+        /// <summary>
+        /// Defs the gravity using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <returns>The float</returns>
         private static float defGravity(PhysicsWorld world)
         {
             if (world == null) return SphericalConstants.DefaultGravity;
             return (float)Math.Sqrt(world.GravityX * world.GravityX + world.GravityY * world.GravityY);
         }
 
+        /// <summary>
+        /// Applies the abilities using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        /// <param name="input">The input</param>
+        /// <param name="world">The world</param>
         private void ApplyAbilities(float dt, SphericalInput input, PhysicsWorld world)
         {
             if (world == null) return;

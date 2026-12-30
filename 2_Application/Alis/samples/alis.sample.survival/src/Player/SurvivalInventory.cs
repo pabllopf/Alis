@@ -84,6 +84,9 @@ namespace Alis.Sample.Survival
     /// <summary>Fixed-capacity inventory with stacking, transfer, tool wear, spoilage and save helpers.</summary>
     public sealed class SurvivalInventory
     {
+        /// <summary>
+        /// The slots
+        /// </summary>
         private readonly List<InventorySlot> _slots;
 
         /// <summary>Initializes an empty inventory.</summary>
@@ -600,11 +603,25 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Hases the any empty water container using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <returns>The bool</returns>
         private static bool HasAnyEmptyWaterContainer(InventorySlot slot)
         {
             return slot != null && !slot.IsEmpty;
         }
 
+        /// <summary>
+        /// Inits the slot using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <param name="def">The def</param>
+        /// <param name="count">The count</param>
+        /// <param name="durability">The durability</param>
+        /// <param name="charges">The charges</param>
+        /// <param name="contaminated">The contaminated</param>
         private static void InitSlot(InventorySlot slot, ItemDef def, int count, float durability, int charges,
             bool contaminated)
         {

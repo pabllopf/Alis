@@ -9,22 +9,60 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.Minesweeper
 {
+    /// <summary>
+    /// The deduction class
+    /// </summary>
     public sealed class Deduction
     {
+        /// <summary>
+        /// The cell
+        /// </summary>
         public int Cell = -1;
+        /// <summary>
+        /// The is mine
+        /// </summary>
         public bool IsMine;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Rule = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Explanation = string.Empty;
     }
 
+    /// <summary>
+    /// The solver result class
+    /// </summary>
     public sealed class SolverResult
     {
+        /// <summary>
+        /// The hash set
+        /// </summary>
         public readonly HashSet<int> KnownMines = new HashSet<int>();
+        /// <summary>
+        /// The hash set
+        /// </summary>
         public readonly HashSet<int> KnownSafe = new HashSet<int>();
+        /// <summary>
+        /// The deduction
+        /// </summary>
         public readonly List<Deduction> Deductions = new List<Deduction>();
+        /// <summary>
+        /// The inconsistent
+        /// </summary>
         public bool Inconsistent;
+        /// <summary>
+        /// Gets the value of the has progress
+        /// </summary>
         public bool HasProgress => KnownSafe.Count > 0 || KnownMines.Count > 0;
 
+        /// <summary>
+        /// Finds the deduction using the specified cell
+        /// </summary>
+        /// <param name="cell">The cell</param>
+        /// <returns>The deduction</returns>
         public Deduction FindDeduction(int cell)
         {
             for (int i = 0; i < Deductions.Count; i++) if (Deductions[i].Cell == cell) return Deductions[i];
@@ -38,13 +76,30 @@ namespace Alis.Sample.Minesweeper
     /// </summary>
     public static class LogicSolver
     {
+        /// <summary>
+        /// The constraint class
+        /// </summary>
         private sealed class Constraint
         {
+            /// <summary>
+            /// The clue
+            /// </summary>
             public int Clue;
+            /// <summary>
+            /// The cells
+            /// </summary>
             public int[] Cells;
+            /// <summary>
+            /// The remaining
+            /// </summary>
             public int Remaining;
         }
 
+        /// <summary>
+        /// Analyzes the board
+        /// </summary>
+        /// <param name="board">The board</param>
+        /// <returns>The result</returns>
         public static SolverResult Analyze(MinesweeperBoard board)
         {
             SolverResult result = new SolverResult();
@@ -67,6 +122,14 @@ namespace Alis.Sample.Minesweeper
             return result;
         }
 
+        /// <summary>
+        /// Builds the constraints using the specified board
+        /// </summary>
+        /// <param name="board">The board</param>
+        /// <param name="knownMines">The known mines</param>
+        /// <param name="knownSafe">The known safe</param>
+        /// <param name="inconsistent">The inconsistent</param>
+        /// <returns>The constraints</returns>
         private static List<Constraint> BuildConstraints(MinesweeperBoard board, HashSet<int> knownMines, HashSet<int> knownSafe, out bool inconsistent)
         {
             inconsistent = false;
@@ -107,6 +170,13 @@ namespace Alis.Sample.Minesweeper
             return constraints;
         }
 
+        /// <summary>
+        /// Applies the single and subset rules using the specified board
+        /// </summary>
+        /// <param name="board">The board</param>
+        /// <param name="constraints">The constraints</param>
+        /// <param name="result">The result</param>
+        /// <returns>The added</returns>
         private static bool ApplySingleAndSubsetRules(MinesweeperBoard board, List<Constraint> constraints, SolverResult result)
         {
             bool added = false;
@@ -167,6 +237,13 @@ namespace Alis.Sample.Minesweeper
             return added;
         }
 
+        /// <summary>
+        /// Applies the small combination rules using the specified board
+        /// </summary>
+        /// <param name="board">The board</param>
+        /// <param name="constraints">The constraints</param>
+        /// <param name="result">The result</param>
+        /// <returns>The added</returns>
         private static bool ApplySmallCombinationRules(MinesweeperBoard board, List<Constraint> constraints, SolverResult result)
         {
             Dictionary<int, List<int>> byCell = BuildConstraintIndex(constraints);
@@ -224,6 +301,13 @@ namespace Alis.Sample.Minesweeper
             return added;
         }
 
+        /// <summary>
+        /// Counts the selected local using the specified mask
+        /// </summary>
+        /// <param name="mask">The mask</param>
+        /// <param name="union">The union</param>
+        /// <param name="cells">The cells</param>
+        /// <returns>The count</returns>
         private static int CountSelectedLocal(int mask, List<int> union, int[] cells)
         {
             int count = 0;
@@ -236,6 +320,12 @@ namespace Alis.Sample.Minesweeper
             return count;
         }
 
+        /// <summary>
+        /// Merges the union using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="result">The result</param>
         private static void MergeUnion(int[] a, int[] b, List<int> result)
         {
             int i = 0, j = 0;
@@ -249,6 +339,11 @@ namespace Alis.Sample.Minesweeper
             while (j < b.Length) result.Add(b[j++]);
         }
 
+        /// <summary>
+        /// Builds the constraint index using the specified constraints
+        /// </summary>
+        /// <param name="constraints">The constraints</param>
+        /// <returns>The index</returns>
         private static Dictionary<int, List<int>> BuildConstraintIndex(List<Constraint> constraints)
         {
             Dictionary<int, List<int>> index = new Dictionary<int, List<int>>();
@@ -264,6 +359,12 @@ namespace Alis.Sample.Minesweeper
             return index;
         }
 
+        /// <summary>
+        /// Ises the subset using the specified small
+        /// </summary>
+        /// <param name="small">The small</param>
+        /// <param name="big">The big</param>
+        /// <returns>The bool</returns>
         private static bool IsSubset(int[] small, int[] big)
         {
             int i = 0, j = 0;
@@ -276,6 +377,15 @@ namespace Alis.Sample.Minesweeper
             return i == small.Length;
         }
 
+        /// <summary>
+        /// Adds the deduction using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
+        /// <param name="cell">The cell</param>
+        /// <param name="isMine">The is mine</param>
+        /// <param name="rule">The rule</param>
+        /// <param name="explanation">The explanation</param>
+        /// <returns>The bool</returns>
         private static bool AddDeduction(SolverResult result, int cell, bool isMine, string rule, string explanation)
         {
             if (isMine)

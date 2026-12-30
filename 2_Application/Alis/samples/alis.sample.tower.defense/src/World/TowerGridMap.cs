@@ -80,6 +80,9 @@ namespace Alis.Sample.TowerDefense
             "################################"
         };
 
+        /// <summary>
+        /// The map decoration
+        /// </summary>
         private readonly List<MapDecoration> _decorations = new List<MapDecoration>();
 
         /// <summary>Initializes the map with configurable cell size and origin.</summary>
@@ -330,6 +333,12 @@ namespace Alis.Sample.TowerDefense
             return mask;
         }
 
+        /// <summary>
+        /// Ises the path connected using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         private bool IsPathConnected(int x, int y)
         {
             if (!IsInside(x, y))
@@ -468,6 +477,11 @@ namespace Alis.Sample.TowerDefense
             return ToWorldWaypoints(cells);
         }
 
+        /// <summary>
+        /// Returns the world waypoints using the specified cells
+        /// </summary>
+        /// <param name="cells">The cells</param>
+        /// <returns>The points</returns>
         private List<Vector2F> ToWorldWaypoints(List<GridPoint> cells)
         {
             List<Vector2F> points = new List<Vector2F>();
@@ -498,6 +512,12 @@ namespace Alis.Sample.TowerDefense
             return points;
         }
 
+        /// <summary>
+        /// Builds the layout
+        /// </summary>
+        /// <exception cref="InvalidOperationException"></exception>
+        /// <exception cref="InvalidOperationException">Base entrance cell is not a path cell.</exception>
+        /// <exception cref="InvalidOperationException">Tower Defense map layout height mismatch.</exception>
         private void BuildLayout()
         {
             if (Layout.Length != Rows)
@@ -611,12 +631,21 @@ namespace Alis.Sample.TowerDefense
             BuildDecorations();
         }
 
+        /// <summary>
+        /// Ises the water using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         private bool IsWater(int x, int y)
         {
             GridCell neighbor = GetCell(x, y);
             return neighbor != null && neighbor.Terrain == TileTerrain.Water;
         }
 
+        /// <summary>
+        /// Computes the base bounds
+        /// </summary>
         private void ComputeBaseBounds()
         {
             if (BaseCells.Count == 0)
@@ -658,6 +687,9 @@ namespace Alis.Sample.TowerDefense
             BaseHeight = (maxY - minY + 1) * TileSize;
         }
 
+        /// <summary>
+        /// Builds the decorations
+        /// </summary>
         private void BuildDecorations()
         {
             uint seed = 0x7A57BA57u;
@@ -822,6 +854,13 @@ namespace Alis.Sample.TowerDefense
             _decorations.Sort((a, b) => a.Y == b.Y ? a.X.CompareTo(b.X) : a.Y.CompareTo(b.Y));
         }
 
+        /// <summary>
+        /// Hashes the cell using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="seed">The seed</param>
+        /// <returns>The value</returns>
         private static uint HashCell(int x, int y, uint seed)
         {
             uint value = seed ^ ((uint) x * 0x9E3779B1u) ^ ((uint) y * 0x85EBCA77u);

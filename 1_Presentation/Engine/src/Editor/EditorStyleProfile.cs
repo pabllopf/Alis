@@ -610,6 +610,11 @@ namespace Alis.App.Engine.Editor
                 (rgba & 0xFF) / 255f);
         }
 
+        /// <summary>
+        /// Reads the style using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
+        /// <param name="style">The style</param>
         private static void ReadStyle(EditorStyleProfile result, JsonElement style)
         {
             result.Alpha = ReadFloat(style, "Alpha", result.Alpha);
@@ -654,11 +659,23 @@ namespace Alis.App.Engine.Editor
             result.CircleTessellationMaxError = ReadFloat(style, "CircleTessellationMaxError", result.CircleTessellationMaxError);
         }
 
+        /// <summary>
+        /// Writes the float using the specified writer
+        /// </summary>
+        /// <param name="writer">The writer</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void WriteFloat(Utf8JsonWriter writer, string name, float value)
         {
             writer.WriteNumber(name, float.IsNaN(value) || float.IsInfinity(value) ? 0f : value);
         }
 
+        /// <summary>
+        /// Writes the vector using the specified writer
+        /// </summary>
+        /// <param name="writer">The writer</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void WriteVector(Utf8JsonWriter writer, string name, Vector2F value)
         {
             writer.WriteStartArray(name);
@@ -667,6 +684,13 @@ namespace Alis.App.Engine.Editor
             writer.WriteEndArray();
         }
 
+        /// <summary>
+        /// Reads the float using the specified parent
+        /// </summary>
+        /// <param name="parent">The parent</param>
+        /// <param name="name">The name</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The fallback</returns>
         private static float ReadFloat(JsonElement parent, string name, float fallback)
         {
             if (parent.TryGetProperty(name, out JsonElement element) && element.ValueKind == JsonValueKind.Number &&
@@ -678,6 +702,13 @@ namespace Alis.App.Engine.Editor
             return fallback;
         }
 
+        /// <summary>
+        /// Reads the byte using the specified parent
+        /// </summary>
+        /// <param name="parent">The parent</param>
+        /// <param name="name">The name</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The fallback</returns>
         private static byte ReadByte(JsonElement parent, string name, byte fallback)
         {
             if (parent.TryGetProperty(name, out JsonElement element) && element.ValueKind == JsonValueKind.Number &&
@@ -689,6 +720,13 @@ namespace Alis.App.Engine.Editor
             return fallback;
         }
 
+        /// <summary>
+        /// Reads the vector using the specified parent
+        /// </summary>
+        /// <param name="parent">The parent</param>
+        /// <param name="name">The name</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The fallback</returns>
         private static Vector2F ReadVector(JsonElement parent, string name, Vector2F fallback)
         {
             if (parent.TryGetProperty(name, out JsonElement element) && element.ValueKind == JsonValueKind.Array &&
@@ -702,6 +740,13 @@ namespace Alis.App.Engine.Editor
             return fallback;
         }
 
+        /// <summary>
+        /// Reads the direction using the specified parent
+        /// </summary>
+        /// <param name="parent">The parent</param>
+        /// <param name="name">The name</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The fallback</returns>
         private static ImGuiDir ReadDirection(JsonElement parent, string name, ImGuiDir fallback)
         {
             if (parent.TryGetProperty(name, out JsonElement element) && element.ValueKind == JsonValueKind.String &&
@@ -713,6 +758,11 @@ namespace Alis.App.Engine.Editor
             return fallback;
         }
 
+        /// <summary>
+        /// Clamps the color using the specified color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <returns>The vector</returns>
         private static Vector4F ClampColor(Vector4F color)
         {
             return new Vector4F(
@@ -722,6 +772,14 @@ namespace Alis.App.Engine.Editor
                 ClampFloat(color.W, 0f, 1f, 1f));
         }
 
+        /// <summary>
+        /// Clamps the vector using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The vector</returns>
         private static Vector2F ClampVector(Vector2F value, float min, float max, Vector2F fallback)
         {
             return new Vector2F(
@@ -729,6 +787,14 @@ namespace Alis.App.Engine.Editor
                 ClampFloat(value.Y, min, max, fallback.Y));
         }
 
+        /// <summary>
+        /// Clamps the float using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The float</returns>
         private static float ClampFloat(float value, float min, float max, float fallback)
         {
             if (float.IsNaN(value) || float.IsInfinity(value))
@@ -739,6 +805,13 @@ namespace Alis.App.Engine.Editor
             return value < min ? min : value > max ? max : value;
         }
 
+        /// <summary>
+        /// Canonicals the direction using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="fallback">The fallback</param>
+        /// <param name="allowNone">The allow none</param>
+        /// <returns>The value</returns>
         private static ImGuiDir CanonicalDirection(ImGuiDir value, ImGuiDir fallback, bool allowNone)
         {
             if (value == ImGuiDir.None && !allowNone)

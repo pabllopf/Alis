@@ -200,6 +200,14 @@ namespace Alis.Sample.Survival
             return result;
         }
 
+        /// <summary>
+        /// Ises the walkable using the specified map
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="extraBlocked">The extra blocked</param>
+        /// <returns>The bool</returns>
         private static bool IsWalkable(SurvivalWorldMap map, int x, int y, Func<int, int, bool> extraBlocked)
         {
             if (!map.IsInside(x, y))
@@ -216,6 +224,16 @@ namespace Alis.Sample.Survival
             return extraBlocked == null || !extraBlocked(x, y);
         }
 
+        /// <summary>
+        /// Finds the nearest walkable using the specified map
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="extraBlocked">The extra blocked</param>
+        /// <param name="bestX">The best</param>
+        /// <param name="bestY">The best</param>
+        /// <returns>The bool</returns>
         private static bool FindNearestWalkable(SurvivalWorldMap map, int cx, int cy,
             Func<int, int, bool> extraBlocked, out int bestX, out int bestY)
         {
@@ -242,6 +260,14 @@ namespace Alis.Sample.Survival
             return false;
         }
 
+        /// <summary>
+        /// Heuristics the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="gx">The gx</param>
+        /// <param name="gy">The gy</param>
+        /// <returns>The float</returns>
         private static float Heuristic(int x, int y, int gx, int gy)
         {
             return Math.Abs(x - gx) + Math.Abs(y - gy);

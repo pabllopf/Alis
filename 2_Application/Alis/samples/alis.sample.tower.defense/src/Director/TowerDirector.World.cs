@@ -16,8 +16,15 @@ using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.TowerDefense
 {
+    /// <summary>
+    /// The tower director class
+    /// </summary>
     public sealed partial class TowerDirector
     {
+        /// <summary>
+        /// Draws the world using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawWorld(UiBatch ui)
         {
             float shx = _game.ShakeX;
@@ -35,6 +42,12 @@ namespace Alis.Sample.TowerDefense
             DrawFloatingTexts(ui, shx, shy);
         }
 
+        /// <summary>
+        /// Draws the ground using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawGround(UiBatch ui, float shx, float shy)
         {
             TowerGridMap map = _game.Map;
@@ -89,6 +102,16 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Draws the tile using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="resource">The resource</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="size">The size</param>
+        /// <param name="tint">The tint</param>
+        /// <param name="rotation">The rotation</param>
         private void DrawTile(UiBatch ui, string resource, float x, float y, float size, Color? tint = null,
             float rotation = 0f)
         {
@@ -103,12 +126,27 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Draws the water tile using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="px">The px</param>
+        /// <param name="py">The py</param>
+        /// <param name="size">The size</param>
         private void DrawWaterTile(UiBatch ui, int x, int y, float px, float py, float size)
         {
             int frame = (((int) (_time * 2.4f) + x + y) & 1) + 1;
             DrawTile(ui, "Tiles/water_" + frame + ".bmp", px, py, size);
         }
 
+        /// <summary>
+        /// Draws the base using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawBase(UiBatch ui, float shx, float shy)
         {
             float cx = _game.Map.BaseCenterX + shx;
@@ -200,6 +238,12 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Draws the base health bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawBaseHealthBar(UiBatch ui, float shx, float shy)
         {
             float width = 68f;
@@ -220,6 +264,12 @@ namespace Alis.Sample.TowerDefense
             ui.Outline(x, y, width, height, 1f, new Color(238, 236, 224, 170));
         }
 
+        /// <summary>
+        /// Draws the decorations using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawDecorations(UiBatch ui, float shx, float shy)
         {
             IReadOnlyList<MapDecoration> decorations = _game.Map.Decorations;
@@ -238,6 +288,12 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Draws the spawn portals using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawSpawnPortals(UiBatch ui, float shx, float shy)
         {
             IReadOnlyList<GridPoint> spawns = _game.Map.SpawnPoints;
@@ -264,6 +320,12 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Draws the ranges and highlights using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawRangesAndHighlights(UiBatch ui, float shx, float shy)
         {
             TowerGridMap map = _game.Map;
@@ -329,6 +391,12 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Draws the entities using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawEntities(UiBatch ui, float shx, float shy)
         {
             _drawQueue.Clear();
@@ -359,6 +427,13 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Draws the tower using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="tower">The tower</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawTower(UiBatch ui, TowerEntity tower, float shx, float shy)
         {
             float x = tower.WorldX + shx;
@@ -426,6 +501,13 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Draws the enemy using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawEnemy(UiBatch ui, EnemyEntity enemy, float shx, float shy)
         {
             EnemyDef def = enemy.Def;
@@ -530,6 +612,11 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Enemies the frame using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <returns>The int</returns>
         private static int EnemyFrame(EnemyEntity enemy)
         {
             switch (enemy.State)
@@ -549,6 +636,12 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Draws the ghost preview using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawGhostPreview(UiBatch ui, float shx, float shy)
         {
             if (!_game.IsPlacingTower || _game.Screen != TowerScreen.Playing || !_mouseValid)
@@ -598,6 +691,12 @@ namespace Alis.Sample.TowerDefense
             ui.Text(message, px, textY, color, 0.65f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the projectiles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawProjectiles(UiBatch ui, float shx, float shy)
         {
             for (int i = 0; i < _game.Projectiles.Count; i++)
@@ -679,6 +778,13 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Draws the lightning projectile using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="p">The </param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawLightningProjectile(UiBatch ui, ProjectileEntity p, float shx, float shy)
         {
             if (p.LightningPoints == null || p.LightningPoints.Count < 2)
@@ -736,6 +842,12 @@ namespace Alis.Sample.TowerDefense
                 new Color(255, 246, 200, (int) (210 * alpha)), 1.8f);
         }
 
+        /// <summary>
+        /// Draws the particles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawParticles(UiBatch ui, float shx, float shy)
         {
             IReadOnlyList<Particle> particles = _game.Effects.Particles.Particles;
@@ -802,6 +914,12 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Draws the floating texts using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="shx">The shx</param>
+        /// <param name="shy">The shy</param>
         private void DrawFloatingTexts(UiBatch ui, float shx, float shy)
         {
             IReadOnlyList<TowerFloatingText> texts = _game.Effects.FloatingTexts;
@@ -816,6 +934,10 @@ namespace Alis.Sample.TowerDefense
             }
         }
 
+        /// <summary>
+        /// Draws the debug overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawDebugOverlay(UiBatch ui)
         {
             TowerGridMap map = _game.Map;
@@ -1036,6 +1158,16 @@ namespace Alis.Sample.TowerDefense
                 panelX + 8f, ty, new Color(190, 208, 220, 255), 0.65f);
         }
 
+        /// <summary>
+        /// Draws the range circle using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="color">The color</param>
+        /// <param name="fillAlpha">The fill alpha</param>
+        /// <param name="ringThickness">The ring thickness</param>
         private void DrawRangeCircle(UiBatch ui, float cx, float cy, float radius, Color color, int fillAlpha,
             float ringThickness)
         {
@@ -1060,6 +1192,15 @@ namespace Alis.Sample.TowerDefense
             DrawCircleOutline(ui, cx, cy, radius, WithAlpha(color, 205), ringThickness);
         }
 
+        /// <summary>
+        /// Draws the circle outline using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="color">The color</param>
+        /// <param name="thickness">The thickness</param>
         private static void DrawCircleOutline(UiBatch ui, float cx, float cy, float radius, Color color,
             float thickness)
         {

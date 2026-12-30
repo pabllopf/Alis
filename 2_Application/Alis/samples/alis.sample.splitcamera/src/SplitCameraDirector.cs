@@ -25,72 +25,258 @@ namespace Alis.Sample.SplitCamera
     /// </summary>
     public sealed class SplitCameraDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The menu width
+        /// </summary>
         private const float MenuWidth = 460f;
+        /// <summary>
+        /// The menu item height
+        /// </summary>
         private const float MenuItemHeight = 54f;
+        /// <summary>
+        /// The menu spacing
+        /// </summary>
         private const float MenuSpacing = 10f;
+        /// <summary>
+        /// The menu title height
+        /// </summary>
         private const float MenuTitleHeight = 64f;
+        /// <summary>
+        /// The menu top
+        /// </summary>
         private const float MenuTopY = 386f;
+        /// <summary>
+        /// The pause top
+        /// </summary>
         private const float PauseTopY = 180f;
+        /// <summary>
+        /// The pause title height
+        /// </summary>
         private const float PauseTitleHeight = 132f;
+        /// <summary>
+        /// The game over top
+        /// </summary>
         private const float GameOverTopY = 336f;
+        /// <summary>
+        /// The game over title height
+        /// </summary>
         private const float GameOverTitleHeight = 64f;
+        /// <summary>
+        /// The tile size
+        /// </summary>
         private const float TileSize = 64f;
+        /// <summary>
+        /// The arena center
+        /// </summary>
         private const float ArenaCenterX = 800f;
+        /// <summary>
+        /// The arena center
+        /// </summary>
         private const float ArenaCenterY = 550f;
 
+        /// <summary>
+        /// The color
+        /// </summary>
         private readonly UiWidgetTheme _baseTheme = CreateThemedPalette(new Color(86, 132, 204, 255),
             new Color(255, 214, 128, 255), new Color(108, 214, 255, 255));
+        /// <summary>
+        /// The color
+        /// </summary>
         private readonly UiWidgetTheme _p1Theme = CreateThemedPalette(new Color(96, 190, 255, 255),
             new Color(96, 190, 255, 255), new Color(164, 230, 255, 255));
+        /// <summary>
+        /// The color
+        /// </summary>
         private readonly UiWidgetTheme _p2Theme = CreateThemedPalette(new Color(255, 154, 108, 255),
             new Color(255, 154, 108, 255), new Color(255, 210, 158, 255));
+        /// <summary>
+        /// The split camera game
+        /// </summary>
         private readonly SplitCameraGame _game = new SplitCameraGame();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, Image> _images = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The icon
+        /// </summary>
         private Image _icon;
+        /// <summary>
+        /// The pixel
+        /// </summary>
         private Image _pixel;
+        /// <summary>
+        /// The shadow
+        /// </summary>
         private Image _shadow;
+        /// <summary>
+        /// The star
+        /// </summary>
         private Image _star;
+        /// <summary>
+        /// The heart
+        /// </summary>
         private Image _heart;
+        /// <summary>
+        /// The slime sheet
+        /// </summary>
         private Image _slimeSheet;
+        /// <summary>
+        /// The bat sheet
+        /// </summary>
         private Image _batSheet;
+        /// <summary>
+        /// The eye sheet
+        /// </summary>
         private Image _eyeSheet;
+        /// <summary>
+        /// The brute sheet
+        /// </summary>
         private Image _bruteSheet;
+        /// <summary>
+        /// The bolt
+        /// </summary>
         private Image _bolt;
+        /// <summary>
+        /// The fire
+        /// </summary>
         private Image _fire;
+        /// <summary>
+        /// The tree
+        /// </summary>
         private Image _tree;
+        /// <summary>
+        /// The well
+        /// </summary>
         private Image _well;
+        /// <summary>
+        /// The train
+        /// </summary>
         private Image _train;
+        /// <summary>
+        /// The flower
+        /// </summary>
         private Image _flower;
+        /// <summary>
+        /// The grass
+        /// </summary>
         private Image _grassA;
+        /// <summary>
+        /// The grass
+        /// </summary>
         private Image _grassB;
+        /// <summary>
+        /// The path tile
+        /// </summary>
         private Image _pathTile;
+        /// <summary>
+        /// The plaza tile
+        /// </summary>
         private Image _plazaTile;
+        /// <summary>
+        /// The frames
+        /// </summary>
         private Image[][] _p1Frames;
+        /// <summary>
+        /// The frames
+        /// </summary>
         private Image[][] _p2Frames;
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The music playing
+        /// </summary>
         private bool _musicPlaying;
+        /// <summary>
+        /// The help open
+        /// </summary>
         private bool _helpOpen;
+        /// <summary>
+        /// The auto shot path
+        /// </summary>
         private string _autoShotPath;
+        /// <summary>
+        /// The auto shot frame
+        /// </summary>
         private int _autoShotFrame;
+        /// <summary>
+        /// The frame counter
+        /// </summary>
         private int _frameCounter;
+        /// <summary>
+        /// The time
+        /// </summary>
         private float _time;
+        /// <summary>
+        /// The hurt flash
+        /// </summary>
         private float _hurtFlash;
+        /// <summary>
+        /// The pickup flash
+        /// </summary>
         private float _pickupFlash;
+        /// <summary>
+        /// The revive flash
+        /// </summary>
         private float _reviveFlash;
+        /// <summary>
+        /// The wave flash
+        /// </summary>
         private float _waveFlash;
+        /// <summary>
+        /// The combo popup time
+        /// </summary>
         private float _comboPopupTime;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _comboPopupText = string.Empty;
+        /// <summary>
+        /// The up
+        /// </summary>
         private bool _p1Up;
+        /// <summary>
+        /// The down
+        /// </summary>
         private bool _p1Down;
+        /// <summary>
+        /// The left
+        /// </summary>
         private bool _p1Left;
+        /// <summary>
+        /// The right
+        /// </summary>
         private bool _p1Right;
+        /// <summary>
+        /// The up
+        /// </summary>
         private bool _p2Up;
+        /// <summary>
+        /// The down
+        /// </summary>
         private bool _p2Down;
+        /// <summary>
+        /// The left
+        /// </summary>
         private bool _p2Left;
+        /// <summary>
+        /// The right
+        /// </summary>
         private bool _p2Right;
 
+        /// <summary>
+        /// The world drawable
+        /// </summary>
         private readonly struct WorldDrawable
         {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="WorldDrawable"/> class
+            /// </summary>
+            /// <param name="type">The type</param>
+            /// <param name="index">The index</param>
+            /// <param name="sortY">The sort</param>
             public WorldDrawable(int type, int index, float sortY)
             {
                 Type = type;
@@ -98,8 +284,17 @@ namespace Alis.Sample.SplitCamera
                 SortY = sortY;
             }
 
+            /// <summary>
+            /// Gets the value of the type
+            /// </summary>
             public int Type { get; }
+            /// <summary>
+            /// Gets the value of the index
+            /// </summary>
             public int Index { get; }
+            /// <summary>
+            /// Gets the value of the sort y
+            /// </summary>
             public float SortY { get; }
         }
 
@@ -372,6 +567,11 @@ namespace Alis.Sample.SplitCamera
             DrawGame(ui, UiViewport.Fit(1280, 720, SplitCameraGame.DesignWidth, SplitCameraGame.DesignHeight));
         }
 
+        /// <summary>
+        /// Builds the player frames using the specified player two
+        /// </summary>
+        /// <param name="playerTwo">The player two</param>
+        /// <returns>The frames</returns>
         private static Image[][] BuildPlayerFrames(bool playerTwo)
         {
             string prefix = playerTwo ? "p2_" : string.Empty;
@@ -395,6 +595,11 @@ namespace Alis.Sample.SplitCamera
             return frames;
         }
 
+        /// <summary>
+        /// Updates the movement using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="down">The down</param>
         private void UpdateMovement(ConsoleKey key, bool down)
         {
             if (key == ConsoleKey.W)
@@ -431,6 +636,12 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Navigates the or activate using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="menu">The menu</param>
+        /// <param name="activate">The activate</param>
         private void NavigateOrActivate(ConsoleKey key, UiMenu menu, Action activate)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
@@ -450,6 +661,9 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Activates the main menu
+        /// </summary>
         private void ActivateMainMenu()
         {
             string item = _game.MainMenu.SelectedItem;
@@ -463,6 +677,9 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Activates the pause menu
+        /// </summary>
         private void ActivatePauseMenu()
         {
             string item = _game.PauseMenu.SelectedItem;
@@ -480,6 +697,9 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Activates the game over menu
+        /// </summary>
         private void ActivateGameOverMenu()
         {
             string item = _game.GameOverMenu.SelectedItem;
@@ -493,6 +713,9 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Handles the pointer
+        /// </summary>
         private void HandlePointer()
         {
             if (Context == null || Context.Pointer == null || !Context.Pointer.WasPressed(PointerButton.Left))
@@ -515,6 +738,14 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Tries the pointer using the specified menu
+        /// </summary>
+        /// <param name="menu">The menu</param>
+        /// <param name="point">The point</param>
+        /// <param name="topY">The top</param>
+        /// <param name="titleHeight">The title height</param>
+        /// <param name="activate">The activate</param>
         private void TryPointer(UiMenu menu, Vector2F point, float topY, float titleHeight, Action activate)
         {
             int hit = menu.HitTest(point.X, point.Y, 640f, topY, MenuWidth, MenuItemHeight, MenuSpacing,
@@ -527,6 +758,13 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Creates the themed palette using the specified border
+        /// </summary>
+        /// <param name="border">The border</param>
+        /// <param name="accent">The accent</param>
+        /// <param name="accentSoft">The accent soft</param>
+        /// <returns>The ui widget theme</returns>
         private static UiWidgetTheme CreateThemedPalette(Color border, Color accent, Color accentSoft)
         {
             return new UiWidgetTheme
@@ -551,12 +789,26 @@ namespace Alis.Sample.SplitCamera
             };
         }
 
+        /// <summary>
+        /// Menus the panel height using the specified count
+        /// </summary>
+        /// <param name="count">The count</param>
+        /// <param name="titleHeight">The title height</param>
+        /// <returns>The float</returns>
         private static float MenuPanelHeight(int count, float titleHeight)
         {
             float items = count <= 0 ? 0f : count * MenuItemHeight + (count - 1) * MenuSpacing;
             return titleHeight + items + 16f;
         }
 
+        /// <summary>
+        /// Ises the pointer over using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <returns>The bool</returns>
         private bool IsPointerOver(float x, float y, float width, float height)
         {
             if (Context?.Pointer == null || !Context.Pointer.HasData)
@@ -568,6 +820,19 @@ namespace Alis.Sample.SplitCamera
             return point.X >= x && point.X <= x + width && point.Y >= y && point.Y <= y + height;
         }
 
+        /// <summary>
+        /// Draws the themed menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="menu">The menu</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="topY">The top</param>
+        /// <param name="title">The title</param>
+        /// <param name="titleHeight">The title height</param>
+        /// <param name="titleScale">The title scale</param>
+        /// <param name="titleOffsetY">The title offset</param>
+        /// <param name="theme">The theme</param>
+        /// <param name="header">The header</param>
         private void DrawThemedMenu(UiBatch ui, UiMenu menu, float centerX, float topY, string title,
             float titleHeight, float titleScale, float titleOffsetY, UiWidgetTheme theme, Action header = null)
         {
@@ -595,6 +860,18 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Draws the chip auto using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="theme">The theme</param>
+        /// <param name="accent">The accent</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="height">The height</param>
+        /// <param name="minWidth">The min width</param>
         private static void DrawChipAuto(UiBatch ui, float x, float y, string label, UiWidgetTheme theme,
             Color? accent = null, float scale = 0.95f, float height = 26f, float minWidth = 64f)
         {
@@ -603,6 +880,13 @@ namespace Alis.Sample.SplitCamera
             UiWidgets.Chip(ui, x, y, width, height, label, theme, accent, scale);
         }
 
+        /// <summary>
+        /// Draws the language chip using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="rightX">The right</param>
+        /// <param name="y">The </param>
+        /// <param name="theme">The theme</param>
         private void DrawLanguageChip(UiBatch ui, float rightX, float y, UiWidgetTheme theme)
         {
             string hint = SampleLocalization.LanguageHint;
@@ -610,6 +894,10 @@ namespace Alis.Sample.SplitCamera
             UiWidgets.Chip(ui, rightX - width, y, width, 28f, hint, theme, theme.AccentSoft, 0.95f);
         }
 
+        /// <summary>
+        /// Plays the event using the specified ev
+        /// </summary>
+        /// <param name="ev">The ev</param>
         private void PlayEvent(SplitEvent ev)
         {
             switch (ev)
@@ -681,6 +969,9 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Toggles the fullscreen
+        /// </summary>
         private void ToggleFullscreen()
         {
             if (Context?.GraphicManager == null)
@@ -691,11 +982,35 @@ namespace Alis.Sample.SplitCamera
             Context.GraphicManager.SetFullscreen(!Context.GraphicManager.IsFullscreen);
         }
 
+        /// <summary>
+        /// Insides the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="clipX">The clip</param>
+        /// <param name="clipY">The clip</param>
+        /// <param name="clipW">The clip</param>
+        /// <param name="clipH">The clip</param>
+        /// <returns>The bool</returns>
         private static bool Inside(float x, float y, float clipX, float clipY, float clipW, float clipH)
         {
             return x >= clipX && x <= clipX + clipW && y >= clipY && y <= clipY + clipH;
         }
 
+        /// <summary>
+        /// Draws the clipped image using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="image">The image</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="tint">The tint</param>
+        /// <param name="clipX">The clip</param>
+        /// <param name="clipY">The clip</param>
+        /// <param name="clipW">The clip</param>
+        /// <param name="clipH">The clip</param>
         private static void DrawClippedImage(UiBatch ui, Image image, float x, float y, float width, float height,
             Color? tint, float clipX, float clipY, float clipW, float clipH)
         {
@@ -708,6 +1023,24 @@ namespace Alis.Sample.SplitCamera
                 clipX, clipY, clipW, clipH);
         }
 
+        /// <summary>
+        /// Draws the clipped region using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="image">The image</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="sourceX">The source</param>
+        /// <param name="sourceY">The source</param>
+        /// <param name="sourceWidth">The source width</param>
+        /// <param name="sourceHeight">The source height</param>
+        /// <param name="tint">The tint</param>
+        /// <param name="clipX">The clip</param>
+        /// <param name="clipY">The clip</param>
+        /// <param name="clipW">The clip</param>
+        /// <param name="clipH">The clip</param>
         private static void DrawClippedRegion(UiBatch ui, Image image, float x, float y, float width, float height,
             float sourceX, float sourceY, float sourceWidth, float sourceHeight, Color? tint,
             float clipX, float clipY, float clipW, float clipH)
@@ -737,6 +1070,15 @@ namespace Alis.Sample.SplitCamera
             ui.ImageRegion(image, left, top, right - left, bottom - top, sx, sy, sw, sh, tint);
         }
 
+        /// <summary>
+        /// Draws the solid using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="color">The color</param>
         private void DrawSolid(UiBatch ui, float x, float y, float width, float height, Color color)
         {
             if (width <= 0f || height <= 0f || color.A == 0)
@@ -754,6 +1096,19 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Draws the solid clipped using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="color">The color</param>
+        /// <param name="clipX">The clip</param>
+        /// <param name="clipY">The clip</param>
+        /// <param name="clipW">The clip</param>
+        /// <param name="clipH">The clip</param>
         private void DrawSolidClipped(UiBatch ui, float x, float y, float width, float height, Color color,
             float clipX, float clipY, float clipW, float clipH)
         {
@@ -834,6 +1189,12 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Draws the low health frame using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="player">The player</param>
         private void DrawLowHealthFrame(UiBatch ui, float x, SplitPlayer player)
         {
             if (_game.Screen != SplitCameraScreen.Playing || player.IsDowned || player.Health > 1)
@@ -850,6 +1211,12 @@ namespace Alis.Sample.SplitCamera
             DrawSolid(ui, x + 630f, 0f, 10f, 720f, red);
         }
 
+        /// <summary>
+        /// Draws the backdrop using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="leftTint">The left tint</param>
+        /// <param name="rightTint">The right tint</param>
         private void DrawBackdrop(UiBatch ui, Color leftTint, Color rightTint)
         {
             for (int i = 0; i < 12; i++)
@@ -876,6 +1243,10 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Draws the menu screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMenuScreen(UiBatch ui)
         {
             Color cyan = new Color(96, 190, 255, 255);
@@ -917,6 +1288,19 @@ namespace Alis.Sample.SplitCamera
                 new Color(190, 212, 240, 255), 1.0f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the control card using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="title">The title</param>
+        /// <param name="accent">The accent</param>
+        /// <param name="lines">The lines</param>
+        /// <param name="playerTwo">The player two</param>
+        /// <param name="theme">The theme</param>
         private void DrawControlCard(UiBatch ui, float x, float y, float width, float height, string title,
             Color accent, string[] lines, bool playerTwo, UiWidgetTheme theme)
         {
@@ -938,6 +1322,10 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Draws the pause screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPauseScreen(UiBatch ui)
         {
             Color cyan = new Color(96, 190, 255, 255);
@@ -956,6 +1344,10 @@ namespace Alis.Sample.SplitCamera
                 new Color(190, 212, 240, 255), 1.0f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the game over screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawGameOverScreen(UiBatch ui)
         {
             Color cyan = new Color(96, 190, 255, 255);
@@ -983,6 +1375,20 @@ namespace Alis.Sample.SplitCamera
                 new Color(190, 212, 240, 255), 1.0f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the result card using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="player">The player</param>
+        /// <param name="title">The title</param>
+        /// <param name="accent">The accent</param>
+        /// <param name="theme">The theme</param>
+        /// <param name="frames">The frames</param>
+        /// <param name="playerTwo">The player two</param>
         private void DrawResultCard(UiBatch ui, float x, float y, float width, float height, SplitPlayer player,
             string title, Color accent, UiWidgetTheme theme, Image[][] frames, bool playerTwo)
         {
@@ -1006,6 +1412,10 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Draws the help screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHelpScreen(UiBatch ui)
         {
             Color cyan = new Color(96, 190, 255, 255);
@@ -1097,6 +1507,17 @@ namespace Alis.Sample.SplitCamera
             ui.Text("F1 OR ESC TO RETURN", 640f, 652f, gold, 1.0f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the help enemy using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="sheet">The sheet</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="size">The size</param>
+        /// <param name="name">The name</param>
+        /// <param name="description">The description</param>
+        /// <param name="accent">The accent</param>
         private void DrawHelpEnemy(UiBatch ui, Image sheet, float x, float y, float size, string name,
             string description, Color accent)
         {
@@ -1110,6 +1531,13 @@ namespace Alis.Sample.SplitCamera
             ui.Text(description, x + size + 16f, y + 28f, new Color(206, 224, 244, 255), 0.9f);
         }
 
+        /// <summary>
+        /// Draws the view using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="offsetX">The offset</param>
+        /// <param name="cameraOwner">The camera owner</param>
+        /// <param name="primary">The primary</param>
         private void DrawView(UiBatch ui, float offsetX, SplitPlayer cameraOwner, bool primary)
         {
             Color accent = primary ? new Color(96, 190, 255, 255) : new Color(255, 154, 108, 255);
@@ -1135,6 +1563,12 @@ namespace Alis.Sample.SplitCamera
             DrawHudText(ui, offsetX, cameraOwner, accent);
         }
 
+        /// <summary>
+        /// Chooses the tile using the specified cell x
+        /// </summary>
+        /// <param name="cellX">The cell</param>
+        /// <param name="cellY">The cell</param>
+        /// <returns>The image</returns>
         private Image ChooseTile(int cellX, int cellY)
         {
             float worldX = cellX * TileSize + TileSize * 0.5f;
@@ -1155,6 +1589,17 @@ namespace Alis.Sample.SplitCamera
             return (cellX + cellY) % 2 == 0 ? _grassA : _grassB;
         }
 
+        /// <summary>
+        /// Draws the ground using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="offsetX">The offset</param>
+        /// <param name="cameraX">The camera</param>
+        /// <param name="cameraY">The camera</param>
+        /// <param name="clipX">The clip</param>
+        /// <param name="clipY">The clip</param>
+        /// <param name="clipW">The clip</param>
+        /// <param name="clipH">The clip</param>
         private void DrawGround(UiBatch ui, float offsetX, float cameraX, float cameraY, float clipX,
             float clipY, float clipW, float clipH)
         {
@@ -1187,11 +1632,20 @@ namespace Alis.Sample.SplitCamera
             DrawSolid(ui, offsetX, SplitsBottom(), SplitCameraGame.ViewWidth, 40f, new Color(4, 8, 14, 70));
         }
 
+        /// <summary>
+        /// Splitses the bottom
+        /// </summary>
+        /// <returns>The float</returns>
         private static float SplitsBottom()
         {
             return SplitCameraGame.DesignHeight - 40f;
         }
 
+        /// <summary>
+        /// Props the image using the specified prop
+        /// </summary>
+        /// <param name="prop">The prop</param>
+        /// <returns>The image</returns>
         private Image PropImage(SplitProp prop)
         {
             switch (prop.Kind)
@@ -1207,6 +1661,21 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Draws the shadow using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="offsetX">The offset</param>
+        /// <param name="worldX">The world</param>
+        /// <param name="worldY">The world</param>
+        /// <param name="cameraX">The camera</param>
+        /// <param name="cameraY">The camera</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="clipX">The clip</param>
+        /// <param name="clipY">The clip</param>
+        /// <param name="clipW">The clip</param>
+        /// <param name="clipH">The clip</param>
         private void DrawShadow(UiBatch ui, float offsetX, float worldX, float worldY, float cameraX, float cameraY,
             float width, float height, float clipX, float clipY, float clipW, float clipH)
         {
@@ -1221,6 +1690,17 @@ namespace Alis.Sample.SplitCamera
                 clipX, clipY, clipW, clipH);
         }
 
+        /// <summary>
+        /// Draws the shadows using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="offsetX">The offset</param>
+        /// <param name="cameraX">The camera</param>
+        /// <param name="cameraY">The camera</param>
+        /// <param name="clipX">The clip</param>
+        /// <param name="clipY">The clip</param>
+        /// <param name="clipW">The clip</param>
+        /// <param name="clipH">The clip</param>
         private void DrawShadows(UiBatch ui, float offsetX, float cameraX, float cameraY, float clipX,
             float clipY, float clipW, float clipH)
         {
@@ -1254,6 +1734,18 @@ namespace Alis.Sample.SplitCamera
             DrawPlayerShadow(ui, offsetX, _game.PlayerTwo, cameraX, cameraY, clipX, clipY, clipW, clipH);
         }
 
+        /// <summary>
+        /// Draws the player shadow using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="offsetX">The offset</param>
+        /// <param name="player">The player</param>
+        /// <param name="cameraX">The camera</param>
+        /// <param name="cameraY">The camera</param>
+        /// <param name="clipX">The clip</param>
+        /// <param name="clipY">The clip</param>
+        /// <param name="clipW">The clip</param>
+        /// <param name="clipH">The clip</param>
         private void DrawPlayerShadow(UiBatch ui, float offsetX, SplitPlayer player, float cameraX, float cameraY,
             float clipX, float clipY, float clipW, float clipH)
         {
@@ -1261,6 +1753,17 @@ namespace Alis.Sample.SplitCamera
                 clipH);
         }
 
+        /// <summary>
+        /// Draws the pickups using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="offsetX">The offset</param>
+        /// <param name="cameraX">The camera</param>
+        /// <param name="cameraY">The camera</param>
+        /// <param name="clipX">The clip</param>
+        /// <param name="clipY">The clip</param>
+        /// <param name="clipW">The clip</param>
+        /// <param name="clipH">The clip</param>
         private void DrawPickups(UiBatch ui, float offsetX, float cameraX, float cameraY, float clipX,
             float clipY, float clipW, float clipH)
         {
@@ -1287,6 +1790,17 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Draws the sorted world using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="offsetX">The offset</param>
+        /// <param name="cameraX">The camera</param>
+        /// <param name="cameraY">The camera</param>
+        /// <param name="clipX">The clip</param>
+        /// <param name="clipY">The clip</param>
+        /// <param name="clipW">The clip</param>
+        /// <param name="clipH">The clip</param>
         private void DrawSortedWorld(UiBatch ui, float offsetX, float cameraX, float cameraY, float clipX,
             float clipY, float clipW, float clipH)
         {
@@ -1328,6 +1842,18 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Draws the prop using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="prop">The prop</param>
+        /// <param name="offsetX">The offset</param>
+        /// <param name="cameraX">The camera</param>
+        /// <param name="cameraY">The camera</param>
+        /// <param name="clipX">The clip</param>
+        /// <param name="clipY">The clip</param>
+        /// <param name="clipW">The clip</param>
+        /// <param name="clipH">The clip</param>
         private void DrawProp(UiBatch ui, SplitProp prop, float offsetX, float cameraX, float cameraY,
             float clipX, float clipY, float clipW, float clipH)
         {
@@ -1344,6 +1870,18 @@ namespace Alis.Sample.SplitCamera
                 clipX, clipY, clipW, clipH);
         }
 
+        /// <summary>
+        /// Draws the enemy using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="offsetX">The offset</param>
+        /// <param name="cameraX">The camera</param>
+        /// <param name="cameraY">The camera</param>
+        /// <param name="clipX">The clip</param>
+        /// <param name="clipY">The clip</param>
+        /// <param name="clipW">The clip</param>
+        /// <param name="clipH">The clip</param>
         private void DrawEnemy(UiBatch ui, SplitEnemy enemy, float offsetX, float cameraX, float cameraY,
             float clipX, float clipY, float clipW, float clipH)
         {
@@ -1427,6 +1965,18 @@ namespace Alis.Sample.SplitCamera
                 frame * frameWidth, 0f, frameWidth, frameHeight, tint, clipX, clipY, clipW, clipH);
         }
 
+        /// <summary>
+        /// Draws the player using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="player">The player</param>
+        /// <param name="offsetX">The offset</param>
+        /// <param name="cameraX">The camera</param>
+        /// <param name="cameraY">The camera</param>
+        /// <param name="clipX">The clip</param>
+        /// <param name="clipY">The clip</param>
+        /// <param name="clipW">The clip</param>
+        /// <param name="clipH">The clip</param>
         private void DrawPlayer(UiBatch ui, SplitPlayer player, float offsetX, float cameraX, float cameraY,
             float clipX, float clipY, float clipW, float clipH)
         {
@@ -1510,6 +2060,18 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Draws the sword arc using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="player">The player</param>
+        /// <param name="offsetX">The offset</param>
+        /// <param name="cameraX">The camera</param>
+        /// <param name="cameraY">The camera</param>
+        /// <param name="clipX">The clip</param>
+        /// <param name="clipY">The clip</param>
+        /// <param name="clipW">The clip</param>
+        /// <param name="clipH">The clip</param>
         private void DrawSwordArc(UiBatch ui, SplitPlayer player, float offsetX, float cameraX, float cameraY,
             float clipX, float clipY, float clipW, float clipH)
         {
@@ -1545,6 +2107,17 @@ namespace Alis.Sample.SplitCamera
                 new Color(255, 246, 214, 235), clipX, clipY, clipW, clipH);
         }
 
+        /// <summary>
+        /// Draws the projectiles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="offsetX">The offset</param>
+        /// <param name="cameraX">The camera</param>
+        /// <param name="cameraY">The camera</param>
+        /// <param name="clipX">The clip</param>
+        /// <param name="clipY">The clip</param>
+        /// <param name="clipW">The clip</param>
+        /// <param name="clipH">The clip</param>
         private void DrawProjectiles(UiBatch ui, float offsetX, float cameraX, float cameraY, float clipX,
             float clipY, float clipW, float clipH)
         {
@@ -1576,6 +2149,17 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Draws the effects using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="offsetX">The offset</param>
+        /// <param name="cameraX">The camera</param>
+        /// <param name="cameraY">The camera</param>
+        /// <param name="clipX">The clip</param>
+        /// <param name="clipY">The clip</param>
+        /// <param name="clipW">The clip</param>
+        /// <param name="clipH">The clip</param>
         private void DrawEffects(UiBatch ui, float offsetX, float cameraX, float cameraY, float clipX,
             float clipY, float clipW, float clipH)
         {
@@ -1593,6 +2177,17 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Draws the combat overlays using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="offsetX">The offset</param>
+        /// <param name="cameraX">The camera</param>
+        /// <param name="cameraY">The camera</param>
+        /// <param name="clipX">The clip</param>
+        /// <param name="clipY">The clip</param>
+        /// <param name="clipW">The clip</param>
+        /// <param name="clipH">The clip</param>
         private void DrawCombatOverlays(UiBatch ui, float offsetX, float cameraX, float cameraY, float clipX,
             float clipY, float clipW, float clipH)
         {
@@ -1640,6 +2235,18 @@ namespace Alis.Sample.SplitCamera
             DrawRespawnBar(ui, _game.PlayerTwo, offsetX, cameraX, cameraY, clipX, clipY, clipW, clipH);
         }
 
+        /// <summary>
+        /// Draws the respawn bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="player">The player</param>
+        /// <param name="offsetX">The offset</param>
+        /// <param name="cameraX">The camera</param>
+        /// <param name="cameraY">The camera</param>
+        /// <param name="clipX">The clip</param>
+        /// <param name="clipY">The clip</param>
+        /// <param name="clipW">The clip</param>
+        /// <param name="clipH">The clip</param>
         private void DrawRespawnBar(UiBatch ui, SplitPlayer player, float offsetX, float cameraX, float cameraY,
             float clipX, float clipY, float clipW, float clipH)
         {
@@ -1662,6 +2269,20 @@ namespace Alis.Sample.SplitCamera
                 new Color(255, 190, 120, 245), clipX, clipY, clipW, clipH);
         }
 
+        /// <summary>
+        /// Draws the ring using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="segments">The segments</param>
+        /// <param name="thickness">The thickness</param>
+        /// <param name="color">The color</param>
+        /// <param name="clipX">The clip</param>
+        /// <param name="clipY">The clip</param>
+        /// <param name="clipW">The clip</param>
+        /// <param name="clipH">The clip</param>
         private void DrawRing(UiBatch ui, float centerX, float centerY, float radius, int segments, float thickness,
             Color color, float clipX, float clipY, float clipW, float clipH)
         {
@@ -1675,6 +2296,16 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Draws the teammate edge marker using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="offsetX">The offset</param>
+        /// <param name="cameraOwner">The camera owner</param>
+        /// <param name="clipX">The clip</param>
+        /// <param name="clipY">The clip</param>
+        /// <param name="clipW">The clip</param>
+        /// <param name="clipH">The clip</param>
         private void DrawTeammateEdgeMarker(UiBatch ui, float offsetX, SplitPlayer cameraOwner, float clipX,
             float clipY, float clipW, float clipH)
         {
@@ -1726,6 +2357,13 @@ namespace Alis.Sample.SplitCamera
             ui.Text(text, markerX, markerY + 13f, accent, 0.95f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the hud images using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="offsetX">The offset</param>
+        /// <param name="owner">The owner</param>
+        /// <param name="accent">The accent</param>
         private void DrawHudImages(UiBatch ui, float offsetX, SplitPlayer owner, Color accent)
         {
             float width = SplitCameraGame.ViewWidth;
@@ -1852,6 +2490,17 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Draws the cooldown bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="cooldown">The cooldown</param>
+        /// <param name="maxCooldown">The max cooldown</param>
+        /// <param name="color">The color</param>
+        /// <param name="theme">The theme</param>
         private void DrawCooldownBar(UiBatch ui, float x, float y, float width, float cooldown, float maxCooldown,
             Color color, UiWidgetTheme theme)
         {
@@ -1860,6 +2509,17 @@ namespace Alis.Sample.SplitCamera
                 new Color((int) color.R, (int) color.G, (int) color.B, 190), theme, 0);
         }
 
+        /// <summary>
+        /// Draws the world text using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="offsetX">The offset</param>
+        /// <param name="cameraX">The camera</param>
+        /// <param name="cameraY">The camera</param>
+        /// <param name="clipX">The clip</param>
+        /// <param name="clipY">The clip</param>
+        /// <param name="clipW">The clip</param>
+        /// <param name="clipH">The clip</param>
         private void DrawWorldText(UiBatch ui, float offsetX, float cameraX, float cameraY, float clipX,
             float clipY, float clipW, float clipH)
         {
@@ -1906,6 +2566,18 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Draws the player name using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="offsetX">The offset</param>
+        /// <param name="player">The player</param>
+        /// <param name="cameraX">The camera</param>
+        /// <param name="cameraY">The camera</param>
+        /// <param name="clipX">The clip</param>
+        /// <param name="clipY">The clip</param>
+        /// <param name="clipW">The clip</param>
+        /// <param name="clipH">The clip</param>
         private void DrawPlayerName(UiBatch ui, float offsetX, SplitPlayer player, float cameraX, float cameraY,
             float clipX, float clipY, float clipW, float clipH)
         {
@@ -1925,6 +2597,13 @@ namespace Alis.Sample.SplitCamera
             ui.Text(text, sx, sy, color, 0.9f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the hud text using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="offsetX">The offset</param>
+        /// <param name="owner">The owner</param>
+        /// <param name="accent">The accent</param>
         private void DrawHudText(UiBatch ui, float offsetX, SplitPlayer owner, Color accent)
         {
             float width = SplitCameraGame.ViewWidth;

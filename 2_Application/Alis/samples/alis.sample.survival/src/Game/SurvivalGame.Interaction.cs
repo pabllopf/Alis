@@ -10,6 +10,9 @@ using Alis.Core.Aspect.Math.Definition;
 
 namespace Alis.Sample.Survival
 {
+    /// <summary>
+    /// The survival game class
+    /// </summary>
     public sealed partial class SurvivalGame
     {
         /// <summary>Handles interact key press near resources, structures or water.</summary>
@@ -145,6 +148,9 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Releases the interaction for action
+        /// </summary>
         internal void ReleaseInteractionForAction()
         {
             _interactHeld = false;
@@ -153,6 +159,10 @@ namespace Alis.Sample.Survival
             _gatherProgress = 0f;
         }
 
+        /// <summary>
+        /// Interacts the with structure using the specified structure
+        /// </summary>
+        /// <param name="structure">The structure</param>
         private void InteractWithStructure(StructureEntity structure)
         {
             switch (structure.Kind)
@@ -246,6 +256,10 @@ namespace Alis.Sample.Survival
             return true;
         }
 
+        /// <summary>
+        /// Updates the interaction using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateInteraction(float deltaTime)
         {
             _interactionMarkerX = 0f;
@@ -311,6 +325,9 @@ namespace Alis.Sample.Survival
             UpdateInteractionDisplay();
         }
 
+        /// <summary>
+        /// Updates the interaction display
+        /// </summary>
         private void UpdateInteractionDisplay()
         {
             if (_screen != SurvivalScreen.Playing || _player.Dead)
@@ -402,6 +419,11 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Finds the nearest interactable structure using the specified range
+        /// </summary>
+        /// <param name="range">The range</param>
+        /// <returns>The best</returns>
         private StructureEntity FindNearestInteractableStructure(float range)
         {
             float bestDist = range * range;
@@ -427,6 +449,11 @@ namespace Alis.Sample.Survival
             return best;
         }
 
+        /// <summary>
+        /// Ises the interactable structure using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The bool</returns>
         private static bool IsInteractableStructure(StructureKind kind)
         {
             return kind == StructureKind.WoodenChest || kind == StructureKind.Campfire ||
@@ -434,6 +461,11 @@ namespace Alis.Sample.Survival
                    kind == StructureKind.Bed || kind == StructureKind.WoodenDoor;
         }
 
+        /// <summary>
+        /// Finds the nearest resource using the specified range
+        /// </summary>
+        /// <param name="range">The range</param>
+        /// <returns>The best</returns>
         private ResourceNode FindNearestResource(float range)
         {
             ResourceNode best = null;
@@ -460,6 +492,14 @@ namespace Alis.Sample.Survival
             return best;
         }
 
+        /// <summary>
+        /// Tries the find nearby water using the specified tile
+        /// </summary>
+        /// <param name="tile">The tile</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="biome">The biome</param>
+        /// <returns>The found</returns>
         private bool TryFindNearbyWater(out TileType tile, out float x, out float y, out BiomeType biome)
         {
             int tx = (int) Math.Floor(_player.X / _map.TileSize);
@@ -502,6 +542,13 @@ namespace Alis.Sample.Survival
             return found;
         }
 
+        /// <summary>
+        /// Drinks the from water using the specified water tile
+        /// </summary>
+        /// <param name="waterTile">The water tile</param>
+        /// <param name="biome">The biome</param>
+        /// <param name="wx">The wx</param>
+        /// <param name="wy">The wy</param>
         private void DrinkFromWater(TileType waterTile, BiomeType biome, float wx, float wy)
         {
             bool contaminated = biome == BiomeType.DarkSwamp;
@@ -518,6 +565,9 @@ namespace Alis.Sample.Survival
             _effects.FloatingText(_player.X, _player.Y - 16f, "+30 WATER", new Color(150, 224, 250, 255), 0.65f, 0.8f);
         }
 
+        /// <summary>
+        /// Completes the fishing
+        /// </summary>
         private void CompleteFishing()
         {
             int rodSlot = _player.SelectedHotbar;
@@ -559,6 +609,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Completes the harvest cycle using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
         private void CompleteHarvestCycle(ResourceNode node)
         {
             if (node == null || !node.IsAvailable)
@@ -661,6 +715,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Records the resource state using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
         internal void RecordResourceState(ResourceNode node)
         {
             if (node == null || string.IsNullOrEmpty(node.Id))
@@ -684,6 +742,10 @@ namespace Alis.Sample.Survival
             saved.RespawnTimer = node.RespawnTimer;
         }
 
+        /// <summary>
+        /// Updates the resources using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateResources(float deltaTime)
         {
             for (int i = 0; i < _activeResources.Count; i++)
@@ -719,6 +781,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Updates the structures using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateStructures(float deltaTime)
         {
             for (int i = 0; i < _structures.Count; i++)
@@ -787,6 +853,10 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Completes the station job using the specified structure
+        /// </summary>
+        /// <param name="structure">The structure</param>
         private void CompleteStationJob(StructureEntity structure)
         {
             string recipeId = structure.JobRecipeId;
@@ -817,6 +887,10 @@ namespace Alis.Sample.Survival
             QueueSound("craft");
         }
 
+        /// <summary>
+        /// Updates the drops using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateDrops(float deltaTime)
         {
             float rangeSq = SurvivalConfig.PickupRange * SurvivalConfig.PickupRange;

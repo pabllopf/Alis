@@ -14,20 +14,59 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.PoolLegends
 {
+    /// <summary>
+    /// The pool director class
+    /// </summary>
     public sealed partial class PoolDirector
     {
+        /// <summary>
+        /// The invariant culture
+        /// </summary>
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClText = new Color(240, 242, 232, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClMuted = new Color(172, 186, 176, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClAccent = new Color(255, 208, 104, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClAccentSoft = new Color(132, 226, 170, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClGood = new Color(140, 236, 164, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClBad = new Color(255, 126, 120, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClWarn = new Color(255, 178, 92, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClCyan = new Color(122, 210, 255, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClBorder = new Color(68, 98, 82, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color ClTrack = new Color(8, 16, 12, 255);
 
+        /// <summary>
+        /// The color
+        /// </summary>
         private UiWidgetTheme _theme = new UiWidgetTheme
         {
             Shape = UiWidgetShape.CutCorner,
@@ -40,8 +79,14 @@ namespace Alis.Sample.PoolLegends
             SelectedText = new Color(255, 248, 224, 255), Track = new Color(8, 16, 12, 255),
             Positive = new Color(140, 236, 164, 255), Negative = new Color(255, 126, 120, 255)
         };
+        /// <summary>
+        /// Gets the value of the theme
+        /// </summary>
         private UiWidgetTheme Theme => _theme;
 
+        /// <summary>
+        /// Refreshes the theme colors
+        /// </summary>
         private void RefreshThemeColors()
         {
             UiThemeDef t = UiThemeCatalog.Get(_config.Settings.ThemeId);
@@ -57,10 +102,39 @@ namespace Alis.Sample.PoolLegends
             _theme.SelectedText = new Color(255, 248, 224, 255);
         }
 
+        /// <summary>
+        /// Cs the r
+        /// </summary>
+        /// <param name="r">The </param>
+        /// <param name="g">The </param>
+        /// <param name="b">The </param>
+        /// <param name="a">The </param>
+        /// <returns>The color</returns>
         private static Color C(int r, int g, int b, int a = 255) => new Color(r, g, b, a);
+        /// <summary>
+        /// As the c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color A(Color c, int alpha) => new Color((int)c.R, (int)c.G, (int)c.B, Math.Max(0, Math.Min(255, alpha)));
+        /// <summary>
+        /// Moneys the coins
+        /// </summary>
+        /// <param name="coins">The coins</param>
+        /// <returns>The string</returns>
         private static string Money(int coins) => coins.ToString("#,##0", Inv);
+        /// <summary>
+        /// Pcts the v
+        /// </summary>
+        /// <param name="v">The </param>
+        /// <returns>The string</returns>
         private static string Pct(double v) => (Math.Round(Math.Max(0, Math.Min(100, v)))).ToString("0", Inv) + "%";
+        /// <summary>
+        /// Times the str using the specified seconds
+        /// </summary>
+        /// <param name="seconds">The seconds</param>
+        /// <returns>The string</returns>
         private static string TimeStr(float seconds)
         {
             if (float.IsNaN(seconds) || float.IsInfinity(seconds) || seconds < 0f) seconds = 0f;
@@ -68,11 +142,33 @@ namespace Alis.Sample.PoolLegends
             return (total / 60).ToString("00", Inv) + ":" + (total % 60).ToString("00", Inv);
         }
 
+        /// <summary>
+        /// Labels the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="align">The align</param>
+        /// <param name="shadow">The shadow</param>
         private void Label(UiBatch ui, string text, float x, float y, Color color, float scale = 0.6f, UiTextAlign align = UiTextAlign.Left, bool shadow = true)
         {
             ui.Text(text ?? string.Empty, x, y, color, Math.Max(0.34f, scale), align, shadow);
         }
 
+        /// <summary>
+        /// Draws the wrapped using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="maxWidth">The max width</param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="maxLines">The max lines</param>
         private void DrawWrapped(UiBatch ui, string text, float x, float y, float maxWidth, Color color, float scale, int maxLines)
         {
             string[] words = (text ?? string.Empty).Split(new[] { ' ', '\n' }, StringSplitOptions.RemoveEmptyEntries);
@@ -87,9 +183,38 @@ namespace Alis.Sample.PoolLegends
             if (current.Length > 0 && lines < maxLines) ui.Text(current, x, y + lines * lineHeight, color, scale);
         }
 
+        /// <summary>
+        /// Hovers the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <returns>The bool</returns>
         private bool Hover(float x, float y, float w, float h) => _mouseValid && _mouseX >= x && _mouseX <= x + w && _mouseY >= y && _mouseY <= y + h;
+        /// <summary>
+        /// Clickeds the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <returns>The bool</returns>
         private bool Clicked(float x, float y, float w, float h) { if (Hover(x, y, w, h) && _leftPressed) { _leftPressed = false; return true; } return false; }
 
+        /// <summary>
+        /// Buttons the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="scale">The scale</param>
+        /// <returns>The bool</returns>
         private bool Button(UiBatch ui, float x, float y, float w, float h, string label, bool selected = false, bool enabled = true, float scale = 0.58f)
         {
             bool hover = Hover(x, y, w, h);
@@ -98,6 +223,19 @@ namespace Alis.Sample.PoolLegends
             return false;
         }
 
+        /// <summary>
+        /// Toggles the row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="on">The on</param>
+        /// <param name="toggle">The toggle</param>
+        /// <param name="scale">The scale</param>
+        /// <returns>The bool</returns>
         private bool ToggleRow(UiBatch ui, float x, float y, float w, float h, string label, bool on, Action toggle, float scale = 0.46f)
         {
             bool hover = Hover(x, y, w, h);
@@ -106,6 +244,21 @@ namespace Alis.Sample.PoolLegends
             return false;
         }
 
+        /// <summary>
+        /// Steps the row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="minus">The minus</param>
+        /// <param name="plus">The plus</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="enabled">The enabled</param>
+        /// <returns>The changed</returns>
         private bool StepRow(UiBatch ui, float x, float y, float w, float h, string label, string value, Action minus, Action plus, float scale = 0.44f, bool enabled = true)
         {
             Label(ui, label, x + 4f, y + h * 0.22f, ClText, scale);
@@ -119,6 +272,16 @@ namespace Alis.Sample.PoolLegends
             return changed;
         }
 
+        /// <summary>
+        /// Draws the bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="fraction">The fraction</param>
+        /// <param name="color">The color</param>
         private void DrawBar(UiBatch ui, float x, float y, float w, float h, float fraction, Color color)
         {
             float frac = Math.Max(0f, Math.Min(1f, fraction));
@@ -127,6 +290,12 @@ namespace Alis.Sample.PoolLegends
             ui.Outline(x, y, w, h, 1f, A(ClBorder, 170));
         }
 
+        /// <summary>
+        /// Draws the background using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="image">The image</param>
+        /// <param name="dimAlpha">The dim alpha</param>
         private void DrawBackground(UiBatch ui, string image, int dimAlpha = 145)
         {
             ui.Rect(0f, 0f, DesignW, DesignH, new Color(5, 10, 8, 255));
@@ -135,6 +304,12 @@ namespace Alis.Sample.PoolLegends
             ui.Rect(0f, 0f, DesignW, DesignH, new Color(4, 9, 7, dimAlpha));
         }
 
+        /// <summary>
+        /// Draws the header using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="title">The title</param>
+        /// <param name="subtitle">The subtitle</param>
         private void DrawHeader(UiBatch ui, string title, string subtitle)
         {
             ui.Rect(0f, 0f, DesignW, 64f, new Color(7, 16, 12, 236));
@@ -145,6 +320,11 @@ namespace Alis.Sample.PoolLegends
             Label(ui, subtitle, 90f, 35f, ClMuted, 0.5f);
         }
 
+        /// <summary>
+        /// Draws the game using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="viewport">The viewport</param>
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
             _frameTimeSmoothed = Math.Max(1f / 240f, _frameTimeSmoothed);
@@ -177,6 +357,10 @@ namespace Alis.Sample.PoolLegends
             if (_screen == PoolScreen.Game) ResolvePendingTableClick();
         }
 
+        /// <summary>
+        /// Draws the particles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawParticles(UiBatch ui)
         {
             for (int i = 0; i < _particles.Count; i++)
@@ -190,6 +374,10 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Draws the banner and toasts using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBannerAndToasts(UiBatch ui)
         {
             if (_bannerTimer > 0f && !string.IsNullOrEmpty(_bannerText))
@@ -218,6 +406,10 @@ namespace Alis.Sample.PoolLegends
         //  Main menu
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the main menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMainMenu(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_menu.bmp", 126);
@@ -272,6 +464,11 @@ namespace Alis.Sample.PoolLegends
             Label(ui, "Mouse aim  -  click to shoot", x + 2f, 636f, ClMuted, 0.4f);
         }
 
+        /// <summary>
+        /// Ranks the title using the specified rating
+        /// </summary>
+        /// <param name="rating">The rating</param>
+        /// <returns>The string</returns>
         private static string RankTitle(int rating)
         {
             if (rating >= 1350) return "Legend";
@@ -285,6 +482,10 @@ namespace Alis.Sample.PoolLegends
         //  Mode, player, difficulty and match setup screens
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the mode select using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawModeSelect(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_menu.bmp", 154);
@@ -313,6 +514,11 @@ namespace Alis.Sample.PoolLegends
             Label(ui, "Six modes  -  nine rule sets  -  four AI difficulties  -  full local multiplayer", 1228f, 652f, ClMuted, 0.46f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Modes the description using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <returns>The string</returns>
         private static string ModeDescription(PoolGameMode m)
         {
             switch (m)
@@ -326,6 +532,10 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Draws the player select using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPlayerSelect(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_menu.bmp", 154);
@@ -362,6 +572,16 @@ namespace Alis.Sample.PoolLegends
             if (Button(ui, 1016f, 640f, 180f, 42f, "NEXT: DIFFICULTY", true, true, 0.52f)) GoToScreen(PoolScreen.DifficultySelect);
         }
 
+        /// <summary>
+        /// Draws the name field using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="idx">The idx</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
         private void DrawNameField(UiBatch ui, int idx, string label, string value, float x, float y, float w)
         {
             Label(ui, label, x, y - 22f, ClMuted, 0.44f);
@@ -372,6 +592,10 @@ namespace Alis.Sample.PoolLegends
             if (Hover(x, y, w, 40f) && _leftPressed) { _leftPressed = false; _editingName = idx; Sfx("Audio/ui_button.wav", 0.3f); }
         }
 
+        /// <summary>
+        /// Draws the difficulty select using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawDifficultySelect(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_tournament.bmp", 154);
@@ -400,6 +624,10 @@ namespace Alis.Sample.PoolLegends
             Label(ui, "Local two-player matches ignore AI difficulty. In Cutthroat it controls both AI rivals.", 640f, 644f, ClMuted, 0.44f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the match setup using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMatchSetup(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_hall.bmp", 158);
@@ -485,6 +713,10 @@ namespace Alis.Sample.PoolLegends
             if (Button(ui, 1044f, 662f, 192f, 38f, "MODE SELECT", false, true, 0.48f)) GoToScreen(PoolScreen.ModeSelect);
         }
 
+        /// <summary>
+        /// Changes the setup rules using the specified delta
+        /// </summary>
+        /// <param name="delta">The delta</param>
         private void ChangeSetupRules(int delta)
         {
             RulesMode[] all = (RulesMode[])Enum.GetValues(typeof(RulesMode));
@@ -498,6 +730,11 @@ namespace Alis.Sample.PoolLegends
             Sfx("Audio/power_adjust.wav", 0.3f);
         }
 
+        /// <summary>
+        /// Ruleses the guide using the specified m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <returns>The string</returns>
         private static string RulesGuide(RulesMode m)
         {
             switch (m)
@@ -518,6 +755,10 @@ namespace Alis.Sample.PoolLegends
         //  Gameplay HUD and side panel
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the gameplay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawGameplay(UiBatch ui)
         {
             if (_game.Physics == null || _game.Match == null) { DrawBackground(ui, "Backgrounds/bg_hall.bmp", 150); DrawHeader(ui, "POOL LEGENDS", "No match loaded."); if (Button(ui, 48f, 92f, 180f, 40f, "MAIN MENU", true, true, 0.56f)) GoToScreen(PoolScreen.MainMenu); return; }
@@ -529,6 +770,10 @@ namespace Alis.Sample.PoolLegends
             DrawBottomBar(ui);
         }
 
+        /// <summary>
+        /// Draws the top hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawTopHud(UiBatch ui)
         {
             MatchState m = _game.Match;
@@ -555,6 +800,15 @@ namespace Alis.Sample.PoolLegends
             if (Button(ui, 1210f, 14f, 58f, 38f, "II", false, true, 0.56f)) TogglePause();
         }
 
+        /// <summary>
+        /// Draws the player card using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="index">The index</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
         private void DrawPlayerCard(UiBatch ui, int index, float x, float y, float w, float h)
         {
             MatchState m = _game.Match;
@@ -575,6 +829,10 @@ namespace Alis.Sample.PoolLegends
             if (p.Eliminated) UiWidgets.Chip(ui, x + w - 80f, y + 6f, 72f, 20f, "OUT", Theme, ClBad, 0.3f);
         }
 
+        /// <summary>
+        /// Draws the side panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawSidePanel(UiBatch ui)
         {
             MatchState m = _game.Match;
@@ -669,9 +927,21 @@ namespace Alis.Sample.PoolLegends
             // Result of last shot message handled in info box; remaining vertical space is breathing room.
         }
 
+        /// <summary>
+        /// The last spin sound
+        /// </summary>
         private float _lastSpinSound;
+        /// <summary>
+        /// The spin pad dragging
+        /// </summary>
         private bool _spinPadDragging;
 
+        /// <summary>
+        /// Truncates the s
+        /// </summary>
+        /// <param name="s">The </param>
+        /// <param name="max">The max</param>
+        /// <returns>The string</returns>
         private static string Truncate(string s, int max)
         {
             if (string.IsNullOrEmpty(s)) return string.Empty;
@@ -680,6 +950,10 @@ namespace Alis.Sample.PoolLegends
             return s.Substring(0, Math.Max(0, max - 3)) + "...";
         }
 
+        /// <summary>
+        /// Draws the bottom bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBottomBar(UiBatch ui)
         {
             ui.Rect(0f, 664f, DesignW, 56f, new Color(6, 14, 10, 238));
@@ -697,6 +971,10 @@ namespace Alis.Sample.PoolLegends
         //  Pause and result overlays
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the pause overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPauseOverlay(UiBatch ui)
         {
             UiWidgets.ModalScrim(ui, DesignW, DesignH, 180, new Color(0, 0, 0, 255));
@@ -713,6 +991,10 @@ namespace Alis.Sample.PoolLegends
             Label(ui, "Esc resumes. Mouse aim, click or Space shoots, F5 quick-saves, F9 quick-loads.", 640f, 584f, ClMuted, 0.4f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the result overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawResultOverlay(UiBatch ui)
         {
             UiWidgets.ModalScrim(ui, DesignW, DesignH, 188, new Color(0, 0, 0, 255));
@@ -787,6 +1069,12 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Draws the result rows using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="rows">The rows</param>
+        /// <param name="y">The </param>
         private void DrawResultRows(UiBatch ui, string[,] rows, ref float y)
         {
             for (int i = 0; i < rows.GetLength(0); i++)
@@ -803,6 +1091,10 @@ namespace Alis.Sample.PoolLegends
         //  Career and tournament screens
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the career using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawCareer(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_tournament.bmp", 170);
@@ -866,6 +1158,10 @@ namespace Alis.Sample.PoolLegends
             if (Button(ui, rx + rw - 210f, 622f, 210f, 34f, "CUSTOMIZE", false, true, 0.46f)) GoToScreen(PoolScreen.Customization);
         }
 
+        /// <summary>
+        /// Draws the tournaments using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawTournaments(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_tournament.bmp", 170);
@@ -937,6 +1233,10 @@ namespace Alis.Sample.PoolLegends
             if (Button(ui, 580f + 640f - 200f, 622f, 200f, 32f, "STATISTICS", false, true, 0.44f)) GoToScreen(PoolScreen.Statistics);
         }
 
+        /// <summary>
+        /// Cycles the tournament rules using the specified delta
+        /// </summary>
+        /// <param name="delta">The delta</param>
         private void CycleTournamentRules(int delta)
         {
             RulesMode[] options = { RulesMode.EightBall, RulesMode.NineBall, RulesMode.TenBall, RulesMode.StraightPool };
@@ -949,6 +1249,10 @@ namespace Alis.Sample.PoolLegends
         //  Training, challenges and scenario library
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Gets the scenario library
+        /// </summary>
+        /// <returns>The list</returns>
         private List<PoolScenario> GetScenarioLibrary()
         {
             List<PoolScenario> list = new List<PoolScenario>();
@@ -958,6 +1262,10 @@ namespace Alis.Sample.PoolLegends
             return list;
         }
 
+        /// <summary>
+        /// Draws the training using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawTraining(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_practice.bmp", 166);
@@ -1046,6 +1354,15 @@ namespace Alis.Sample.PoolLegends
             Label(ui, "Exercises: " + profile.CompletedExercises.Count + "/" + TrainingCatalog.Exercises.Length + "   Challenges: " + profile.ChallengesCompleted + "/" + TrainingCatalog.Challenges.Length, 1228f, 686f, ClMuted, 0.42f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Draws the exercise detail using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="d">The </param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="showBest">The show best</param>
         private void DrawExerciseDetail(UiBatch ui, ExerciseDef d, float x, float y, float w, bool showBest)
         {
             PoolProfile p = _config.Profile;
@@ -1079,6 +1396,10 @@ namespace Alis.Sample.PoolLegends
         //  Statistics
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the statistics using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawStatistics(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_hall.bmp", 170);
@@ -1158,6 +1479,10 @@ namespace Alis.Sample.PoolLegends
         //  Customization
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the customization using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawCustomization(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_practice.bmp", 170);
@@ -1292,6 +1617,16 @@ namespace Alis.Sample.PoolLegends
             Label(ui, "Unlock requirements: rating plus coins. Visual items never affect ball physics, AI or rules.", 1228f, 686f, ClMuted, 0.42f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Draws the custom preview using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="label">The label</param>
+        /// <param name="name">The name</param>
+        /// <param name="desc">The desc</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
         private void DrawCustomPreview(UiBatch ui, string label, string name, string desc, float x, float y, float w)
         {
             Label(ui, label, x, y, ClAccentSoft, 0.52f);
@@ -1299,6 +1634,15 @@ namespace Alis.Sample.PoolLegends
             DrawWrapped(ui, desc, x, y + 56f, w, ClMuted, 0.46f, 3);
         }
 
+        /// <summary>
+        /// Draws the table base preview using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="d">The </param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
         private void DrawTableBasePreview(UiBatch ui, TableDef d, float x, float y, float w, float h)
         {
             ui.Rect(x, y, w, h, new Color(5, 12, 10, 220));
@@ -1315,6 +1659,15 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Draws the ball set preview using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="d">The </param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
         private void DrawBallSetPreview(UiBatch ui, BallSetDef d, float x, float y, float w, float h)
         {
             ui.Rect(x, y, w, h, new Color(8, 16, 12, 232));
@@ -1339,6 +1692,10 @@ namespace Alis.Sample.PoolLegends
         //  Options
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the options using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawOptions(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_menu.bmp", 162);
@@ -1372,6 +1729,10 @@ namespace Alis.Sample.PoolLegends
             if (Button(ui, 844f, 644f, 190f, 38f, "BACK", true, true, 0.54f)) { _config.SaveSettings(); GoToScreen(_optionsReturn); }
         }
 
+        /// <summary>
+        /// Cycles the theme using the specified delta
+        /// </summary>
+        /// <param name="delta">The delta</param>
         private void CycleTheme(int delta)
         {
             UiThemeDef[] all = UiThemeCatalog.All;
@@ -1386,6 +1747,10 @@ namespace Alis.Sample.PoolLegends
         //  Load / save slots
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the load game using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawLoadGame(UiBatch ui)
         {
             DrawBackground(ui, "Backgrounds/bg_hall.bmp", 170);

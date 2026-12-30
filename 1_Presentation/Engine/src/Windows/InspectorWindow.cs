@@ -149,29 +149,80 @@ namespace Alis.App.Engine.Windows
         /// <summary>Visual icon used by a Unity-style inspector component header.</summary>
         private enum InspectorIconKind
         {
+            /// <summary>
+            /// The cube inspector icon kind
+            /// </summary>
             Cube,
+            /// <summary>
+            /// The transform inspector icon kind
+            /// </summary>
             Transform,
+            /// <summary>
+            /// The scene inspector icon kind
+            /// </summary>
             Scene,
+            /// <summary>
+            /// The renderer inspector icon kind
+            /// </summary>
             Renderer,
+            /// <summary>
+            /// The physics inspector icon kind
+            /// </summary>
             Physics,
+            /// <summary>
+            /// The animator inspector icon kind
+            /// </summary>
             Animator,
+            /// <summary>
+            /// The audio inspector icon kind
+            /// </summary>
             Audio,
+            /// <summary>
+            /// The gameplay inspector icon kind
+            /// </summary>
             Gameplay,
+            /// <summary>
+            /// The script inspector icon kind
+            /// </summary>
             Script,
+            /// <summary>
+            /// The order inspector icon kind
+            /// </summary>
             Order,
+            /// <summary>
+            /// The camera inspector icon kind
+            /// </summary>
             Camera,
+            /// <summary>
+            /// The details inspector icon kind
+            /// </summary>
             Details
         }
 
         /// <summary>Interaction result of an inspector component header.</summary>
         private struct ComponentHeaderState
         {
+            /// <summary>
+            /// The open
+            /// </summary>
             public bool Open;
+            /// <summary>
+            /// The check changed
+            /// </summary>
             public bool CheckChanged;
+            /// <summary>
+            /// The remove requested
+            /// </summary>
             public bool RemoveRequested;
         }
 
+        /// <summary>
+        /// The component header height
+        /// </summary>
         private const float ComponentHeaderHeight = 24f;
+        /// <summary>
+        /// The component body indent
+        /// </summary>
         private const float ComponentBodyIndent = 6f;
 
         /// <summary>
@@ -850,6 +901,12 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Tries the add tag from inspector using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="selected">The selected</param>
+        /// <returns>The bool</returns>
         private bool TryAddTagFromInspector(EditorState editor, SceneObject selected)
         {
             string error = string.Empty;
@@ -866,6 +923,12 @@ namespace Alis.App.Engine.Windows
             return true;
         }
 
+        /// <summary>
+        /// Tries the add layer from inspector using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="selected">The selected</param>
+        /// <returns>The bool</returns>
         private bool TryAddLayerFromInspector(EditorState editor, SceneObject selected)
         {
             string error = string.Empty;
@@ -1414,6 +1477,12 @@ namespace Alis.App.Engine.Windows
             ImGui.EndDisabled();
         }
 
+        /// <summary>
+        /// Tries the add custom component using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="selected">The selected</param>
+        /// <returns>The bool</returns>
         private bool TryAddCustomComponent(EditorState editor, SceneObject selected)
         {
             if (editor.IsPlaying || string.IsNullOrWhiteSpace(_newCustomComponentName))

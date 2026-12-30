@@ -65,6 +65,9 @@ namespace Alis.App.Engine.Hub.Sections
         /// The hub release info
         /// </summary>
         private readonly List<HubReleaseInfo> _releases = new List<HubReleaseInfo>();
+        /// <summary>
+        /// The last scale
+        /// </summary>
         private float _lastScale = 1f;
 
         /// <summary>
@@ -838,6 +841,10 @@ namespace Alis.App.Engine.Hub.Sections
             RenderDeleteConfirmationPopup();
         }
 
+        /// <summary>
+        /// Renders the summary cards using the specified scale
+        /// </summary>
+        /// <param name="scale">The scale</param>
         private void RenderSummaryCards(float scale)
         {
             float spacing = 10f * scale;
@@ -863,6 +870,10 @@ namespace Alis.App.Engine.Hub.Sections
             RenderInstallationsTable(_lastScale <= 0f ? 1f : _lastScale);
         }
 
+        /// <summary>
+        /// Renders the installations table using the specified scale
+        /// </summary>
+        /// <param name="scale">The scale</param>
         private void RenderInstallationsTable(float scale)
         {
             if (installedVersions.Count == 0)

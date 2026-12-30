@@ -6,13 +6,24 @@ using Xunit;
 
 namespace Alis.Sample.Tetris.Tests
 {
+    /// <summary>
+    /// The board and piece tests class
+    /// </summary>
     public sealed class BoardAndPieceTests
     {
+        /// <summary>
+        /// Cellses the blocks
+        /// </summary>
+        /// <param name="blocks">The blocks</param>
+        /// <returns>The string</returns>
         private static string Cells(BlockOffset[] blocks)
         {
             return string.Join(",", blocks.OrderBy(b => b.Y).ThenBy(b => b.X).Select(b => "(" + b.X + "," + b.Y + ")"));
         }
 
+        /// <summary>
+        /// Tests that board has correct dimensions and cell model
+        /// </summary>
         [Fact]
         public void Board_HasCorrectDimensionsAndCellModel()
         {
@@ -36,6 +47,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.False(board.IsOccupied(4, 21));
         }
 
+        /// <summary>
+        /// Tests that board rejects walls floor and occupied blocks
+        /// </summary>
         [Fact]
         public void Board_RejectsWallsFloorAndOccupiedBlocks()
         {
@@ -61,6 +75,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.False(board.IsValid(TetrominoType.T, RotationState.Spawn, 3, -3));
         }
 
+        /// <summary>
+        /// Tests that board lock updates matrix with piece type
+        /// </summary>
         [Fact]
         public void Board_LockUpdatesMatrixWithPieceType()
         {
@@ -78,6 +95,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.False(board.IsOccupied(4, 5));
         }
 
+        /// <summary>
+        /// Tests that pieces all seven have exact four block spawn geometry
+        /// </summary>
         [Fact]
         public void Pieces_AllSevenHaveExactFourBlockSpawnGeometry()
         {
@@ -108,6 +128,9 @@ namespace Alis.Sample.Tetris.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that rotations preserve geometry and cycle back to spawn
+        /// </summary>
         [Fact]
         public void Rotations_PreserveGeometryAndCycleBackToSpawn()
         {
@@ -156,6 +179,9 @@ namespace Alis.Sample.Tetris.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that piece generator seven bag contains every piece once per bag
+        /// </summary>
         [Fact]
         public void PieceGenerator_SevenBagContainsEveryPieceOncePerBag()
         {
@@ -176,6 +202,9 @@ namespace Alis.Sample.Tetris.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that piece generator is deterministic from seed and next queue works
+        /// </summary>
         [Fact]
         public void PieceGenerator_IsDeterministicFromSeedAndNextQueueWorks()
         {
@@ -211,6 +240,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.Equal(TetrominoType.T, fixedGen.NextType(2));
         }
 
+        /// <summary>
+        /// Tests that hold stores swaps and limits once per locked piece
+        /// </summary>
         [Fact]
         public void Hold_StoresSwapsAndLimitsOncePerLockedPiece()
         {
@@ -254,6 +286,9 @@ namespace Alis.Sample.Tetris.Tests
             Assert.Equal(0, noHold.HoldUses);
         }
 
+        /// <summary>
+        /// Tests that hold first use and swap keep queue order
+        /// </summary>
         [Fact]
         public void Hold_FirstUseAndSwapKeepQueueOrder()
         {

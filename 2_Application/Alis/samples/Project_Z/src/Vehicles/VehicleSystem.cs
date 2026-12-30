@@ -9,16 +9,39 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The vehicle definition class
+    /// </summary>
     public sealed class VehicleDefinition
     {
+        /// <summary>
+        /// The type
+        /// </summary>
         public VehicleType Type;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The steering rate
+        /// </summary>
         public float MaxSpeed, Acceleration, Braking, ReverseSpeed, SteeringRate;
+        /// <summary>
+        /// The noise radius tiles
+        /// </summary>
         public float LengthTiles, WidthTiles, MaxFuel, FuelBurnPerSecond, CargoCapacityKg, NoiseRadiusTiles;
     }
 
+    /// <summary>
+    /// The vehicle catalog class
+    /// </summary>
     public static class VehicleCatalog
     {
+        /// <summary>
+        /// Gets the type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The vehicle definition</returns>
         public static VehicleDefinition Get(VehicleType type)
         {
             switch (type)
@@ -33,8 +56,21 @@ namespace Alis.Sample.ProjectZ
         }
     }
 
+    /// <summary>
+    /// The vehicle system class
+    /// </summary>
     public static class VehicleSystem
     {
+        /// <summary>
+        /// Spawns the vehicle using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="type">The type</param>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <param name="heading">The heading</param>
+        /// <param name="hasKeys">The has keys</param>
+        /// <returns>The </returns>
         public static Vehicle SpawnVehicle(WorldState world, VehicleType type, float tileX, float tileY, float heading = 0f, bool? hasKeys = null)
         {
             VehicleDefinition def = VehicleCatalog.Get(type);
@@ -55,11 +91,21 @@ namespace Alis.Sample.ProjectZ
             return v;
         }
 
+        /// <summary>
+        /// Ises the usable using the specified v
+        /// </summary>
+        /// <param name="v">The </param>
+        /// <returns>The bool</returns>
         public static bool IsUsable(Vehicle v)
         {
             return v != null && v.EngineHealth > 5f && v.BatteryHealth > 5f && v.Fuel > 0.05f && v.AverageTireHealth() > 8f;
         }
 
+        /// <summary>
+        /// Starts the failure reason using the specified v
+        /// </summary>
+        /// <param name="v">The </param>
+        /// <returns>The string</returns>
         public static string StartFailureReason(Vehicle v)
         {
             if (v == null) return "No vehicle.";
@@ -70,6 +116,13 @@ namespace Alis.Sample.ProjectZ
             return string.Empty;
         }
 
+        /// <summary>
+        /// Finds the nearest vehicle using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="maxTiles">The max tiles</param>
+        /// <returns>The found</returns>
         public static Vehicle FindNearestVehicle(WorldState world, CharacterState c, float maxTiles = 2.4f)
         {
             if (world == null || c == null) return null;
@@ -87,6 +140,14 @@ namespace Alis.Sample.ProjectZ
             return found;
         }
 
+        /// <summary>
+        /// Enters the vehicle using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="events">The events</param>
+        /// <returns>The bool</returns>
         public static bool EnterVehicle(WorldState world, CharacterState c, Vehicle vehicle, List<GameEvent> events = null)
         {
             if (world == null || c == null || vehicle == null || c.IsDead || c.IsInVehicle) return false;
@@ -100,6 +161,13 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Exits the vehicle using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="events">The events</param>
+        /// <returns>The bool</returns>
         public static bool ExitVehicle(WorldState world, CharacterState c, List<GameEvent> events = null)
         {
             if (world == null || c == null || !c.IsInVehicle) return false;
@@ -120,6 +188,13 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Finds the exit tile using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="vx">The vx</param>
+        /// <param name="vy">The vy</param>
+        /// <returns>The tile point</returns>
         private static TilePoint FindExitTile(WorldState world, int vx, int vy)
         {
             float ts = ProjectZConstants.TileSize;
@@ -138,6 +213,14 @@ namespace Alis.Sample.ProjectZ
             return new TilePoint(vx, vy);
         }
 
+        /// <summary>
+        /// Toggles the engine using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="events">The events</param>
+        /// <returns>The bool</returns>
         public static bool ToggleEngine(WorldState world, CharacterState c, Vehicle vehicle, List<GameEvent> events = null)
         {
             if (world == null || c == null || vehicle == null || !c.IsInVehicle || c.VehicleId != vehicle.Id) return false;
@@ -205,6 +288,15 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Updates the driven vehicle using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="v">The </param>
+        /// <param name="dt">The dt</param>
+        /// <param name="throttle">The throttle</param>
+        /// <param name="steer">The steer</param>
+        /// <param name="events">The events</param>
         private static void UpdateDrivenVehicle(WorldState world, Vehicle v, float dt, float throttle, float steer, List<GameEvent> events)
         {
             float ts = ProjectZConstants.TileSize;
@@ -311,6 +403,13 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Terrains the speed factor using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="px">The px</param>
+        /// <param name="py">The py</param>
+        /// <returns>The float</returns>
         private static float TerrainSpeedFactor(WorldState world, float px, float py)
         {
             Tile tile = world.TileAtPixel(px, py);
@@ -329,6 +428,12 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Tiles the impact wear using the specified v
+        /// </summary>
+        /// <param name="v">The </param>
+        /// <param name="amount">The amount</param>
+        /// <returns>The sum</returns>
         private static float TileImpactWear(Vehicle v, float amount)
         {
             if (v.TireHealth == null) return 0f;
@@ -337,6 +442,17 @@ namespace Alis.Sample.ProjectZ
             return sum;
         }
 
+        /// <summary>
+        /// Vehicles the hits world using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="v">The </param>
+        /// <param name="nx">The nx</param>
+        /// <param name="ny">The ny</param>
+        /// <param name="hitTx">The hit tx</param>
+        /// <param name="hitTy">The hit ty</param>
+        /// <param name="hitTile">The hit tile</param>
+        /// <returns>The bool</returns>
         private static bool VehicleHitsWorld(WorldState world, Vehicle v, float nx, float ny, out int hitTx, out int hitTy, out Tile hitTile)
         {
             hitTx = 0; hitTy = 0; hitTile = null;
@@ -371,6 +487,14 @@ namespace Alis.Sample.ProjectZ
             return false;
         }
 
+        /// <summary>
+        /// Refuels the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="events">The events</param>
+        /// <returns>The bool</returns>
         public static bool Refuel(WorldState world, CharacterState c, Vehicle vehicle, List<GameEvent> events = null)
         {
             if (world == null || c == null || vehicle == null || c.IsDead) return false;
@@ -386,6 +510,14 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Refuels the generator using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="generator">The generator</param>
+        /// <param name="events">The events</param>
+        /// <returns>The bool</returns>
         public static bool RefuelGenerator(WorldState world, CharacterState c, GeneratorState generator, List<GameEvent> events = null)
         {
             if (world == null || c == null || generator == null) return false;
@@ -400,6 +532,15 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Repairs the part using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="part">The part</param>
+        /// <param name="events">The events</param>
+        /// <returns>The bool</returns>
         public static bool RepairPart(WorldState world, CharacterState c, Vehicle vehicle, string part, List<GameEvent> events = null)
         {
             if (world == null || c == null || vehicle == null) return false;
@@ -444,6 +585,15 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Replaces the tire using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="tireIndex">The tire index</param>
+        /// <param name="events">The events</param>
+        /// <returns>The bool</returns>
         public static bool ReplaceTire(WorldState world, CharacterState c, Vehicle vehicle, int tireIndex, List<GameEvent> events = null)
         {
             if (world == null || c == null || vehicle == null || vehicle.TireHealth == null || tireIndex < 0 || tireIndex >= vehicle.TireHealth.Length) return false;
@@ -459,6 +609,14 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Replaces the battery using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="events">The events</param>
+        /// <returns>The bool</returns>
         public static bool ReplaceBattery(WorldState world, CharacterState c, Vehicle vehicle, List<GameEvent> events = null)
         {
             if (world == null || c == null || vehicle == null) return false;
@@ -474,6 +632,11 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Statuses the line using the specified v
+        /// </summary>
+        /// <param name="v">The </param>
+        /// <returns>The string</returns>
         public static string StatusLine(Vehicle v)
         {
             if (v == null) return string.Empty;

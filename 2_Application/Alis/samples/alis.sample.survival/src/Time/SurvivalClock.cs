@@ -12,7 +12,13 @@ namespace Alis.Sample.Survival
     /// <summary>Configurable day/sunset/night/dawn world clock.</summary>
     public sealed class WorldClock
     {
+        /// <summary>
+        /// The time in cycle
+        /// </summary>
         private float _timeInCycle;
+        /// <summary>
+        /// The previous time in cycle
+        /// </summary>
         private float _previousTimeInCycle;
 
         /// <summary>Initializes the clock at the start of day one.</summary>
@@ -249,12 +255,22 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Smooths the t
+        /// </summary>
+        /// <param name="t">The </param>
+        /// <returns>The float</returns>
         private static float Smooth(float t)
         {
             t = Clamp01(t);
             return t * t * (3f - 2f * t);
         }
 
+        /// <summary>
+        /// Clamps the 01 using the specified v
+        /// </summary>
+        /// <param name="v">The </param>
+        /// <returns>The float</returns>
         private static float Clamp01(float v)
         {
             return Math.Max(0f, Math.Min(1f, v));
@@ -264,7 +280,13 @@ namespace Alis.Sample.Survival
     /// <summary>Deterministic weather state machine with rain, fog, storm lightning and darkness bonus.</summary>
     public sealed class WeatherSystem
     {
+        /// <summary>
+        /// The random
+        /// </summary>
         private SurvivalRandom _random;
+        /// <summary>
+        /// The lightning timer
+        /// </summary>
         private float _lightningTimer;
 
         /// <summary>Initializes the weather system.</summary>
@@ -415,6 +437,10 @@ namespace Alis.Sample.Survival
             SetWeather(weather, timeRemaining);
         }
 
+        /// <summary>
+        /// Chooses the next weather using the specified clock
+        /// </summary>
+        /// <param name="clock">The clock</param>
         private void ChooseNextWeather(WorldClock clock)
         {
             float r = _random.NextFloat();

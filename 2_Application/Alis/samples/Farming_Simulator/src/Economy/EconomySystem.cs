@@ -10,8 +10,19 @@ using System.Linq;
 
 namespace Alis.Sample.FarmingSimulator
 {
+    /// <summary>
+    /// The economy system class
+    /// </summary>
     public static class EconomySystem
     {
+        /// <summary>
+        /// Pays the w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="amount">The amount</param>
+        /// <param name="category">The category</param>
+        /// <param name="description">The description</param>
+        /// <param name="emit">The emit</param>
         public static void Pay(FarmWorld w, double amount, string category, string description, bool emit = false)
         {
             if (amount <= 0) return;
@@ -20,6 +31,14 @@ namespace Alis.Sample.FarmingSimulator
             if (emit) w.Emit(FarmEventType.Purchase, description + " (-" + amount.ToString("0") + ")", -amount);
         }
 
+        /// <summary>
+        /// Receives the w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="amount">The amount</param>
+        /// <param name="category">The category</param>
+        /// <param name="description">The description</param>
+        /// <param name="emit">The emit</param>
         public static void Receive(FarmWorld w, double amount, string category, string description, bool emit = false)
         {
             if (amount <= 0) return;
@@ -28,6 +47,10 @@ namespace Alis.Sample.FarmingSimulator
             if (emit) w.Emit(FarmEventType.Sell, description + " (+" + amount.ToString("0") + ")", amount);
         }
 
+        /// <summary>
+        /// Initializes the market using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         public static void InitializeMarket(FarmWorld w)
         {
             w.Market.PriceFactors.Clear(); w.Market.Supply.Clear(); w.Market.Demand.Clear(); w.Market.BuyerReputation.Clear();
@@ -43,12 +66,25 @@ namespace Alis.Sample.FarmingSimulator
             w.Market.News.Clear(); w.Market.News.Add("Market stable. Grain and dairy demand is steady.");
         }
 
+        /// <summary>
+        /// Bases the price using the specified product id
+        /// </summary>
+        /// <param name="productId">The product id</param>
+        /// <returns>The double</returns>
         public static double BasePrice(string productId)
         {
             ProductDef p = ProductCatalog.Get(productId);
             return p != null ? p.BasePrice : 1.0;
         }
 
+        /// <summary>
+        /// Prices the for using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="productId">The product id</param>
+        /// <param name="quality">The quality</param>
+        /// <param name="buyerId">The buyer id</param>
+        /// <returns>The double</returns>
         public static double PriceFor(FarmWorld w, string productId, float quality = 0.85f, string buyerId = null)
         {
             ProductDef p = ProductCatalog.Get(productId);
@@ -74,11 +110,26 @@ namespace Alis.Sample.FarmingSimulator
             return Math.Max(0.01, p.BasePrice * factor * w.Market.MarketIndex * seasonMult * buyerMult * qualityMult * difficulty);
         }
 
+        /// <summary>
+        /// Buys the cost using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="productId">The product id</param>
+        /// <param name="quantity">The quantity</param>
+        /// <returns>The double</returns>
         public static double BuyCost(FarmWorld w, string productId, double quantity)
         {
             return PriceFor(w, productId, 0.85f) * 1.18 * quantity;
         }
 
+        /// <summary>
+        /// Buys the input using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="productId">The product id</param>
+        /// <param name="quantity">The quantity</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool BuyInput(FarmWorld w, string productId, double quantity, out string msg)
         {
             msg = string.Empty;
@@ -97,6 +148,16 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Sells the product using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="productId">The product id</param>
+        /// <param name="quantity">The quantity</param>
+        /// <param name="buyerId">The buyer id</param>
+        /// <param name="revenue">The revenue</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool SellProduct(FarmWorld w, string productId, double quantity, string buyerId, out double revenue, out string msg)
         {
             revenue = 0; msg = string.Empty;
@@ -124,6 +185,14 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Buys the vehicle using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="defId">The def id</param>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool BuyVehicle(FarmWorld w, string defId, out VehicleInstance vehicle, out string msg)
         {
             vehicle = null; msg = string.Empty;
@@ -141,6 +210,13 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Sells the vehicle using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool SellVehicle(FarmWorld w, int vehicleId, out string msg)
         {
             msg = string.Empty; VehicleInstance v = w.GetVehicle(vehicleId);
@@ -156,6 +232,14 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Buys the implement using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="defId">The def id</param>
+        /// <param name="implement">The implement</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool BuyImplement(FarmWorld w, string defId, out ImplementInstance implement, out string msg)
         {
             implement = null; msg = string.Empty;
@@ -169,6 +253,13 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Sells the implement using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="implementId">The implement id</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool SellImplement(FarmWorld w, int implementId, out string msg)
         {
             msg = string.Empty; ImplementInstance im = w.GetImplement(implementId);
@@ -183,6 +274,13 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Buys the parcel using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="parcelId">The parcel id</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool BuyParcel(FarmWorld w, int parcelId, out string msg)
         {
             msg = string.Empty; Parcel p = w.GetParcel(parcelId);
@@ -198,6 +296,13 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Leases the parcel using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="parcelId">The parcel id</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool LeaseParcel(FarmWorld w, int parcelId, out string msg)
         {
             msg = string.Empty; Parcel p = w.GetParcel(parcelId);
@@ -211,6 +316,13 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Sells the parcel using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="parcelId">The parcel id</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool SellParcel(FarmWorld w, int parcelId, out string msg)
         {
             msg = string.Empty; Parcel p = w.GetParcel(parcelId);
@@ -223,6 +335,13 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Buys the water using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="liters">The liters</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool BuyWater(FarmWorld w, double liters, out string msg)
         {
             msg = string.Empty;
@@ -237,6 +356,13 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Takes the loan using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="amount">The amount</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool TakeLoan(FarmWorld w, double amount, out string msg)
         {
             msg = string.Empty;
@@ -248,6 +374,13 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Repays the loan using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="amount">The amount</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool RepayLoan(FarmWorld w, double amount, out string msg)
         {
             msg = string.Empty;
@@ -259,6 +392,16 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Creates the contract using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="buyerId">The buyer id</param>
+        /// <param name="productId">The product id</param>
+        /// <param name="quantity">The quantity</param>
+        /// <param name="days">The days</param>
+        /// <param name="bonusPerUnit">The bonus per unit</param>
+        /// <returns>The </returns>
         public static SupplyContract CreateContract(FarmWorld w, string buyerId, string productId, double quantity, int days, double bonusPerUnit = 0.08)
         {
             if (!ProductCatalog.Exists(productId)) return null;
@@ -268,6 +411,11 @@ namespace Alis.Sample.FarmingSimulator
             w.Contracts.Add(c); return c;
         }
 
+        /// <summary>
+        /// Generates the contracts using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="count">The count</param>
         public static void GenerateContracts(FarmWorld w, int count = 3)
         {
             int offered = w.Contracts.Count(c => c.Status == ContractStatus.Offered || c.Status == ContractStatus.Active);
@@ -282,6 +430,13 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Accepts the contract using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="contractId">The contract id</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool AcceptContract(FarmWorld w, int contractId, out string msg)
         {
             msg = string.Empty; SupplyContract c = w.Contracts.FirstOrDefault(x => x.Id == contractId);
@@ -291,6 +446,14 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Delivers the contract using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="contractId">The contract id</param>
+        /// <param name="quantity">The quantity</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool DeliverContract(FarmWorld w, int contractId, double quantity, out string msg)
         {
             msg = string.Empty; SupplyContract c = w.Contracts.FirstOrDefault(x => x.Id == contractId);
@@ -318,6 +481,10 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Updates the daily using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         public static void UpdateDaily(FarmWorld w)
         {
             int day = w.Time.Day;
@@ -385,6 +552,10 @@ namespace Alis.Sample.FarmingSimulator
             UpdateMissions(w);
         }
 
+        /// <summary>
+        /// Generates the missions using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         public static void GenerateMissions(FarmWorld w)
         {
             w.Missions.Clear();
@@ -396,6 +567,13 @@ namespace Alis.Sample.FarmingSimulator
             w.Missions.Add(new MissionDef { Id = w.NextId(), Title = "Ready the Seedbed", Description = "Have at least 1 parcel cultivated and ready for seeding.", Objective = "prepared_parcels", Target = 1, Reward = 1200, DeadlineDay = day + 30 });
         }
 
+        /// <summary>
+        /// Accepts the mission using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="missionId">The mission id</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool AcceptMission(FarmWorld w, int missionId, out string msg)
         {
             msg = string.Empty; MissionDef m = w.Missions.FirstOrDefault(x => x.Id == missionId);
@@ -405,6 +583,13 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Claims the mission using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="missionId">The mission id</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool ClaimMission(FarmWorld w, int missionId, out string msg)
         {
             msg = string.Empty; MissionDef m = w.Missions.FirstOrDefault(x => x.Id == missionId);
@@ -419,6 +604,10 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Updates the missions using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         public static void UpdateMissions(FarmWorld w)
         {
             foreach (MissionDef m in w.Missions)
@@ -442,6 +631,13 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Evaluates the challenge using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="won">The won</param>
+        /// <param name="failed">The failed</param>
+        /// <param name="reason">The reason</param>
         public static void EvaluateChallenge(FarmWorld w, out bool won, out bool failed, out string reason)
         {
             won = w.ChallengeWon; failed = w.ChallengeFailed; reason = w.ChallengeFailure;
@@ -467,8 +663,15 @@ namespace Alis.Sample.FarmingSimulator
         }
     }
 
+    /// <summary>
+    /// The farm progress extensions class
+    /// </summary>
     internal static class FarmProgressExtensions
     {
+        /// <summary>
+        /// Progresses the level check using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         public static void ProgressLevelCheck(this FarmWorld w)
         {
             double worth = w.NetWorth();

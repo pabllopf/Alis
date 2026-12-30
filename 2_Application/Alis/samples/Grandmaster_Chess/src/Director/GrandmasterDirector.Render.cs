@@ -15,17 +15,54 @@ using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.GrandmasterChess
 {
+    /// <summary>
+    /// The grandmaster director class
+    /// </summary>
     public sealed partial class GrandmasterDirector
     {
+        /// <summary>
+        /// Returns the color using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <returns>The color</returns>
         private static Color ToColor(Rgba c) => new Color(c.R, c.G, c.B, c.A);
+        /// <summary>
+        /// Returns the color using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color ToColor(Rgba c, int alpha) => new Color(c.R, c.G, c.B, alpha);
+        /// <summary>
+        /// Gets the value of the text main
+        /// </summary>
         private static Color TextMain => new Color(238, 236, 228, 255);
+        /// <summary>
+        /// Gets the value of the text muted
+        /// </summary>
         private static Color TextMuted => new Color(160, 158, 150, 255);
+        /// <summary>
+        /// Gets the value of the accent gold
+        /// </summary>
         private static Color AccentGold => new Color(228, 178, 86, 255);
+        /// <summary>
+        /// Gets the value of the accent blue
+        /// </summary>
         private static Color AccentBlue => new Color(92, 178, 226, 255);
+        /// <summary>
+        /// Gets the value of the positive green
+        /// </summary>
         private static Color PositiveGreen => new Color(112, 214, 150, 255);
+        /// <summary>
+        /// Gets the value of the negative red
+        /// </summary>
         private static Color NegativeRed => new Color(230, 88, 92, 255);
 
+        /// <summary>
+        /// Draws the game using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="viewport">The viewport</param>
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
             BoardPalette palette = _config.Palette;
@@ -64,11 +101,34 @@ namespace Alis.Sample.GrandmasterChess
             if (_toastTimer > 0f && !string.IsNullOrEmpty(_toastText)) DrawToast(ui);
         }
 
+        /// <summary>
+        /// Labels the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="align">The align</param>
+        /// <param name="translate">The translate</param>
         private void Label(UiBatch ui, string text, float x, float y, Color color, float scale = 0.72f, UiTextAlign align = UiTextAlign.Left, bool translate = true)
         {
             ui.Text(translate ? T(text) : text, x, y, color, Math.Max(0.62f, scale), align);
         }
 
+        /// <summary>
+        /// Draws the wrapped using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="maxWidth">The max width</param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="maxLines">The max lines</param>
+        /// <param name="translate">The translate</param>
         private void DrawWrapped(UiBatch ui, string text, float x, float y, float maxWidth, Color color, float scale, int maxLines, bool translate = true)
         {
             string input = translate ? T(text ?? string.Empty) : (text ?? string.Empty);
@@ -91,6 +151,21 @@ namespace Alis.Sample.GrandmasterChess
             if (current.Length > 0 && lines < maxLines) ui.Text(current, x, y + lines * lineHeight, color, scale);
         }
 
+        /// <summary>
+        /// Buttons the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="force">The force</param>
+        /// <param name="translate">The translate</param>
+        /// <returns>The bool</returns>
         private bool Button(UiBatch ui, float x, float y, float w, float h, string label, bool selected = false, bool enabled = true,
             float scale = 0.72f, bool force = false, bool translate = true)
         {
@@ -106,6 +181,16 @@ namespace Alis.Sample.GrandmasterChess
             return false;
         }
 
+        /// <summary>
+        /// Cards the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="selected">The selected</param>
+        /// <returns>The bool</returns>
         private bool Card(UiBatch ui, float x, float y, float w, float h, bool selected)
         {
             bool clickable = !_blockUiInput;
@@ -120,6 +205,10 @@ namespace Alis.Sample.GrandmasterChess
             return false;
         }
 
+        /// <summary>
+        /// Draws the toast using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawToast(UiBatch ui)
         {
             float w = Math.Min(980f, 80f + BitmapFont.MeasureWidth(T(_toastText), 0.7f));
@@ -128,6 +217,13 @@ namespace Alis.Sample.GrandmasterChess
             Label(ui, _toastText, 640f, 676f, new Color(255, 244, 214, 255), 0.7f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the decorative board using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="size">The size</param>
         private void DrawDecorativeBoard(UiBatch ui, float x, float y, float size)
         {
             BoardPalette pal = _config.Palette;
@@ -155,6 +251,10 @@ namespace Alis.Sample.GrandmasterChess
             ui.Rect(x + 4 * cell, y + 6 * cell, cell, cell, new Color(228, 178, 86, (int)(90 * pulse)));
         }
 
+        /// <summary>
+        /// Draws the main menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMainMenu(UiBatch ui)
         {
             Label(ui, "GRANDMASTER CHESS", 46f, 28f, AccentGold, 1.72f, UiTextAlign.Left, false);
@@ -215,6 +315,10 @@ namespace Alis.Sample.GrandmasterChess
             Label(ui, "Mouse: select, drag or drop. Keys: arrows review, Esc pause/menu, F8 language, F11 fullscreen.", 780f, 616f, TextMuted, 0.62f, UiTextAlign.Left, false);
         }
 
+        /// <summary>
+        /// Draws the play setup using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPlaySetup(UiBatch ui)
         {
             Label(ui, "NEW GAME", 46f, 28f, AccentGold, 1.45f);
@@ -287,6 +391,11 @@ namespace Alis.Sample.GrandmasterChess
             DrawDecorativeBoard(ui, 716f, 376f, 400f);
         }
 
+        /// <summary>
+        /// Engines the name using the specified level
+        /// </summary>
+        /// <param name="level">The level</param>
+        /// <returns>The string</returns>
         private static string EngineName(DifficultyLevel level)
         {
             switch (level)
@@ -300,6 +409,11 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Modes the display name using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <returns>The string</returns>
         private static string ModeDisplayName(GameSetupMode mode)
         {
             switch (mode)
@@ -311,6 +425,11 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Times the description using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The string</returns>
         private static string TimeDescription(int index)
         {
             switch (index)
@@ -326,6 +445,11 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Setup the help using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <returns>The string</returns>
         private static string SetupHelp(GameSetupMode mode)
         {
             switch (mode)
@@ -341,6 +465,10 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Draws the puzzle screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPuzzleScreen(UiBatch ui)
         {
             if (_puzzle == null || _match == null) { GoToScreen(ChessScreen.MainMenu); return; }
@@ -351,6 +479,11 @@ namespace Alis.Sample.GrandmasterChess
             DrawPuzzlePanel(ui, lesson);
         }
 
+        /// <summary>
+        /// Draws the puzzle panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="lesson">The lesson</param>
         private void DrawPuzzlePanel(UiBatch ui, bool lesson)
         {
             UiWidgets.Panel(ui, PanelX, PanelY, PanelW, PanelH, Theme, false, true);
@@ -405,6 +538,10 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Draws the statistics using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawStatistics(UiBatch ui)
         {
             Label(ui, "STATISTICS & PROGRESSION", 44f, 28f, AccentGold, 1.4f);
@@ -446,6 +583,15 @@ namespace Alis.Sample.GrandmasterChess
             if (Button(ui, 1082f, 24f, 154f, 36f, "BACK", false, true, 0.74f)) GoToScreen(ChessScreen.MainMenu);
         }
 
+        /// <summary>
+        /// Draws the rating trend using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="st">The st</param>
         private void DrawRatingTrend(UiBatch ui, float x, float y, float w, float h, PlayerStatistics st)
         {
             ui.Rect(x, y, w, h, new Color(8, 9, 14, 210));
@@ -470,6 +616,14 @@ namespace Alis.Sample.GrandmasterChess
             Label(ui, min.ToString(CultureInfo.InvariantCulture), x + w - 6f, y + h - 14f, TextMuted, 0.55f, UiTextAlign.Right, false);
         }
 
+        /// <summary>
+        /// Draws the stat row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private void DrawStatRow(UiBatch ui, string label, string value, float x, float y)
         {
             ui.Rect(x, y + 26f, 492f, 1f, new Color(255, 255, 255, 20));
@@ -477,6 +631,11 @@ namespace Alis.Sample.GrandmasterChess
             Label(ui, value, x + 492f, y + 2f, TextMain, 0.7f, UiTextAlign.Right, false);
         }
 
+        /// <summary>
+        /// Formats the duration using the specified seconds
+        /// </summary>
+        /// <param name="seconds">The seconds</param>
+        /// <returns>The string</returns>
         private static string FormatDuration(double seconds)
         {
             if (seconds < 60) return ((int)seconds) + "s";
@@ -485,6 +644,10 @@ namespace Alis.Sample.GrandmasterChess
             return h > 0 ? h + "h " + m + "m" : m + "m " + s + "s";
         }
 
+        /// <summary>
+        /// Draws the options using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawOptions(UiBatch ui)
         {
             Label(ui, "OPTIONS & ACCESSIBILITY", 44f, 28f, AccentGold, 1.4f);
@@ -546,6 +709,14 @@ namespace Alis.Sample.GrandmasterChess
             if (Button(ui, 674f, 650f, 180f, 36f, "BACK", false, true, 0.75f)) { _config.Save(); GoToScreen(ChessScreen.MainMenu); }
         }
 
+        /// <summary>
+        /// Draws the theme preview using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
         private void DrawThemePreview(UiBatch ui, float x, float y, float w, float h)
         {
             BoardPalette pal = _config.Palette;
@@ -563,6 +734,16 @@ namespace Alis.Sample.GrandmasterChess
             ui.Outline(offsetX, y, totalW, h * 0.92f, 2f, ToColor(pal.Frame));
         }
 
+        /// <summary>
+        /// Draws the volume slider using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="kind">The kind</param>
         private void DrawVolumeSlider(UiBatch ui, float x, float y, float w, string label, int value, SliderDrag kind)
         {
             _sliderX = x; _sliderW = w;
@@ -587,6 +768,16 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Draws the toggle using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="on">The on</param>
         private void DrawToggle(UiBatch ui, float x, float y, float w, float h, string label, bool on)
         {
             bool hover = !_blockUiInput && Hover(x, y, w, h);
@@ -599,6 +790,10 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Toggles the setting using the specified label
+        /// </summary>
+        /// <param name="label">The label</param>
         private void ToggleSetting(string label)
         {
             ChessSettings s = _config.Settings;
@@ -613,6 +808,10 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Draws the saved games using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawSavedGames(UiBatch ui)
         {
             Label(ui, "SAVED GAMES & IMPORT / EXPORT", 44f, 26f, AccentGold, 1.36f);
@@ -659,6 +858,16 @@ namespace Alis.Sample.GrandmasterChess
             if (Button(ui, 670f, 650f, 180f, 34f, "BACK", false, true, 0.72f)) GoToScreen(ChessScreen.MainMenu);
         }
 
+        /// <summary>
+        /// Draws the text input using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="focused">The focused</param>
+        /// <param name="forceClick">The force click</param>
         private void DrawTextInput(UiBatch ui, float x, float y, float w, float h, bool focused, bool forceClick)
         {
             UiWidgets.Panel(ui, x, y, w, h, Theme, focused, false);
@@ -679,6 +888,10 @@ namespace Alis.Sample.GrandmasterChess
             if (focused) Label(ui, "TAB: " + (_shift ? "UPPER" : "lower") + "  •  ENTER: apply  •  ESC: stop typing", x + 12f, y + h - 22f, AccentBlue, 0.58f, UiTextAlign.Left, false);
         }
 
+        /// <summary>
+        /// Draws the editor using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawEditor(UiBatch ui)
         {
             Label(ui, "POSITION EDITOR", 40f, 22f, AccentGold, 1.25f, UiTextAlign.Left, false);
@@ -761,6 +974,10 @@ namespace Alis.Sample.GrandmasterChess
             if (Button(ui, PanelX + 302f, PanelY + 612f, 288f, 26f, "START ANALYSIS", false, true, 0.64f)) EditorStart(true);
         }
 
+        /// <summary>
+        /// Cycles the editor en passant using the specified dir
+        /// </summary>
+        /// <param name="dir">The dir</param>
         private void CycleEditorEnPassant(int dir)
         {
             int current = _editorPosition.EnPassantSquare;
@@ -780,6 +997,10 @@ namespace Alis.Sample.GrandmasterChess
             _editorPosition.ResetHistoryFromCurrent();
         }
 
+        /// <summary>
+        /// Draws the openings screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawOpeningsScreen(UiBatch ui)
         {
             if (_match == null || _opening == null) { GoToScreen(ChessScreen.MainMenu); return; }

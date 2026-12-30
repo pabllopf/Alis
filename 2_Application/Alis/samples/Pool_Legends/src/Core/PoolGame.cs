@@ -10,79 +10,282 @@ using System.Linq;
 
 namespace Alis.Sample.PoolLegends
 {
+    /// <summary>
+    /// The shot history entry class
+    /// </summary>
     public sealed class ShotHistoryEntry
     {
+        /// <summary>
+        /// The shot number
+        /// </summary>
         public int ShotNumber;
+        /// <summary>
+        /// The player index
+        /// </summary>
         public int PlayerIndex;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string PlayerName = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string PlayerAction = string.Empty;
+        /// <summary>
+        /// The power
+        /// </summary>
         public float Power;
+        /// <summary>
+        /// The masse
+        /// </summary>
         public float SideSpin, TopSpin, Masse;
+        /// <summary>
+        /// The list
+        /// </summary>
         public List<int> PocketedBalls = new List<int>();
+        /// <summary>
+        /// The foul
+        /// </summary>
         public bool Foul;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string FoulReason = string.Empty;
+        /// <summary>
+        /// The cue scratch
+        /// </summary>
         public bool CueScratch;
+        /// <summary>
+        /// The continue turn
+        /// </summary>
         public bool ContinueTurn;
+        /// <summary>
+        /// The score change
+        /// </summary>
         public int ScoreChange;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Message = string.Empty;
+        /// <summary>
+        /// The was break
+        /// </summary>
         public bool WasBreak;
     }
 
+    /// <summary>
+    /// The pool game class
+    /// </summary>
     public sealed class PoolGame
     {
+        /// <summary>
+        /// Gets or sets the value of the physics
+        /// </summary>
         public PoolPhysics Physics { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the match
+        /// </summary>
         public MatchState Match { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the rules
+        /// </summary>
         public RulesEngine Rules { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the setup
+        /// </summary>
         public MatchSetup Setup { get; private set; } = new MatchSetup();
+        /// <summary>
+        /// Gets or sets the value of the profile
+        /// </summary>
         public PoolProfile Profile { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the settings
+        /// </summary>
         public PoolSettings Settings { get; set; } = new PoolSettings();
+        /// <summary>
+        /// Gets or sets the value of the training
+        /// </summary>
         public TrainingManager Training { get; private set; } = new TrainingManager();
+        /// <summary>
+        /// Gets or sets the value of the challenges
+        /// </summary>
         public ChallengeManager Challenges { get; private set; } = new ChallengeManager();
+        /// <summary>
+        /// Gets or sets the value of the editor
+        /// </summary>
         public ScenarioEditor Editor { get; private set; } = new ScenarioEditor();
+        /// <summary>
+        /// Gets or sets the value of the training active
+        /// </summary>
         public bool TrainingActive { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the challenge active
+        /// </summary>
         public bool ChallengeActive { get; private set; }
 
+        /// <summary>
+        /// The aim angle
+        /// </summary>
         public float AimAngle;
+        /// <summary>
+        /// The current power
+        /// </summary>
         public float CurrentPower = 0.55f;
+        /// <summary>
+        /// The side spin
+        /// </summary>
         public float SideSpin;
+        /// <summary>
+        /// The top spin
+        /// </summary>
         public float TopSpin;
+        /// <summary>
+        /// The masse
+        /// </summary>
         public float Masse;
+        /// <summary>
+        /// The elapsed seconds
+        /// </summary>
         public float ElapsedSeconds;
+        /// <summary>
+        /// The cue anim time
+        /// </summary>
         public float CueAnimTime;
+        /// <summary>
+        /// The idle
+        /// </summary>
         public CueAnimState CueAnimState = CueAnimState.Idle;
+        /// <summary>
+        /// The ai think timer
+        /// </summary>
         public float AiThinkTimer;
+        /// <summary>
+        /// The ai think seconds
+        /// </summary>
         public float AiThinkSeconds = 0.6f;
+        /// <summary>
+        /// Gets or sets the value of the ai preparing
+        /// </summary>
         public bool AiPreparing { get; private set; }
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string LastAiDescription = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string LastMessage = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the last shot power
+        /// </summary>
         public float LastShotPower { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the shots fired
+        /// </summary>
         public int ShotsFired { get; private set; }
+        /// <summary>
+        /// Gets the value of the best run
+        /// </summary>
         public int BestRun => _bestRun;
+        /// <summary>
+        /// Gets the value of the current run
+        /// </summary>
         public int CurrentRun => _run;
+        /// <summary>
+        /// Gets or sets the value of the last cue strike
+        /// </summary>
         public PoolEvent LastCueStrike { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the accumulator
+        /// </summary>
         public float Accumulator { get; private set; }
+        /// <summary>
+        /// The max steps per frame
+        /// </summary>
         public int MaxStepsPerFrame = 20;
+        /// <summary>
+        /// Gets or sets the value of the last step count
+        /// </summary>
         public int LastStepCount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last context
+        /// </summary>
         public ShotContext LastContext { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last outcome
+        /// </summary>
         public ShotOutcome LastOutcome { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last training evaluation
+        /// </summary>
         public TrainingEvaluation LastTrainingEvaluation { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last challenge evaluation
+        /// </summary>
         public TrainingEvaluation LastChallengeEvaluation { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the history
+        /// </summary>
         public List<ShotHistoryEntry> History { get; private set; } = new List<ShotHistoryEntry>();
+        /// <summary>
+        /// Gets or sets the value of the game events
+        /// </summary>
         public List<PoolEvent> GameEvents { get; private set; } = new List<PoolEvent>();
+        /// <summary>
+        /// Gets the value of the is shot in progress
+        /// </summary>
         public bool IsShotInProgress => _shotActive || (Physics != null && !Physics.AllStopped());
 
+        /// <summary>
+        /// The shot active
+        /// </summary>
         private bool _shotActive;
+        /// <summary>
+        /// The shot was break
+        /// </summary>
         private bool _shotWasBreak;
+        /// <summary>
+        /// The shot shooter index
+        /// </summary>
         private int _shotShooterIndex;
+        /// <summary>
+        /// The hash set
+        /// </summary>
         private HashSet<int> _ballsAtStart = new HashSet<int>();
+        /// <summary>
+        /// The pool event
+        /// </summary>
         private List<PoolEvent> _shotEvents = new List<PoolEvent>();
+        /// <summary>
+        /// The shot cue start
+        /// </summary>
         private float _shotCueStartX, _shotCueStartY;
+        /// <summary>
+        /// The last masse
+        /// </summary>
         private float _lastSide, _lastTop, _lastMasse;
+        /// <summary>
+        /// The pending ai shot
+        /// </summary>
         private AIShot _pendingAiShot;
+        /// <summary>
+        /// The run
+        /// </summary>
         private int _run;
+        /// <summary>
+        /// The best run
+        /// </summary>
         private int _bestRun;
+        /// <summary>
+        /// The challenge rewarded
+        /// </summary>
         private bool _challengeRewarded;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PoolGame"/> class
+        /// </summary>
+        /// <param name="settings">The settings</param>
+        /// <param name="profile">The profile</param>
         public PoolGame(PoolSettings settings = null, PoolProfile profile = null)
         {
             Settings = settings ?? new PoolSettings();
@@ -94,6 +297,12 @@ namespace Alis.Sample.PoolLegends
         //  Match creation and mode setup
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// News the match using the specified setup
+        /// </summary>
+        /// <param name="setup">The setup</param>
+        /// <param name="profile">The profile</param>
+        /// <param name="settings">The settings</param>
         public void NewMatch(MatchSetup setup, PoolProfile profile = null, PoolSettings settings = null)
         {
             Setup = (setup ?? new MatchSetup()).Clone();
@@ -162,6 +371,11 @@ namespace Alis.Sample.PoolLegends
             else LastMessage = Match.CurrentPlayer.Name + " to shoot.";
         }
 
+        /// <summary>
+        /// Builds the players using the specified setup
+        /// </summary>
+        /// <param name="setup">The setup</param>
+        /// <returns>The players</returns>
         private static List<PlayerState> BuildPlayers(MatchSetup setup)
         {
             List<PlayerState> players = new List<PlayerState>();
@@ -186,6 +400,12 @@ namespace Alis.Sample.PoolLegends
             return players;
         }
 
+        /// <summary>
+        /// Starts the training using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <param name="index">The index</param>
+        /// <param name="settings">The settings</param>
         public void StartTraining(PoolProfile profile, int index, PoolSettings settings = null)
         {
             index = ((index % TrainingCatalog.Exercises.Length) + TrainingCatalog.Exercises.Length) % TrainingCatalog.Exercises.Length;
@@ -197,6 +417,12 @@ namespace Alis.Sample.PoolLegends
             NewMatch(setup, profile, settings);
         }
 
+        /// <summary>
+        /// Starts the challenge using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <param name="index">The index</param>
+        /// <param name="settings">The settings</param>
         public void StartChallenge(PoolProfile profile, int index, PoolSettings settings = null)
         {
             index = ((index % TrainingCatalog.Challenges.Length) + TrainingCatalog.Challenges.Length) % TrainingCatalog.Challenges.Length;
@@ -207,6 +433,14 @@ namespace Alis.Sample.PoolLegends
             NewMatch(setup, profile, settings);
         }
 
+        /// <summary>
+        /// Starts the scenario using the specified scenario
+        /// </summary>
+        /// <param name="scenario">The scenario</param>
+        /// <param name="versusAi">The versus ai</param>
+        /// <param name="profile">The profile</param>
+        /// <param name="settings">The settings</param>
+        /// <returns>The bool</returns>
         public bool StartScenario(PoolScenario scenario, bool versusAi = false, PoolProfile profile = null, PoolSettings settings = null)
         {
             if (scenario == null) return false;
@@ -232,6 +466,10 @@ namespace Alis.Sample.PoolLegends
             return true;
         }
 
+        /// <summary>
+        /// Applies the scenario using the specified scenario
+        /// </summary>
+        /// <param name="scenario">The scenario</param>
         public void ApplyScenario(PoolScenario scenario)
         {
             if (scenario == null || Physics == null) return;
@@ -252,11 +490,17 @@ namespace Alis.Sample.PoolLegends
             ClearActiveShotState();
         }
 
+        /// <summary>
+        /// Clears the active shot state
+        /// </summary>
         private void ClearActiveShotState()
         {
             _shotActive = false; _shotEvents.Clear(); Accumulator = 0f; AiPreparing = false; _pendingAiShot = null; AiThinkTimer = 0f; CueAnimState = CueAnimState.Idle; CueAnimTime = 0f;
         }
 
+        /// <summary>
+        /// Restarts the match
+        /// </summary>
         public void RestartMatch()
         {
             if (Setup == null) return;
@@ -268,11 +512,28 @@ namespace Alis.Sample.PoolLegends
         //  Aiming, spin, power, placement and shooting
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Gets the value of the current player
+        /// </summary>
         public PlayerState CurrentPlayer => Match?.CurrentPlayer;
+        /// <summary>
+        /// Gets the value of the is ai turn
+        /// </summary>
         public bool IsAiTurn => Match != null && !Match.GameOver && Match.CurrentPlayer != null && Match.CurrentPlayer.IsAI && !TrainingActive && !ChallengeActive;
+        /// <summary>
+        /// Gets the value of the is ball in hand
+        /// </summary>
         public bool IsBallInHand => Match != null && Match.IsBallInHand;
+        /// <summary>
+        /// Gets the value of the practice free mode
+        /// </summary>
         public bool PracticeFreeMode => Match != null && Match.FreePractice && !TrainingActive && !ChallengeActive;
 
+        /// <summary>
+        /// Aims the at using the specified world x
+        /// </summary>
+        /// <param name="worldX">The world</param>
+        /// <param name="worldY">The world</param>
         public void AimAt(float worldX, float worldY)
         {
             if (Physics == null || IsShotInProgress || Match == null || Match.GameOver) return;
@@ -283,6 +544,10 @@ namespace Alis.Sample.PoolLegends
             AimAngle = (float)Math.Atan2(dy, dx);
         }
 
+        /// <summary>
+        /// Rotates the aim using the specified delta radians
+        /// </summary>
+        /// <param name="deltaRadians">The delta radians</param>
         public void RotateAim(float deltaRadians)
         {
             AimAngle += deltaRadians;
@@ -290,10 +555,30 @@ namespace Alis.Sample.PoolLegends
             if (AimAngle < -(float)Math.PI) AimAngle += (float)(Math.PI * 2.0);
         }
 
+        /// <summary>
+        /// Sets the power using the specified power 01
+        /// </summary>
+        /// <param name="power01">The power 01</param>
         public void SetPower(float power01) { CurrentPower = PoolMath.Clamp(power01, 0.05f, 1f); }
+        /// <summary>
+        /// Adjusts the power using the specified delta
+        /// </summary>
+        /// <param name="delta">The delta</param>
         public void AdjustPower(float delta) => SetPower(CurrentPower + delta);
+        /// <summary>
+        /// Sets the spin using the specified side
+        /// </summary>
+        /// <param name="side">The side</param>
+        /// <param name="top">The top</param>
+        /// <param name="masse">The masse</param>
         public void SetSpin(float side, float top, float masse = 0f) { SideSpin = PoolMath.Clamp(side, -1f, 1f); TopSpin = PoolMath.Clamp(top, -1f, 1f); Masse = PoolMath.Clamp(masse, -1f, 1f); }
 
+        /// <summary>
+        /// Places the cue ball using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         public bool PlaceCueBall(float x, float y)
         {
             if (Physics == null || Match == null || Match.GameOver || IsShotInProgress) return false;
@@ -311,6 +596,13 @@ namespace Alis.Sample.PoolLegends
             return true;
         }
 
+        /// <summary>
+        /// Moves the ball in practice using the specified ball id
+        /// </summary>
+        /// <param name="ballId">The ball id</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         public bool MoveBallInPractice(int ballId, float x, float y)
         {
             if (Physics == null || Match == null || Match.GameOver || IsShotInProgress) return false;
@@ -325,6 +617,17 @@ namespace Alis.Sample.PoolLegends
             return true;
         }
 
+        /// <summary>
+        /// Shoots the angle
+        /// </summary>
+        /// <param name="angle">The angle</param>
+        /// <param name="power">The power</param>
+        /// <param name="sideSpin">The side spin</param>
+        /// <param name="topSpin">The top spin</param>
+        /// <param name="masse">The masse</param>
+        /// <param name="calledBallId">The called ball id</param>
+        /// <param name="calledPocketIndex">The called pocket index</param>
+        /// <returns>The bool</returns>
         public bool Shoot(float angle, float power, float sideSpin = 0f, float topSpin = 0f, float masse = 0f, int calledBallId = -1, int calledPocketIndex = -1)
         {
             if (Physics == null || Match == null || Match.GameOver || IsShotInProgress) return false;
@@ -370,6 +673,10 @@ namespace Alis.Sample.PoolLegends
         //  Simulation update
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Updates the delta seconds
+        /// </summary>
+        /// <param name="deltaSeconds">The delta seconds</param>
         public void Update(float deltaSeconds)
         {
             if (Physics == null || Match == null || deltaSeconds <= 0f) return;
@@ -415,6 +722,10 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Updates the cue animation using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateCueAnimation(float dt)
         {
             if (CueAnimTime <= 0f) return;
@@ -426,6 +737,10 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Steps the physics using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void StepPhysics(float dt)
         {
             Physics.Step(dt);
@@ -441,6 +756,11 @@ namespace Alis.Sample.PoolLegends
             while (GameEvents.Count > 400) GameEvents.RemoveAt(0);
         }
 
+        /// <summary>
+        /// Simulates the until settled using the specified max seconds
+        /// </summary>
+        /// <param name="maxSeconds">The max seconds</param>
+        /// <returns>The bool</returns>
         public bool SimulateUntilSettled(float maxSeconds = 30f)
         {
             float t = 0f;
@@ -453,6 +773,9 @@ namespace Alis.Sample.PoolLegends
             return !_shotActive && Physics.AllStopped();
         }
 
+        /// <summary>
+        /// Resolves the active shot
+        /// </summary>
         private void ResolveActiveShot()
         {
             if (!_shotActive) return;
@@ -525,6 +848,11 @@ namespace Alis.Sample.PoolLegends
             _pendingAiShot = null; AiPreparing = false; AiThinkTimer = 0f;
         }
 
+        /// <summary>
+        /// Applies the outcome to physics using the specified ctx
+        /// </summary>
+        /// <param name="ctx">The ctx</param>
+        /// <param name="outcome">The outcome</param>
         private void ApplyOutcomeToPhysics(ShotContext ctx, ShotOutcome outcome)
         {
             for (int i = 0; i < outcome.RespotBallIds.Count; i++)
@@ -571,6 +899,9 @@ namespace Alis.Sample.PoolLegends
         //  AI turn
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Prepares the ai shot
+        /// </summary>
         public void PrepareAiShot()
         {
             if (Physics == null || Match == null || Match.GameOver || IsShotInProgress) return;
@@ -597,6 +928,10 @@ namespace Alis.Sample.PoolLegends
             LastAiDescription = "Opponent is studying the table...";
         }
 
+        /// <summary>
+        /// Executes the prepared ai shot
+        /// </summary>
+        /// <returns>The shot</returns>
         public AIShot ExecutePreparedAiShot()
         {
             if (!AiPreparing || _pendingAiShot == null) return null;
@@ -609,6 +944,10 @@ namespace Alis.Sample.PoolLegends
             return shot;
         }
 
+        /// <summary>
+        /// Plays the ai shot
+        /// </summary>
+        /// <returns>The ai shot</returns>
         public AIShot PlayAiShot()
         {
             if (Physics == null || Match == null || Match.GameOver || IsShotInProgress) return null;
@@ -621,35 +960,63 @@ namespace Alis.Sample.PoolLegends
         //  Prediction helpers and events
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Gets the legal target ball ids
+        /// </summary>
+        /// <returns>A list of int</returns>
         public List<int> GetLegalTargetBallIds()
         {
             if (Physics == null || Match == null) return new List<int>();
             return Rules.GetLegalTargetBallIds(Match, Physics.Balls.Where(b => b.Active && b.Id != 0).Select(b => b.Id).ToList());
         }
 
+        /// <summary>
+        /// Gets the objective text
+        /// </summary>
+        /// <returns>The string</returns>
         public string GetObjectiveText()
         {
             if (Physics == null || Match == null) return string.Empty;
             return Rules.ObjectiveText(Match, Physics.Balls.Where(b => b.Active && b.Id != 0).Select(b => b.Id).ToList());
         }
 
+        /// <summary>
+        /// Predicts the first collision
+        /// </summary>
+        /// <returns>The first collision prediction</returns>
         public FirstCollisionPrediction PredictFirstCollision()
         {
             return Physics == null ? new FirstCollisionPrediction() : TrajectoryPredictor.PredictFirstCollision(Physics, AimAngle, 0);
         }
 
+        /// <summary>
+        /// Predicts the trajectory
+        /// </summary>
+        /// <returns>The trajectory prediction</returns>
         public TrajectoryPrediction PredictTrajectory()
         {
             if (Physics == null || Match == null || Match.GameOver) return new TrajectoryPrediction();
             return TrajectoryPredictor.PredictFull(Physics, AimAngle, CurrentPower, SideSpin, TopSpin, Masse, 0, 6f);
         }
 
+        /// <summary>
+        /// Emits the type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="value">The value</param>
         public void Emit(PoolEventType type, string text, float x = 0f, float y = 0f, double value = 0)
         {
             GameEvents.Add(new PoolEvent { Type = type, Text = text ?? string.Empty, X = x, Y = y, Value = value });
             while (GameEvents.Count > 400) GameEvents.RemoveAt(0);
         }
 
+        /// <summary>
+        /// Drains the events
+        /// </summary>
+        /// <returns>The copy</returns>
         public List<PoolEvent> DrainEvents()
         {
             List<PoolEvent> copy = new List<PoolEvent>(GameEvents);
@@ -661,6 +1028,10 @@ namespace Alis.Sample.PoolLegends
         //  Persistence snapshot and match summary
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Creates the snapshot
+        /// </summary>
+        /// <returns>The </returns>
         public PoolMatchSnapshot CreateSnapshot()
         {
             if (Physics == null || Match == null) return null;
@@ -695,6 +1066,13 @@ namespace Alis.Sample.PoolLegends
             return s;
         }
 
+        /// <summary>
+        /// Loads the snapshot using the specified snapshot
+        /// </summary>
+        /// <param name="snapshot">The snapshot</param>
+        /// <param name="profile">The profile</param>
+        /// <param name="settings">The settings</param>
+        /// <returns>The bool</returns>
         public bool LoadSnapshot(PoolMatchSnapshot snapshot, PoolProfile profile = null, PoolSettings settings = null)
         {
             if (snapshot == null || snapshot.Setup == null || snapshot.Match == null) return false;
@@ -748,6 +1126,14 @@ namespace Alis.Sample.PoolLegends
             return true;
         }
 
+        /// <summary>
+        /// Builds the summary using the specified player won
+        /// </summary>
+        /// <param name="playerWon">The player won</param>
+        /// <param name="coinsEarned">The coins earned</param>
+        /// <param name="ratingDelta">The rating delta</param>
+        /// <param name="opponentName">The opponent name</param>
+        /// <returns>The match summary</returns>
         public MatchSummary BuildSummary(bool playerWon, int coinsEarned = 0, int ratingDelta = 0, string opponentName = null)
         {
             PlayerState p0 = Match != null && Match.Players.Count > 0 ? Match.Players[0] : null;

@@ -9,8 +9,17 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.CircuitMaster
 {
+    /// <summary>
+    /// The error detector class
+    /// </summary>
     public static class ErrorDetector
     {
+        /// <summary>
+        /// Diagnoses the project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="simulation">The simulation</param>
+        /// <returns>The list</returns>
         public static List<CircuitDiagnostic> Diagnose(CircuitProject project, CircuitSimulation simulation)
         {
             List<CircuitDiagnostic> list = new List<CircuitDiagnostic>();
@@ -151,6 +160,11 @@ namespace Alis.Sample.CircuitMaster
             return list;
         }
 
+        /// <summary>
+        /// Validates the project structure using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="list">The list</param>
         private static void ValidateProjectStructure(CircuitProject project, List<CircuitDiagnostic> list)
         {
             foreach (CircuitWire wire in project.Wires)
@@ -197,6 +211,11 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Validates the node config using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="list">The list</param>
         private static void ValidateNodeConfig(SimNode node, List<CircuitDiagnostic> list)
         {
             void Err(string code, string message)
@@ -286,6 +305,11 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Breakses the combinational loop using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <returns>The bool</returns>
         private static bool BreaksCombinationalLoop(SimNode node)
         {
             return CircuitSimulation.IsSequentialEdgeKind(node.Kind) || CircuitSimulation.IsTimeOnlyKind(node.Kind) ||
@@ -295,6 +319,11 @@ namespace Alis.Sample.CircuitMaster
                    node.Kind == ComponentKind.TemperatureSensor;
         }
 
+        /// <summary>
+        /// Finds the combinational cycles using the specified simulation
+        /// </summary>
+        /// <param name="simulation">The simulation</param>
+        /// <returns>The cycles</returns>
         internal static List<List<string>> FindCombinationalCycles(CircuitSimulation simulation)
         {
             List<List<string>> cycles = new List<List<string>>();

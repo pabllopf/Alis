@@ -67,6 +67,9 @@ namespace Alis.Sample.Survival
     /// <summary>Catalog of all resource and landmark kinds.</summary>
     public static class ResourceCatalog
     {
+        /// <summary>
+        /// The build
+        /// </summary>
         private static readonly Dictionary<ResourceKind, ResourceDef> Map = Build();
 
         /// <summary>Gets all definitions.</summary>
@@ -80,6 +83,10 @@ namespace Alis.Sample.Survival
             return Map[kind];
         }
 
+        /// <summary>
+        /// Builds
+        /// </summary>
+        /// <returns>The map</returns>
         private static Dictionary<ResourceKind, ResourceDef> Build()
         {
             Dictionary<ResourceKind, ResourceDef> map = new Dictionary<ResourceKind, ResourceDef>();
@@ -247,6 +254,11 @@ namespace Alis.Sample.Survival
             return map;
         }
 
+        /// <summary>
+        /// Adds the map
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <param name="def">The def</param>
         private static void Add(Dictionary<ResourceKind, ResourceDef> map, ResourceDef def)
         {
             map[def.Kind] = def;

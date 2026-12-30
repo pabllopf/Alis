@@ -17,14 +17,38 @@ namespace Alis.Sample.RopePhysics
     /// </summary>
     public sealed class CollisionSystem
     {
+        /// <summary>
+        /// The grid cell
+        /// </summary>
         private const float GridCell = 48f;
+        /// <summary>
+        /// The world
+        /// </summary>
         private readonly PhysicsWorld _world;
+        /// <summary>
+        /// The static collider
+        /// </summary>
         private readonly Dictionary<long, List<StaticCollider>> _staticGrid =
             new Dictionary<long, List<StaticCollider>>();
+        /// <summary>
+        /// The static collider
+        /// </summary>
         private readonly List<StaticCollider> _queryScratch = new List<StaticCollider>();
+        /// <summary>
+        /// The hash set
+        /// </summary>
         private readonly HashSet<int> _querySeen = new HashSet<int>();
+        /// <summary>
+        /// The physics contact
+        /// </summary>
         private readonly List<PhysicsContact> _contacts = new List<PhysicsContact>();
+        /// <summary>
+        /// The last collision count
+        /// </summary>
         private int _lastCollisionCount;
+        /// <summary>
+        /// The fixed delta time
+        /// </summary>
         private float _stepDt = RopeConfig.FixedDeltaTime;
 
         /// <summary>Initializes collision system for a physics world.</summary>
@@ -172,6 +196,10 @@ namespace Alis.Sample.RopePhysics
             return _queryScratch;
         }
 
+        /// <summary>
+        /// Resolves the bodies vs statics using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void ResolveBodiesVsStatics(float dt)
         {
             IReadOnlyList<PhysicsBody> bodies = _world.Bodies;
@@ -205,6 +233,15 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Resolves the body static contact using the specified body
+        /// </summary>
+        /// <param name="body">The body</param>
+        /// <param name="collider">The collider</param>
+        /// <param name="normal">The normal</param>
+        /// <param name="penetration">The penetration</param>
+        /// <param name="point">The point</param>
+        /// <param name="dt">The dt</param>
         private void ResolveBodyStaticContact(PhysicsBody body, StaticCollider collider, Vector2F normal,
             float penetration, Vector2F point, float dt)
         {
@@ -241,6 +278,10 @@ namespace Alis.Sample.RopePhysics
             });
         }
 
+        /// <summary>
+        /// Resolves the bodies vs bodies using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void ResolveBodiesVsBodies(float dt)
         {
             IReadOnlyList<PhysicsBody> bodies = _world.Bodies;
@@ -354,6 +395,10 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Resolves the particles vs statics using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void ResolveParticlesVsStatics(float dt)
         {
             RopeManager ropes = _world.Ropes;
@@ -500,6 +545,10 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Resolves the particles vs bodies using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void ResolveParticlesVsBodies(float dt)
         {
             RopeManager ropes = _world.Ropes;
@@ -569,6 +618,12 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Ises the rope attached to body using the specified rope
+        /// </summary>
+        /// <param name="rope">The rope</param>
+        /// <param name="body">The body</param>
+        /// <returns>The bool</returns>
         private static bool IsRopeAttachedToBody(Rope rope, PhysicsBody body)
         {
             if (rope == null || body == null)
@@ -588,6 +643,10 @@ namespace Alis.Sample.RopePhysics
             return false;
         }
 
+        /// <summary>
+        /// Resolves the particles vs particles using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void ResolveParticlesVsParticles(float dt)
         {
             RopeManager ropes = _world.Ropes;
@@ -670,6 +729,15 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Tries the body vs aabb using the specified body
+        /// </summary>
+        /// <param name="body">The body</param>
+        /// <param name="bounds">The bounds</param>
+        /// <param name="normal">The normal</param>
+        /// <param name="penetration">The penetration</param>
+        /// <param name="point">The point</param>
+        /// <returns>The bool</returns>
         private static bool TryBodyVsAabb(PhysicsBody body, Aabb bounds, out Vector2F normal, out float penetration,
             out Vector2F point)
         {
@@ -707,6 +775,15 @@ namespace Alis.Sample.RopePhysics
             return true;
         }
 
+        /// <summary>
+        /// Tries the body vs body using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="normalAB">The normal ab</param>
+        /// <param name="penetration">The penetration</param>
+        /// <param name="point">The point</param>
+        /// <returns>The bool</returns>
         private static bool TryBodyVsBody(PhysicsBody a, PhysicsBody b, out Vector2F normalAB, out float penetration,
             out Vector2F point)
         {
@@ -789,6 +866,15 @@ namespace Alis.Sample.RopePhysics
             return true;
         }
 
+        /// <summary>
+        /// Tries the bridge plank contact using the specified plank
+        /// </summary>
+        /// <param name="plank">The plank</param>
+        /// <param name="other">The other</param>
+        /// <param name="plankToOther">The plank to other</param>
+        /// <param name="penetration">The penetration</param>
+        /// <param name="point">The point</param>
+        /// <returns>The bool</returns>
         private static bool TryBridgePlankContact(PhysicsBody plank, PhysicsBody other, out Vector2F plankToOther,
             out float penetration, out Vector2F point)
         {
@@ -829,6 +915,16 @@ namespace Alis.Sample.RopePhysics
             return true;
         }
 
+        /// <summary>
+        /// Particles the vs body using the specified center
+        /// </summary>
+        /// <param name="center">The center</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="body">The body</param>
+        /// <param name="normal">The normal</param>
+        /// <param name="penetration">The penetration</param>
+        /// <param name="point">The point</param>
+        /// <returns>The bool</returns>
         private static bool ParticleVsBody(Vector2F center, float radius, PhysicsBody body, out Vector2F normal,
             out float penetration, out Vector2F point)
         {
@@ -855,6 +951,11 @@ namespace Alis.Sample.RopePhysics
             return CircleVsAabb(center, radius, body.Bounds, out normal, out penetration, out point);
         }
 
+        /// <summary>
+        /// Gets the rope escape hint using the specified particle
+        /// </summary>
+        /// <param name="particle">The particle</param>
+        /// <returns>The vector</returns>
         private Vector2F GetRopeEscapeHint(PhysicsParticle particle)
         {
             if (particle is RopeParticle rp && rp.RopeIndex > 0 && rp.RopeId > 0)
@@ -877,6 +978,18 @@ namespace Alis.Sample.RopePhysics
             return Vec.Zero;
         }
 
+        /// <summary>
+        /// Circles the vs static box using the specified center
+        /// </summary>
+        /// <param name="center">The center</param>
+        /// <param name="previous">The previous</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="box">The box</param>
+        /// <param name="hint">The hint</param>
+        /// <param name="normal">The normal</param>
+        /// <param name="penetration">The penetration</param>
+        /// <param name="point">The point</param>
+        /// <returns>The bool</returns>
         private static bool CircleVsStaticBox(Vector2F center, Vector2F previous, float radius, Aabb box,
             Vector2F hint, out Vector2F normal, out float penetration, out Vector2F point)
         {
@@ -906,6 +1019,19 @@ namespace Alis.Sample.RopePhysics
             return false;
         }
 
+        /// <summary>
+        /// Tries the directed escape using the specified center
+        /// </summary>
+        /// <param name="center">The center</param>
+        /// <param name="previous">The previous</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="box">The box</param>
+        /// <param name="hint">The hint</param>
+        /// <param name="horizontalReach">The horizontal reach</param>
+        /// <param name="normal">The normal</param>
+        /// <param name="penetration">The penetration</param>
+        /// <param name="point">The point</param>
+        /// <returns>The bool</returns>
         private static bool TryDirectedEscape(Vector2F center, Vector2F previous, float radius, Aabb box,
             Vector2F hint, bool horizontalReach, out Vector2F normal, out float penetration, out Vector2F point)
         {
@@ -1014,6 +1140,16 @@ namespace Alis.Sample.RopePhysics
             return false;
         }
 
+        /// <summary>
+        /// Circles the vs aabb using the specified center
+        /// </summary>
+        /// <param name="center">The center</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="box">The box</param>
+        /// <param name="normal">The normal</param>
+        /// <param name="penetration">The penetration</param>
+        /// <param name="point">The point</param>
+        /// <returns>The bool</returns>
         private static bool CircleVsAabb(Vector2F center, float radius, Aabb box, out Vector2F normal,
             out float penetration, out Vector2F point)
         {
@@ -1068,11 +1204,23 @@ namespace Alis.Sample.RopePhysics
             return true;
         }
 
+        /// <summary>
+        /// Aabbs the overlap using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The bool</returns>
         private static bool AabbOverlap(Aabb a, Aabb b)
         {
             return a.MinX < b.MaxX && a.MaxX > b.MinX && a.MinY < b.MaxY && a.MaxY > b.MinY;
         }
 
+        /// <summary>
+        /// Applies the body contact flags using the specified body
+        /// </summary>
+        /// <param name="body">The body</param>
+        /// <param name="normal">The normal</param>
+        /// <param name="other">The other</param>
         private static void ApplyBodyContactFlags(PhysicsBody body, Vector2F normal, PhysicsBody other)
         {
             body.ContactCount++;
@@ -1084,6 +1232,10 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Records the contact using the specified contact
+        /// </summary>
+        /// <param name="contact">The contact</param>
         private void RecordContact(PhysicsContact contact)
         {
             if (_contacts.Count >= 512)
@@ -1094,6 +1246,11 @@ namespace Alis.Sample.RopePhysics
             _contacts.Add(contact);
         }
 
+        /// <summary>
+        /// Adds the to cell using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="collider">The collider</param>
         private void AddToCell(long key, StaticCollider collider)
         {
             if (!_staticGrid.TryGetValue(key, out List<StaticCollider> list))
@@ -1105,6 +1262,12 @@ namespace Alis.Sample.RopePhysics
             list.Add(collider);
         }
 
+        /// <summary>
+        /// Keys the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The long</returns>
         private static long Key(int x, int y)
         {
             return ((long) x << 32) ^ (uint) y;

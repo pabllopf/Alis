@@ -10,17 +10,49 @@ using System.Linq;
 
 namespace Alis.Sample.Breakout
 {
+    /// <summary>
+    /// The level definitions class
+    /// </summary>
     public static class LevelDefinitions
     {
+        /// <summary>
+        /// The columns
+        /// </summary>
         public const int Columns = 14;
+        /// <summary>
+        /// The block width
+        /// </summary>
         public const float BlockWidth = 64f;
+        /// <summary>
+        /// The block height
+        /// </summary>
         public const float BlockHeight = 26f;
+        /// <summary>
+        /// The grid start
+        /// </summary>
         public const float GridStartX = 32f;
+        /// <summary>
+        /// The grid start
+        /// </summary>
         public const float GridStartY = 58f;
+        /// <summary>
+        /// The row step
+        /// </summary>
         public const float RowStep = 28f;
 
+        /// <summary>
+        /// The levels
+        /// </summary>
         private static List<LevelDefinition> Levels;
+        /// <summary>
+        /// Gets the value of the all
+        /// </summary>
         public static IReadOnlyList<LevelDefinition> All => Levels ?? (Levels = BuildAll());
+        /// <summary>
+        /// Gets the one based level
+        /// </summary>
+        /// <param name="oneBasedLevel">The one based level</param>
+        /// <returns>The level definition</returns>
         public static LevelDefinition Get(int oneBasedLevel)
         {
             IReadOnlyList<LevelDefinition> all = All;
@@ -28,14 +60,23 @@ namespace Alis.Sample.Breakout
             return all[index];
         }
 
+        /// <summary>
+        /// The formation names
+        /// </summary>
         private static readonly string[] FormationNames =
         {
             "Rectangular Wall", "Pyramid", "Staircase", "Diamond", "Cross",
             "Spiral", "Zigzag", "Armored Wall", "Symmetrical", "Irregular"
         };
 
+        /// <summary>
+        /// The background styles
+        /// </summary>
         private static readonly string[] BackgroundStyles = { "neon", "sunset", "ocean", "forest", "void" };
 
+        /// <summary>
+        /// The level names
+        /// </summary>
         private static readonly string[] LevelNames =
         {
             "Neon Gate", "Crimson Curtain", "First Light", "Golden Pyramid", "Cobalt Steps", "Sunset Ascent",
@@ -45,6 +86,13 @@ namespace Alis.Sample.Breakout
             "Symmetry Heart", "Fracture Field", "Chaos Bloom", "Static Maze", "Ultimate Grid", "Empire Core"
         };
 
+        /// <summary>
+        /// Hsls the h
+        /// </summary>
+        /// <param name="h">The </param>
+        /// <param name="s">The </param>
+        /// <param name="l">The </param>
+        /// <returns>The color rgba</returns>
         private static ColorRgba Hsl(float h, float s, float l)
         {
             h = ((h % 360f) + 360f) % 360f / 360f;
@@ -59,6 +107,13 @@ namespace Alis.Sample.Breakout
             return new ColorRgba((int)(r * 255f), (int)(g * 255f), (int)(b * 255f));
         }
 
+        /// <summary>
+        /// Hues the p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <param name="q">The </param>
+        /// <param name="t">The </param>
+        /// <returns>The </returns>
         private static float Hue(float p, float q, float t)
         {
             if (t < 0f) t += 1f;
@@ -69,6 +124,11 @@ namespace Alis.Sample.Breakout
             return p;
         }
 
+        /// <summary>
+        /// Alloweds the powerups using the specified level index
+        /// </summary>
+        /// <param name="levelIndex">The level index</param>
+        /// <returns>The list</returns>
         private static List<PowerUpType> AllowedPowerups(int levelIndex)
         {
             List<PowerUpType> list = new List<PowerUpType> { PowerUpType.Expand, PowerUpType.Bonus, PowerUpType.Multiball, PowerUpType.SlowBall };
@@ -82,11 +142,27 @@ namespace Alis.Sample.Breakout
             return list;
         }
 
+        /// <summary>
+        /// Obs the type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="strength">The strength</param>
+        /// <returns>The obstacle definition</returns>
         private static ObstacleDefinition Ob(ObstacleType type, float x, float y, float w, float h, string label = "", float strength = 1.35f)
         {
             return new ObstacleDefinition { Type = type, X = x, Y = y, Width = w, Height = h, Label = label, Strength = strength };
         }
 
+        /// <summary>
+        /// Obstacleses the for using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The list</returns>
         private static List<ObstacleDefinition> ObstaclesFor(int index)
         {
             List<ObstacleDefinition> list = new List<ObstacleDefinition>();
@@ -160,6 +236,15 @@ namespace Alis.Sample.Breakout
             return list;
         }
 
+        /// <summary>
+        /// Makes the index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <param name="formation">The formation</param>
+        /// <param name="grid">The grid</param>
+        /// <param name="difficulty">The difficulty</param>
+        /// <param name="hint">The hint</param>
+        /// <returns>The level</returns>
         private static LevelDefinition Make(int index, string formation, char[][] grid, int difficulty, string hint)
         {
             string[] layout = new string[grid.Length];
@@ -179,6 +264,11 @@ namespace Alis.Sample.Breakout
             return level;
         }
 
+        /// <summary>
+        /// News the grid using the specified rows
+        /// </summary>
+        /// <param name="rows">The rows</param>
+        /// <returns>The </returns>
         private static char[][] NewGrid(int rows)
         {
             char[][] g = new char[rows][];
@@ -186,11 +276,25 @@ namespace Alis.Sample.Breakout
             return g;
         }
 
+        /// <summary>
+        /// Puts the g
+        /// </summary>
+        /// <param name="g">The </param>
+        /// <param name="r">The </param>
+        /// <param name="c">The </param>
+        /// <param name="ch">The ch</param>
         private static void Put(char[][] g, int r, int c, char ch)
         {
             if (r >= 0 && r < g.Length && c >= 0 && c < Columns) g[r][c] = ch;
         }
 
+        /// <summary>
+        /// Specials the for using the specified seed
+        /// </summary>
+        /// <param name="seed">The seed</param>
+        /// <param name="r">The </param>
+        /// <param name="c">The </param>
+        /// <returns>The char</returns>
         private static char SpecialFor(int seed, int r, int c)
         {
             int v = Math.Abs((seed * 37 + r * 17 + c * 31) % 29);
@@ -205,6 +309,14 @@ namespace Alis.Sample.Breakout
             return 'B';
         }
 
+        /// <summary>
+        /// Builds the wall using the specified rows
+        /// </summary>
+        /// <param name="rows">The rows</param>
+        /// <param name="cols">The cols</param>
+        /// <param name="seed">The seed</param>
+        /// <param name="armorRows">The armor rows</param>
+        /// <returns>The </returns>
         private static char[][] BuildWall(int rows, int cols, int seed, int armorRows = 0)
         {
             char[][] g = NewGrid(rows);
@@ -223,6 +335,13 @@ namespace Alis.Sample.Breakout
             return g;
         }
 
+        /// <summary>
+        /// Builds the pyramid using the specified height
+        /// </summary>
+        /// <param name="height">The height</param>
+        /// <param name="seed">The seed</param>
+        /// <param name="jagged">The jagged</param>
+        /// <returns>The </returns>
         private static char[][] BuildPyramid(int height, int seed, bool jagged)
         {
             char[][] g = NewGrid(height);
@@ -243,6 +362,14 @@ namespace Alis.Sample.Breakout
             return g;
         }
 
+        /// <summary>
+        /// Builds the stairs using the specified height
+        /// </summary>
+        /// <param name="height">The height</param>
+        /// <param name="step">The step</param>
+        /// <param name="seed">The seed</param>
+        /// <param name="mirrored">The mirrored</param>
+        /// <returns>The </returns>
         private static char[][] BuildStairs(int height, int step, int seed, bool mirrored)
         {
             char[][] g = NewGrid(height);
@@ -263,6 +390,12 @@ namespace Alis.Sample.Breakout
             return g;
         }
 
+        /// <summary>
+        /// Builds the diamond using the specified radius
+        /// </summary>
+        /// <param name="radius">The radius</param>
+        /// <param name="seed">The seed</param>
+        /// <returns>The </returns>
         private static char[][] BuildDiamond(int radius, int seed)
         {
             int rows = radius * 2 + 1;
@@ -287,6 +420,14 @@ namespace Alis.Sample.Breakout
             return g;
         }
 
+        /// <summary>
+        /// Builds the cross using the specified rows
+        /// </summary>
+        /// <param name="rows">The rows</param>
+        /// <param name="thickness">The thickness</param>
+        /// <param name="seed">The seed</param>
+        /// <param name="doubleBar">The double bar</param>
+        /// <returns>The </returns>
         private static char[][] BuildCross(int rows, int thickness, int seed, bool doubleBar)
         {
             char[][] g = NewGrid(rows);
@@ -310,6 +451,13 @@ namespace Alis.Sample.Breakout
             return g;
         }
 
+        /// <summary>
+        /// Builds the spiral using the specified rows
+        /// </summary>
+        /// <param name="rows">The rows</param>
+        /// <param name="seed">The seed</param>
+        /// <param name="gap">The gap</param>
+        /// <returns>The </returns>
         private static char[][] BuildSpiral(int rows, int seed, int gap)
         {
             char[][] g = NewGrid(rows);
@@ -334,6 +482,15 @@ namespace Alis.Sample.Breakout
             return g;
         }
 
+        /// <summary>
+        /// Sets the spiral using the specified g
+        /// </summary>
+        /// <param name="g">The </param>
+        /// <param name="r">The </param>
+        /// <param name="c">The </param>
+        /// <param name="layer">The layer</param>
+        /// <param name="step">The step</param>
+        /// <param name="seed">The seed</param>
         private static void SetSpiral(char[][] g, int r, int c, int layer, int step, int seed)
         {
             char ch = (layer + seed) % 3 == 0 ? 'R' : 'B';
@@ -345,6 +502,14 @@ namespace Alis.Sample.Breakout
             Put(g, r, c, ch);
         }
 
+        /// <summary>
+        /// Builds the zigzag using the specified rows
+        /// </summary>
+        /// <param name="rows">The rows</param>
+        /// <param name="width">The width</param>
+        /// <param name="seed">The seed</param>
+        /// <param name="reverse">The reverse</param>
+        /// <returns>The </returns>
         private static char[][] BuildZigzag(int rows, int width, int seed, bool reverse)
         {
             char[][] g = NewGrid(rows);
@@ -367,6 +532,14 @@ namespace Alis.Sample.Breakout
             return g;
         }
 
+        /// <summary>
+        /// Builds the armored wall using the specified rows
+        /// </summary>
+        /// <param name="rows">The rows</param>
+        /// <param name="seed">The seed</param>
+        /// <param name="armorDensity">The armor density</param>
+        /// <param name="indestructibleCols">The indestructible cols</param>
+        /// <returns>The </returns>
         private static char[][] BuildArmoredWall(int rows, int seed, int armorDensity, int indestructibleCols)
         {
             char[][] g = NewGrid(rows);
@@ -390,6 +563,13 @@ namespace Alis.Sample.Breakout
             return g;
         }
 
+        /// <summary>
+        /// Builds the symmetric using the specified rows
+        /// </summary>
+        /// <param name="rows">The rows</param>
+        /// <param name="seed">The seed</param>
+        /// <param name="variant">The variant</param>
+        /// <returns>The </returns>
         private static char[][] BuildSymmetric(int rows, int seed, int variant)
         {
             char[][] g = NewGrid(rows);
@@ -417,6 +597,14 @@ namespace Alis.Sample.Breakout
             return g;
         }
 
+        /// <summary>
+        /// Builds the irregular using the specified rows
+        /// </summary>
+        /// <param name="rows">The rows</param>
+        /// <param name="seed">The seed</param>
+        /// <param name="density">The density</param>
+        /// <param name="tier">The tier</param>
+        /// <returns>The </returns>
         private static char[][] BuildIrregular(int rows, int seed, float density, int tier)
         {
             char[][] g = NewGrid(rows);
@@ -444,6 +632,11 @@ namespace Alis.Sample.Breakout
             return g;
         }
 
+        /// <summary>
+        /// Counts the destructible using the specified g
+        /// </summary>
+        /// <param name="g">The </param>
+        /// <returns>The </returns>
         private static int CountDestructible(char[][] g)
         {
             int n = 0;
@@ -451,6 +644,10 @@ namespace Alis.Sample.Breakout
             return n;
         }
 
+        /// <summary>
+        /// Builds the all
+        /// </summary>
+        /// <returns>The all</returns>
         private static List<LevelDefinition> BuildAll()
         {
             List<LevelDefinition> all = new List<LevelDefinition>();
@@ -497,8 +694,18 @@ namespace Alis.Sample.Breakout
             return all;
         }
 
+        /// <summary>
+        /// Formationses the index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The string</returns>
         private static string Formations(int index) => FormationNames[index];
 
+        /// <summary>
+        /// Creates the blocks using the specified level
+        /// </summary>
+        /// <param name="level">The level</param>
+        /// <returns>The blocks</returns>
         public static List<Block> CreateBlocks(LevelDefinition level)
         {
             List<Block> blocks = new List<Block>();
@@ -536,6 +743,11 @@ namespace Alis.Sample.Breakout
             return blocks;
         }
 
+        /// <summary>
+        /// Creates the obstacles using the specified level
+        /// </summary>
+        /// <param name="level">The level</param>
+        /// <returns>The list</returns>
         public static List<Obstacle> CreateObstacles(LevelDefinition level)
         {
             List<Obstacle> list = new List<Obstacle>();
@@ -562,6 +774,13 @@ namespace Alis.Sample.Breakout
             return list;
         }
 
+        /// <summary>
+        /// Generates the wave using the specified wave
+        /// </summary>
+        /// <param name="wave">The wave</param>
+        /// <param name="seed">The seed</param>
+        /// <param name="survival">The survival</param>
+        /// <returns>The level</returns>
         public static LevelDefinition GenerateWave(int wave, int seed, bool survival)
         {
             int w = Math.Max(1, wave);
@@ -612,8 +831,14 @@ namespace Alis.Sample.Breakout
         }
     }
 
+    /// <summary>
+    /// The challenge definitions class
+    /// </summary>
     public static class ChallengeDefinitions
     {
+        /// <summary>
+        /// The min score
+        /// </summary>
         private static readonly List<ChallengeDefinition> Challenges = new List<ChallengeDefinition>
         {
             new ChallengeDefinition { Id = "no_miss", Name = "No Miss", Description = "Clear Neon Gate without losing a single life.", ObjectiveText = "Clear all bricks with 3 lives and no life lost.", LevelNumber = 1, Lives = 3, NoLifeLoss = true },
@@ -628,7 +853,15 @@ namespace Alis.Sample.Breakout
             new ChallengeDefinition { Id = "ultimate", Name = "Ultimate Breakout", Description = "Beat the final challenge: no misses, under 120 seconds and at least 1500 points.", ObjectiveText = "No life lost, under 120s and score at least 1500.", LevelNumber = 25, Lives = 3, NoLifeLoss = true, MaxTime = 120f, MinScore = 1500 }
         };
 
+        /// <summary>
+        /// Gets the value of the all
+        /// </summary>
         public static IReadOnlyList<ChallengeDefinition> All => Challenges;
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The challenge definition</returns>
         public static ChallengeDefinition Get(string id)
         {
             foreach (ChallengeDefinition c in Challenges) if (string.Equals(c.Id, id, StringComparison.OrdinalIgnoreCase)) return c;

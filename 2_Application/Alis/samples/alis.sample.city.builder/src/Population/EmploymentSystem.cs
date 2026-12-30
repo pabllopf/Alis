@@ -12,16 +12,49 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Matches working-age citizens to commercial, industrial and service jobs and computes wages.</summary>
     public sealed class EmploymentSystem
     {
+        /// <summary>
+        /// Gets or sets the value of the total jobs
+        /// </summary>
         public int TotalJobs { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the filled jobs
+        /// </summary>
         public int FilledJobs { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the workforce
+        /// </summary>
         public int Workforce { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the employed
+        /// </summary>
         public int Employed { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the unemployment rate
+        /// </summary>
         public float UnemploymentRate { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the average income
+        /// </summary>
         public float AverageIncome { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the total income
+        /// </summary>
         public float TotalIncome { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the commercial jobs
+        /// </summary>
         public int CommercialJobs { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the industrial jobs
+        /// </summary>
         public int IndustrialJobs { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the service jobs
+        /// </summary>
         public int ServiceJobs { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the skilled jobs
+        /// </summary>
         public int SkilledJobs { get; private set; }
 
         /// <summary>Resets employment diagnostics.</summary>

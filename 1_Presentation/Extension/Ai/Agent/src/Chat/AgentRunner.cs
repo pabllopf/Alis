@@ -63,9 +63,21 @@ namespace Alis.Extension.Ai.Agent
     /// </summary>
     public sealed class AgentToolPolicy
     {
+        /// <summary>
+        /// The gate
+        /// </summary>
         private readonly object _gate = new object();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly HashSet<string> _allowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly HashSet<string> _denied = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The allow all by default
+        /// </summary>
         private bool _allowAllByDefault;
 
         /// <summary>Initializes an unrestricted allow-all policy.</summary>
@@ -219,6 +231,11 @@ namespace Alis.Extension.Ai.Agent
             return OpenAiCompatibleAgentRunner.NormalizeToolName(toolName);
         }
 
+        /// <summary>
+        /// Adds the names using the specified target
+        /// </summary>
+        /// <param name="target">The target</param>
+        /// <param name="toolNames">The tool names</param>
         private static void AddNames(HashSet<string> target, string[] toolNames)
         {
             if (toolNames == null)
@@ -236,6 +253,11 @@ namespace Alis.Extension.Ai.Agent
             }
         }
 
+        /// <summary>
+        /// Removes the names using the specified target
+        /// </summary>
+        /// <param name="target">The target</param>
+        /// <param name="toolNames">The tool names</param>
         private static void RemoveNames(HashSet<string> target, string[] toolNames)
         {
             if (toolNames == null)
@@ -265,9 +287,21 @@ namespace Alis.Extension.Ai.Agent
         /// <summary>Maximum number of tool-call rounds before the run is aborted.</summary>
         public const int MaxToolRounds = 16;
 
+        /// <summary>
+        /// The settings
+        /// </summary>
         private readonly AgentSettings _settings;
+        /// <summary>
+        /// The chat client
+        /// </summary>
         private readonly IAgentChatClient _chatClient;
+        /// <summary>
+        /// The owns client
+        /// </summary>
         private readonly bool _ownsClient;
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
 
         /// <summary>Initializes a runner for the supplied agent settings.</summary>
@@ -513,6 +547,11 @@ namespace Alis.Extension.Ai.Agent
             return name;
         }
 
+        /// <summary>
+        /// Parses the arguments using the specified arguments json
+        /// </summary>
+        /// <param name="argumentsJson">The arguments json</param>
+        /// <returns>A dictionary of string and object</returns>
         private static Dictionary<string, object> ParseArguments(string argumentsJson)
         {
             if (string.IsNullOrWhiteSpace(argumentsJson))

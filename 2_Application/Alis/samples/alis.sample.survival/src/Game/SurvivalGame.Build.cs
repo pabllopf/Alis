@@ -10,6 +10,9 @@ using Alis.Core.Aspect.Math.Definition;
 
 namespace Alis.Sample.Survival
 {
+    /// <summary>
+    /// The survival game class
+    /// </summary>
     public sealed partial class SurvivalGame
     {
         /// <summary>Opens the structure selection panel.</summary>
@@ -503,6 +506,10 @@ namespace Alis.Sample.Survival
             return true;
         }
 
+        /// <summary>
+        /// Refreshes the station recipes using the specified station
+        /// </summary>
+        /// <param name="station">The station</param>
         private void RefreshStationRecipes(StationType station)
         {
             _stationRecipes.Clear();
@@ -516,6 +523,12 @@ namespace Alis.Sample.Survival
             }
         }
 
+        /// <summary>
+        /// Hases the near structure using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="range">The range</param>
+        /// <returns>The bool</returns>
         private bool HasNearStructure(StructureKind kind, float range)
         {
             float r2 = range * range;

@@ -16,6 +16,9 @@ namespace Alis.Sample.BeatEmUp
     /// </summary>
     public abstract class Fighter
     {
+        /// <summary>
+        /// The next id
+        /// </summary>
         private static int _nextId = 1;
 
         /// <summary>Initializes common defaults.</summary>

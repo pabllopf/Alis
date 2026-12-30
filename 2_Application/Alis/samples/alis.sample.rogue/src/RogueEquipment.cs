@@ -312,6 +312,12 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Rolls the rarity using the specified floor
+        /// </summary>
+        /// <param name="floor">The floor</param>
+        /// <param name="random">The random</param>
+        /// <returns>The equipment rarity</returns>
         private static EquipmentRarity RollRarity(int floor, ref RogueRandom random)
         {
             int roll = random.Range(0, 100);
@@ -336,6 +342,12 @@ namespace Alis.Sample.Rogue
             return EquipmentRarity.Common;
         }
 
+        /// <summary>
+        /// Scales the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="multiplier">The multiplier</param>
+        /// <returns>The int</returns>
         private static int Scale(int value, double multiplier)
         {
             if (value <= 0)

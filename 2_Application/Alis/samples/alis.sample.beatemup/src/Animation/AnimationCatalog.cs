@@ -11,6 +11,9 @@ namespace Alis.Sample.BeatEmUp
     /// <summary>Set of animation clips available to one fighter type.</summary>
     public sealed class FighterAnimationSet
     {
+        /// <summary>
+        /// The animation clip
+        /// </summary>
         private readonly Dictionary<AnimationId, AnimationClip> _clips = new Dictionary<AnimationId, AnimationClip>();
 
         /// <summary>Gets a clip by identifier.</summary>
@@ -47,11 +50,29 @@ namespace Alis.Sample.BeatEmUp
     /// </summary>
     public static class AnimationCatalog
     {
+        /// <summary>
+        /// The build player set
+        /// </summary>
         private static readonly FighterAnimationSet Player = BuildPlayerSet();
+        /// <summary>
+        /// The build enemy set
+        /// </summary>
         private static readonly FighterAnimationSet Thug = BuildEnemySet("thug");
+        /// <summary>
+        /// The build enemy set
+        /// </summary>
         private static readonly FighterAnimationSet Runner = BuildEnemySet("runner");
+        /// <summary>
+        /// The build enemy set
+        /// </summary>
         private static readonly FighterAnimationSet Bruiser = BuildEnemySet("bruiser");
+        /// <summary>
+        /// The build enemy set
+        /// </summary>
         private static readonly FighterAnimationSet Grappler = BuildEnemySet("grappler");
+        /// <summary>
+        /// The build boss set
+        /// </summary>
         private static readonly FighterAnimationSet Boss = BuildBossSet();
 
         /// <summary>Gets the player animation set for Ryan.</summary>
@@ -113,6 +134,11 @@ namespace Alis.Sample.BeatEmUp
             return set;
         }
 
+        /// <summary>
+        /// Builds the enemy set using the specified prefix
+        /// </summary>
+        /// <param name="prefix">The prefix</param>
+        /// <returns>The set</returns>
         private static FighterAnimationSet BuildEnemySet(string prefix)
         {
             FighterAnimationSet set = new FighterAnimationSet();
@@ -134,6 +160,10 @@ namespace Alis.Sample.BeatEmUp
             return set;
         }
 
+        /// <summary>
+        /// Builds the boss set
+        /// </summary>
+        /// <returns>The set</returns>
         private static FighterAnimationSet BuildBossSet()
         {
             FighterAnimationSet set = new FighterAnimationSet();
@@ -159,18 +189,53 @@ namespace Alis.Sample.BeatEmUp
             return set;
         }
 
+        /// <summary>
+        /// Makes the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="resource">The resource</param>
+        /// <param name="frames">The frames</param>
+        /// <param name="fps">The fps</param>
+        /// <param name="loop">The loop</param>
+        /// <param name="priority">The priority</param>
+        /// <param name="events">The events</param>
+        /// <returns>The animation clip</returns>
         private static AnimationClip Make(AnimationId id, string resource, int frames, float fps, bool loop, int priority,
             params (int frame, string name)[] events)
         {
             return Create(id, resource, 48, 72, frames, fps, loop, priority, events);
         }
 
+        /// <summary>
+        /// Makes the boss using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="resource">The resource</param>
+        /// <param name="frames">The frames</param>
+        /// <param name="fps">The fps</param>
+        /// <param name="loop">The loop</param>
+        /// <param name="priority">The priority</param>
+        /// <param name="events">The events</param>
+        /// <returns>The animation clip</returns>
         private static AnimationClip MakeBoss(AnimationId id, string resource, int frames, float fps, bool loop, int priority,
             params (int frame, string name)[] events)
         {
             return Create(id, resource, 72, 108, frames, fps, loop, priority, events);
         }
 
+        /// <summary>
+        /// Creates the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="resource">The resource</param>
+        /// <param name="frameWidth">The frame width</param>
+        /// <param name="frameHeight">The frame height</param>
+        /// <param name="frames">The frames</param>
+        /// <param name="fps">The fps</param>
+        /// <param name="loop">The loop</param>
+        /// <param name="priority">The priority</param>
+        /// <param name="events">The events</param>
+        /// <returns>The clip</returns>
         private static AnimationClip Create(AnimationId id, string resource, int frameWidth, int frameHeight,
             int frames, float fps, bool loop, int priority, params (int frame, string name)[] events)
         {
@@ -203,11 +268,22 @@ namespace Alis.Sample.BeatEmUp
             return clip;
         }
 
+        /// <summary>
+        /// Events the frame
+        /// </summary>
+        /// <param name="frame">The frame</param>
+        /// <param name="name">The name</param>
+        /// <returns>The int frame string name</returns>
         private static (int frame, string name) Event(int frame, string name)
         {
             return (frame, name);
         }
 
+        /// <summary>
+        /// Adds the set
+        /// </summary>
+        /// <param name="set">The set</param>
+        /// <param name="clip">The clip</param>
         private static void Add(FighterAnimationSet set, AnimationClip clip)
         {
             set.Add(clip);

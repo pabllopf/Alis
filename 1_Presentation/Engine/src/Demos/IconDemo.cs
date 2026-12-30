@@ -39,7 +39,13 @@ namespace Alis.App.Engine.Demos
     /// <seealso cref="IDemo" />
     public class IconDemo : IDemoWindow
     {
+        /// <summary>
+        /// The is open
+        /// </summary>
         private bool _isOpen;
+        /// <summary>
+        /// The focus requested
+        /// </summary>
         private bool _focusRequested;
 
         /// <summary>

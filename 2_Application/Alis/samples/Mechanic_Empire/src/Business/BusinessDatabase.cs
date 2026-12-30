@@ -8,34 +8,74 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.MechanicEmpire
 {
+    /// <summary>
+    /// The business database class
+    /// </summary>
     public static class BusinessDatabase
     {
+        /// <summary>
+        /// The build upgrades
+        /// </summary>
         private static readonly List<WorkshopUpgradeDefinition> Upgrades = BuildUpgrades();
+        /// <summary>
+        /// The build mods
+        /// </summary>
         private static readonly List<VehicleModificationDefinition> Mods = BuildMods();
+        /// <summary>
+        /// The build suppliers
+        /// </summary>
         private static readonly List<Supplier> Suppliers = BuildSuppliers();
 
+        /// <summary>
+        /// Gets the value of the all upgrades
+        /// </summary>
         public static IReadOnlyList<WorkshopUpgradeDefinition> AllUpgrades => Upgrades;
+        /// <summary>
+        /// Gets the value of the all mods
+        /// </summary>
         public static IReadOnlyList<VehicleModificationDefinition> AllMods => Mods;
+        /// <summary>
+        /// Gets the value of the all suppliers
+        /// </summary>
         public static IReadOnlyList<Supplier> AllSuppliers => Suppliers;
 
+        /// <summary>
+        /// Gets the upgrade using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The workshop upgrade definition</returns>
         public static WorkshopUpgradeDefinition GetUpgrade(string id)
         {
             for (int i = 0; i < Upgrades.Count; i++) if (Upgrades[i].Id == id) return Upgrades[i];
             return null;
         }
 
+        /// <summary>
+        /// Gets the mod using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The vehicle modification definition</returns>
         public static VehicleModificationDefinition GetMod(string id)
         {
             for (int i = 0; i < Mods.Count; i++) if (Mods[i].Id == id) return Mods[i];
             return null;
         }
 
+        /// <summary>
+        /// Gets the supplier using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The supplier</returns>
         public static Supplier GetSupplier(string id)
         {
             for (int i = 0; i < Suppliers.Count; i++) if (Suppliers[i].Id == id) return Suppliers[i];
             return null;
         }
 
+        /// <summary>
+        /// Builds the upgrades
+        /// </summary>
+        /// <returns>A list of workshop upgrade definition</returns>
         private static List<WorkshopUpgradeDefinition> BuildUpgrades()
         {
             return new List<WorkshopUpgradeDefinition>
@@ -53,6 +93,10 @@ namespace Alis.Sample.MechanicEmpire
             };
         }
 
+        /// <summary>
+        /// Builds the mods
+        /// </summary>
+        /// <returns>A list of vehicle modification definition</returns>
         private static List<VehicleModificationDefinition> BuildMods()
         {
             return new List<VehicleModificationDefinition>
@@ -73,6 +117,10 @@ namespace Alis.Sample.MechanicEmpire
             };
         }
 
+        /// <summary>
+        /// Builds the suppliers
+        /// </summary>
+        /// <returns>A list of supplier</returns>
         private static List<Supplier> BuildSuppliers()
         {
             return new List<Supplier>

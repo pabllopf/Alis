@@ -9,15 +9,33 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.Spherical
 {
+    /// <summary>
+    /// The achievement def class
+    /// </summary>
     public sealed class AchievementDef
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Description = string.Empty;
     }
 
+    /// <summary>
+    /// The achievement catalog class
+    /// </summary>
     public static class AchievementCatalog
     {
+        /// <summary>
+        /// The description
+        /// </summary>
         public static readonly AchievementDef[] All =
         {
             new AchievementDef { Id = "first_completion", Name = "First Roll", Description = "Complete your first level." },
@@ -37,6 +55,11 @@ namespace Alis.Sample.Spherical
             new AchievementDef { Id = "editor", Name = "Level Architect", Description = "Create and test a custom level." }
         };
 
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The achievement def</returns>
         public static AchievementDef Get(string id)
         {
             for (int i = 0; i < All.Length; i++) if (All[i].Id == id) return All[i];
@@ -44,8 +67,17 @@ namespace Alis.Sample.Spherical
         }
     }
 
+    /// <summary>
+    /// The star rating class
+    /// </summary>
     public static class StarRating
     {
+        /// <summary>
+        /// Calculates the level
+        /// </summary>
+        /// <param name="level">The level</param>
+        /// <param name="result">The result</param>
+        /// <returns>The int</returns>
         public static int Calculate(SphericalLevelDef level, SphericalRunResult result)
         {
             if (result == null || !result.Completed) return 0;
@@ -71,8 +103,20 @@ namespace Alis.Sample.Spherical
         }
     }
 
+    /// <summary>
+    /// The progression system class
+    /// </summary>
     public static class ProgressionSystem
     {
+        /// <summary>
+        /// Applies the result using the specified state
+        /// </summary>
+        /// <param name="state">The state</param>
+        /// <param name="level">The level</param>
+        /// <param name="result">The result</param>
+        /// <param name="challenge">The challenge</param>
+        /// <param name="mode">The mode</param>
+        /// <returns>The stars</returns>
         public static int ApplyResult(ProgressState state, SphericalLevelDef level, SphericalRunResult result, ChallengeDef challenge = null, GameMode mode = GameMode.Campaign)
         {
             if (state == null || level == null || result == null) return 0;
@@ -107,6 +151,12 @@ namespace Alis.Sample.Spherical
             return stars;
         }
 
+        /// <summary>
+        /// Evaluates the achievements using the specified state
+        /// </summary>
+        /// <param name="state">The state</param>
+        /// <param name="level">The level</param>
+        /// <param name="result">The result</param>
         public static void EvaluateAchievements(ProgressState state, SphericalLevelDef level, SphericalRunResult result)
         {
             if (state.TotalCompletions >= 1) Unlock(state, "first_completion");
@@ -130,6 +180,12 @@ namespace Alis.Sample.Spherical
             if (completed >= SphericalConstants.TotalCampaignLevels) Unlock(state, "campaign");
         }
 
+        /// <summary>
+        /// Checks the world using the specified state
+        /// </summary>
+        /// <param name="state">The state</param>
+        /// <param name="theme">The theme</param>
+        /// <param name="achievement">The achievement</param>
         private static void CheckWorld(ProgressState state, WorldTheme theme, string achievement)
         {
             List<SphericalLevelDef> levels = LevelCatalog.ForWorld(theme);
@@ -140,12 +196,23 @@ namespace Alis.Sample.Spherical
             if (levels.Count > 0) Unlock(state, achievement);
         }
 
+        /// <summary>
+        /// Unlocks the state
+        /// </summary>
+        /// <param name="state">The state</param>
+        /// <param name="id">The id</param>
+        /// <returns>The bool</returns>
         public static bool Unlock(ProgressState state, string id)
         {
             if (state == null || string.IsNullOrEmpty(id)) return false;
             return state.Achievements.Add(id);
         }
 
+        /// <summary>
+        /// Totals the stars using the specified state
+        /// </summary>
+        /// <param name="state">The state</param>
+        /// <returns>The sum</returns>
         public static int TotalStars(ProgressState state)
         {
             if (state?.Levels == null) return 0;

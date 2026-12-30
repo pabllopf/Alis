@@ -11,8 +11,19 @@ namespace Alis.Sample.GrandmasterChess
     /// <summary>Public legality entry points. Every returned move has been simulated and king-safety checked.</summary>
     public static class LegalMoveGenerator
     {
+        /// <summary>
+        /// Generates the pos
+        /// </summary>
+        /// <param name="pos">The pos</param>
+        /// <returns>A list of chess move</returns>
         public static List<ChessMove> Generate(ChessPosition pos) => MoveGenerator.GenerateLegalMoves(pos);
 
+        /// <summary>
+        /// Ises the legal using the specified pos
+        /// </summary>
+        /// <param name="pos">The pos</param>
+        /// <param name="move">The move</param>
+        /// <returns>The bool</returns>
         public static bool IsLegal(ChessPosition pos, ChessMove move)
         {
             return TryCanonicalize(pos, move, out _);
@@ -34,6 +45,12 @@ namespace Alis.Sample.GrandmasterChess
             return false;
         }
 
+        /// <summary>
+        /// Fors the square using the specified pos
+        /// </summary>
+        /// <param name="pos">The pos</param>
+        /// <param name="square">The square</param>
+        /// <returns>The result</returns>
         public static List<ChessMove> ForSquare(ChessPosition pos, int square)
         {
             List<ChessMove> all = MoveGenerator.GenerateLegalMoves(pos);

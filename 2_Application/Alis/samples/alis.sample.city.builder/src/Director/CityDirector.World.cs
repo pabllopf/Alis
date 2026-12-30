@@ -14,25 +14,58 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.CityBuilder
 {
+    /// <summary>
+    /// The city director class
+    /// </summary>
     public sealed partial class CityDirector
     {
+        /// <summary>
+        /// The render entry class
+        /// </summary>
         private sealed class RenderEntry
         {
+            /// <summary>
+            /// The depth
+            /// </summary>
             public float Depth;
+            /// <summary>
+            /// The building
+            /// </summary>
             public Building Building;
+            /// <summary>
+            /// The vehicle
+            /// </summary>
             public Vehicle Vehicle;
+            /// <summary>
+            /// The agent
+            /// </summary>
             public CitizenAgent Agent;
         }
 
+        /// <summary>
+        /// The render entry
+        /// </summary>
         private readonly List<RenderEntry> _renderEntries = new List<RenderEntry>();
 
+        /// <summary>
+        /// Projects the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <returns>The vector</returns>
         private Vector2F Project(Vector2F world)
         {
             return _game.Camera.WorldToScreen(world);
         }
 
+        /// <summary>
+        /// Gets the value of the zoom
+        /// </summary>
         private float Zoom => _game.Camera.Zoom;
 
+        /// <summary>
+        /// Draws the world using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawWorld(UiBatch ui)
         {
             CityMap map = _game.Map;
@@ -54,6 +87,12 @@ namespace Alis.Sample.CityBuilder
             DrawLightingAndWeather(ui);
         }
 
+        /// <summary>
+        /// Ises the screen visible using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="margin">The margin</param>
+        /// <returns>The bool</returns>
         private bool IsScreenVisible(Vector2F world, float margin = 120f)
         {
             Vector2F s = Project(world);
@@ -61,6 +100,11 @@ namespace Alis.Sample.CityBuilder
             return s.X >= -m && s.X <= CityConfig.DesignWidth + m && s.Y >= -m && s.Y <= CityConfig.DesignHeight + m;
         }
 
+        /// <summary>
+        /// Draws the terrain using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="map">The map</param>
         private void DrawTerrain(UiBatch ui, CityMap map)
         {
             int width = map.Width;
@@ -114,6 +158,11 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Terrains the fallback color using the specified terrain
+        /// </summary>
+        /// <param name="terrain">The terrain</param>
+        /// <returns>The color</returns>
         private static Color TerrainFallbackColor(TerrainType terrain)
         {
             switch (terrain)
@@ -129,6 +178,11 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Draws the zone and info overlays using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="map">The map</param>
         private void DrawZoneAndInfoOverlays(UiBatch ui, CityMap map)
         {
             Image highlight = GetImage("Effects/tile_highlight.bmp");
@@ -176,6 +230,13 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Gets the info layer tint using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="cell">The cell</param>
+        /// <returns>The color</returns>
         private Color? GetInfoLayerTint(int x, int y, CityCell cell)
         {
             switch (_game.CurrentInfoLayer)
@@ -254,6 +315,12 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Zones the tint using the specified zone
+        /// </summary>
+        /// <param name="zone">The zone</param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color ZoneTint(ZoneType zone, byte alpha)
         {
             switch (zone)
@@ -265,6 +332,10 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Draws the network overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawNetworkOverlay(UiBatch ui)
         {
             bool showPower = _game.CurrentInfoLayer == InfoLayer.Electricity ||
@@ -304,6 +375,10 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Draws the render queue using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawRenderQueue(UiBatch ui)
         {
             _renderEntries.Clear();
@@ -364,6 +439,11 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Draws the building using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="b">The </param>
         private void DrawBuilding(UiBatch ui, Building b)
         {
             Vector2F screen = Project(b.CenterWorld);
@@ -453,6 +533,11 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Draws the vehicle using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="v">The </param>
         private void DrawVehicle(UiBatch ui, Vehicle v)
         {
             Vector2F screen = Project(v.Position);
@@ -485,6 +570,11 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Draws the agent using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="agent">The agent</param>
         private void DrawAgent(UiBatch ui, CitizenAgent agent)
         {
             Vector2F screen = Project(agent.Position);
@@ -510,6 +600,10 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Draws the particles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawParticles(UiBatch ui)
         {
             IReadOnlyList<Particle> particles = _game.Effects.Particles.Particles;
@@ -533,6 +627,10 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Draws the placement preview using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPlacementPreview(UiBatch ui)
         {
             if (_game.Screen != CityScreen.Playing || _game.ToolKind == BuildToolKind.None)
@@ -603,6 +701,10 @@ namespace Alis.Sample.CityBuilder
                 new Color(196, 255, 208, 255), 0.72f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the selection outline using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawSelectionOutline(UiBatch ui)
         {
             Building selected = _game.SelectedBuilding;
@@ -644,6 +746,11 @@ namespace Alis.Sample.CityBuilder
                 new Color(255, 240, 166, 190));
         }
 
+        /// <summary>
+        /// Draws the debug world using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="map">The map</param>
         private void DrawDebugWorld(UiBatch ui, CityMap map)
         {
             if (_game.Debug == null || !_game.Debug.Enabled)
@@ -762,6 +869,15 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Draws the iso diamond outline using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="halfW">The half</param>
+        /// <param name="halfH">The half</param>
+        /// <param name="color">The color</param>
         private static void DrawIsoDiamondOutline(UiBatch ui, float cx, float cy, float halfW, float halfH, Color color)
         {
             ui.Line(cx, cy - halfH, cx + halfW, cy, 1f, color);
@@ -770,6 +886,10 @@ namespace Alis.Sample.CityBuilder
             ui.Line(cx - halfW, cy, cx, cy - halfH, 1f, color);
         }
 
+        /// <summary>
+        /// Draws the lighting and weather using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawLightingAndWeather(UiBatch ui)
         {
             float ambient = _game.Lighting.AmbientAlpha;

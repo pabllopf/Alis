@@ -15,6 +15,9 @@ namespace Alis.Sample.BeatEmUp
     /// </summary>
     public sealed class EnemyCoordinator
     {
+        /// <summary>
+        /// The game
+        /// </summary>
         private readonly BeatGame _game;
 
         /// <summary>Initializes the coordinator.</summary>

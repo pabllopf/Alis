@@ -15,6 +15,9 @@ namespace Alis.Sample.BeatEmUp
     /// </summary>
     public sealed class InputBindings
     {
+        /// <summary>
+        /// The console key
+        /// </summary>
         private readonly Dictionary<BeatInputAction, ConsoleKey> _keys = new Dictionary<BeatInputAction, ConsoleKey>();
 
         /// <summary>Initializes the default bindings.</summary>

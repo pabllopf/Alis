@@ -15,6 +15,17 @@ namespace Alis.Sample.Minesweeper
     /// </summary>
     public static class NoGuessGenerator
     {
+        /// <summary>
+        /// Tries the generate mines using the specified config
+        /// </summary>
+        /// <param name="config">The config</param>
+        /// <param name="firstIndex">The first index</param>
+        /// <param name="seed">The seed</param>
+        /// <param name="maxAttempts">The max attempts</param>
+        /// <param name="mines">The mines</param>
+        /// <param name="attempts">The attempts</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         public static bool TryGenerateMines(BoardConfig config, int firstIndex, ulong seed, int maxAttempts,
             out bool[] mines, out int attempts, out string error)
         {

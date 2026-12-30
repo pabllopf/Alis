@@ -14,10 +14,23 @@ using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.CircuitMaster
 {
+    /// <summary>
+    /// The circuit director class
+    /// </summary>
     public sealed partial class CircuitDirector
     {
+        /// <summary>
+        /// Ts the text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <returns>The string</returns>
         private string T(string text) => SampleLocalization.Translate(text);
 
+        /// <summary>
+        /// Draws the game using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="viewport">The viewport</param>
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
             ui.Rect(0f, 0f, CircuitMasterGame.DesignWidth, CircuitMasterGame.DesignHeight, new Color(5, 8, 14, 255));
@@ -36,11 +49,33 @@ namespace Alis.Sample.CircuitMaster
                 DrawStatusToast(ui);
         }
 
+        /// <summary>
+        /// Hovers the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <returns>The bool</returns>
         private bool Hover(float x, float y, float w, float h)
         {
             return _mouseValid && _mouseX >= x && _mouseX <= x + w && _mouseY >= y && _mouseY <= y + h;
         }
 
+        /// <summary>
+        /// Buttons the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="playClick">The play click</param>
+        /// <returns>The bool</returns>
         private bool Button(UiBatch ui, float x, float y, float w, float h, string label, bool selected = false,
             bool enabled = true, float scale = 0.7f, bool playClick = true)
         {
@@ -55,6 +90,20 @@ namespace Alis.Sample.CircuitMaster
             return false;
         }
 
+        /// <summary>
+        /// Raws the button using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="playClick">The play click</param>
+        /// <returns>The bool</returns>
         private bool RawButton(UiBatch ui, float x, float y, float w, float h, string label, bool selected = false,
             bool enabled = true, float scale = 0.66f, bool playClick = true)
         {
@@ -69,6 +118,17 @@ namespace Alis.Sample.CircuitMaster
             return false;
         }
 
+        /// <summary>
+        /// Cards the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="selected">The selected</param>
+        /// <param name="enabled">The enabled</param>
+        /// <returns>The bool</returns>
         private bool Card(UiBatch ui, float x, float y, float w, float h, bool selected, bool enabled = true)
         {
             bool hover = !_blockUiInput && Hover(x, y, w, h);
@@ -82,14 +142,36 @@ namespace Alis.Sample.CircuitMaster
             return false;
         }
 
+        /// <summary>
+        /// Labels the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="align">The align</param>
+        /// <param name="translate">The translate</param>
         private void Label(UiBatch ui, string text, float x, float y, Color color, float scale = 0.7f,
             UiTextAlign align = UiTextAlign.Left, bool translate = true)
         {
             ui.Text(translate ? T(text) : text, x, y, color, Math.Max(0.62f, scale), align);
         }
 
+        /// <summary>
+        /// Moneys the color using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The color</returns>
         private static Color MoneyColor(int value) => value >= 0 ? new Color(112, 236, 162, 255) : new Color(255, 106, 116, 255);
 
+        /// <summary>
+        /// Draws the backdrop using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="imageName">The image name</param>
+        /// <param name="dim">The dim</param>
         private void DrawBackdrop(UiBatch ui, string imageName, int dim = 170)
         {
             Image bg = GetImage(imageName);
@@ -98,6 +180,13 @@ namespace Alis.Sample.CircuitMaster
             if (dim > 0) UiWidgets.ModalScrim(ui, CircuitMasterGame.DesignWidth, CircuitMasterGame.DesignHeight, dim, new Color(3, 6, 12, 255));
         }
 
+        /// <summary>
+        /// Wraps the text using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="maxWidth">The max width</param>
+        /// <returns>The lines</returns>
         private static List<string> WrapText(string text, float scale, float maxWidth)
         {
             List<string> lines = new List<string>();
@@ -126,6 +215,18 @@ namespace Alis.Sample.CircuitMaster
             return lines;
         }
 
+        /// <summary>
+        /// Draws the wrapped using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="maxWidth">The max width</param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="maxLines">The max lines</param>
+        /// <param name="translate">The translate</param>
         private void DrawWrapped(UiBatch ui, string text, float x, float y, float maxWidth, Color color, float scale, int maxLines = 8, bool translate = true)
         {
             string input = translate ? T(text) : text;
@@ -136,6 +237,10 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Draws the status toast using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawStatusToast(UiBatch ui)
         {
             string msg = T(_game.StatusMessage);
@@ -146,6 +251,10 @@ namespace Alis.Sample.CircuitMaster
             Label(ui, msg, 640f, y + 8f, Theme.SelectedText, 0.72f, UiTextAlign.Center, false);
         }
 
+        /// <summary>
+        /// Draws the main menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMainMenu(UiBatch ui)
         {
             DrawBackdrop(ui, "menu_bg.bmp", 90);
@@ -179,6 +288,10 @@ namespace Alis.Sample.CircuitMaster
             Label(ui, "Project save slots: " + _game.SaveDirectory, 70f, 686f, new Color(92, 112, 138, 255), 0.58f, UiTextAlign.Left, false);
         }
 
+        /// <summary>
+        /// Draws the credits screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawCreditsScreen(UiBatch ui)
         {
             DrawBackdrop(ui, "menu_bg.bmp", 210);
@@ -202,6 +315,10 @@ namespace Alis.Sample.CircuitMaster
             if (Button(ui, 470f, y + h - 56f, 340f, 38f, "BACK")) _game.Screen = _creditsReturnScreen;
         }
 
+        /// <summary>
+        /// Draws the options screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawOptionsScreen(UiBatch ui)
         {
             DrawBackdrop(ui, "menu_bg.bmp", 200);
@@ -244,6 +361,14 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Toggles the option using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="x">The </param>
+        /// <param name="row">The row</param>
         private void ToggleOption(UiBatch ui, string label, ref bool value, float x, ref float row)
         {
             Label(ui, label + ": " + T(value ? "ON" : "OFF"), x, row, Theme.Text, 0.86f);
@@ -255,11 +380,19 @@ namespace Alis.Sample.CircuitMaster
             row += 40f;
         }
 
+        /// <summary>
+        /// Games the show using the specified message
+        /// </summary>
+        /// <param name="message">The message</param>
         private void GameShow(string message)
         {
             _game.ShowStatus(message);
         }
 
+        /// <summary>
+        /// Draws the save slots screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawSaveSlotsScreen(UiBatch ui)
         {
             DrawBackdrop(ui, "menu_bg.bmp", 200);
@@ -296,6 +429,10 @@ namespace Alis.Sample.CircuitMaster
             if (Button(ui, 470f, y + h - 50f, 340f, 36f, "BACK")) _game.Screen = _saveReturnScreen;
         }
 
+        /// <summary>
+        /// Draws the challenges screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawChallengesScreen(UiBatch ui)
         {
             DrawBackdrop(ui, "menu_bg.bmp", 190);
@@ -352,6 +489,11 @@ namespace Alis.Sample.CircuitMaster
             Label(ui, "UP/DOWN select   ENTER start   ESC menu", 640f, 684f, Theme.MutedText, 0.72f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Levels the name using the specified level
+        /// </summary>
+        /// <param name="level">The level</param>
+        /// <returns>The string</returns>
         private static string LevelName(ChallengeLevel level)
         {
             switch (level)
@@ -364,6 +506,11 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Alloweds the summary using the specified def
+        /// </summary>
+        /// <param name="def">The def</param>
+        /// <returns>The text</returns>
         private static string AllowedSummary(ChallengeDefinition def)
         {
             if (def.AllowedKinds == null || def.AllowedKinds.Count == 0) return "All";
@@ -379,6 +526,10 @@ namespace Alis.Sample.CircuitMaster
             return text;
         }
 
+        /// <summary>
+        /// Draws the tutorials screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawTutorialsScreen(UiBatch ui)
         {
             DrawBackdrop(ui, "menu_bg.bmp", 190);
@@ -419,6 +570,10 @@ namespace Alis.Sample.CircuitMaster
             if (Button(ui, 1004f, 592f, 220f, 42f, "CIRCUIT LIBRARY", false, true, 0.8f)) _game.Screen = GameScreen.CircuitLibrary;
         }
 
+        /// <summary>
+        /// Draws the library screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawLibraryScreen(UiBatch ui)
         {
             DrawBackdrop(ui, "menu_bg.bmp", 190);

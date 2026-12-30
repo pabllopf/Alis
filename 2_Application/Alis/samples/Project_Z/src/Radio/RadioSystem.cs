@@ -9,26 +9,77 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The radio broadcast definition class
+    /// </summary>
     public sealed class RadioBroadcastDefinition
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The frequency
+        /// </summary>
         public string Frequency = "101.5";
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Title = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Text = string.Empty;
+        /// <summary>
+        /// The emergency
+        /// </summary>
         public RadioMessageKind Kind = RadioMessageKind.Emergency;
+        /// <summary>
+        /// The min day
+        /// </summary>
         public int MinDay = 1;
+        /// <summary>
+        /// The max day
+        /// </summary>
         public int MaxDay = 999;
+        /// <summary>
+        /// The start hour
+        /// </summary>
         public float StartHour = 0f;
+        /// <summary>
+        /// The end hour
+        /// </summary>
         public float EndHour = 24f;
+        /// <summary>
+        /// The temporary
+        /// </summary>
         public bool Temporary;
+        /// <summary>
+        /// The reveal type
+        /// </summary>
         public BuildingType? RevealType;
+        /// <summary>
+        /// The repeat every hours
+        /// </summary>
         public int RepeatEveryHours;
+        /// <summary>
+        /// The duration hours
+        /// </summary>
         public float DurationHours = 8f;
+        /// <summary>
+        /// The weather forecast
+        /// </summary>
         public bool WeatherForecast;
     }
 
+    /// <summary>
+    /// The radio system class
+    /// </summary>
     public static class RadioSystem
     {
+        /// <summary>
+        /// The military
+        /// </summary>
         public static readonly RadioBroadcastDefinition[] Broadcasts =
         {
             new RadioBroadcastDefinition { Id = "weather", Frequency = "101.5", Title = "Civil Weather Service", Kind = RadioMessageKind.Weather, MinDay = 1, MaxDay = 999, StartHour = 6f, EndHour = 22f, RepeatEveryHours = 6, WeatherForecast = true },
@@ -40,6 +91,13 @@ namespace Alis.Sample.ProjectZ
             new RadioBroadcastDefinition { Id = "evac_day4", Frequency = "98.7", Title = "Evacuation Update", Kind = RadioMessageKind.Emergency, MinDay = 4, MaxDay = 999, StartHour = 7f, EndHour = 10f, Text = "Evacuation convoys have stopped running. The military compound is the last reported refuge. There will be no further organised rescue. Ration what you have and find a secure shelter.", Temporary = true, DurationHours = 12f, RevealType = BuildingType.Military }
         };
 
+        /// <summary>
+        /// Updates the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="gameHours">The game hours</param>
+        /// <param name="deltaSeconds">The delta seconds</param>
+        /// <param name="events">The events</param>
         public static void Update(WorldState world, float gameHours, float deltaSeconds, List<GameEvent> events = null)
         {
             if (world == null || world.Radio == null || gameHours <= 0f) return;
@@ -74,6 +132,13 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Delivers the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="def">The def</param>
+        /// <param name="key">The key</param>
+        /// <param name="events">The events</param>
         private static void Deliver(WorldState world, RadioBroadcastDefinition def, string key, List<GameEvent> events)
         {
             RadioState radio = world.Radio;
@@ -97,6 +162,11 @@ namespace Alis.Sample.ProjectZ
             events?.Add(new GameEvent { Type = GameEventType.Radio, Message = "RADIO " + def.Frequency + " - " + def.Title, X = world.Player.X, Y = world.Player.Y, Success = true });
         }
 
+        /// <summary>
+        /// Builds the weather text using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <returns>The string</returns>
         private static string BuildWeatherText(WorldState world)
         {
             WeatherState w = world.Weather;
@@ -104,6 +174,13 @@ namespace Alis.Sample.ProjectZ
             return "Civil Weather Service forecast. " + current + "  " + WeatherSystem.GetForecastSummary(world) + ". Boil rainwater and dress for the cold.";
         }
 
+        /// <summary>
+        /// Reveals the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="type">The type</param>
+        /// <param name="revealed">The revealed</param>
+        /// <returns>The bool</returns>
         public static bool Reveal(WorldState world, BuildingType type, out Building revealed)
         {
             revealed = null;
@@ -133,6 +210,12 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Toggles the listening using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="events">The events</param>
+        /// <returns>The bool</returns>
         public static bool ToggleListening(WorldState world, List<GameEvent> events = null)
         {
             if (world == null) return false;
@@ -190,6 +273,13 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Marks the chunks around using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <param name="radius">The radius</param>
         private static void MarkChunksAround(WorldState world, int tileX, int tileY, int radius)
         {
             int cx = tileX / ProjectZConstants.ChunkSize, cy = tileY / ProjectZConstants.ChunkSize;
@@ -202,6 +292,11 @@ namespace Alis.Sample.ProjectZ
                 }
         }
 
+        /// <summary>
+        /// Unreads the count using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <returns>The count</returns>
         public static int UnreadCount(WorldState world)
         {
             int count = 0;
@@ -211,6 +306,12 @@ namespace Alis.Sample.ProjectZ
             return count;
         }
 
+        /// <summary>
+        /// Ises the expired using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="message">The message</param>
+        /// <returns>The bool</returns>
         public static bool IsExpired(WorldState world, RadioMessage message)
         {
             return message != null && message.Temporary && message.ExpiresAtHours > 0f && world.Time.TotalHours >= message.ExpiresAtHours;

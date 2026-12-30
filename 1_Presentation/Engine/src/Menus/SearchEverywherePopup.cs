@@ -22,80 +22,242 @@ namespace Alis.App.Engine.Menus
     /// </summary>
     internal static class SearchEverywherePopup
     {
+        /// <summary>
+        /// The popup title
+        /// </summary>
         private const string PopupTitle = "Search Everywhere";
+        /// <summary>
+        /// The max indexed files
+        /// </summary>
         private const int MaxIndexedFiles = 1600;
+        /// <summary>
+        /// The max indexed classes
+        /// </summary>
         private const int MaxIndexedClasses = 2400;
+        /// <summary>
+        /// The max text search files
+        /// </summary>
         private const int MaxTextSearchFiles = 180;
+        /// <summary>
+        /// The max results
+        /// </summary>
         private const int MaxResults = 240;
 
+        /// <summary>
+        /// The search tab enum
+        /// </summary>
         private enum SearchTab
         {
+            /// <summary>
+            /// The all search tab
+            /// </summary>
             All,
+            /// <summary>
+            /// The classes search tab
+            /// </summary>
             Classes,
+            /// <summary>
+            /// The files search tab
+            /// </summary>
             Files,
+            /// <summary>
+            /// The symbols search tab
+            /// </summary>
             Symbols,
+            /// <summary>
+            /// The actions search tab
+            /// </summary>
             Actions,
+            /// <summary>
+            /// The text search tab
+            /// </summary>
             Text,
+            /// <summary>
+            /// The assets search tab
+            /// </summary>
             Assets,
+            /// <summary>
+            /// The scene search tab
+            /// </summary>
             Scene
         }
 
+        /// <summary>
+        /// The search result kind enum
+        /// </summary>
         private enum SearchResultKind
         {
+            /// <summary>
+            /// The scene object search result kind
+            /// </summary>
             SceneObject,
+            /// <summary>
+            /// The scene symbol search result kind
+            /// </summary>
             SceneSymbol,
+            /// <summary>
+            /// The  search result kind
+            /// </summary>
             Class,
+            /// <summary>
+            /// The file search result kind
+            /// </summary>
             File,
+            /// <summary>
+            /// The action search result kind
+            /// </summary>
             Action,
+            /// <summary>
+            /// The text search result kind
+            /// </summary>
             Text
         }
 
+        /// <summary>
+        /// The search result class
+        /// </summary>
         private sealed class SearchResult
         {
+            /// <summary>
+            /// The kind
+            /// </summary>
             public SearchResultKind Kind;
+            /// <summary>
+            /// The category
+            /// </summary>
             public SearchTab Category;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string Title = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string Subtitle = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string FullPath = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string RelativePath = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string Description = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string ActionId = string.Empty;
+            /// <summary>
+            /// The line number
+            /// </summary>
             public int LineNumber;
+            /// <summary>
+            /// The object
+            /// </summary>
             public SceneObject Object;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string Badge = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string AssetPath = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string ActivationHint = string.Empty;
+            /// <summary>
+            /// The size
+            /// </summary>
             public long Size;
+            /// <summary>
+            /// The is project asset
+            /// </summary>
             public bool IsProjectAsset;
+            /// <summary>
+            /// The is script
+            /// </summary>
             public bool IsScript;
+            /// <summary>
+            /// The is audio
+            /// </summary>
             public bool IsAudio;
+            /// <summary>
+            /// The is video
+            /// </summary>
             public bool IsVideo;
+            /// <summary>
+            /// The is image
+            /// </summary>
             public bool IsImage;
         }
 
+        /// <summary>
+        /// The indexed file class
+        /// </summary>
         private sealed class IndexedFile
         {
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string FullPath = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string RelativePath = string.Empty;
+            /// <summary>
+            /// The size
+            /// </summary>
             public long Size;
         }
 
+        /// <summary>
+        /// The class entry class
+        /// </summary>
         private sealed class ClassEntry
         {
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string Name = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string FullPath = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string RelativePath = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string Declaration = string.Empty;
+            /// <summary>
+            /// The kind
+            /// </summary>
             public string Kind = "class";
+            /// <summary>
+            /// The line number
+            /// </summary>
             public int LineNumber;
         }
 
+        /// <summary>
+        /// The scene
+        /// </summary>
         private static readonly SearchTab[] Tabs =
         {
             SearchTab.All, SearchTab.Classes, SearchTab.Files, SearchTab.Symbols, SearchTab.Actions, SearchTab.Text,
             SearchTab.Assets, SearchTab.Scene
         };
 
+        /// <summary>
+        /// The text extensions
+        /// </summary>
         private static readonly string[] TextExtensions =
         {
             ".cs", ".json", ".md", ".txt", ".xml", ".ini", ".cfg", ".config", ".yaml", ".yml",
@@ -103,32 +265,89 @@ namespace Alis.App.Engine.Menus
             ".csproj", ".props", ".targets", ".log"
         };
 
+        /// <summary>
+        /// The skip directories
+        /// </summary>
         private static readonly string[] SkipDirectories =
         {
             "bin", "obj", ".git", ".vs", ".idea", "node_modules", "Builds", "Library", "Temp",
             "Logs", "dist", "artifacts"
         };
 
+        /// <summary>
+        /// The open requested
+        /// </summary>
         private static bool _openRequested;
+        /// <summary>
+        /// The focus search
+        /// </summary>
         private static bool _focusSearch;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private static string _query = string.Empty;
+        /// <summary>
+        /// The all
+        /// </summary>
         private static SearchTab _activeTab = SearchTab.All;
+        /// <summary>
+        /// The include non project items
+        /// </summary>
         private static bool _includeNonProjectItems;
+        /// <summary>
+        /// The show preview
+        /// </summary>
         private static bool _showPreview = true;
+        /// <summary>
+        /// The selected index
+        /// </summary>
         private static int _selectedIndex;
 
+        /// <summary>
+        /// The results dirty
+        /// </summary>
         private static bool _resultsDirty = true;
+        /// <summary>
+        /// The search result
+        /// </summary>
         private static List<SearchResult> _results = new List<SearchResult>();
 
+        /// <summary>
+        /// The indexed project root
+        /// </summary>
         private static string _indexedProjectRoot = "\0";
+        /// <summary>
+        /// The empty
+        /// </summary>
         private static string _indexedRepoRoot = string.Empty;
+        /// <summary>
+        /// The indexed include non project
+        /// </summary>
         private static bool _indexedIncludeNonProject;
+        /// <summary>
+        /// The index version
+        /// </summary>
         private static int _indexVersion;
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private static readonly HashSet<string> IndexedPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The indexed file
+        /// </summary>
         private static readonly List<IndexedFile> IndexedFiles = new List<IndexedFile>();
+        /// <summary>
+        /// The class entry
+        /// </summary>
         private static readonly List<ClassEntry> IndexedClasses = new List<ClassEntry>();
 
+        /// <summary>
+        /// The empty
+        /// </summary>
         private static string _previewCachePath = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private static string[] _previewCacheLines = Array.Empty<string>();
 
         /// <summary>Opens the search-everywhere modal on the next rendered frame.</summary>
@@ -296,6 +515,9 @@ namespace Alis.App.Engine.Menus
             ImGui.PopStyleColor(3);
         }
 
+        /// <summary>
+        /// Renders the tabs row
+        /// </summary>
         private static void RenderTabsRow()
         {
             float rowStartX = ImGui.GetCursorPosX();
@@ -369,6 +591,12 @@ namespace Alis.App.Engine.Menus
             ImGui.Dummy(new Vector2F(0f, 2f));
         }
 
+        /// <summary>
+        /// Renders the search input using the specified space work
+        /// </summary>
+        /// <param name="spaceWork">The space work</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
         private static void RenderSearchInput(SpaceWork spaceWork, out Vector2F min, out Vector2F max)
         {
             if (_focusSearch)
@@ -399,6 +627,12 @@ namespace Alis.App.Engine.Menus
             ImGui.Dummy(new Vector2F(0f, 4f));
         }
 
+        /// <summary>
+        /// Draws the search status using the specified min
+        /// </summary>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <param name="count">The count</param>
         private static void DrawSearchStatus(Vector2F min, Vector2F max, int count)
         {
             string text = Loc.F("{0} results", count);
@@ -415,6 +649,11 @@ namespace Alis.App.Engine.Menus
                 FontAwesome5.Spinner + "  " + text);
         }
 
+        /// <summary>
+        /// Renders the results list using the specified space work
+        /// </summary>
+        /// <param name="spaceWork">The space work</param>
+        /// <param name="height">The height</param>
         private static void RenderResultsList(SpaceWork spaceWork, float height)
         {
             ImGui.PushStyleColor(ImGuiCol.ChildBg, EditorTheme.Background);
@@ -504,6 +743,11 @@ namespace Alis.App.Engine.Menus
             ImGui.PopStyleColor(2);
         }
 
+        /// <summary>
+        /// Renders the preview using the specified space work
+        /// </summary>
+        /// <param name="spaceWork">The space work</param>
+        /// <param name="height">The height</param>
         private static void RenderPreview(SpaceWork spaceWork, float height)
         {
             ImGui.PushStyleColor(ImGuiCol.ChildBg, EditorTheme.Canvas);
@@ -536,6 +780,14 @@ namespace Alis.App.Engine.Menus
             ImGui.PopStyleColor(2);
         }
 
+        /// <summary>
+        /// Draws the result badge using the specified draw list
+        /// </summary>
+        /// <param name="drawList">The draw list</param>
+        /// <param name="result">The result</param>
+        /// <param name="rowEnd">The row end</param>
+        /// <param name="rowY">The row</param>
+        /// <returns>The float</returns>
         private static float DrawResultBadge(ImDrawListPtr drawList, SearchResult result, Vector2F rowEnd, float rowY)
         {
             if (string.IsNullOrEmpty(result.Badge))
@@ -557,6 +809,11 @@ namespace Alis.App.Engine.Menus
             return badgeWidth + 8f;
         }
 
+        /// <summary>
+        /// Results the accent using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
+        /// <returns>The vector</returns>
         private static Vector4F ResultAccent(SearchResult result)
         {
             switch (result.Kind)
@@ -576,6 +833,11 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Renders the file preview using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
+        /// <param name="spaceWork">The space work</param>
         private static void RenderFilePreview(SearchResult result, SpaceWork spaceWork)
         {
             if (string.IsNullOrEmpty(result.FullPath) || !File.Exists(result.FullPath))
@@ -664,6 +926,14 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Renders the image file preview using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
+        /// <param name="fileName">The file name</param>
+        /// <param name="assetRelative">The asset relative</param>
+        /// <param name="projectRoot">The project root</param>
+        /// <param name="size">The size</param>
         private static void RenderImageFilePreview(SearchResult result, string fileName, string assetRelative,
             string projectRoot, long size)
         {
@@ -698,6 +968,13 @@ namespace Alis.App.Engine.Menus
             DrawDynamicText(EditorTheme.Info, Loc.T("Double-click to open in Preview"));
         }
 
+        /// <summary>
+        /// Renders the media file preview using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
+        /// <param name="fileName">The file name</param>
+        /// <param name="size">The size</param>
+        /// <param name="info">The info</param>
         private static void RenderMediaFilePreview(SearchResult result, string fileName, long size, FileInfo info)
         {
             string mediaType = result.IsAudio ? Loc.T("Audio") : Loc.T("Video");
@@ -714,6 +991,13 @@ namespace Alis.App.Engine.Menus
                 Loc.T("The asset is revealed in the Assets window and playback opens in its editor."));
         }
 
+        /// <summary>
+        /// Renders the binary file preview using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
+        /// <param name="fileName">The file name</param>
+        /// <param name="size">The size</param>
+        /// <param name="info">The info</param>
         private static void RenderBinaryFilePreview(SearchResult result, string fileName, long size, FileInfo info)
         {
             DrawDynamicText(EditorTheme.AccentHover,
@@ -729,6 +1013,11 @@ namespace Alis.App.Engine.Menus
                 : Loc.T("Double-click to open the file location."));
         }
 
+        /// <summary>
+        /// Formats the file size using the specified bytes
+        /// </summary>
+        /// <param name="bytes">The bytes</param>
+        /// <returns>The string</returns>
         private static string FormatFileSize(long bytes)
         {
             if (bytes < 1024)
@@ -749,6 +1038,10 @@ namespace Alis.App.Engine.Menus
             return (bytes / (1024f * 1024f * 1024f)).ToString("0.0", CultureInfo.InvariantCulture) + " GB";
         }
 
+        /// <summary>
+        /// Renders the symbol preview using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
         private static void RenderSymbolPreview(SearchResult result)
         {
             if (result.Kind == SearchResultKind.SceneObject && result.Object != null)
@@ -791,6 +1084,10 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Renders the action preview using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
         private static void RenderActionPreview(SearchResult result)
         {
             DrawDynamicText(EditorTheme.AccentHover, result.Title);
@@ -807,6 +1104,10 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Renders the footer using the specified space work
+        /// </summary>
+        /// <param name="spaceWork">The space work</param>
         private static void RenderFooter(SpaceWork spaceWork)
         {
             SearchResult result = SelectedResult();
@@ -837,6 +1138,11 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Results the action label using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
+        /// <returns>The string</returns>
         private static string ResultActionLabel(SearchResult result)
         {
             if (result == null)
@@ -881,6 +1187,10 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Handles the keyboard navigation using the specified space work
+        /// </summary>
+        /// <param name="spaceWork">The space work</param>
         private static void HandleKeyboardNavigation(SpaceWork spaceWork)
         {
             if (_results.Count == 0)
@@ -906,6 +1216,11 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Activates the result using the specified space work
+        /// </summary>
+        /// <param name="spaceWork">The space work</param>
+        /// <param name="result">The result</param>
         private static void ActivateResult(SpaceWork spaceWork, SearchResult result)
         {
             if (result == null)
@@ -1010,6 +1325,13 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Activates the asset result using the specified space work
+        /// </summary>
+        /// <param name="spaceWork">The space work</param>
+        /// <param name="result">The result</param>
+        /// <param name="editor">The editor</param>
+        /// <returns>The bool</returns>
         private static bool ActivateAssetResult(SpaceWork spaceWork, SearchResult result, EditorState editor)
         {
             if (result == null || !result.IsProjectAsset || string.IsNullOrEmpty(result.AssetPath))
@@ -1053,6 +1375,10 @@ namespace Alis.App.Engine.Menus
             return true;
         }
 
+        /// <summary>
+        /// Selecteds the result
+        /// </summary>
+        /// <returns>The search result</returns>
         private static SearchResult SelectedResult()
         {
             if (_results.Count == 0)
@@ -1064,11 +1390,22 @@ namespace Alis.App.Engine.Menus
             return _results[_selectedIndex];
         }
 
+        /// <summary>
+        /// Tabs the button width using the specified label
+        /// </summary>
+        /// <param name="label">The label</param>
+        /// <returns>The float</returns>
         private static float TabButtonWidth(string label)
         {
             return MathF.Max(44f, EditorUi.MeasureText(label).X + 24f);
         }
 
+        /// <summary>
+        /// Draws the tab button using the specified tab
+        /// </summary>
+        /// <param name="tab">The tab</param>
+        /// <param name="label">The label</param>
+        /// <returns>The clicked</returns>
         private static bool DrawTabButton(SearchTab tab, string label)
         {
             float width = TabButtonWidth(label);
@@ -1097,6 +1434,13 @@ namespace Alis.App.Engine.Menus
             return clicked;
         }
 
+        /// <summary>
+        /// Draws the compact icon button using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="icon">The icon</param>
+        /// <param name="active">The active</param>
+        /// <returns>The clicked</returns>
         private static bool DrawCompactIconButton(string id, string icon, bool active)
         {
             Vector2F start = ImGui.GetCursorScreenPos();
@@ -1118,6 +1462,14 @@ namespace Alis.App.Engine.Menus
             return clicked;
         }
 
+        /// <summary>
+        /// Draws the link button using the specified label
+        /// </summary>
+        /// <param name="label">The label</param>
+        /// <param name="id">The id</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <returns>The clicked</returns>
         private static bool DrawLinkButton(string label, string id, float width, float height)
         {
             ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.WithAlpha(EditorTheme.Accent, 0f));
@@ -1132,6 +1484,11 @@ namespace Alis.App.Engine.Menus
             return clicked;
         }
 
+        /// <summary>
+        /// Draws the dynamic text using the specified color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <param name="text">The text</param>
         private static void DrawDynamicText(Vector4F color, string text)
         {
             ImGui.PushStyleColor(ImGuiCol.Text, color);
@@ -1139,6 +1496,13 @@ namespace Alis.App.Engine.Menus
             ImGui.PopStyleColor();
         }
 
+        /// <summary>
+        /// Draws the result icon using the specified draw list
+        /// </summary>
+        /// <param name="drawList">The draw list</param>
+        /// <param name="result">The result</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
         private static void DrawResultIcon(ImDrawListPtr drawList, SearchResult result, Vector2F min, Vector2F max)
         {
             switch (result.Kind)
@@ -1165,6 +1529,11 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Tabs the label using the specified tab
+        /// </summary>
+        /// <param name="tab">The tab</param>
+        /// <returns>The string</returns>
         private static string TabLabel(SearchTab tab)
         {
             switch (tab)
@@ -1188,6 +1557,11 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Footers the path using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
+        /// <returns>The string</returns>
         private static string FooterPath(SearchResult result)
         {
             switch (result.Kind)
@@ -1203,6 +1577,10 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Ensures the index using the specified space work
+        /// </summary>
+        /// <param name="spaceWork">The space work</param>
         private static void EnsureIndex(SpaceWork spaceWork)
         {
             string projectRoot = NormalizeRoot(spaceWork?.Project.Path);
@@ -1241,6 +1619,12 @@ namespace Alis.App.Engine.Menus
             _resultsDirty = true;
         }
 
+        /// <summary>
+        /// Scans the directory using the specified root
+        /// </summary>
+        /// <param name="root">The root</param>
+        /// <param name="displayRoot">The display root</param>
+        /// <param name="maxFiles">The max files</param>
         private static void ScanDirectory(string root, string displayRoot, int maxFiles)
         {
             Stack<string> pending = new Stack<string>();
@@ -1310,6 +1694,11 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Scans the classes using the specified full path
+        /// </summary>
+        /// <param name="fullPath">The full path</param>
+        /// <param name="relativePath">The relative path</param>
         private static void ScanClasses(string fullPath, string relativePath)
         {
             if (IndexedClasses.Count >= MaxIndexedClasses)
@@ -1384,6 +1773,10 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Ensures the results using the specified space work
+        /// </summary>
+        /// <param name="spaceWork">The space work</param>
         private static void EnsureResults(SpaceWork spaceWork)
         {
             if (!_resultsDirty)
@@ -1434,6 +1827,11 @@ namespace Alis.App.Engine.Menus
             _selectedIndex = _results.Count == 0 ? 0 : Math.Clamp(_selectedIndex, 0, _results.Count - 1);
         }
 
+        /// <summary>
+        /// Adds the class results using the specified query
+        /// </summary>
+        /// <param name="query">The query</param>
+        /// <param name="results">The results</param>
         private static void AddClassResults(string query, List<SearchResult> results)
         {
             for (int i = 0; i < IndexedClasses.Count; i++)
@@ -1468,6 +1866,12 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Adds the file results using the specified query
+        /// </summary>
+        /// <param name="query">The query</param>
+        /// <param name="results">The results</param>
+        /// <param name="assetsOnly">The assets only</param>
         private static void AddFileResults(string query, List<SearchResult> results, bool assetsOnly)
         {
             for (int i = 0; i < IndexedFiles.Count; i++)
@@ -1538,6 +1942,12 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Adds the symbol results using the specified space work
+        /// </summary>
+        /// <param name="spaceWork">The space work</param>
+        /// <param name="query">The query</param>
+        /// <param name="results">The results</param>
         private static void AddSymbolResults(SpaceWork spaceWork, string query, List<SearchResult> results)
         {
             EditorState editor = spaceWork?.Editor;
@@ -1680,6 +2090,11 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Adds the action results using the specified query
+        /// </summary>
+        /// <param name="query">The query</param>
+        /// <param name="results">The results</param>
         private static void AddActionResults(string query, List<SearchResult> results)
         {
             List<AppMenuGroup> groups = EditorMenuCatalog.BuildGroups(true);
@@ -1733,6 +2148,11 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Adds the text results using the specified query
+        /// </summary>
+        /// <param name="query">The query</param>
+        /// <param name="results">The results</param>
         private static void AddTextResults(string query, List<SearchResult> results)
         {
             int filesScanned = 0;
@@ -1805,6 +2225,13 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Matcheses the query using the specified query
+        /// </summary>
+        /// <param name="query">The query</param>
+        /// <param name="title">The title</param>
+        /// <param name="context">The context</param>
+        /// <returns>The bool</returns>
         private static bool MatchesQuery(string query, string title, string context)
         {
             if (string.IsNullOrEmpty(query))
@@ -1816,6 +2243,13 @@ namespace Alis.App.Engine.Menus
                    (!string.IsNullOrEmpty(context) && context.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0);
         }
 
+        /// <summary>
+        /// Compares the results using the specified left
+        /// </summary>
+        /// <param name="left">The left</param>
+        /// <param name="right">The right</param>
+        /// <param name="query">The query</param>
+        /// <returns>The int</returns>
         private static int CompareResults(SearchResult left, SearchResult right, string query)
         {
             int leftScore = query.Length == 0 ? 0 : ScoreResult(left, query);
@@ -1836,6 +2270,12 @@ namespace Alis.App.Engine.Menus
             return title != 0 ? title : string.Compare(left.Subtitle, right.Subtitle, StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Scores the result using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
+        /// <param name="query">The query</param>
+        /// <returns>The int</returns>
         private static int ScoreResult(SearchResult result, string query)
         {
             int title = ScoreText(result.Title, query);
@@ -1843,6 +2283,12 @@ namespace Alis.App.Engine.Menus
             return Math.Min(title, subtitle + 1);
         }
 
+        /// <summary>
+        /// Scores the text using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="query">The query</param>
+        /// <returns>The int</returns>
         private static int ScoreText(string text, string query)
         {
             if (string.IsNullOrEmpty(text))
@@ -1864,6 +2310,11 @@ namespace Alis.App.Engine.Menus
             return index < 0 ? 9 : index == 0 || !char.IsLetterOrDigit(text[index - 1]) ? 2 : 3;
         }
 
+        /// <summary>
+        /// Kinds the order using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The int</returns>
         private static int KindOrder(SearchResultKind kind)
         {
             switch (kind)
@@ -1941,6 +2392,12 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Tries the get project asset path using the specified relative path
+        /// </summary>
+        /// <param name="relativePath">The relative path</param>
+        /// <param name="assetPath">The asset path</param>
+        /// <returns>The bool</returns>
         private static bool TryGetProjectAssetPath(string relativePath, out string assetPath)
         {
             assetPath = string.Empty;
@@ -1959,6 +2416,12 @@ namespace Alis.App.Engine.Menus
             return assetPath.Length > "Assets/".Length;
         }
 
+        /// <summary>
+        /// Tries the resolve asset reference using the specified reference
+        /// </summary>
+        /// <param name="reference">The reference</param>
+        /// <param name="assetPath">The asset path</param>
+        /// <returns>The bool</returns>
         private static bool TryResolveAssetReference(string reference, out string assetPath)
         {
             if (TryGetProjectAssetPath(reference, out assetPath))
@@ -1982,6 +2445,12 @@ namespace Alis.App.Engine.Menus
             return true;
         }
 
+        /// <summary>
+        /// Projects the asset exists using the specified space work
+        /// </summary>
+        /// <param name="spaceWork">The space work</param>
+        /// <param name="assetPath">The asset path</param>
+        /// <returns>The bool</returns>
         private static bool ProjectAssetExists(SpaceWork spaceWork, string assetPath)
         {
             string projectRoot = spaceWork?.Project.Path ?? string.Empty;
@@ -2002,6 +2471,11 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Capitalizes the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string Capitalize(string value)
         {
             string text = (value ?? string.Empty).Trim();
@@ -2013,6 +2487,11 @@ namespace Alis.App.Engine.Menus
             return char.ToUpperInvariant(text[0]) + text.Substring(1);
         }
 
+        /// <summary>
+        /// Shoulds the skip file using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <returns>The bool</returns>
         private static bool ShouldSkipFile(string path)
         {
             string name = Path.GetFileName(path ?? string.Empty);
@@ -2026,6 +2505,11 @@ namespace Alis.App.Engine.Menus
                    name.EndsWith(".alispkg", StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Shoulds the skip directory using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <returns>The bool</returns>
         private static bool ShouldSkipDirectory(string name)
         {
             if (string.IsNullOrEmpty(name))
@@ -2044,11 +2528,21 @@ namespace Alis.App.Engine.Menus
             return false;
         }
 
+        /// <summary>
+        /// Ises the identifier char using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The bool</returns>
         private static bool IsIdentifierChar(char value)
         {
             return char.IsLetterOrDigit(value) || value == '_';
         }
 
+        /// <summary>
+        /// Normalizes the root using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <returns>The string</returns>
         private static string NormalizeRoot(string path)
         {
             if (string.IsNullOrWhiteSpace(path))
@@ -2066,6 +2560,12 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Makes the relative path using the specified root
+        /// </summary>
+        /// <param name="root">The root</param>
+        /// <param name="fullPath">The full path</param>
+        /// <returns>The string</returns>
         private static string MakeRelativePath(string root, string fullPath)
         {
             if (string.IsNullOrEmpty(root))
@@ -2084,6 +2584,11 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Finds the repository root using the specified start path
+        /// </summary>
+        /// <param name="startPath">The start path</param>
+        /// <returns>The string</returns>
         private static string FindRepositoryRoot(string startPath)
         {
             string start = startPath;

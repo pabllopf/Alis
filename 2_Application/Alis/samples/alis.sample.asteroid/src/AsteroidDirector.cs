@@ -879,6 +879,13 @@ namespace Alis.Sample.Asteroid
             });
         }
 
+        /// <summary>
+        /// Adds the debris using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="count">The count</param>
+        /// <param name="size">The size</param>
         private void AddDebris(float x, float y, int count, float size)
         {
             for (int i = 0; i < count; i++)
@@ -901,6 +908,14 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Adds the sparks using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="count">The count</param>
+        /// <param name="warm">The warm</param>
+        /// <param name="speedScale">The speed scale</param>
         private void AddSparks(float x, float y, int count, bool warm, float speedScale)
         {
             for (int i = 0; i < count; i++)
@@ -980,6 +995,9 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Updates the thrust audio
+        /// </summary>
         private void UpdateThrustAudio()
         {
             bool active = _game.Screen == AsteroidScreen.Playing && _thrust;
@@ -1005,6 +1023,10 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Updates the bullet trails using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateBulletTrails(float deltaTime)
         {
             if (_game.Screen != AsteroidScreen.Playing)
@@ -1368,6 +1390,15 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Draws the ring using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="color">The color</param>
+        /// <param name="thickness">The thickness</param>
         private static void DrawRing(UiBatch ui, float centerX, float centerY, float radius, Color color, float thickness)
         {
             const int segments = 28;

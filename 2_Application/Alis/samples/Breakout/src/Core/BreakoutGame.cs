@@ -10,104 +10,369 @@ using System.Linq;
 
 namespace Alis.Sample.Breakout
 {
+    /// <summary>
+    /// The breakout game class
+    /// </summary>
     public sealed partial class BreakoutGame
     {
+        /// <summary>
+        /// The field width
+        /// </summary>
         public const float FieldWidth = 960f;
+        /// <summary>
+        /// The field height
+        /// </summary>
         public const float FieldHeight = 640f;
+        /// <summary>
+        /// The fixed step
+        /// </summary>
         public const float FixedStep = 1f / 120f;
+        /// <summary>
+        /// The max ball speed
+        /// </summary>
         public const float MaxBallSpeed = 980f;
+        /// <summary>
+        /// The min ball speed
+        /// </summary>
         public const float MinBallSpeed = 220f;
+        /// <summary>
+        /// The paddle base width
+        /// </summary>
         public const float PaddleBaseWidth = 120f;
+        /// <summary>
+        /// The paddle height
+        /// </summary>
         public const float PaddleHeight = 14f;
+        /// <summary>
+        /// The field height
+        /// </summary>
         public const float PaddleY = FieldHeight - 38f;
+        /// <summary>
+        /// The max bounce angle degrees
+        /// </summary>
         public const float MaxBounceAngleDegrees = 60f;
+        /// <summary>
+        /// The min vertical ratio
+        /// </summary>
         public const float MinVerticalRatio = 0.18f;
+        /// <summary>
+        /// The survival wave interval
+        /// </summary>
         public const float SurvivalWaveInterval = 12f;
+        /// <summary>
+        /// The time attack duration
+        /// </summary>
         public const float TimeAttackDuration = 120f;
+        /// <summary>
+        /// The field height
+        /// </summary>
         public const float ShieldY = FieldHeight - 8f;
+        /// <summary>
+        /// The max balls
+        /// </summary>
         public const int MaxBalls = 8;
 
+        /// <summary>
+        /// Gets or sets the value of the screen
+        /// </summary>
         public BreakoutScreen Screen { get; set; } = BreakoutScreen.MainMenu;
+        /// <summary>
+        /// Gets or sets the value of the mode
+        /// </summary>
         public BreakoutMode Mode { get; private set; } = BreakoutMode.Classic;
+        /// <summary>
+        /// Gets or sets the value of the active challenge
+        /// </summary>
         public ChallengeDefinition ActiveChallenge { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the current level
+        /// </summary>
         public LevelDefinition CurrentLevel { get; private set; } = LevelDefinitions.Get(1);
+        /// <summary>
+        /// Gets or sets the value of the level number
+        /// </summary>
         public int LevelNumber { get; private set; } = 1;
+        /// <summary>
+        /// Gets or sets the value of the level index
+        /// </summary>
         public int LevelIndex { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the wave counter
+        /// </summary>
         public int WaveCounter { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the wave seed
+        /// </summary>
         public int WaveSeed { get; private set; } = 4242;
+        /// <summary>
+        /// Gets or sets the value of the lives
+        /// </summary>
         public int Lives { get; private set; } = 3;
+        /// <summary>
+        /// Gets or sets the value of the combo
+        /// </summary>
         public int Combo { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the max combo
+        /// </summary>
         public int MaxCombo { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the blocks destroyed
+        /// </summary>
         public int BlocksDestroyed { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the level blocks destroyed
+        /// </summary>
         public int LevelBlocksDestroyed { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the launches
+        /// </summary>
         public int Launches { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the level launches
+        /// </summary>
         public int LevelLaunches { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the score
+        /// </summary>
         public double Score { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the level score
+        /// </summary>
         public double LevelScore { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the elapsed time
+        /// </summary>
         public float ElapsedTime { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the level time
+        /// </summary>
         public float LevelTime { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the time remaining
+        /// </summary>
         public float TimeRemaining { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the survival timer
+        /// </summary>
         public float SurvivalTimer { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the shake amount
+        /// </summary>
         public float ShakeAmount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the level flash
+        /// </summary>
         public float LevelFlash { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last level bonus
+        /// </summary>
         public int LastLevelBonus { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last level score
+        /// </summary>
         public int LastLevelScore { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the challenge passed
+        /// </summary>
         public bool ChallengePassed { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the challenge failed
+        /// </summary>
         public bool ChallengeFailed { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the campaign completed
+        /// </summary>
         public bool CampaignCompleted { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the time attack complete
+        /// </summary>
         public bool TimeAttackComplete { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last run new record
+        /// </summary>
         public bool LastRunNewRecord { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last run score
+        /// </summary>
         public float LastRunScore { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the banner text
+        /// </summary>
         public string BannerText { get; private set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the banner timer
+        /// </summary>
         public float BannerTimer { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last status
+        /// </summary>
         public string LastStatus { get; private set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the run records committed
+        /// </summary>
         public bool RunRecordsCommitted { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the level cleared
+        /// </summary>
         public bool LevelCleared { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the life lost in run
+        /// </summary>
         public bool LifeLostInRun { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the show hitboxes
+        /// </summary>
         public bool ShowHitboxes { get; set; }
 
+        /// <summary>
+        /// The paddle
+        /// </summary>
         public readonly Paddle Paddle = new Paddle();
+        /// <summary>
+        /// The block
+        /// </summary>
         public readonly List<Block> Blocks = new List<Block>();
+        /// <summary>
+        /// The ball
+        /// </summary>
         public readonly List<Ball> Balls = new List<Ball>();
+        /// <summary>
+        /// The obstacle
+        /// </summary>
         public readonly List<Obstacle> Obstacles = new List<Obstacle>();
+        /// <summary>
+        /// The power up drop
+        /// </summary>
         public readonly List<PowerUpDrop> Drops = new List<PowerUpDrop>();
+        /// <summary>
+        /// The laser shot
+        /// </summary>
         public readonly List<LaserShot> Lasers = new List<LaserShot>();
+        /// <summary>
+        /// The particle
+        /// </summary>
         public readonly List<Particle> Particles = new List<Particle>();
+        /// <summary>
+        /// The floating text
+        /// </summary>
         public readonly List<FloatingText> FloatingTexts = new List<FloatingText>();
+        /// <summary>
+        /// The power up type
+        /// </summary>
         public readonly Dictionary<PowerUpType, float> PowerUpTimers = new Dictionary<PowerUpType, float>();
+        /// <summary>
+        /// The list
+        /// </summary>
         public readonly List<string> SoundCues = new List<string>();
+        /// <summary>
+        /// The breakout save data
+        /// </summary>
         public readonly BreakoutSaveData Save = new BreakoutSaveData();
+        /// <summary>
+        /// Gets or sets the value of the save directory
+        /// </summary>
         public string SaveDirectory { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the last save error
+        /// </summary>
         public string LastSaveError { get; private set; } = string.Empty;
 
+        /// <summary>
+        /// Gets or sets the value of the rng
+        /// </summary>
         public Random Rng { get; private set; } = new Random(1337);
+        /// <summary>
+        /// The accumulator
+        /// </summary>
         private float _accumulator;
+        /// <summary>
+        /// The laser cooldown
+        /// </summary>
         private float _laserCooldown;
+        /// <summary>
+        /// The paddle base width
+        /// </summary>
         private float _paddleWidthCurrent = PaddleBaseWidth;
+        /// <summary>
+        /// The desired ball speed
+        /// </summary>
         private float _desiredBallSpeed = 350f;
+        /// <summary>
+        /// The shield flash
+        /// </summary>
         private float _shieldFlash;
+        /// <summary>
+        /// The input left
+        /// </summary>
         private bool _inputLeft;
+        /// <summary>
+        /// The input right
+        /// </summary>
         private bool _inputRight;
+        /// <summary>
+        /// The mouse active
+        /// </summary>
         private bool _mouseActive;
+        /// <summary>
+        /// The mouse target
+        /// </summary>
         private float _mouseTargetX;
+        /// <summary>
+        /// The high score at run start
+        /// </summary>
         private int _highScoreAtRunStart;
 
+        /// <summary>
+        /// Gets the value of the settings
+        /// </summary>
         public BreakoutSettings Settings => Save.Settings;
+        /// <summary>
+        /// Gets the value of the records
+        /// </summary>
         public BreakoutRecords Records => Save.Records;
+        /// <summary>
+        /// Gets the value of the has continue
+        /// </summary>
         public bool HasContinue => Save.ContinueRun != null;
+        /// <summary>
+        /// Gets the value of the shield strength
+        /// </summary>
         public float ShieldStrength => HasEffect(PowerUpType.Shield) ? 1f - Math.Max(0f, Math.Min(1f, _shieldFlash)) : 0f;
+        /// <summary>
+        /// Gets the value of the combo multiplier
+        /// </summary>
         public int ComboMultiplier => Math.Max(1, Math.Min(5, 1 + Combo / 3));
+        /// <summary>
+        /// Gets the value of the mode score multiplier
+        /// </summary>
         public float ModeScoreMultiplier => Mode == BreakoutMode.Hardcore ? 2f : 1f;
+        /// <summary>
+        /// Gets the value of the paddle speed
+        /// </summary>
         public float PaddleSpeed => Settings.PaddleSpeed;
+        /// <summary>
+        /// Gets the value of the laser cooldown remaining
+        /// </summary>
         public float LaserCooldownRemaining => _laserCooldown;
+        /// <summary>
+        /// Gets the value of the desired ball speed
+        /// </summary>
         public float DesiredBallSpeed => _desiredBallSpeed;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="BreakoutGame"/> class
+        /// </summary>
+        /// <param name="saveDirectory">The save directory</param>
         public BreakoutGame(string saveDirectory = null)
         {
             SaveDirectory = string.IsNullOrWhiteSpace(saveDirectory) ? BreakoutSaveSystem.GetDefaultDirectory() : saveDirectory;
             LoadSave();
         }
 
+        /// <summary>
+        /// Loads the save
+        /// </summary>
         public void LoadSave()
         {
             BreakoutSaveData loaded = BreakoutSaveSystem.Load(SaveDirectory, out string error);
@@ -124,6 +389,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Saves the progress
+        /// </summary>
+        /// <returns>The ok</returns>
         public bool SaveProgress()
         {
             bool ok = BreakoutSaveSystem.Save(SaveDirectory, Save, out string error);
@@ -131,11 +400,19 @@ namespace Alis.Sample.Breakout
             return ok;
         }
 
+        /// <summary>
+        /// Deletes the save
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool DeleteSave()
         {
             return BreakoutSaveSystem.Delete(SaveDirectory, out _);
         }
 
+        /// <summary>
+        /// Plays the cue using the specified cue
+        /// </summary>
+        /// <param name="cue">The cue</param>
         public void PlayCue(string cue)
         {
             if (string.IsNullOrEmpty(cue)) return;
@@ -143,6 +420,10 @@ namespace Alis.Sample.Breakout
             if (SoundCues.Count > 24) SoundCues.RemoveAt(0);
         }
 
+        /// <summary>
+        /// Drains the sound cues using the specified target
+        /// </summary>
+        /// <param name="target">The target</param>
         public void DrainSoundCues(List<string> target)
         {
             if (target == null) return;
@@ -150,39 +431,68 @@ namespace Alis.Sample.Breakout
             SoundCues.Clear();
         }
 
+        /// <summary>
+        /// Shows the banner using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="seconds">The seconds</param>
         public void ShowBanner(string text, float seconds = 2.4f)
         {
             BannerText = text ?? string.Empty;
             BannerTimer = seconds;
         }
 
+        /// <summary>
+        /// Returns the to menu
+        /// </summary>
         public void ReturnToMenu()
         {
             Screen = BreakoutScreen.MainMenu;
         }
 
+        /// <summary>
+        /// Starts the classic
+        /// </summary>
         public void StartClassic()
         {
             StartRun(BreakoutMode.Classic, 0);
         }
 
+        /// <summary>
+        /// Starts the level using the specified one based level
+        /// </summary>
+        /// <param name="oneBasedLevel">The one based level</param>
         public void StartLevel(int oneBasedLevel)
         {
             StartRun(BreakoutMode.Classic, Math.Max(0, Math.Min(LevelDefinitions.All.Count - 1, oneBasedLevel - 1)));
         }
 
+        /// <summary>
+        /// Starts the mode using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
         public void StartMode(BreakoutMode mode)
         {
             if (mode == BreakoutMode.Challenge) { Screen = BreakoutScreen.ChallengeSelect; return; }
             StartRun(mode, 0);
         }
 
+        /// <summary>
+        /// Starts the challenge using the specified challenge id
+        /// </summary>
+        /// <param name="challengeId">The challenge id</param>
         public void StartChallenge(string challengeId)
         {
             ChallengeDefinition def = ChallengeDefinitions.Get(challengeId);
             StartRun(BreakoutMode.Challenge, Math.Max(0, def.LevelNumber - 1), def.Id);
         }
 
+        /// <summary>
+        /// Starts the run using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <param name="levelIndex">The level index</param>
+        /// <param name="challengeId">The challenge id</param>
         public void StartRun(BreakoutMode mode, int levelIndex, string challengeId = null)
         {
             Mode = mode;
@@ -226,6 +536,11 @@ namespace Alis.Sample.Breakout
             SaveContinue();
         }
 
+        /// <summary>
+        /// Modes the name using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <returns>The string</returns>
         public static string ModeName(BreakoutMode mode)
         {
             switch (mode)
@@ -239,6 +554,13 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Loads the level using the specified level
+        /// </summary>
+        /// <param name="level">The level</param>
+        /// <param name="levelNumber">The level number</param>
+        /// <param name="levelIndex">The level index</param>
+        /// <param name="preserveRunStats">The preserve run stats</param>
         private void LoadLevel(LevelDefinition level, int levelNumber, int levelIndex, bool preserveRunStats)
         {
             CurrentLevel = level;
@@ -280,6 +602,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Spawns the stuck ball using the specified offset
+        /// </summary>
+        /// <param name="offset">The offset</param>
         private void SpawnStuckBall(float offset)
         {
             Ball b = new Ball
@@ -290,6 +616,11 @@ namespace Alis.Sample.Breakout
             Balls.Add(b);
         }
 
+        /// <summary>
+        /// Sets the paddle control using the specified left
+        /// </summary>
+        /// <param name="left">The left</param>
+        /// <param name="right">The right</param>
         public void SetPaddleControl(bool left, bool right)
         {
             _inputLeft = left;
@@ -297,12 +628,21 @@ namespace Alis.Sample.Breakout
             if (left || right) _mouseActive = false;
         }
 
+        /// <summary>
+        /// Sets the paddle mouse using the specified mouse field x
+        /// </summary>
+        /// <param name="mouseFieldX">The mouse field</param>
+        /// <param name="active">The active</param>
         public void SetPaddleMouse(float mouseFieldX, bool active)
         {
             _mouseTargetX = mouseFieldX;
             _mouseActive = active && Settings.UseMouse;
         }
 
+        /// <summary>
+        /// Updates the delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         public void Update(float deltaTime)
         {
             if (Screen != BreakoutScreen.Playing) return;
@@ -319,6 +659,10 @@ namespace Alis.Sample.Breakout
             if (steps >= 240) _accumulator = 0f;
         }
 
+        /// <summary>
+        /// Steps the fixed using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         public void StepFixed(float dt)
         {
             if (Screen != BreakoutScreen.Playing) return;
@@ -344,6 +688,10 @@ namespace Alis.Sample.Breakout
             CheckLevelCompletion();
         }
 
+        /// <summary>
+        /// Updates the mode timers using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateModeTimers(float dt)
         {
             if (Mode == BreakoutMode.TimeAttack)
@@ -376,6 +724,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Updates the power up timers using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdatePowerUpTimers(float dt)
         {
             if (PowerUpTimers.Count == 0) return;
@@ -392,6 +744,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Ons the power up expired using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
         private void OnPowerUpExpired(PowerUpType type)
         {
             if (type == PowerUpType.Expand || type == PowerUpType.Shrink)
@@ -407,6 +763,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Updates the paddle using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdatePaddle(float dt)
         {
             float oldX = Paddle.X;
@@ -461,6 +821,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Computes the target paddle width
+        /// </summary>
+        /// <returns>The float</returns>
         private float ComputeTargetPaddleWidth()
         {
             float width = PaddleBaseWidth;
@@ -469,12 +833,22 @@ namespace Alis.Sample.Breakout
             return Math.Max(48f, Math.Min(FieldWidth - 60f, width));
         }
 
+        /// <summary>
+        /// Moves the towards using the specified current
+        /// </summary>
+        /// <param name="current">The current</param>
+        /// <param name="target">The target</param>
+        /// <param name="maxDelta">The max delta</param>
+        /// <returns>The float</returns>
         private static float MoveTowards(float current, float target, float maxDelta)
         {
             if (Math.Abs(target - current) <= maxDelta) return target;
             return current + Math.Sign(target - current) * maxDelta;
         }
 
+        /// <summary>
+        /// Recomputes the desired ball speed
+        /// </summary>
         private void RecomputeDesiredBallSpeed()
         {
             float baseSpeed = CurrentLevel.InitialSpeed;
@@ -495,6 +869,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Bases the ball speed for level
+        /// </summary>
+        /// <returns>The </returns>
         public float BaseBallSpeedForLevel()
         {
             float s = CurrentLevel.InitialSpeed;
@@ -502,6 +880,9 @@ namespace Alis.Sample.Breakout
             return s;
         }
 
+        /// <summary>
+        /// Launches the balls
+        /// </summary>
         public void LaunchBalls()
         {
             if (Screen != BreakoutScreen.Playing) return;
@@ -536,6 +917,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Fires the laser
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool FireLaser()
         {
             if (Screen != BreakoutScreen.Playing || !HasEffect(PowerUpType.Laser) || _laserCooldown > 0f) return false;
@@ -548,10 +933,24 @@ namespace Alis.Sample.Breakout
             return true;
         }
 
+        /// <summary>
+        /// Hases the effect using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The bool</returns>
         public bool HasEffect(PowerUpType type) => PowerUpTimers.ContainsKey(type) && PowerUpTimers[type] > 0f;
 
+        /// <summary>
+        /// Effects the remaining using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The float</returns>
         public float EffectRemaining(PowerUpType type) => PowerUpTimers.TryGetValue(type, out float value) ? Math.Max(0f, value) : 0f;
 
+        /// <summary>
+        /// Collects the power up using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
         public void CollectPowerUp(PowerUpType type)
         {
             if (Screen != BreakoutScreen.Playing) return;
@@ -591,6 +990,12 @@ namespace Alis.Sample.Breakout
             if (type == PowerUpType.SlowBall || type == PowerUpType.FastBall) RecomputeDesiredBallSpeed();
         }
 
+        /// <summary>
+        /// Spawns the drop using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="type">The type</param>
         public void SpawnDrop(float x, float y, PowerUpType type)
         {
             Drops.Add(new PowerUpDrop
@@ -600,6 +1005,11 @@ namespace Alis.Sample.Breakout
             });
         }
 
+        /// <summary>
+        /// Chooses the drop type using the specified block
+        /// </summary>
+        /// <param name="block">The block</param>
+        /// <returns>The power up type</returns>
         public PowerUpType ChooseDropType(Block block)
         {
             if (block.HasDropOverride) return block.DropPowerUp;
@@ -614,6 +1024,10 @@ namespace Alis.Sample.Breakout
             return allowed[pick];
         }
 
+        /// <summary>
+        /// Spawns the extra balls using the specified count
+        /// </summary>
+        /// <param name="count">The count</param>
         private void SpawnExtraBalls(int count)
         {
             List<Ball> sources = Balls.Where(b => b.State == BallState.Active || b.State == BallState.Stuck).ToList();
@@ -641,6 +1055,9 @@ namespace Alis.Sample.Breakout
             if (added == 0) return;
         }
 
+        /// <summary>
+        /// Releases the stuck balls
+        /// </summary>
         private void ReleaseStuckBalls()
         {
             foreach (Ball ball in Balls)
@@ -656,6 +1073,11 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Adds the score using the specified base points
+        /// </summary>
+        /// <param name="basePoints">The base points</param>
+        /// <returns>The points</returns>
         public int AddScore(int basePoints)
         {
             int points = (int)Math.Round(Math.Max(0, basePoints) * ComboMultiplier * ModeScoreMultiplier);
@@ -665,11 +1087,18 @@ namespace Alis.Sample.Breakout
             return points;
         }
 
+        /// <summary>
+        /// Updates the high score live
+        /// </summary>
         private void UpdateHighScoreLive()
         {
             if (Score > Records.HighScore) Records.HighScore = (int)Score;
         }
 
+        /// <summary>
+        /// Adds the bonus score using the specified points
+        /// </summary>
+        /// <param name="points">The points</param>
         public void AddBonusScore(int points)
         {
             Score += points;
@@ -677,6 +1106,10 @@ namespace Alis.Sample.Breakout
             UpdateHighScoreLive();
         }
 
+        /// <summary>
+        /// Hases the destructible blocks
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool HasDestructibleBlocks()
         {
             for (int i = 0; i < Blocks.Count; i++)
@@ -687,6 +1120,11 @@ namespace Alis.Sample.Breakout
             return false;
         }
 
+        /// <summary>
+        /// Counts the blocks using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The </returns>
         public int CountBlocks(BlockType type)
         {
             int n = 0;
@@ -694,6 +1132,10 @@ namespace Alis.Sample.Breakout
             return n;
         }
 
+        /// <summary>
+        /// Alives the block count
+        /// </summary>
+        /// <returns>The </returns>
         public int AliveBlockCount()
         {
             int n = 0;
@@ -701,6 +1143,9 @@ namespace Alis.Sample.Breakout
             return n;
         }
 
+        /// <summary>
+        /// Checks the level completion
+        /// </summary>
         private void CheckLevelCompletion()
         {
             if (LevelCleared || HasDestructibleBlocks()) return;
@@ -708,6 +1153,9 @@ namespace Alis.Sample.Breakout
             HandleLevelCleared();
         }
 
+        /// <summary>
+        /// Handles the level cleared
+        /// </summary>
         private void HandleLevelCleared()
         {
             int bonus = 200 + Lives * 50 + Math.Max(0, (int)(70f - LevelTime)) * 2;
@@ -773,6 +1221,10 @@ namespace Alis.Sample.Breakout
             PlayCue("sfx_level_complete.wav");
         }
 
+        /// <summary>
+        /// Challenges the succeeded
+        /// </summary>
+        /// <returns>The bool</returns>
         private bool ChallengeSucceeded()
         {
             if (ActiveChallenge == null) return true;
@@ -783,6 +1235,11 @@ namespace Alis.Sample.Breakout
             return true;
         }
 
+        /// <summary>
+        /// Advances the generated wave using the specified bonus points
+        /// </summary>
+        /// <param name="bonusPoints">The bonus points</param>
+        /// <param name="timeAttack">The time attack</param>
         private void AdvanceGeneratedWave(int bonusPoints, bool timeAttack)
         {
             WaveCounter++;
@@ -804,6 +1261,10 @@ namespace Alis.Sample.Breakout
             SaveContinue();
         }
 
+        /// <summary>
+        /// Fails the challenge using the specified reason
+        /// </summary>
+        /// <param name="reason">The reason</param>
         private void FailChallenge(string reason)
         {
             ChallengeFailed = true;
@@ -812,6 +1273,9 @@ namespace Alis.Sample.Breakout
             EndRun(false, "CHALLENGE FAILED");
         }
 
+        /// <summary>
+        /// Nexts the level after victory
+        /// </summary>
         public void NextLevelAfterVictory()
         {
             if (Screen != BreakoutScreen.Victory) return;
@@ -840,6 +1304,9 @@ namespace Alis.Sample.Breakout
             SaveContinue();
         }
 
+        /// <summary>
+        /// Restarts the level
+        /// </summary>
         public void RestartLevel()
         {
             if (Mode == BreakoutMode.Challenge && ActiveChallenge != null) { StartChallenge(ActiveChallenge.Id); return; }
@@ -851,6 +1318,9 @@ namespace Alis.Sample.Breakout
             StartRun(Mode, LevelIndex);
         }
 
+        /// <summary>
+        /// Loses the life
+        /// </summary>
         public void LoseLife()
         {
             if (Screen != BreakoutScreen.Playing) return;
@@ -881,6 +1351,9 @@ namespace Alis.Sample.Breakout
             ShowBanner("LIFE LOST  -  " + Lives + " LEFT", 1.6f);
         }
 
+        /// <summary>
+        /// Clears the timed effects for life loss
+        /// </summary>
         private void ClearTimedEffectsForLifeLoss()
         {
             PowerUpTimers.Clear();
@@ -888,6 +1361,11 @@ namespace Alis.Sample.Breakout
             RecomputeDesiredBallSpeed();
         }
 
+        /// <summary>
+        /// Ends the run using the specified won
+        /// </summary>
+        /// <param name="won">The won</param>
+        /// <param name="title">The title</param>
         private void EndRun(bool won, string title)
         {
             if (Screen != BreakoutScreen.Playing) return;
@@ -901,6 +1379,10 @@ namespace Alis.Sample.Breakout
             SaveProgress();
         }
 
+        /// <summary>
+        /// Commits the run to records using the specified won
+        /// </summary>
+        /// <param name="won">The won</param>
         private void CommitRunToRecords(bool won)
         {
             if (RunRecordsCommitted) return;
@@ -917,11 +1399,18 @@ namespace Alis.Sample.Breakout
             SaveProgress();
         }
 
+        /// <summary>
+        /// Clears the continue
+        /// </summary>
         private void ClearContinue()
         {
             Save.ContinueRun = null;
         }
 
+        /// <summary>
+        /// Captures the snapshot
+        /// </summary>
+        /// <returns>The snap</returns>
         public BreakoutRunSnapshot CaptureSnapshot()
         {
             BreakoutRunSnapshot snap = new BreakoutRunSnapshot
@@ -948,6 +1437,10 @@ namespace Alis.Sample.Breakout
             return snap;
         }
 
+        /// <summary>
+        /// Saves the continue
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool SaveContinue()
         {
             if (Screen != BreakoutScreen.Playing && Screen != BreakoutScreen.Paused) return false;
@@ -955,6 +1448,9 @@ namespace Alis.Sample.Breakout
             return SaveProgress();
         }
 
+        /// <summary>
+        /// Pauses this instance
+        /// </summary>
         public void Pause()
         {
             if (Screen != BreakoutScreen.Playing) return;
@@ -962,17 +1458,27 @@ namespace Alis.Sample.Breakout
             SaveContinue();
         }
 
+        /// <summary>
+        /// Resumes this instance
+        /// </summary>
         public void Resume()
         {
             if (Screen == BreakoutScreen.Paused) Screen = BreakoutScreen.Playing;
         }
 
+        /// <summary>
+        /// Saves the and return to menu
+        /// </summary>
         public void SaveAndReturnToMenu()
         {
             if (Screen == BreakoutScreen.Playing || Screen == BreakoutScreen.Paused) SaveContinue();
             Screen = BreakoutScreen.MainMenu;
         }
 
+        /// <summary>
+        /// Continues the run
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool ContinueRun()
         {
             BreakoutRunSnapshot snap = Save.ContinueRun;
@@ -1016,12 +1522,19 @@ namespace Alis.Sample.Breakout
             return true;
         }
 
+        /// <summary>
+        /// Deletes the continue
+        /// </summary>
         public void DeleteContinue()
         {
             ClearContinue();
             SaveProgress();
         }
 
+        /// <summary>
+        /// Updates the blocks using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateBlocks(float dt)
         {
             for (int i = Blocks.Count - 1; i >= 0; i--)
@@ -1063,6 +1576,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Updates the obstacles using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateObstacles(float dt)
         {
             foreach (Obstacle ob in Obstacles)

@@ -14,6 +14,9 @@ namespace Alis.Sample.CityBuilder.Test
     /// <summary>Map, isometric coordinates, cell picking, roads and camera tests.</summary>
     public class WorldAndIsoTests
     {
+        /// <summary>
+        /// Tests that iso math should round trip cells and pick diamond cells
+        /// </summary>
         [Fact]
         public void IsoMath_ShouldRoundTripCellsAndPickDiamondCells()
         {
@@ -48,6 +51,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.Equal(3, IsoMath.FootprintGap(0, 0, 2, 2, 4, 1, 2, 2));
         }
 
+        /// <summary>
+        /// Tests that camera should convert coordinates pan zoom and clamp
+        /// </summary>
         [Fact]
         public void Camera_ShouldConvertCoordinatesPanZoomAndClamp()
         {
@@ -101,6 +107,9 @@ namespace Alis.Sample.CityBuilder.Test
             camera.Update(-1f, 1f, 1f);
         }
 
+        /// <summary>
+        /// Tests that map should generate deterministic terrain and store cell state
+        /// </summary>
         [Fact]
         public void Map_ShouldGenerateDeterministicTerrainAndStoreCellState()
         {
@@ -162,6 +171,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.Equal(324, single.CellCount);
         }
 
+        /// <summary>
+        /// Tests that roads should connect detect variants and path
+        /// </summary>
         [Fact]
         public void Roads_ShouldConnectDetectVariantsAndPath()
         {
@@ -233,6 +245,12 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.Equal("Roads/road_mainroad_5.bmp", RoadCatalog.Get(RoadType.MainRoad).SpriteForMask(5));
         }
 
+        /// <summary>
+        /// Zones the cells for test using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private static void ZoneCellsForTest(CityGame game, int x, int y)
         {
             game.Zoning.PaintZone(ZoneType.Residential, x, y);

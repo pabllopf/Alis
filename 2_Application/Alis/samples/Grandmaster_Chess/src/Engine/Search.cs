@@ -11,51 +11,143 @@ using System.Threading;
 
 namespace Alis.Sample.GrandmasterChess
 {
+    /// <summary>
+    /// The root move score class
+    /// </summary>
     public sealed class RootMoveScore
     {
+        /// <summary>
+        /// The move
+        /// </summary>
         public ChessMove Move;
+        /// <summary>
+        /// The score
+        /// </summary>
         public int Score;
+        /// <summary>
+        /// The san
+        /// </summary>
         public string San;
     }
 
+    /// <summary>
+    /// The search result class
+    /// </summary>
     public sealed class SearchResult
     {
+        /// <summary>
+        /// The best move
+        /// </summary>
         public ChessMove BestMove;
+        /// <summary>
+        /// The score
+        /// </summary>
         public int Score;
+        /// <summary>
+        /// The depth
+        /// </summary>
         public int Depth;
+        /// <summary>
+        /// The nodes
+        /// </summary>
         public long Nodes;
+        /// <summary>
+        /// The elapsed milliseconds
+        /// </summary>
         public long ElapsedMilliseconds;
+        /// <summary>
+        /// The mate in
+        /// </summary>
         public int MateIn;
+        /// <summary>
+        /// The chess move
+        /// </summary>
         public readonly List<ChessMove> PrincipalVariation = new List<ChessMove>();
+        /// <summary>
+        /// The root move score
+        /// </summary>
         public readonly List<RootMoveScore> RootMoves = new List<RootMoveScore>();
+        /// <summary>
+        /// Gets the value of the legal found
+        /// </summary>
         public bool LegalFound => !BestMove.Equals(default(ChessMove)) || RootMoves.Count > 0;
     }
 
     /// <summary>Negamax alpha-beta search with TT, killers, history, quiescence and iterative deepening.</summary>
     internal sealed class AlphaBetaSearch
     {
+        /// <summary>
+        /// The mate score
+        /// </summary>
         public const int MateScore = 30_000;
+        /// <summary>
+        /// The infinity
+        /// </summary>
         private const int Infinity = 40_000;
+        /// <summary>
+        /// The max ply
+        /// </summary>
         private const int MaxPly = 64;
 
+        /// <summary>
+        /// The pos
+        /// </summary>
         private readonly ChessPosition _pos;
+        /// <summary>
+        /// The tt
+        /// </summary>
         private readonly TranspositionTable _tt;
+        /// <summary>
+        /// The move ordering state
+        /// </summary>
         private readonly MoveOrderingState _ordering = new MoveOrderingState();
+        /// <summary>
+        /// The stopwatch
+        /// </summary>
         private readonly Stopwatch _clock = new Stopwatch();
+        /// <summary>
+        /// The token
+        /// </summary>
         private CancellationToken _token;
+        /// <summary>
+        /// The time limit ms
+        /// </summary>
         private int _timeLimitMs;
+        /// <summary>
+        /// The nodes
+        /// </summary>
         private long _nodes;
+        /// <summary>
+        /// The aborted
+        /// </summary>
         private bool _aborted;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="AlphaBetaSearch"/> class
+        /// </summary>
+        /// <param name="position">The position</param>
         public AlphaBetaSearch(ChessPosition position)
         {
             _pos = position;
             _tt = new TranspositionTable(17);
         }
 
+        /// <summary>
+        /// Gets the value of the table
+        /// </summary>
         public TranspositionTable Table => _tt;
+        /// <summary>
+        /// Gets the value of the nodes
+        /// </summary>
         public long Nodes => _nodes;
 
+        /// <summary>
+        /// Searches the max depth
+        /// </summary>
+        /// <param name="maxDepth">The max depth</param>
+        /// <param name="timeLimitMs">The time limit ms</param>
+        /// <param name="token">The token</param>
+        /// <returns>The result</returns>
         public SearchResult Search(int maxDepth, int timeLimitMs, CancellationToken token)
         {
             _token = token;
@@ -130,6 +222,10 @@ namespace Alis.Sample.GrandmasterChess
             return result;
         }
 
+        /// <summary>
+        /// Builds the principal variation using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
         private void BuildPrincipalVariation(SearchResult result)
         {
             int made = 0;
@@ -147,6 +243,10 @@ namespace Alis.Sample.GrandmasterChess
             for (int i = 0; i < made; i++) _pos.UndoMove();
         }
 
+        /// <summary>
+        /// Shoulds the abort
+        /// </summary>
+        /// <returns>The bool</returns>
         private bool ShouldAbort()
         {
             if (_aborted) return true;
@@ -155,6 +255,15 @@ namespace Alis.Sample.GrandmasterChess
             return false;
         }
 
+        /// <summary>
+        /// Alphas the beta using the specified depth
+        /// </summary>
+        /// <param name="depth">The depth</param>
+        /// <param name="alpha">The alpha</param>
+        /// <param name="beta">The beta</param>
+        /// <param name="ply">The ply</param>
+        /// <param name="allowNull">The allow null</param>
+        /// <returns>The best score</returns>
         private int AlphaBeta(int depth, int alpha, int beta, int ply, bool allowNull)
         {
             if (MaterialDraw()) return 0;
@@ -214,6 +323,14 @@ namespace Alis.Sample.GrandmasterChess
             return bestScore;
         }
 
+        /// <summary>
+        /// Quiescences the alpha
+        /// </summary>
+        /// <param name="alpha">The alpha</param>
+        /// <param name="beta">The beta</param>
+        /// <param name="ply">The ply</param>
+        /// <param name="qdepth">The qdepth</param>
+        /// <returns>The alpha</returns>
         private int Quiescence(int alpha, int beta, int ply, int qdepth)
         {
             if (MaterialDraw()) return 0;
@@ -255,6 +372,10 @@ namespace Alis.Sample.GrandmasterChess
             return alpha;
         }
 
+        /// <summary>
+        /// Materials the draw
+        /// </summary>
+        /// <returns>The bool</returns>
         private bool MaterialDraw()
         {
             // Cheap exact check only when the board is nearly empty; the evaluator's draw rules are mirrored here.
@@ -262,13 +383,28 @@ namespace Alis.Sample.GrandmasterChess
         }
     }
 
+    /// <summary>
+    /// The move ordering state class
+    /// </summary>
     internal sealed class MoveOrderingState
     {
+        /// <summary>
+        /// The chess move
+        /// </summary>
         public readonly ChessMove[,] Killers = new ChessMove[64, 2];
+        /// <summary>
+        /// The history
+        /// </summary>
         public readonly int[,] History = new int[64, 64];
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="MoveOrderingState"/> class
+        /// </summary>
         public MoveOrderingState() { Clear(); }
 
+        /// <summary>
+        /// Clears this instance
+        /// </summary>
         public void Clear()
         {
             for (int i = 0; i < 64; i++)
@@ -279,6 +415,11 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Stores the killer using the specified ply
+        /// </summary>
+        /// <param name="ply">The ply</param>
+        /// <param name="move">The move</param>
         public void StoreKiller(int ply, ChessMove move)
         {
             if (ply < 0 || ply >= 64) return;
@@ -289,6 +430,12 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Adds the history using the specified from
+        /// </summary>
+        /// <param name="from">The from</param>
+        /// <param name="to">The to</param>
+        /// <param name="depth">The depth</param>
         public void AddHistory(int from, int to, int depth)
         {
             int value = History[from, to] + depth * depth * 4;

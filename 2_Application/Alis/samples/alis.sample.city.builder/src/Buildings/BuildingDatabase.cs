@@ -12,10 +12,19 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Extensible catalogue of residential, commercial, industrial, service and decoration buildings.</summary>
     public static class BuildingDatabase
     {
+        /// <summary>
+        /// The building definition
+        /// </summary>
         private static readonly List<BuildingDefinition> Definitions = new List<BuildingDefinition>();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private static readonly Dictionary<string, BuildingDefinition> ById =
             new Dictionary<string, BuildingDefinition>(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="BuildingDatabase"/> class
+        /// </summary>
         static BuildingDatabase()
         {
             ResetDefaults();
@@ -141,6 +150,49 @@ namespace Alis.Sample.CityBuilder
             Add("PATH", "Stone Path", BuildingCategory.Decoration, 15, 1, 1, 0, 0, 0, 0, 0, 1, "Decorative stone walkway.", requiresPower: false, requiresWater: false, requiresRoad: false, decoration: true);
         }
 
+        /// <summary>
+        /// Adds the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="category">The category</param>
+        /// <param name="cost">The cost</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="residents">The residents</param>
+        /// <param name="jobs">The jobs</param>
+        /// <param name="power">The power</param>
+        /// <param name="water">The water</param>
+        /// <param name="maintenance">The maintenance</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="description">The description</param>
+        /// <param name="students">The students</param>
+        /// <param name="patients">The patients</param>
+        /// <param name="powerOutput">The power output</param>
+        /// <param name="waterOutput">The water output</param>
+        /// <param name="waterStorage">The water storage</param>
+        /// <param name="air">The air</param>
+        /// <param name="noise">The noise</param>
+        /// <param name="waterPollution">The water pollution</param>
+        /// <param name="park">The park</param>
+        /// <param name="security">The security</param>
+        /// <param name="fire">The fire</param>
+        /// <param name="education">The education</param>
+        /// <param name="transport">The transport</param>
+        /// <param name="tourism">The tourism</param>
+        /// <param name="goods">The goods</param>
+        /// <param name="airAbsorb">The air absorb</param>
+        /// <param name="noiseAbsorb">The noise absorb</param>
+        /// <param name="waterTreatment">The water treatment</param>
+        /// <param name="requiresPower">The requires power</param>
+        /// <param name="requiresWater">The requires water</param>
+        /// <param name="requiresRoad">The requires road</param>
+        /// <param name="powerGenerator">The power generator</param>
+        /// <param name="powerNode">The power node</param>
+        /// <param name="waterNode">The water node</param>
+        /// <param name="pipe">The pipe</param>
+        /// <param name="needsWaterSource">The needs water source</param>
+        /// <param name="decoration">The decoration</param>
         private static void Add(string id, string name, BuildingCategory category, int cost, int width, int height,
             int residents, int jobs, int power, int water, int maintenance, int radius, string description,
             int students = 0, int patients = 0, int powerOutput = 0, int waterOutput = 0, int waterStorage = 0,

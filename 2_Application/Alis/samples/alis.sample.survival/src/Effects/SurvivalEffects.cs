@@ -40,11 +40,29 @@ namespace Alis.Sample.Survival
     /// <summary>Reusable effects facade over ALIS ParticleSystem for survival actions and environment.</summary>
     public sealed class SurvivalEffects
     {
+        /// <summary>
+        /// The survival floating text
+        /// </summary>
         private readonly List<SurvivalFloatingText> _texts = new List<SurvivalFloatingText>();
+        /// <summary>
+        /// The chips
+        /// </summary>
         private ParticleEmitter _chips;
+        /// <summary>
+        /// The dust
+        /// </summary>
         private ParticleEmitter _dust;
+        /// <summary>
+        /// The smoke
+        /// </summary>
         private ParticleEmitter _smoke;
+        /// <summary>
+        /// The mote
+        /// </summary>
         private ParticleEmitter _mote;
+        /// <summary>
+        /// The ring
+        /// </summary>
         private ParticleEmitter _ring;
 
         /// <summary>Initializes the particle system.</summary>
@@ -416,6 +434,12 @@ namespace Alis.Sample.Survival
             });
         }
 
+        /// <summary>
+        /// Emits the leaf using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="count">The count</param>
         private void EmitLeaf(float x, float y, int count)
         {
             _mote.Count = count;

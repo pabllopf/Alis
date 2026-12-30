@@ -8,16 +8,45 @@ using System;
 
 namespace Alis.Sample.Breakout
 {
+    /// <summary>
+    /// The collision info
+    /// </summary>
     public struct CollisionInfo
     {
+        /// <summary>
+        /// The hit
+        /// </summary>
         public bool Hit;
+        /// <summary>
+        /// The normal
+        /// </summary>
         public float NormalX;
+        /// <summary>
+        /// The normal
+        /// </summary>
         public float NormalY;
+        /// <summary>
+        /// The penetration
+        /// </summary>
         public float Penetration;
     }
 
+    /// <summary>
+    /// The ball physics class
+    /// </summary>
     public static class BallPhysics
     {
+        /// <summary>
+        /// Circles the rect using the specified cx
+        /// </summary>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="rx">The rx</param>
+        /// <param name="ry">The ry</param>
+        /// <param name="rw">The rw</param>
+        /// <param name="rh">The rh</param>
+        /// <returns>The info</returns>
         public static CollisionInfo CircleRect(float cx, float cy, float radius, float rx, float ry, float rw, float rh)
         {
             CollisionInfo info = new CollisionInfo();
@@ -51,6 +80,14 @@ namespace Alis.Sample.Breakout
             return info;
         }
 
+        /// <summary>
+        /// Reflects the vx
+        /// </summary>
+        /// <param name="vx">The vx</param>
+        /// <param name="vy">The vy</param>
+        /// <param name="nx">The nx</param>
+        /// <param name="ny">The ny</param>
+        /// <returns>The bool</returns>
         public static bool Reflect(ref float vx, ref float vy, float nx, float ny)
         {
             float dot = vx * nx + vy * ny;
@@ -60,6 +97,13 @@ namespace Alis.Sample.Breakout
             return true;
         }
 
+        /// <summary>
+        /// Enforces the vertical using the specified vx
+        /// </summary>
+        /// <param name="vx">The vx</param>
+        /// <param name="vy">The vy</param>
+        /// <param name="minRatio">The min ratio</param>
+        /// <param name="speed">The speed</param>
         public static void EnforceVertical(ref float vx, ref float vy, float minRatio, float speed)
         {
             if (speed <= 0.001f) return;
@@ -75,6 +119,14 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Clamps the speed using the specified vx
+        /// </summary>
+        /// <param name="vx">The vx</param>
+        /// <param name="vy">The vy</param>
+        /// <param name="minSpeed">The min speed</param>
+        /// <param name="maxSpeed">The max speed</param>
+        /// <returns>The speed</returns>
         public static float ClampSpeed(ref float vx, ref float vy, float minSpeed, float maxSpeed)
         {
             float speed = (float)Math.Sqrt(vx * vx + vy * vy);

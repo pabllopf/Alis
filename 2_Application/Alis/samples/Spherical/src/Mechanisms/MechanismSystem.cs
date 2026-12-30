@@ -9,8 +9,15 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.Spherical
 {
+    /// <summary>
+    /// The mechanism system class
+    /// </summary>
     public static class MechanismSystem
     {
+        /// <summary>
+        /// Handles the interact using the specified rt
+        /// </summary>
+        /// <param name="rt">The rt</param>
         public static void HandleInteract(LevelRuntime rt)
         {
             if (rt?.Player?.Body == null) return;
@@ -42,6 +49,11 @@ namespace Alis.Sample.Spherical
             rt.Emit(SphericalEventType.Switch, best.X, best.Y, best.On ? 1f : 0f, best.Def.Label);
         }
 
+        /// <summary>
+        /// Updates the dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        /// <param name="rt">The rt</param>
         public static void Update(float dt, LevelRuntime rt)
         {
             if (rt == null) return;
@@ -139,6 +151,13 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Updates the door using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        /// <param name="rt">The rt</param>
+        /// <param name="rm">The rm</param>
+        /// <param name="powered">The powered</param>
         private static void UpdateDoor(float dt, LevelRuntime rt, RuntimeMechanism rm, bool powered)
         {
             MechanismDef d = rm.Def;
@@ -160,6 +179,13 @@ namespace Alis.Sample.Spherical
             rm.X = rm.Body.X; rm.Y = rm.Body.Y;
         }
 
+        /// <summary>
+        /// Updates the linear platform using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        /// <param name="rt">The rt</param>
+        /// <param name="rm">The rm</param>
+        /// <param name="powered">The powered</param>
         private static void UpdateLinearPlatform(float dt, LevelRuntime rt, RuntimeMechanism rm, bool powered)
         {
             MechanismDef d = rm.Def;
@@ -195,6 +221,12 @@ namespace Alis.Sample.Spherical
             if (rm.Progress > 0.01f && rm.Progress < 0.99f) rm.On = true; else if (d.Kind == MechanismKind.RetractablePlatform) rm.On = rm.Progress > 0.5f;
         }
 
+        /// <summary>
+        /// Updates the rotating using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        /// <param name="rm">The rm</param>
+        /// <param name="powered">The powered</param>
         private static void UpdateRotating(float dt, RuntimeMechanism rm, bool powered)
         {
             MechanismDef d = rm.Def;
@@ -208,6 +240,12 @@ namespace Alis.Sample.Spherical
             rm.X = rm.Body.X; rm.Y = rm.Body.Y;
         }
 
+        /// <summary>
+        /// Updates the seesaw using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        /// <param name="rt">The rt</param>
+        /// <param name="rm">The rm</param>
         private static void UpdateSeesaw(float dt, LevelRuntime rt, RuntimeMechanism rm)
         {
             MechanismDef d = rm.Def;
@@ -228,6 +266,13 @@ namespace Alis.Sample.Spherical
             rm.X = rm.Body.X; rm.Y = rm.Body.Y;
         }
 
+        /// <summary>
+        /// Updates the disappearing using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        /// <param name="rt">The rt</param>
+        /// <param name="rm">The rm</param>
+        /// <param name="powered">The powered</param>
         private static void UpdateDisappearing(float dt, LevelRuntime rt, RuntimeMechanism rm, bool powered)
         {
             MechanismDef d = rm.Def;
@@ -246,6 +291,10 @@ namespace Alis.Sample.Spherical
             rm.Body.Collides = visible;
         }
 
+        /// <summary>
+        /// Updates the breakable using the specified rm
+        /// </summary>
+        /// <param name="rm">The rm</param>
         private static void UpdateBreakable(RuntimeMechanism rm)
         {
             if (rm.Body == null) return;
@@ -254,6 +303,13 @@ namespace Alis.Sample.Spherical
             rm.On = rm.Broken;
         }
 
+        /// <summary>
+        /// Updates the spring using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        /// <param name="rt">The rt</param>
+        /// <param name="rm">The rm</param>
+        /// <param name="powered">The powered</param>
         private static void UpdateSpring(float dt, LevelRuntime rt, RuntimeMechanism rm, bool powered)
         {
             MechanismDef d = rm.Def;
@@ -287,6 +343,12 @@ namespace Alis.Sample.Spherical
             rt.Emit(SphericalEventType.Spring, d.X, d.Y, d.Speed, d.Label);
         }
 
+        /// <summary>
+        /// Updates the fan using the specified rt
+        /// </summary>
+        /// <param name="rt">The rt</param>
+        /// <param name="rm">The rm</param>
+        /// <param name="powered">The powered</param>
         private static void UpdateFan(LevelRuntime rt, RuntimeMechanism rm, bool powered)
         {
             MechanismDef d = rm.Def;
@@ -305,6 +367,12 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Updates the magnet using the specified rt
+        /// </summary>
+        /// <param name="rt">The rt</param>
+        /// <param name="rm">The rm</param>
+        /// <param name="powered">The powered</param>
         private static void UpdateMagnet(LevelRuntime rt, RuntimeMechanism rm, bool powered)
         {
             MechanismDef d = rm.Def;
@@ -331,6 +399,11 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Updates the conveyor using the specified rt
+        /// </summary>
+        /// <param name="rt">The rt</param>
+        /// <param name="rm">The rm</param>
         private static void UpdateConveyor(LevelRuntime rt, RuntimeMechanism rm)
         {
             MechanismDef d = rm.Def;
@@ -349,6 +422,12 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Updates the pulley using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        /// <param name="rt">The rt</param>
+        /// <param name="rm">The rm</param>
         private static void UpdatePulley(float dt, LevelRuntime rt, RuntimeMechanism rm)
         {
             MechanismDef d = rm.Def;
@@ -372,6 +451,13 @@ namespace Alis.Sample.Spherical
             rm.X = ax; rm.Y = ay; rm.On = Math.Abs(rm.Offset) > 1f;
         }
 
+        /// <summary>
+        /// Updates the gear using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        /// <param name="rt">The rt</param>
+        /// <param name="rm">The rm</param>
+        /// <param name="powered">The powered</param>
         private static void UpdateGear(float dt, LevelRuntime rt, RuntimeMechanism rm, bool powered)
         {
             MechanismDef d = rm.Def;
@@ -409,18 +495,41 @@ namespace Alis.Sample.Spherical
             }
         }
 
+        /// <summary>
+        /// Spheres the matches using the specified required
+        /// </summary>
+        /// <param name="required">The required</param>
+        /// <param name="current">The current</param>
+        /// <returns>The bool</returns>
         public static bool SphereMatches(string required, SphereType current)
         {
             if (string.IsNullOrEmpty(required)) return true;
             return Enum.TryParse(required, out SphereType req) && req == current;
         }
 
+        /// <summary>
+        /// Players the distance using the specified rt
+        /// </summary>
+        /// <param name="rt">The rt</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The float</returns>
         private static float PlayerDistance(LevelRuntime rt, float x, float y)
         {
             float dx = rt.Player.Body.X - x, dy = rt.Player.Body.Y - y;
             return (float)Math.Sqrt(dx * dx + dy * dy);
         }
 
+        /// <summary>
+        /// Aabbs the overlap body rect using the specified b
+        /// </summary>
+        /// <param name="b">The </param>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="expand">The expand</param>
+        /// <returns>The bool</returns>
         public static bool AabbOverlapBodyRect(PhysicsBody b, float cx, float cy, float w, float h, float expand)
         {
             float minX = cx - w * 0.5f - expand, maxX = cx + w * 0.5f + expand;
@@ -428,6 +537,18 @@ namespace Alis.Sample.Spherical
             return !(b.MaxX < minX || b.MinX > maxX || b.MaxY < minY || b.MinY > maxY);
         }
 
+        /// <summary>
+        /// Weights the on rect using the specified rt
+        /// </summary>
+        /// <param name="rt">The rt</param>
+        /// <param name="cx">The cx</param>
+        /// <param name="cy">The cy</param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="requiredSphere">The required sphere</param>
+        /// <param name="plateRules">The plate rules</param>
+        /// <param name="requiredSpherePresent">The required sphere present</param>
+        /// <returns>The total</returns>
         public static float WeightOnRect(LevelRuntime rt, float cx, float cy, float w, float h, string requiredSphere, bool plateRules, out bool requiredSpherePresent)
         {
             requiredSpherePresent = string.IsNullOrEmpty(requiredSphere);
@@ -450,6 +571,14 @@ namespace Alis.Sample.Spherical
             return total;
         }
 
+        /// <summary>
+        /// Weights the on platform using the specified rt
+        /// </summary>
+        /// <param name="rt">The rt</param>
+        /// <param name="platform">The platform</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <returns>The total</returns>
         public static float WeightOnPlatform(LevelRuntime rt, PhysicsBody platform, float width, float height)
         {
             if (platform == null) return 0f;

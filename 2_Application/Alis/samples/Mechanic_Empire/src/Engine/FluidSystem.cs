@@ -8,8 +8,16 @@ using System;
 
 namespace Alis.Sample.MechanicEmpire
 {
+    /// <summary>
+    /// The fluid system class
+    /// </summary>
     public static class FluidSystem
     {
+        /// <summary>
+        /// Fluids the cost using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The int</returns>
         public static int FluidCost(FluidKind kind)
         {
             switch (kind)
@@ -23,6 +31,11 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Fluids the stock id using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The string</returns>
         public static string FluidStockId(FluidKind kind)
         {
             switch (kind)
@@ -36,6 +49,12 @@ namespace Alis.Sample.MechanicEmpire
             }
         }
 
+        /// <summary>
+        /// Checks the fluid using the specified vehicle
+        /// </summary>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="kind">The kind</param>
+        /// <returns>The service result</returns>
         public static ServiceResult CheckFluid(VehicleRecord vehicle, FluidKind kind)
         {
             if (vehicle == null || !vehicle.Fluids.TryGetValue(kind, out FluidState fluid)) return ServiceResult.Fail("Fluid not found.");
@@ -43,6 +62,13 @@ namespace Alis.Sample.MechanicEmpire
                 "%  Temp " + (int)Math.Round(fluid.Temperature) + "C" + (fluid.Leaking ? "  LEAK DETECTED" : string.Empty));
         }
 
+        /// <summary>
+        /// Drains the fluid using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <param name="kind">The kind</param>
+        /// <returns>The service result</returns>
         public static ServiceResult DrainFluid(MechanicGame game, string vehicleId, FluidKind kind)
         {
             VehicleRecord vehicle = game.FindVehicle(vehicleId);
@@ -59,6 +85,14 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(fluid.Name);
         }
 
+        /// <summary>
+        /// Refills the fluid using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="fullChange">The full change</param>
+        /// <returns>The service result</returns>
         public static ServiceResult RefillFluid(MechanicGame game, string vehicleId, FluidKind kind, bool fullChange = true)
         {
             VehicleRecord vehicle = game.FindVehicle(vehicleId);
@@ -81,6 +115,12 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(fluid.Name);
         }
 
+        /// <summary>
+        /// Ises the leak source present using the specified vehicle
+        /// </summary>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="kind">The kind</param>
+        /// <returns>The bool</returns>
         public static bool IsLeakSourcePresent(VehicleRecord vehicle, FluidKind kind)
         {
             if (kind == FluidKind.Coolant)
@@ -110,6 +150,12 @@ namespace Alis.Sample.MechanicEmpire
             return false;
         }
 
+        /// <summary>
+        /// Updates the vehicle fluids using the specified vehicle
+        /// </summary>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="hours">The hours</param>
+        /// <param name="engineRunning">The engine running</param>
         public static void UpdateVehicleFluids(VehicleRecord vehicle, float hours, bool engineRunning)
         {
             if (vehicle == null) return;

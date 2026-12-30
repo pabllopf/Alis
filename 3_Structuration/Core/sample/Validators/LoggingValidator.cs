@@ -46,6 +46,9 @@ namespace Alis.Core.Sample.Validators
                     ValidateOutputs));
         }
 
+        /// <summary>
+        /// Validates the factory and levels
+        /// </summary>
         private static void ValidateFactoryAndLevels()
         {
             using LoggerFactory factory = new LoggerFactory();
@@ -96,6 +99,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.Equal(0, limited.Count, "MemoryLogOutput.Clear must remove entries.");
         }
 
+        /// <summary>
+        /// Validates the filters
+        /// </summary>
         private static void ValidateFilters()
         {
             using (LoggerFactory factory = new LoggerFactory())
@@ -174,6 +180,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.True(new LoggerNameFilter(Array.Empty<string>()).ShouldLog(probe), "Empty name filter must accept entries.");
         }
 
+        /// <summary>
+        /// Validates the formatters
+        /// </summary>
         private static void ValidateFormatters()
         {
             using LoggerFactory factory = new LoggerFactory();
@@ -221,6 +230,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.Contains(jsonError, "\"message\":\"bad", "JSON formatter exception message mismatch.");
         }
 
+        /// <summary>
+        /// Validates the structured context
+        /// </summary>
         private static void ValidateStructuredContext()
         {
             using LoggerFactory factory = new LoggerFactory();
@@ -255,6 +267,10 @@ namespace Alis.Core.Sample.Validators
             AssertEx.Equal(0, memory.GetEntries()[3].Properties.Count, "Null properties must yield empty dictionary.");
         }
 
+        /// <summary>
+        /// Validates the outputs
+        /// </summary>
+        /// <exception cref="InvalidOperationException">Static Logger.Exception must throw.</exception>
         private static void ValidateOutputs()
         {
             using (LoggerFactory factory = new LoggerFactory())

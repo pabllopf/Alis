@@ -15,16 +15,43 @@ using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.CityBuilder
 {
+    /// <summary>
+    /// The city director class
+    /// </summary>
     public sealed partial class CityDirector
     {
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color GoldText = new Color(255, 228, 156, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color DimText = new Color(178, 194, 214, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color GoodGreen = new Color(134, 232, 156, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color BadRed = new Color(255, 112, 108, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color BlueText = new Color(140, 214, 250, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color VioletText = new Color(202, 172, 255, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color OceanText = new Color(98, 206, 214, 255);
 
+        /// <summary>
+        /// The sharp
+        /// </summary>
         private static readonly UiWidgetTheme CityTheme = new UiWidgetTheme
         {
             PanelFill = new Color(10, 18, 28, 255),
@@ -46,9 +73,21 @@ namespace Alis.Sample.CityBuilder
             Shape = UiWidgetShape.Sharp
         };
 
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly UiWidgetTheme CityDangerTheme = BuildVariant(new Color(255, 172, 160, 255), new Color(255, 214, 204, 255));
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly UiWidgetTheme CityPausedTheme = BuildVariant(new Color(255, 146, 140, 255), new Color(255, 196, 186, 255));
 
+        /// <summary>
+        /// Builds the variant using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="selectedText">The selected text</param>
+        /// <returns>The theme</returns>
         private static UiWidgetTheme BuildVariant(Color text, Color selectedText)
         {
             UiWidgetTheme theme = CityTheme.Clone();
@@ -104,11 +143,21 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Ls the text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <returns>The string</returns>
         private static string L(string text)
         {
             return SampleLocalization.Translate(text);
         }
 
+        /// <summary>
+        /// Draws the menu backdrop using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="dimAlpha">The dim alpha</param>
         private void DrawMenuBackdrop(UiBatch ui, float dimAlpha = 90f)
         {
             Image background = GetImage("UI/bg_title.bmp");
@@ -127,6 +176,16 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Draws the city button using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="rect">The rect</param>
+        /// <param name="label">The label</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="theme">The theme</param>
         private void DrawCityButton(UiBatch ui, CityUiRect rect, string label, bool selected, bool enabled = true,
             float scale = 0.72f, UiWidgetTheme theme = null)
         {
@@ -135,12 +194,25 @@ namespace Alis.Sample.CityBuilder
                 scale, enabled);
         }
 
+        /// <summary>
+        /// Fits the text using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="maxChars">The max chars</param>
+        /// <returns>The string</returns>
         private static string FitText(string text, int maxChars)
         {
             if (string.IsNullOrEmpty(text)) return string.Empty;
             return text.Length <= maxChars ? text : text.Substring(0, Math.Max(0, maxChars - 2)) + "..";
         }
 
+        /// <summary>
+        /// Fits the width using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="maxWidth">The max width</param>
+        /// <param name="scale">The scale</param>
+        /// <returns>The string</returns>
         private static string FitWidth(string text, float maxWidth, float scale)
         {
             if (string.IsNullOrEmpty(text) || scale <= 0f)
@@ -152,16 +224,31 @@ namespace Alis.Sample.CityBuilder
             return FitText(text, maxChars);
         }
 
+        /// <summary>
+        /// Moneys the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string Money(float value)
         {
             return "$" + ((int) Math.Round(value)).ToString("N0", CultureInfo.InvariantCulture);
         }
 
+        /// <summary>
+        /// Alphas the color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color Alpha(Color color, int alpha)
         {
             return new Color(color.R, color.G, color.B, Math.Max(0, Math.Min(255, alpha)));
         }
 
+        /// <summary>
+        /// Draws the main menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMainMenu(UiBatch ui)
         {
             DrawMenuBackdrop(ui, 0f);
@@ -224,6 +311,10 @@ namespace Alis.Sample.CityBuilder
             DrawNotifications(ui, 24f);
         }
 
+        /// <summary>
+        /// Draws the load game using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawLoadGame(UiBatch ui)
         {
             DrawMenuBackdrop(ui, 170f);
@@ -252,6 +343,10 @@ namespace Alis.Sample.CityBuilder
             DrawNotifications(ui, 48f);
         }
 
+        /// <summary>
+        /// Draws the options using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawOptions(UiBatch ui)
         {
             DrawMenuBackdrop(ui, 160f);
@@ -281,6 +376,10 @@ namespace Alis.Sample.CityBuilder
             DrawNotifications(ui, 54f);
         }
 
+        /// <summary>
+        /// Draws the hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHud(UiBatch ui)
         {
             UiWidgets.Panel(ui, CityUiLayout.HudBar.X, CityUiLayout.HudBar.Y, CityUiLayout.HudBar.Width,
@@ -351,6 +450,18 @@ namespace Alis.Sample.CityBuilder
             DrawChipLocalized(ui, ref chipX, 52f, demandText, CityTheme.Accent, 0.66f);
         }
 
+        /// <summary>
+        /// Draws the stat tile using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="ratio">The ratio</param>
+        /// <param name="fill">The fill</param>
         private void DrawStatTile(UiBatch ui, float x, float y, float width, float height, string label,
             string value, float ratio, Color fill)
         {
@@ -363,6 +474,15 @@ namespace Alis.Sample.CityBuilder
             UiWidgets.ProgressBar(ui, x + 9f, y + height - 12f, width - 15f, 7f, ratio, fill, CityTheme);
         }
 
+        /// <summary>
+        /// Draws the chip localized using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="accent">The accent</param>
+        /// <param name="scale">The scale</param>
         private void DrawChipLocalized(UiBatch ui, ref float x, float y, string label, Color accent,
             float scale = 0.66f)
         {
@@ -371,6 +491,19 @@ namespace Alis.Sample.CityBuilder
             x += width + 6f;
         }
 
+        /// <summary>
+        /// Draws the local slider using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="valueText">The value text</param>
+        /// <param name="fill">The fill</param>
+        /// <param name="focused">The focused</param>
+        /// <param name="scale">The scale</param>
         private void DrawLocalSlider(UiBatch ui, float x, float y, float width, string label, float value,
             string valueText, Color fill, bool focused, float scale)
         {
@@ -398,6 +531,10 @@ namespace Alis.Sample.CityBuilder
             ui.Outline(x, trackY, width, trackHeight, 1.5f, focused ? CityTheme.BorderBright : Alpha(CityTheme.Border, 210));
         }
 
+        /// <summary>
+        /// Draws the build bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBuildBar(UiBatch ui)
         {
             UiWidgets.Panel(ui, CityUiLayout.BuildBar.X, CityUiLayout.BuildBar.Y, CityUiLayout.BuildBar.Width,
@@ -469,6 +606,11 @@ namespace Alis.Sample.CityBuilder
                 CityTheme.AccentSoft, 0.68f);
         }
 
+        /// <summary>
+        /// Shorts the item name using the specified item
+        /// </summary>
+        /// <param name="item">The item</param>
+        /// <returns>The string</returns>
         private static string ShortItemName(BuildMenuItem item)
         {
             switch (item.Id)
@@ -530,6 +672,10 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Draws the building panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBuildingPanel(UiBatch ui)
         {
             Building b = _game.SelectedBuilding;
@@ -639,6 +785,10 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Draws the active panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawActivePanel(UiBatch ui)
         {
             UiWidgets.ModalScrim(ui, CityConfig.DesignWidth, CityConfig.DesignHeight, 205, new Color(4, 10, 18, 255));
@@ -655,6 +805,11 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Draws the economy panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="panel">The panel</param>
         private void DrawEconomyPanel(UiBatch ui, CityUiRect panel)
         {
             EconomyManager eco = _game.Economy;
@@ -701,6 +856,11 @@ namespace Alis.Sample.CityBuilder
                 x, by + 40f, new Color(188, 202, 224, 240), 0.66f);
         }
 
+        /// <summary>
+        /// Draws the population panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="panel">The panel</param>
         private void DrawPopulationPanel(UiBatch ui, CityUiRect panel)
         {
             PopulationManager p = _game.Population;
@@ -749,6 +909,17 @@ namespace Alis.Sample.CityBuilder
             UiWidgets.ProgressBar(ui, barX, infoY + 60f, barW, 10f, occupancy, OceanText, CityTheme, 4);
         }
 
+        /// <summary>
+        /// Draws the demand bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="labelX">The label</param>
+        /// <param name="y">The </param>
+        /// <param name="barX">The bar</param>
+        /// <param name="barW">The bar</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="color">The color</param>
         private void DrawDemandBar(UiBatch ui, float labelX, float y, float barX, float barW, string label,
             float value, Color color)
         {
@@ -758,6 +929,11 @@ namespace Alis.Sample.CityBuilder
             UiWidgets.ProgressBar(ui, barX, y + 15f, barW, 11f, CityConfig.Clamp(value, 0f, 1f), color, CityTheme, 4);
         }
 
+        /// <summary>
+        /// Draws the statistics panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="panel">The panel</param>
         private void DrawStatisticsPanel(UiBatch ui, CityUiRect panel)
         {
             StatisticsManager stats = _game.Statistics;
@@ -805,6 +981,18 @@ namespace Alis.Sample.CityBuilder
                 new Color(244, 146, 96, 240));
         }
 
+        /// <summary>
+        /// Draws the history graph using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="label">The label</param>
+        /// <param name="selector">The selector</param>
+        /// <param name="maxValue">The max value</param>
+        /// <param name="color">The color</param>
         private void DrawHistoryGraph(UiBatch ui, float x, float y, float width, float height, string label,
             Func<CityStatisticsSnapshot, float> selector, float maxValue, Color color)
         {
@@ -848,6 +1036,11 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Draws the objectives panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="panel">The panel</param>
         private void DrawObjectivesPanel(UiBatch ui, CityUiRect panel)
         {
             ui.Text(L("CITY OBJECTIVES"), panel.CenterX, panel.Y + 10f, GoldText, 1.05f, UiTextAlign.Center);
@@ -890,6 +1083,11 @@ namespace Alis.Sample.CityBuilder
                 panel.Bottom - 24f, new Color(170, 190, 216, 235), 0.66f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the info layers panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="panel">The panel</param>
         private void DrawInfoLayersPanel(UiBatch ui, CityUiRect panel)
         {
             ui.Text(L("INFORMATION MAP LAYERS"), panel.CenterX, panel.Y + 10f, GoldText, 1.05f, UiTextAlign.Center);
@@ -919,6 +1117,10 @@ namespace Alis.Sample.CityBuilder
                 new Color(170, 190, 216, 235), 0.66f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the pause menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPauseMenu(UiBatch ui)
         {
             UiWidgets.ModalScrim(ui, CityConfig.DesignWidth, CityConfig.DesignHeight, 195, new Color(4, 10, 18, 255));
@@ -948,6 +1150,11 @@ namespace Alis.Sample.CityBuilder
                 new Color(180, 198, 222, 235), 0.68f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the notifications using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="startY">The start</param>
         private void DrawNotifications(UiBatch ui, float startY)
         {
             IReadOnlyList<CityNotification> notifications = _game.Notifications;
@@ -979,6 +1186,10 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Draws the debug overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawDebugOverlay(UiBatch ui)
         {
             List<string> lines = _game.Debug.BuildStatsLines(_game, _smoothedFps, _lastDelta);

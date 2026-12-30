@@ -19,8 +19,14 @@ using Xunit;
 
 namespace Alis.Sample.InfernalProtocol.Test
 {
+    /// <summary>
+    /// The presentation tests class
+    /// </summary>
     public class PresentationTests
     {
+        /// <summary>
+        /// The expected wall textures
+        /// </summary>
         private static readonly string[] ExpectedWallTextures =
         {
             "Textures/wall_metal.bmp", "Textures/wall_industrial.bmp", "Textures/wall_concrete.bmp",
@@ -30,6 +36,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             "Textures/wall_door_metal.bmp", "Textures/wall_door_hell.bmp", "Textures/wall_door_energy.bmp"
         };
 
+        /// <summary>
+        /// The expected floor textures
+        /// </summary>
         private static readonly string[] ExpectedFloorTextures =
         {
             "Floors/metal.bmp", "Floors/grate.bmp", "Floors/concrete.bmp", "Floors/rock.bmp", "Floors/blood.bmp",
@@ -37,6 +46,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             "Floors/ceil_hell.bmp", "Floors/ceil_energy.bmp"
         };
 
+        /// <summary>
+        /// The expected effects
+        /// </summary>
         private static readonly string[] ExpectedEffects =
         {
             "Effects/white.bmp", "Effects/glow.bmp", "Effects/vignette.bmp", "Effects/damage_vignette.bmp",
@@ -47,6 +59,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             "Effects/pickup_ammo.bmp", "Effects/pickup_fuel.bmp"
         };
 
+        /// <summary>
+        /// The expected ui
+        /// </summary>
         private static readonly string[] ExpectedUi =
         {
             "UI/app.bmp", "UI/bg_title.bmp", "UI/icon_health.bmp", "UI/icon_armor.bmp", "UI/icon_ammo.bmp",
@@ -56,6 +71,10 @@ namespace Alis.Sample.InfernalProtocol.Test
             "UI/level_06.bmp", "UI/level_07.bmp", "UI/level_08.bmp"
         };
 
+        /// <summary>
+        /// Alls the image resources
+        /// </summary>
+        /// <returns>The list</returns>
         private static List<string> AllImageResources()
         {
             List<string> list = new List<string>();
@@ -72,6 +91,12 @@ namespace Alis.Sample.InfernalProtocol.Test
             return list;
         }
 
+        /// <summary>
+        /// Renders the director
+        /// </summary>
+        /// <param name="director">The director</param>
+        /// <param name="batch">The batch</param>
+        /// <returns>The int</returns>
         private static int Render(InfernalDirector director, out UiBatch batch)
         {
             batch = new UiBatch();
@@ -79,12 +104,25 @@ namespace Alis.Sample.InfernalProtocol.Test
             return batch.Count;
         }
 
+        /// <summary>
+        /// Renders the director
+        /// </summary>
+        /// <param name="director">The director</param>
+        /// <returns>The int</returns>
         private static int Render(InfernalDirector director)
         {
             return Render(director, out _);
         }
 
+        /// <summary>
+        /// Centers the r
+        /// </summary>
+        /// <param name="r">The </param>
+        /// <returns>The vector</returns>
         private static Vector2F Center(InfernalRect r) => new Vector2F(r.CenterX, r.CenterY);
+        /// <summary>
+        /// Tests that assets should contain complete validated bmp and wav set
+        /// </summary>
         [Fact]
         public void Assets_ShouldContainCompleteValidatedBmpAndWavSet()
         {
@@ -181,6 +219,12 @@ namespace Alis.Sample.InfernalProtocol.Test
             foreach (WeaponDefinition w in WeaponCatalog.All) RequireAsset(entries, w.SpriteSheet);
         }
 
+        /// <summary>
+        /// Requires the asset using the specified entries
+        /// </summary>
+        /// <param name="entries">The entries</param>
+        /// <param name="resource">The resource</param>
+        /// <returns>The zip archive entry</returns>
         private static ZipArchiveEntry RequireAsset(Dictionary<string, ZipArchiveEntry> entries, string resource)
         {
             string normalized = resource.Replace('\\', '/');
@@ -189,6 +233,12 @@ namespace Alis.Sample.InfernalProtocol.Test
             return entries[normalized];
         }
 
+        /// <summary>
+        /// Asserts the expected dimensions using the specified resource
+        /// </summary>
+        /// <param name="resource">The resource</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
         private static void AssertExpectedDimensions(string resource, int width, int height)
         {
             if (resource.StartsWith("Textures/", StringComparison.Ordinal)) Assert.True(width == 128 && height == 128, resource);
@@ -212,6 +262,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             else Assert.True(width == 48 || width == 32 || width == 40, resource + " " + width + "x" + height);
         }
 
+        /// <summary>
+        /// Tests that audio and effects should configure mixer catalog screen fx particles and lights
+        /// </summary>
         [Fact]
         public void AudioAndEffects_ShouldConfigureMixerCatalogScreenFxParticlesAndLights()
         {
@@ -359,6 +412,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             fx.Lighting.Reset();
         }
 
+        /// <summary>
+        /// Tests that ui layout should expose valid hitboxes for hud menus settings controls levels and results
+        /// </summary>
         [Fact]
         public void UiLayout_ShouldExposeValidHitboxesForHudMenusSettingsControlsLevelsAndResults()
         {
@@ -452,6 +508,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             }
         }
 
+        /// <summary>
+        /// Tests that world renderer should draw projected floor ceiling walls billboards glows and occlusion
+        /// </summary>
         [Fact]
         public void WorldRenderer_ShouldDrawProjectedFloorCeilingWallsBillboardsGlowsAndOcclusion()
         {
@@ -572,8 +631,16 @@ namespace Alis.Sample.InfernalProtocol.Test
             Assert.True(batch.Count > 3000);
         }
 
+        /// <summary>
+        /// Players the forward using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <returns>The vec</returns>
         private static Vec2 playerForward(InfernalGame game) => game.Player.Forward;
 
+        /// <summary>
+        /// Tests that director should render every screen hud weapon state enemy orientation and overlay
+        /// </summary>
         [Fact]
         public void Director_ShouldRenderEveryScreenHudWeaponStateEnemyOrientationAndOverlay()
         {
@@ -740,6 +807,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             Assert.True(Render(deathDirector) > 40);
         }
 
+        /// <summary>
+        /// Tests that director should route clicks and keys across menus options controls pause and gameplay
+        /// </summary>
         [Fact]
         public void Director_ShouldRouteClicksAndKeysAcrossMenusOptionsControlsPauseAndGameplay()
         {

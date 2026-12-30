@@ -13,18 +13,57 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Road vehicle agent following a grid path computed over road cells.</summary>
     public sealed class Vehicle
     {
+        /// <summary>
+        /// Gets or sets the value of the id
+        /// </summary>
         public int Id { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the type
+        /// </summary>
         public VehicleType Type { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the path
+        /// </summary>
         public List<GridPos> Path { get; set; } = new List<GridPos>();
+        /// <summary>
+        /// Gets or sets the value of the segment index
+        /// </summary>
         public int SegmentIndex { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the segment progress
+        /// </summary>
         public float SegmentProgress { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the active
+        /// </summary>
         public bool Active { get; set; } = true;
+        /// <summary>
+        /// Gets or sets the value of the base speed cells
+        /// </summary>
         public float BaseSpeedCells { get; set; } = 1.6f;
+        /// <summary>
+        /// Gets or sets the value of the current speed cells
+        /// </summary>
         public float CurrentSpeedCells { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the trips completed
+        /// </summary>
         public int TripsCompleted { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the position
+        /// </summary>
         public Vector2F Position { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the lane offset
+        /// </summary>
         public Vector2F LaneOffset { get; set; }
+        /// <summary>
+        /// Gets the value of the current cell
+        /// </summary>
         public GridPos CurrentCell => SegmentIndex >= 0 && SegmentIndex < Path.Count ? Path[SegmentIndex] : GridPos.None;
+        /// <summary>
+        /// Gets the value of the target cell
+        /// </summary>
         public GridPos TargetCell => SegmentIndex + 1 < Path.Count ? Path[SegmentIndex + 1] : CurrentCell;
 
         /// <summary>Updates the interpolated world position.</summary>
@@ -53,13 +92,34 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Manages vehicle spawning, route following, slowdowns and road congestion levels.</summary>
     public sealed class TrafficSystem
     {
+        /// <summary>
+        /// The vehicle
+        /// </summary>
         private readonly List<Vehicle> _vehicles = new List<Vehicle>();
+        /// <summary>
+        /// The dictionary
+        /// </summary>
         private readonly Dictionary<int, int> _cellLoad = new Dictionary<int, int>();
+        /// <summary>
+        /// The traffic level
+        /// </summary>
         private readonly Dictionary<int, TrafficLevel> _cellLevel = new Dictionary<int, TrafficLevel>();
+        /// <summary>
+        /// The city random
+        /// </summary>
         private CityRandom _random = new CityRandom(8801);
+        /// <summary>
+        /// The next id
+        /// </summary>
         private int _nextId = 1;
 
+        /// <summary>
+        /// Gets the value of the vehicles
+        /// </summary>
         public IReadOnlyList<Vehicle> Vehicles => _vehicles;
+        /// <summary>
+        /// Gets the value of the active vehicle count
+        /// </summary>
         public int ActiveVehicleCount
         {
             get
@@ -77,17 +137,53 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Gets or sets the value of the route calculations
+        /// </summary>
         public int RouteCalculations { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the total trips
+        /// </summary>
         public int TotalTrips { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the spawned vehicles
+        /// </summary>
         public int SpawnedVehicles { get; private set; }
+        /// <summary>
+        /// Gets the value of the car count
+        /// </summary>
         public int CarCount => CountType(VehicleType.Car);
+        /// <summary>
+        /// Gets the value of the bus count
+        /// </summary>
         public int BusCount => CountType(VehicleType.Bus);
+        /// <summary>
+        /// Gets the value of the truck count
+        /// </summary>
         public int TruckCount => CountType(VehicleType.Truck);
+        /// <summary>
+        /// Gets the value of the emergency count
+        /// </summary>
         public int EmergencyCount => CountType(VehicleType.Emergency);
+        /// <summary>
+        /// Gets or sets the value of the city congestion
+        /// </summary>
         public float CityCongestion { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the average level
+        /// </summary>
         public TrafficLevel AverageLevel { get; private set; } = TrafficLevel.Low;
+        /// <summary>
+        /// Gets or sets the value of the congested cell count
+        /// </summary>
         public int CongestedCellCount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last spawn game minute
+        /// </summary>
         public double LastSpawnGameMinute { get; private set; } = -1;
+        /// <summary>
+        /// Gets the value of the random state
+        /// </summary>
         public int RandomState => (int)_random.State;
 
         /// <summary>Resets traffic state for a new city or load.</summary>
@@ -107,6 +203,9 @@ namespace Alis.Sample.CityBuilder
             LastSpawnGameMinute = -1;
         }
 
+        /// <summary>
+        /// Gets or sets the value of the serialized random state
+        /// </summary>
         public uint SerializedRandomState
         {
             get => _random.State;
@@ -464,6 +563,12 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Spawns the random trip using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="roads">The roads</param>
+        /// <param name="type">The type</param>
         private void SpawnRandomTrip(CityGame game, List<GridPos> roads, VehicleType type)
         {
             if (roads.Count < 2 || _vehicles.Count >= CityConfig.MaxVehicles)
@@ -487,6 +592,11 @@ namespace Alis.Sample.CityBuilder
             }
         }
 
+        /// <summary>
+        /// Collects the road cells using the specified map
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <returns>The roads</returns>
         private List<GridPos> CollectRoadCells(CityMap map)
         {
             List<GridPos> roads = new List<GridPos>();
@@ -504,6 +614,11 @@ namespace Alis.Sample.CityBuilder
             return roads;
         }
 
+        /// <summary>
+        /// Counts the type using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The count</returns>
         private int CountType(VehicleType type)
         {
             int count = 0;
@@ -518,6 +633,11 @@ namespace Alis.Sample.CityBuilder
             return count;
         }
 
+        /// <summary>
+        /// Lanes the offset for using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The vector</returns>
         private static Vector2F LaneOffsetFor(VehicleType type)
         {
             switch (type)

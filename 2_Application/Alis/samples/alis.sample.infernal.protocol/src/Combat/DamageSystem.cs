@@ -8,13 +8,31 @@ using System;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The damage system class
+    /// </summary>
     public sealed class DamageSystem
     {
+        /// <summary>
+        /// Gets or sets the value of the total damage dealt
+        /// </summary>
         public float TotalDamageDealt { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the total damage taken
+        /// </summary>
         public float TotalDamageTaken { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the weak point hits
+        /// </summary>
         public int WeakPointHits { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the explosion hits
+        /// </summary>
         public int ExplosionHits { get; private set; }
 
+        /// <summary>
+        /// Resets this instance
+        /// </summary>
         public void Reset()
         {
             TotalDamageDealt = 0f;
@@ -23,6 +41,13 @@ namespace Alis.Sample.InfernalProtocol
             ExplosionHits = 0;
         }
 
+        /// <summary>
+        /// Damages the enemy using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="info">The info</param>
+        /// <returns>The result</returns>
         public DamageResult DamageEnemy(InfernalGame game, Enemy enemy, DamageInfo info)
         {
             DamageResult result = new DamageResult();
@@ -123,6 +148,14 @@ namespace Alis.Sample.InfernalProtocol
             return result;
         }
 
+        /// <summary>
+        /// Damages the player using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="amount">The amount</param>
+        /// <param name="type">The type</param>
+        /// <param name="origin">The origin</param>
+        /// <returns>The lost</returns>
         public float DamagePlayer(InfernalGame game, float amount, DamageType type, Vec2 origin)
         {
             if (game == null || game.Player == null || game.Resources == null) return 0f;
@@ -149,6 +182,11 @@ namespace Alis.Sample.InfernalProtocol
             return lost;
         }
 
+        /// <summary>
+        /// Applies the burn tick using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="enemy">The enemy</param>
         public void ApplyBurnTick(InfernalGame game, Enemy enemy)
         {
             if (game == null || enemy == null || !enemy.IsAlive) return;
@@ -174,6 +212,16 @@ namespace Alis.Sample.InfernalProtocol
             DamageEnemy(game, enemy, info);
         }
 
+        /// <summary>
+        /// Explodes the game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="position">The position</param>
+        /// <param name="z">The </param>
+        /// <param name="radius">The radius</param>
+        /// <param name="damage">The damage</param>
+        /// <param name="fromPlayer">The from player</param>
+        /// <param name="type">The type</param>
         public void Explode(InfernalGame game, Vec2 position, float z, float radius, float damage, bool fromPlayer, DamageType type)
         {
             if (game == null || radius <= 0f) return;

@@ -15,8 +15,14 @@ namespace Alis.Sample.RopePhysics
     /// </summary>
     public sealed class PhysicsEndpoint
     {
+        /// <summary>
+        /// The static position
+        /// </summary>
         private Vector2F _staticPosition;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PhysicsEndpoint"/> class
+        /// </summary>
         private PhysicsEndpoint()
         {
         }

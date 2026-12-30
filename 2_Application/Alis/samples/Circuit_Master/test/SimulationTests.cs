@@ -5,8 +5,22 @@ using Xunit;
 
 namespace Alis.Sample.CircuitMaster.Tests
 {
+    /// <summary>
+    /// The simulation tests class
+    /// </summary>
     public sealed class SimulationTests
     {
+        /// <summary>
+        /// Adds the p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <param name="kind">The kind</param>
+        /// <param name="key">The key</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="props">The props</param>
+        /// <param name="label">The label</param>
+        /// <returns>The </returns>
         private static CircuitComponent Add(CircuitProject p, ComponentKind kind, string key, float x, float y, Dictionary<string, string> props = null, string label = null)
         {
             CircuitComponent c = p.AddComponent(kind, x, y, key, props);
@@ -14,6 +28,14 @@ namespace Alis.Sample.CircuitMaster.Tests
             return c;
         }
 
+        /// <summary>
+        /// Wires the p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <param name="a">The </param>
+        /// <param name="ap">The ap</param>
+        /// <param name="b">The </param>
+        /// <param name="bp">The bp</param>
         private static void Wire(CircuitProject p, CircuitComponent a, string ap, CircuitComponent b, string bp)
         {
             TerminalDefinition ta = a.FindTerminal(ap), tb = b.FindTerminal(bp);
@@ -22,6 +44,14 @@ namespace Alis.Sample.CircuitMaster.Tests
             Assert.True(r.Success, r.Message);
         }
 
+        /// <summary>
+        /// Makes the chip using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="key">The key</param>
+        /// <param name="inputPins">The input pins</param>
+        /// <param name="props">The props</param>
+        /// <returns>A circuit project project and dictionary of string and circuit component inputs and circuit component chip and circuit simulation sim</returns>
         private static (CircuitProject project, Dictionary<string, CircuitComponent> inputs, CircuitComponent chip, CircuitSimulation sim) MakeChip(
             ComponentKind kind, string key, string[] inputPins, Dictionary<string, string> props = null)
         {
@@ -39,6 +69,13 @@ namespace Alis.Sample.CircuitMaster.Tests
             return (p, inputs, chip, new CircuitSimulation(p));
         }
 
+        /// <summary>
+        /// Outs the bit using the specified sim
+        /// </summary>
+        /// <param name="sim">The sim</param>
+        /// <param name="chip">The chip</param>
+        /// <param name="pin">The pin</param>
+        /// <returns>The bool</returns>
         private static bool OutBit(CircuitSimulation sim, CircuitComponent chip, string pin)
         {
             int? bit = SignalMath.AsBit(sim.GetTerminalSignal(chip.Id + "." + pin));
@@ -46,6 +83,11 @@ namespace Alis.Sample.CircuitMaster.Tests
             return bit.Value == 1;
         }
 
+        /// <summary>
+        /// Tests that two input gates exhaustive truth tables
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="mode">The mode</param>
         [Theory]
         [InlineData(ComponentKind.And, 0)]
         [InlineData(ComponentKind.Or, 1)]
@@ -76,6 +118,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that not buffer and multi input gates should work
+        /// </summary>
         [Fact]
         public void NotBufferAndMultiInputGates_ShouldWork()
         {
@@ -101,6 +146,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             Assert.True(OutBit(or4.sim, or4.chip, "Y"));
         }
 
+        /// <summary>
+        /// Tests that floating inputs should produce unknown and diagnostics
+        /// </summary>
         [Fact]
         public void FloatingInputs_ShouldProduceUnknownAndDiagnostics()
         {
@@ -115,6 +163,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             Assert.Contains(diags, d => d.Code == "FLOATING_INPUT" && d.TerminalId == gate.Id + ".B");
         }
 
+        /// <summary>
+        /// Tests that tri state buffer should support high z and bus conflict detection
+        /// </summary>
         [Fact]
         public void TriStateBuffer_ShouldSupportHighZAndBusConflictDetection()
         {
@@ -147,6 +198,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             Assert.DoesNotContain(ErrorDetector.Diagnose(p, sim), d => d.Code == "OUTPUT_CONFLICT");
         }
 
+        /// <summary>
+        /// Tests that multiplexer demultiplexer encoder decoder comparator should work
+        /// </summary>
         [Fact]
         public void MultiplexerDemultiplexerEncoderDecoderComparator_ShouldWork()
         {
@@ -199,6 +253,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             Assert.True(OutBit(cmp.sim, cmp.chip, "GT"));
         }
 
+        /// <summary>
+        /// Tests that adders subtractor and alu should compute correct results
+        /// </summary>
         [Fact]
         public void AddersSubtractorAndAlu_ShouldComputeCorrectResults()
         {
@@ -253,6 +310,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             Assert.Equal(0, SignalMath.AsBit(sim.GetTerminalSignal(alu.Id + ".CARRY")));
         }
 
+        /// <summary>
+        /// Tests that buses should split merge pass and detect width mismatch
+        /// </summary>
         [Fact]
         public void Buses_ShouldSplitMergePassAndDetectWidthMismatch()
         {
@@ -278,6 +338,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             Assert.Contains("width", bad.Message, StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Tests that propagation delay should delay output by configured ticks
+        /// </summary>
         [Fact]
         public void PropagationDelay_ShouldDelayOutputByConfiguredTicks()
         {
@@ -292,6 +355,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             Assert.Equal(LogicState.High, c.sim.GetTerminalSignal(c.chip.Id + ".Y").State);
         }
 
+        /// <summary>
+        /// Tests that combinational cycle and oscillation should be detected without hanging
+        /// </summary>
         [Fact]
         public void CombinationalCycleAndOscillation_ShouldBeDetectedWithoutHanging()
         {
@@ -320,6 +386,9 @@ namespace Alis.Sample.CircuitMaster.Tests
             Assert.True(osim.TickCount < 100);
         }
 
+        /// <summary>
+        /// Tests that large circuit should only reevaluate affected branch
+        /// </summary>
         [Fact]
         public void LargeCircuit_ShouldOnlyReevaluateAffectedBranch()
         {

@@ -9,23 +9,62 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The cooking recipe class
+    /// </summary>
     public sealed class CookingRecipe
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Description = string.Empty;
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         public Dictionary<string, int> Ingredients = new Dictionary<string, int>(StringComparer.Ordinal);
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string[] Tools = Array.Empty<string>();
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string ResultItemId = string.Empty;
+        /// <summary>
+        /// The result quantity
+        /// </summary>
         public int ResultQuantity = 1;
+        /// <summary>
+        /// The time seconds
+        /// </summary>
         public float TimeSeconds = 8f;
+        /// <summary>
+        /// The failure chance
+        /// </summary>
         public float FailureChance = 0.06f;
     }
 
+    /// <summary>
+    /// The food system class
+    /// </summary>
     public static class FoodSystem
     {
+        /// <summary>
+        /// Gets the value of the cooking recipes
+        /// </summary>
         public static IReadOnlyList<CookingRecipe> CookingRecipes => AllRecipes;
 
+        /// <summary>
+        /// The failure chance
+        /// </summary>
         private static readonly List<CookingRecipe> AllRecipes = new List<CookingRecipe>
         {
             new CookingRecipe { Id = "cook_meat", Name = "Cook Meat", Description = "Sear raw meat over a heat source. Safe and filling.", Ingredients = { ["raw_meat"] = 1 }, Tools = new[] { "fire_source" }, ResultItemId = "cooked_meat", TimeSeconds = 18f, FailureChance = 0.06f },
@@ -35,14 +74,27 @@ namespace Alis.Sample.ProjectZ
             new CookingRecipe { Id = "hot_soup", Name = "Hot Soup", Description = "Combine canned soup and clean water; hot food restores warmth and morale.", Ingredients = { ["canned_soup"] = 1, ["clean_water"] = 1 }, Tools = new[] { "cooking_pot", "fire_source" }, ResultItemId = "soup_hot", TimeSeconds = 20f, FailureChance = 0.04f }
         };
 
+        /// <summary>
+        /// Gets the cooking recipe using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The cooking recipe</returns>
         public static CookingRecipe GetCookingRecipe(string id)
         {
             for (int i = 0; i < AllRecipes.Count; i++) if (AllRecipes[i].Id == id) return AllRecipes[i];
             return null;
         }
 
+        /// <summary>
+        /// Gets the value of the all cooking recipes
+        /// </summary>
         public static IReadOnlyList<CookingRecipe> AllCookingRecipes => AllRecipes;
 
+        /// <summary>
+        /// Freshnesses the label using the specified stack
+        /// </summary>
+        /// <param name="stack">The stack</param>
+        /// <returns>The string</returns>
         public static string FreshnessLabel(ItemStack stack)
         {
             if (stack == null) return string.Empty;
@@ -94,6 +146,13 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Gets the food poisoning chance using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="stack">The stack</param>
+        /// <returns>The float</returns>
         public static float GetFoodPoisoningChance(WorldState world, CharacterState c, ItemStack stack)
         {
             if (stack == null) return 0f;
@@ -117,6 +176,11 @@ namespace Alis.Sample.ProjectZ
             return Math.Max(0f, Math.Min(1f, chance));
         }
 
+        /// <summary>
+        /// Applies the food poisoning using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="hours">The hours</param>
         public static void ApplyFoodPoisoning(CharacterState c, float hours)
         {
             if (c == null) return;
@@ -125,6 +189,12 @@ namespace Alis.Sample.ProjectZ
             SurvivalSystem.AddStress(c, 8f);
         }
 
+        /// <summary>
+        /// Cans the consume using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="stack">The stack</param>
+        /// <returns>The bool</returns>
         public static bool CanConsume(CharacterState c, ItemStack stack)
         {
             if (c == null || stack == null || c.IsDead) return false;
@@ -132,6 +202,13 @@ namespace Alis.Sample.ProjectZ
             return def != null && def.IsFood && !(def.IsPerishable && stack.Freshness <= 0.01f) && InventorySystem.CountItem(c.Inventory, stack.ItemId) > 0;
         }
 
+        /// <summary>
+        /// Eats the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="stack">The stack</param>
+        /// <returns>The bool</returns>
         public static bool Eat(WorldState world, CharacterState c, ItemStack stack)
         {
             if (world == null || !CanConsume(c, stack)) return false;
@@ -163,6 +240,12 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Hases the heat source using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <returns>The bool</returns>
         public static bool HasHeatSource(WorldState world, CharacterState c)
         {
             if (c == null) return false;
@@ -178,6 +261,13 @@ namespace Alis.Sample.ProjectZ
             return false;
         }
 
+        /// <summary>
+        /// Cans the cook using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="recipe">The recipe</param>
+        /// <returns>The bool</returns>
         public static bool CanCook(WorldState world, CharacterState c, CookingRecipe recipe)
         {
             if (world == null || c == null || recipe == null) return false;
@@ -220,6 +310,11 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Describes the stack using the specified stack
+        /// </summary>
+        /// <param name="stack">The stack</param>
+        /// <returns>The text</returns>
         public static string DescribeStack(ItemStack stack)
         {
             if (stack == null) return string.Empty;

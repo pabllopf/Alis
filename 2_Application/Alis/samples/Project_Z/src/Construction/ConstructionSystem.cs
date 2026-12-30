@@ -9,24 +9,68 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The construction definition class
+    /// </summary>
     public sealed class ConstructionDefinition
     {
+        /// <summary>
+        /// The type
+        /// </summary>
         public ConstructionType Type;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Name = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Description = string.Empty;
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         public Dictionary<string, int> Materials = new Dictionary<string, int>(StringComparer.Ordinal);
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string[] Tools = Array.Empty<string>();
+        /// <summary>
+        /// The carpentry
+        /// </summary>
         public SkillType Skill = SkillType.Carpentry;
+        /// <summary>
+        /// The min skill
+        /// </summary>
         public int MinSkill;
+        /// <summary>
+        /// The time seconds
+        /// </summary>
         public float TimeSeconds = 8f;
     }
 
+    /// <summary>
+    /// The construction catalog class
+    /// </summary>
     public static class ConstructionCatalog
     {
+        /// <summary>
+        /// The build
+        /// </summary>
         private static readonly Dictionary<ConstructionType, ConstructionDefinition> Map = Build();
 
+        /// <summary>
+        /// Gets the type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The construction definition</returns>
         public static ConstructionDefinition Get(ConstructionType type) => Map[type];
+        /// <summary>
+        /// Gets the value of the all
+        /// </summary>
         public static IReadOnlyDictionary<ConstructionType, ConstructionDefinition> All => Map;
+        /// <summary>
+        /// The water collector
+        /// </summary>
         public static readonly ConstructionType[] BuildableTypes =
         {
             ConstructionType.Wall, ConstructionType.Floor, ConstructionType.Door, ConstructionType.Window, ConstructionType.Barricade,
@@ -34,7 +78,17 @@ namespace Alis.Sample.ProjectZ
             ConstructionType.Trap, ConstructionType.Stairs, ConstructionType.WaterCollector
         };
 
+        /// <summary>
+        /// Adds the m
+        /// </summary>
+        /// <param name="m">The </param>
+        /// <param name="d">The </param>
         private static void Add(Dictionary<ConstructionType, ConstructionDefinition> m, ConstructionDefinition d) { m[d.Type] = d; }
+        /// <summary>
+        /// Ms the pairs
+        /// </summary>
+        /// <param name="pairs">The pairs</param>
+        /// <returns>The </returns>
         private static Dictionary<string, int> M(params object[] pairs)
         {
             Dictionary<string, int> d = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -42,6 +96,10 @@ namespace Alis.Sample.ProjectZ
             return d;
         }
 
+        /// <summary>
+        /// Builds
+        /// </summary>
+        /// <returns>The </returns>
         private static Dictionary<ConstructionType, ConstructionDefinition> Build()
         {
             Dictionary<ConstructionType, ConstructionDefinition> m = new Dictionary<ConstructionType, ConstructionDefinition>();
@@ -62,8 +120,17 @@ namespace Alis.Sample.ProjectZ
         }
     }
 
+    /// <summary>
+    /// The construction system class
+    /// </summary>
     public static class ConstructionSystem
     {
+        /// <summary>
+        /// Hases the materials using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="def">The def</param>
+        /// <returns>The bool</returns>
         public static bool HasMaterials(CharacterState c, ConstructionDefinition def)
         {
             if (c == null || def == null) return false;
@@ -72,6 +139,12 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Hases the tools using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="def">The def</param>
+        /// <returns>The bool</returns>
         public static bool HasTools(CharacterState c, ConstructionDefinition def)
         {
             if (c == null || def == null) return false;
@@ -80,6 +153,16 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Cans the build using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="c">The </param>
+        /// <param name="type">The type</param>
+        /// <param name="tileX">The tile</param>
+        /// <param name="tileY">The tile</param>
+        /// <param name="reason">The reason</param>
+        /// <returns>The bool</returns>
         public static bool CanBuild(WorldState world, CharacterState c, ConstructionType type, int tileX, int tileY, out string reason)
         {
             reason = string.Empty;
@@ -118,6 +201,11 @@ namespace Alis.Sample.ProjectZ
             return true;
         }
 
+        /// <summary>
+        /// Ises the empty build tile using the specified tile
+        /// </summary>
+        /// <param name="tile">The tile</param>
+        /// <returns>The bool</returns>
         private static bool IsEmptyBuildTile(Tile tile)
         {
             switch (tile.Kind)
@@ -134,11 +222,28 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Consumes the materials using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="def">The def</param>
         private static void ConsumeMaterials(CharacterState c, ConstructionDefinition def)
         {
             foreach (KeyValuePair<string, int> kv in def.Materials) InventorySystem.RemoveItem(c.Inventory, kv.Key, kv.Value);
         }
 
+        /// <summary>
+        /// Adds the record using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="type">The type</param>
+        /// <param name="tx">The tx</param>
+        /// <param name="ty">The ty</param>
+        /// <param name="health">The health</param>
+        /// <param name="label">The label</param>
+        /// <param name="containerId">The container id</param>
+        /// <param name="generatorId">The generator id</param>
+        /// <param name="collectorId">The collector id</param>
         private static void AddRecord(WorldState world, ConstructionType type, int tx, int ty, float health, string label, int containerId = -1, int generatorId = -1, int collectorId = -1)
         {
             world.Constructions.Add(new ConstructionRecord
@@ -148,6 +253,13 @@ namespace Alis.Sample.ProjectZ
             });
         }
 
+        /// <summary>
+        /// Removes the record using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="tx">The tx</param>
+        /// <param name="ty">The ty</param>
+        /// <param name="typeFilter">The type filter</param>
         public static void RemoveRecord(WorldState world, int tx, int ty, ConstructionType? typeFilter = null)
         {
             if (world == null) return;
@@ -160,6 +272,13 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Finds the record using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="tx">The tx</param>
+        /// <param name="ty">The ty</param>
+        /// <returns>The construction record</returns>
         public static ConstructionRecord FindRecord(WorldState world, int tx, int ty)
         {
             for (int i = world.Constructions.Count - 1; i >= 0; i--)
@@ -409,9 +528,22 @@ namespace Alis.Sample.ProjectZ
         }
     }
 
+    /// <summary>
+    /// The zombie tile extensions class
+    /// </summary>
     internal static class ZombieTileExtensions
     {
+        /// <summary>
+        /// Tiles the x using the specified z
+        /// </summary>
+        /// <param name="z">The </param>
+        /// <returns>The int</returns>
         public static int TileX(this Zombie z) => (int)Math.Floor(z.X / ProjectZConstants.TileSize);
+        /// <summary>
+        /// Tiles the y using the specified z
+        /// </summary>
+        /// <param name="z">The </param>
+        /// <returns>The int</returns>
         public static int TileY(this Zombie z) => (int)Math.Floor(z.Y / ProjectZConstants.TileSize);
     }
 }

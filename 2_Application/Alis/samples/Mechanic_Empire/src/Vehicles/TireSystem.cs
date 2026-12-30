@@ -8,11 +8,25 @@ using System;
 
 namespace Alis.Sample.MechanicEmpire
 {
+    /// <summary>
+    /// The tire system class
+    /// </summary>
     public static class TireSystem
     {
+        /// <summary>
+        /// The min pressure
+        /// </summary>
         public const float MinPressure = 18f;
+        /// <summary>
+        /// The max pressure
+        /// </summary>
         public const float MaxPressure = 45f;
 
+        /// <summary>
+        /// Grips the multiplier using the specified vehicle
+        /// </summary>
+        /// <param name="vehicle">The vehicle</param>
+        /// <returns>The float</returns>
         public static float GripMultiplier(VehicleRecord vehicle)
         {
             if (vehicle == null || vehicle.Tires.Count == 0) return 0.7f;
@@ -29,6 +43,11 @@ namespace Alis.Sample.MechanicEmpire
             return Math.Max(0.25f, total / 4f);
         }
 
+        /// <summary>
+        /// Checks the tires using the specified vehicle
+        /// </summary>
+        /// <param name="vehicle">The vehicle</param>
+        /// <returns>The service result</returns>
         public static ServiceResult CheckTires(VehicleRecord vehicle)
         {
             if (vehicle == null || vehicle.Tires.Count == 0) return ServiceResult.Fail("Tires not found.");
@@ -38,6 +57,13 @@ namespace Alis.Sample.MechanicEmpire
                 (int)(GripMultiplier(vehicle) * 100f) + "%. Alignment " + (vehicle.AlignmentOk ? "OK" : "OUT"));
         }
 
+        /// <summary>
+        /// Checks the pressure using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <param name="index">The index</param>
+        /// <returns>The service result</returns>
         public static ServiceResult CheckPressure(MechanicGame game, string vehicleId, int index)
         {
             VehicleRecord vehicle = game.FindVehicle(vehicleId);
@@ -47,6 +73,15 @@ namespace Alis.Sample.MechanicEmpire
                 (int)tire.Wear + "%, damage " + (int)tire.Damage + "%, " + tire.Type);
         }
 
+        /// <summary>
+        /// Sets the pressure using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <param name="index">The index</param>
+        /// <param name="psi">The psi</param>
+        /// <param name="inflate">The inflate</param>
+        /// <returns>The service result</returns>
         public static ServiceResult SetPressure(MechanicGame game, string vehicleId, int index, float psi, bool inflate)
         {
             VehicleRecord vehicle = game.FindVehicle(vehicleId);
@@ -62,6 +97,13 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(clamped.ToString("0.0"));
         }
 
+        /// <summary>
+        /// Removes the wheel using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <param name="index">The index</param>
+        /// <returns>The service result</returns>
         public static ServiceResult RemoveWheel(MechanicGame game, string vehicleId, int index)
         {
             VehicleRecord vehicle = game.FindVehicle(vehicleId);
@@ -77,6 +119,13 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(tire.Position);
         }
 
+        /// <summary>
+        /// Mounts the wheel using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <param name="index">The index</param>
+        /// <returns>The service result</returns>
         public static ServiceResult MountWheel(MechanicGame game, string vehicleId, int index)
         {
             VehicleRecord vehicle = game.FindVehicle(vehicleId);
@@ -93,6 +142,14 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(tire.Position);
         }
 
+        /// <summary>
+        /// Replaces the tire using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <param name="index">The index</param>
+        /// <param name="type">The type</param>
+        /// <returns>The service result</returns>
         public static ServiceResult ReplaceTire(MechanicGame game, string vehicleId, int index, TireType type)
         {
             VehicleRecord vehicle = game.FindVehicle(vehicleId);
@@ -115,6 +172,13 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(type.ToString());
         }
 
+        /// <summary>
+        /// Balances the wheel using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <param name="index">The index</param>
+        /// <returns>The service result</returns>
         public static ServiceResult BalanceWheel(MechanicGame game, string vehicleId, int index)
         {
             VehicleRecord vehicle = game.FindVehicle(vehicleId);
@@ -129,6 +193,12 @@ namespace Alis.Sample.MechanicEmpire
             return ServiceResult.Ok(tire.Position);
         }
 
+        /// <summary>
+        /// Aligns the vehicle using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="vehicleId">The vehicle id</param>
+        /// <returns>The service result</returns>
         public static ServiceResult AlignVehicle(MechanicGame game, string vehicleId)
         {
             VehicleRecord vehicle = game.FindVehicle(vehicleId);

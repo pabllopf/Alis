@@ -9,10 +9,20 @@ using Alis.Core.Aspect.Math.Definition;
 
 namespace Alis.Sample.BeatEmUp
 {
+    /// <summary>
+    /// The beat game class
+    /// </summary>
     public sealed partial class BeatGame
     {
+        /// <summary>
+        /// The wave waiting
+        /// </summary>
         private bool _waveWaiting;
 
+        /// <summary>
+        /// Updates the arena progress using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateArenaProgress(float deltaTime)
         {
             UpdatePendingSpawns(deltaTime);
@@ -77,6 +87,10 @@ namespace Alis.Sample.BeatEmUp
             CompleteArena(arena);
         }
 
+        /// <summary>
+        /// Updates the pending spawns using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdatePendingSpawns(float deltaTime)
         {
             for (int i = _pendingSpawns.Count - 1; i >= 0; i--)
@@ -93,6 +107,10 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Counts the alive enemies
+        /// </summary>
+        /// <returns>The count</returns>
         private int CountAliveEnemies()
         {
             int count = 0;
@@ -107,6 +125,10 @@ namespace Alis.Sample.BeatEmUp
             return count;
         }
 
+        /// <summary>
+        /// Starts the arena using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
         private void StartArena(int index)
         {
             ArenaDef arena = CurrentLevel.Arenas[index];
@@ -125,6 +147,10 @@ namespace Alis.Sample.BeatEmUp
             SpawnWave(0);
         }
 
+        /// <summary>
+        /// Spawns the wave using the specified wave index
+        /// </summary>
+        /// <param name="waveIndex">The wave index</param>
         private void SpawnWave(int waveIndex)
         {
             ArenaDef arena = ActiveArena;
@@ -155,6 +181,10 @@ namespace Alis.Sample.BeatEmUp
             }
         }
 
+        /// <summary>
+        /// Completes the arena using the specified arena
+        /// </summary>
+        /// <param name="arena">The arena</param>
         private void CompleteArena(ArenaDef arena)
         {
             ArenaActive = false;
@@ -196,6 +226,9 @@ namespace Alis.Sample.BeatEmUp
             _goPromptTimer = 2.6f;
         }
 
+        /// <summary>
+        /// Triggers the victory
+        /// </summary>
         private void TriggerVictory()
         {
             if (_victoryTriggered)

@@ -12,18 +12,54 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Assigns students, measures school saturation and computes education coverage.</summary>
     public sealed class EducationSystem
     {
+        /// <summary>
+        /// The building
+        /// </summary>
         private readonly List<Building> _schools = new List<Building>();
 
+        /// <summary>
+        /// Gets the value of the schools
+        /// </summary>
         public IReadOnlyList<Building> Schools => _schools;
+        /// <summary>
+        /// Gets the value of the active school count
+        /// </summary>
         public int ActiveSchoolCount => _schools.Count;
+        /// <summary>
+        /// Gets or sets the value of the total students
+        /// </summary>
         public int TotalStudents { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the total capacity
+        /// </summary>
         public int TotalCapacity { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the coverage
+        /// </summary>
         public float Coverage { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the primary coverage
+        /// </summary>
         public float PrimaryCoverage { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the high school coverage
+        /// </summary>
         public float HighSchoolCoverage { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the university coverage
+        /// </summary>
         public float UniversityCoverage { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the average efficiency
+        /// </summary>
         public float AverageEfficiency { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the is saturated
+        /// </summary>
         public bool IsSaturated { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the student demand
+        /// </summary>
         public int StudentDemand { get; private set; }
 
         /// <summary>Resets diagnostics.</summary>
@@ -140,6 +176,12 @@ namespace Alis.Sample.CityBuilder
             return best;
         }
 
+        /// <summary>
+        /// Coverages the for level using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="level">The level</param>
+        /// <returns>The float</returns>
         private float CoverageForLevel(CityGame game, int level)
         {
             float bestWeighted = 0f;
@@ -193,6 +235,12 @@ namespace Alis.Sample.CityBuilder
             return count > 0 ? sum / count : 0f;
         }
 
+        /// <summary>
+        /// Populations the coverage using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="buildings">The buildings</param>
+        /// <returns>The float</returns>
         private static float PopulationCoverage(CityGame game, List<Building> buildings)
         {
             float total = 0f;
@@ -229,6 +277,13 @@ namespace Alis.Sample.CityBuilder
             return buildings.Count > 0 ? 0.5f : 0f;
         }
 
+        /// <summary>
+        /// Reachables the residents using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="school">The school</param>
+        /// <param name="radius">The radius</param>
+        /// <returns>The residents</returns>
         private static float ReachableResidents(CityGame game, Building school, int radius)
         {
             float residents = 0f;

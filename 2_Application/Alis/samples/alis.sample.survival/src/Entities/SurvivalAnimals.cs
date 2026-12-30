@@ -64,6 +64,9 @@ namespace Alis.Sample.Survival
     /// <summary>Catalog of rabbit, deer, wolf, boar and fish.</summary>
     public static class AnimalCatalog
     {
+        /// <summary>
+        /// The build
+        /// </summary>
         private static readonly Dictionary<AnimalKind, AnimalDef> Map = Build();
 
         /// <summary>Gets all definitions.</summary>
@@ -77,6 +80,10 @@ namespace Alis.Sample.Survival
             return Map[kind];
         }
 
+        /// <summary>
+        /// Builds
+        /// </summary>
+        /// <returns>The map</returns>
         private static Dictionary<AnimalKind, AnimalDef> Build()
         {
             AnimalDef[] defs =

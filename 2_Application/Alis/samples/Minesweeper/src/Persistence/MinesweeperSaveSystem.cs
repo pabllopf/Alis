@@ -13,24 +13,75 @@ using System.Text;
 
 namespace Alis.Sample.Minesweeper
 {
+    /// <summary>
+    /// The minesweeper settings class
+    /// </summary>
     public sealed class MinesweeperSettings
     {
+        /// <summary>
+        /// The classic
+        /// </summary>
         public VisualTheme Theme = VisualTheme.Classic;
+        /// <summary>
+        /// The music volume
+        /// </summary>
         public int MusicVolume = 45;
+        /// <summary>
+        /// The sfx volume
+        /// </summary>
         public int SfxVolume = 72;
+        /// <summary>
+        /// The normal
+        /// </summary>
         public CellSizeOption CellSize = CellSizeOption.Normal;
+        /// <summary>
+        /// The animations
+        /// </summary>
         public bool Animations = true;
+        /// <summary>
+        /// The particles
+        /// </summary>
         public bool Particles = true;
+        /// <summary>
+        /// The interaction sounds
+        /// </summary>
         public bool InteractionSounds = true;
+        /// <summary>
+        /// The confirm restart
+        /// </summary>
         public bool ConfirmRestart = true;
+        /// <summary>
+        /// The question marks enabled
+        /// </summary>
         public bool QuestionMarksEnabled = true;
+        /// <summary>
+        /// The reduced motion
+        /// </summary>
         public bool ReducedMotion = false;
+        /// <summary>
+        /// The keyboard cursor
+        /// </summary>
         public bool KeyboardCursor = true;
+        /// <summary>
+        /// The left handed mouse
+        /// </summary>
         public bool LeftHandedMouse = false;
+        /// <summary>
+        /// The no guessing
+        /// </summary>
         public bool NoGuessing = false;
+        /// <summary>
+        /// The time attack penalty seconds
+        /// </summary>
         public int TimeAttackPenaltySeconds = 5;
+        /// <summary>
+        /// The show solver status
+        /// </summary>
         public bool ShowSolverStatus = true;
 
+        /// <summary>
+        /// Gets the value of the cell pixels
+        /// </summary>
         public int CellPixels
         {
             get
@@ -48,76 +99,252 @@ namespace Alis.Sample.Minesweeper
     /// <summary>Per-mode and per-difficulty statistics bucket.</summary>
     public sealed class PlayerStats
     {
+        /// <summary>
+        /// The games played
+        /// </summary>
         public int GamesPlayed;
+        /// <summary>
+        /// The wins
+        /// </summary>
         public int Wins;
+        /// <summary>
+        /// The losses
+        /// </summary>
         public int Losses;
+        /// <summary>
+        /// The best time
+        /// </summary>
         public double BestTime = -1.0;
+        /// <summary>
+        /// The total time
+        /// </summary>
         public double TotalTime;
+        /// <summary>
+        /// The best streak
+        /// </summary>
         public int BestStreak;
+        /// <summary>
+        /// The current streak
+        /// </summary>
         public int CurrentStreak;
+        /// <summary>
+        /// The max mines identified
+        /// </summary>
         public int MaxMinesIdentified;
+        /// <summary>
+        /// The flags placed
+        /// </summary>
         public int FlagsPlaced;
+        /// <summary>
+        /// The mistakes
+        /// </summary>
         public int Mistakes;
+        /// <summary>
+        /// The perfect games
+        /// </summary>
         public int PerfectGames;
+        /// <summary>
+        /// The best survival level
+        /// </summary>
         public int BestSurvivalLevel;
+        /// <summary>
+        /// Gets the value of the win rate
+        /// </summary>
         public double WinRate => GamesPlayed <= 0 ? 0.0 : (Wins * 100.0) / GamesPlayed;
+        /// <summary>
+        /// Gets the value of the average time
+        /// </summary>
         public double AverageTime => Wins <= 0 ? 0.0 : TotalTime / GamesPlayed;
     }
 
+    /// <summary>
+    /// The score entry class
+    /// </summary>
     public sealed class ScoreEntry
     {
+        /// <summary>
+        /// The mode
+        /// </summary>
         public GameMode Mode;
+        /// <summary>
+        /// The difficulty
+        /// </summary>
         public DifficultyLevel Difficulty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string BoardLabel = string.Empty;
+        /// <summary>
+        /// The time seconds
+        /// </summary>
         public double TimeSeconds;
+        /// <summary>
+        /// The seed
+        /// </summary>
         public ulong Seed;
+        /// <summary>
+        /// The date utc
+        /// </summary>
         public DateTime DateUtc;
+        /// <summary>
+        /// The hints used
+        /// </summary>
         public int HintsUsed;
     }
 
+    /// <summary>
+    /// The history entry class
+    /// </summary>
     public sealed class HistoryEntry
     {
+        /// <summary>
+        /// The mode
+        /// </summary>
         public GameMode Mode;
+        /// <summary>
+        /// The difficulty
+        /// </summary>
         public DifficultyLevel Difficulty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string BoardLabel = string.Empty;
+        /// <summary>
+        /// The won
+        /// </summary>
         public bool Won;
+        /// <summary>
+        /// The reason
+        /// </summary>
         public LossReason Reason;
+        /// <summary>
+        /// The time seconds
+        /// </summary>
         public double TimeSeconds;
+        /// <summary>
+        /// The mines
+        /// </summary>
         public int Mines;
+        /// <summary>
+        /// The flags placed
+        /// </summary>
         public int FlagsPlaced;
+        /// <summary>
+        /// The mistakes
+        /// </summary>
         public int Mistakes;
+        /// <summary>
+        /// The seed
+        /// </summary>
         public ulong Seed;
+        /// <summary>
+        /// The date utc
+        /// </summary>
         public DateTime DateUtc;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string DailyKey = string.Empty;
+        /// <summary>
+        /// The survival level
+        /// </summary>
         public int SurvivalLevel;
+        /// <summary>
+        /// The levels cleared
+        /// </summary>
         public int LevelsCleared;
+        /// <summary>
+        /// The hints used
+        /// </summary>
         public int HintsUsed;
+        /// <summary>
+        /// The perfect
+        /// </summary>
         public bool Perfect;
     }
 
+    /// <summary>
+    /// The daily record class
+    /// </summary>
     public sealed class DailyRecord
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Key = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string DateKey = string.Empty;
+        /// <summary>
+        /// The difficulty
+        /// </summary>
         public DifficultyLevel Difficulty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string BoardLabel = string.Empty;
+        /// <summary>
+        /// The seed
+        /// </summary>
         public ulong Seed;
+        /// <summary>
+        /// The attempts
+        /// </summary>
         public int Attempts;
+        /// <summary>
+        /// The completed
+        /// </summary>
         public bool Completed;
+        /// <summary>
+        /// The best time
+        /// </summary>
         public double BestTime = -1.0;
     }
 
+    /// <summary>
+    /// The minesweeper save data class
+    /// </summary>
     public sealed class MinesweeperSaveData
     {
+        /// <summary>
+        /// The minesweeper settings
+        /// </summary>
         public MinesweeperSettings Settings = new MinesweeperSettings();
+        /// <summary>
+        /// The player stats
+        /// </summary>
         public PlayerStats Overall = new PlayerStats();
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         public readonly Dictionary<string, PlayerStats> Buckets = new Dictionary<string, PlayerStats>(StringComparer.Ordinal);
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         public readonly HashSet<string> Achievements = new HashSet<string>(StringComparer.Ordinal);
+        /// <summary>
+        /// The score entry
+        /// </summary>
         public readonly List<ScoreEntry> Leaderboard = new List<ScoreEntry>();
+        /// <summary>
+        /// The history entry
+        /// </summary>
         public readonly List<HistoryEntry> History = new List<HistoryEntry>();
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         public readonly Dictionary<string, DailyRecord> Daily = new Dictionary<string, DailyRecord>(StringComparer.Ordinal);
+        /// <summary>
+        /// The continue snapshot
+        /// </summary>
         public SessionSnapshot ContinueSnapshot;
 
+        /// <summary>
+        /// Gets the bucket using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <returns>The stats</returns>
         public PlayerStats GetBucket(string key)
         {
             if (key == "Overall") return Overall;
@@ -130,12 +357,28 @@ namespace Alis.Sample.Minesweeper
         }
     }
 
+    /// <summary>
+    /// The minesweeper save system class
+    /// </summary>
     public static class MinesweeperSaveSystem
     {
+        /// <summary>
+        /// The header
+        /// </summary>
         public const string Header = "MINESWEEPER_EVOLUTION_SAVE_V1";
+        /// <summary>
+        /// The file name
+        /// </summary>
         private const string FileName = "minesweeper_evolution_v1.sav";
+        /// <summary>
+        /// The invariant culture
+        /// </summary>
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
+        /// <summary>
+        /// Gets the default directory
+        /// </summary>
+        /// <returns>The string</returns>
         public static string GetDefaultDirectory()
         {
             string root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -143,17 +386,51 @@ namespace Alis.Sample.Minesweeper
             return Path.Combine(root, "MinesweeperEvolution", "Save");
         }
 
+        /// <summary>
+        /// Saves the path using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <returns>The string</returns>
         public static string SavePath(string directory)
         {
             if (string.IsNullOrWhiteSpace(directory)) directory = GetDefaultDirectory();
             return Path.Combine(directory, FileName);
         }
 
+        /// <summary>
+        /// Bs the 64 using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string B64(string value) => Convert.ToBase64String(Encoding.UTF8.GetBytes(value ?? string.Empty));
+        /// <summary>
+        /// Uns the b 64 using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string UnB64(string value) => Encoding.UTF8.GetString(Convert.FromBase64String(value ?? string.Empty));
+        /// <summary>
+        /// Bools the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string Bool(bool value) => value ? "1" : "0";
+        /// <summary>
+        /// Clamps the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The int</returns>
         private static int Clamp(int value, int min, int max) => Math.Max(min, Math.Min(max, value));
 
+        /// <summary>
+        /// Saves the directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="data">The data</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         public static bool Save(string directory, MinesweeperSaveData data, out string error)
         {
             error = string.Empty;
@@ -209,6 +486,12 @@ namespace Alis.Sample.Minesweeper
             catch (Exception ex) { error = "Save failed: " + ex.Message; return false; }
         }
 
+        /// <summary>
+        /// Writes the stats using the specified sb
+        /// </summary>
+        /// <param name="sb">The sb</param>
+        /// <param name="key">The key</param>
+        /// <param name="st">The st</param>
         private static void WriteStats(StringBuilder sb, string key, PlayerStats st)
         {
             sb.AppendLine("STAT|" + B64(key) + "|" + st.GamesPlayed + "|" + st.Wins + "|" + st.Losses + "|" +
@@ -217,6 +500,12 @@ namespace Alis.Sample.Minesweeper
                           st.PerfectGames + "|" + st.BestSurvivalLevel);
         }
 
+        /// <summary>
+        /// Loads the directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="error">The error</param>
+        /// <returns>The minesweeper save data</returns>
         public static MinesweeperSaveData Load(string directory, out string error)
         {
             error = string.Empty;

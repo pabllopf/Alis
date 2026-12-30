@@ -12,100 +12,308 @@ using System.Text;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The checkpoint data class
+    /// </summary>
     public sealed class CheckpointData
     {
+        /// <summary>
+        /// The level index
+        /// </summary>
         public int LevelIndex;
+        /// <summary>
+        /// The normal
+        /// </summary>
         public Difficulty Difficulty = Difficulty.Normal;
+        /// <summary>
+        /// The player
+        /// </summary>
         public float PlayerX;
+        /// <summary>
+        /// The player
+        /// </summary>
         public float PlayerY;
+        /// <summary>
+        /// The player
+        /// </summary>
         public float PlayerZ;
+        /// <summary>
+        /// The yaw
+        /// </summary>
         public float Yaw;
+        /// <summary>
+        /// The pitch
+        /// </summary>
         public float Pitch;
+        /// <summary>
+        /// The health
+        /// </summary>
         public float Health;
+        /// <summary>
+        /// The armor
+        /// </summary>
         public float Armor;
+        /// <summary>
+        /// The ammo
+        /// </summary>
         public float Ammo;
+        /// <summary>
+        /// The fuel
+        /// </summary>
         public float Fuel;
+        /// <summary>
+        /// The grenades
+        /// </summary>
         public int Grenades;
+        /// <summary>
+        /// The max health
+        /// </summary>
         public float MaxHealth = GameConfig.MaxHealth;
+        /// <summary>
+        /// The max armor
+        /// </summary>
         public float MaxArmor = GameConfig.MaxArmor;
+        /// <summary>
+        /// The max ammo
+        /// </summary>
         public float MaxAmmo = GameConfig.MaxAmmo;
+        /// <summary>
+        /// The max fuel
+        /// </summary>
         public float MaxFuel = GameConfig.MaxFuel;
+        /// <summary>
+        /// The combat shotgun
+        /// </summary>
         public WeaponId CurrentWeapon = WeaponId.CombatShotgun;
+        /// <summary>
+        /// The combat shotgun
+        /// </summary>
         public WeaponId PreviousWeapon = WeaponId.CombatShotgun;
+        /// <summary>
+        /// The weapon count
+        /// </summary>
         public int[] Magazines = new int[GameConfig.WeaponCount];
+        /// <summary>
+        /// The weapon count
+        /// </summary>
         public bool[] UnlockedWeapons = new bool[GameConfig.WeaponCount];
+        /// <summary>
+        /// The weapon count
+        /// </summary>
         public bool[] UnlockedMods = new bool[GameConfig.WeaponCount * 2];
+        /// <summary>
+        /// The weapon count
+        /// </summary>
         public int[] ActiveMods = new int[GameConfig.WeaponCount];
+        /// <summary>
+        /// The skills
+        /// </summary>
         public bool[] Skills = new bool[8];
+        /// <summary>
+        /// The arenas completed
+        /// </summary>
         public bool[] ArenasCompleted = new bool[3];
+        /// <summary>
+        /// The kills
+        /// </summary>
         public int Kills;
+        /// <summary>
+        /// The boss kills
+        /// </summary>
         public int BossKills;
+        /// <summary>
+        /// The shots
+        /// </summary>
         public int Shots;
+        /// <summary>
+        /// The hits
+        /// </summary>
         public int Hits;
+        /// <summary>
+        /// The weak points
+        /// </summary>
         public int WeakPoints;
+        /// <summary>
+        /// The staggers
+        /// </summary>
         public int Staggers;
+        /// <summary>
+        /// The glory kills
+        /// </summary>
         public int GloryKills;
+        /// <summary>
+        /// The chainsaw kills
+        /// </summary>
         public int ChainsawKills;
+        /// <summary>
+        /// The waves
+        /// </summary>
         public int Waves;
+        /// <summary>
+        /// The summons
+        /// </summary>
         public int Summons;
+        /// <summary>
+        /// The secrets
+        /// </summary>
         public int Secrets;
+        /// <summary>
+        /// The deaths
+        /// </summary>
         public int Deaths;
+        /// <summary>
+        /// The damage dealt
+        /// </summary>
         public float DamageDealt;
+        /// <summary>
+        /// The damage taken
+        /// </summary>
         public float DamageTaken;
+        /// <summary>
+        /// The armor from flame
+        /// </summary>
         public float ArmorFromFlame;
+        /// <summary>
+        /// The time seconds
+        /// </summary>
         public float TimeSeconds;
+        /// <summary>
+        /// The score
+        /// </summary>
         public float Score;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Objective = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string DateLabel = string.Empty;
     }
 
+    /// <summary>
+    /// The save summary class
+    /// </summary>
     public sealed class SaveSummary
     {
+        /// <summary>
+        /// The exists
+        /// </summary>
         public bool Exists;
+        /// <summary>
+        /// The level index
+        /// </summary>
         public int LevelIndex;
+        /// <summary>
+        /// The kills
+        /// </summary>
         public int Kills;
+        /// <summary>
+        /// The secrets
+        /// </summary>
         public int Secrets;
+        /// <summary>
+        /// The time seconds
+        /// </summary>
         public float TimeSeconds;
+        /// <summary>
+        /// The score
+        /// </summary>
         public float Score;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string DateLabel = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Objective = string.Empty;
     }
 
+    /// <summary>
+    /// The save manager class
+    /// </summary>
     public sealed class SaveManager
     {
+        /// <summary>
+        /// The save header
+        /// </summary>
         public const string SaveHeader = "INFERNAL_PROTOCOL_SAVE_V1";
+        /// <summary>
+        /// The progress header
+        /// </summary>
         public const string ProgressHeader = "INFERNAL_PROTOCOL_PROGRESS_V1";
+        /// <summary>
+        /// The max slot
+        /// </summary>
         public const int MaxSlot = 3;
+        /// <summary>
+        /// The invariant culture
+        /// </summary>
         private static readonly CultureInfo Ci = CultureInfo.InvariantCulture;
+        /// <summary>
+        /// The directory
+        /// </summary>
         private string _directory;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SaveManager"/> class
+        /// </summary>
+        /// <param name="directory">The directory</param>
         public SaveManager(string directory = null)
         {
             _directory = string.IsNullOrWhiteSpace(directory) ? BuildDefaultDirectory() : directory;
         }
 
+        /// <summary>
+        /// Gets or sets the value of the save directory
+        /// </summary>
         public string SaveDirectory
         {
             get => _directory;
             set => _directory = string.IsNullOrWhiteSpace(value) ? BuildDefaultDirectory() : value;
         }
 
+        /// <summary>
+        /// Gets the value of the checkpoint path
+        /// </summary>
         public string CheckpointPath => Path.Combine(_directory, "checkpoint.txt");
+        /// <summary>
+        /// Gets the value of the progress path
+        /// </summary>
         public string ProgressPath => Path.Combine(_directory, "progress.txt");
+        /// <summary>
+        /// Slots the path using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <returns>The string</returns>
         public string SlotPath(int slot)
         {
             int safe = GameConfig.ClampInt(slot, 1, MaxSlot);
             return Path.Combine(_directory, "slot" + safe + ".txt");
         }
 
+        /// <summary>
+        /// Gets the value of the has checkpoint
+        /// </summary>
         public bool HasCheckpoint => File.Exists(CheckpointPath);
 
+        /// <summary>
+        /// Saves the checkpoint using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <returns>The bool</returns>
         public bool SaveCheckpoint(InfernalGame game)
         {
             if (game == null) return false;
             return WriteFile(CheckpointPath, SerializeCheckpoint(game));
         }
 
+        /// <summary>
+        /// Loads the checkpoint using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <returns>The bool</returns>
         public bool LoadCheckpoint(InfernalGame game)
         {
             if (game == null) return false;
@@ -114,12 +322,24 @@ namespace Alis.Sample.InfernalProtocol
             return DeserializeCheckpoint(game, text);
         }
 
+        /// <summary>
+        /// Saves the slot using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="slot">The slot</param>
+        /// <returns>The bool</returns>
         public bool SaveSlot(InfernalGame game, int slot)
         {
             if (game == null) return false;
             return WriteFile(SlotPath(slot), SerializeCheckpoint(game));
         }
 
+        /// <summary>
+        /// Loads the slot using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="slot">The slot</param>
+        /// <returns>The bool</returns>
         public bool LoadSlot(InfernalGame game, int slot)
         {
             if (game == null) return false;
@@ -127,7 +347,17 @@ namespace Alis.Sample.InfernalProtocol
             return !string.IsNullOrEmpty(text) && DeserializeCheckpoint(game, text);
         }
 
+        /// <summary>
+        /// Reads the slot text using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <returns>The string</returns>
         public string ReadSlotText(int slot) => ReadFile(SlotPath(slot));
+        /// <summary>
+        /// Deletes the slot using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <returns>The bool</returns>
         public bool DeleteSlot(int slot)
         {
             try
@@ -141,14 +371,29 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Hases the slot using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <returns>The bool</returns>
         public bool HasSlot(int slot) => File.Exists(SlotPath(slot));
 
+        /// <summary>
+        /// Saves the progress using the specified progress
+        /// </summary>
+        /// <param name="progress">The progress</param>
+        /// <returns>The bool</returns>
         public bool SaveProgress(CampaignProgress progress)
         {
             if (progress == null) return false;
             return WriteFile(ProgressPath, SerializeProgress(progress));
         }
 
+        /// <summary>
+        /// Loads the progress using the specified progress
+        /// </summary>
+        /// <param name="progress">The progress</param>
+        /// <returns>The bool</returns>
         public bool LoadProgress(CampaignProgress progress)
         {
             if (progress == null) return false;
@@ -157,6 +402,11 @@ namespace Alis.Sample.InfernalProtocol
             return DeserializeProgress(progress, text);
         }
 
+        /// <summary>
+        /// Reads the summary using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <returns>The summary</returns>
         public SaveSummary ReadSummary(string text)
         {
             SaveSummary summary = new SaveSummary();
@@ -175,9 +425,23 @@ namespace Alis.Sample.InfernalProtocol
             return summary;
         }
 
+        /// <summary>
+        /// Gets the slot summary using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <returns>The save summary</returns>
         public SaveSummary GetSlotSummary(int slot) => ReadSummary(ReadSlotText(slot));
+        /// <summary>
+        /// Gets the checkpoint summary
+        /// </summary>
+        /// <returns>The save summary</returns>
         public SaveSummary GetCheckpointSummary() => ReadSummary(ReadFile(CheckpointPath));
 
+        /// <summary>
+        /// Serializes the checkpoint using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <returns>The string</returns>
         public static string SerializeCheckpoint(InfernalGame game)
         {
             StringBuilder sb = new StringBuilder(4096);
@@ -242,6 +506,12 @@ namespace Alis.Sample.InfernalProtocol
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Deserializes the checkpoint using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="text">The text</param>
+        /// <returns>The bool</returns>
         public static bool DeserializeCheckpoint(InfernalGame game, string text)
         {
             if (game == null || string.IsNullOrWhiteSpace(text)) return false;
@@ -300,6 +570,11 @@ namespace Alis.Sample.InfernalProtocol
             return true;
         }
 
+        /// <summary>
+        /// Serializes the progress using the specified progress
+        /// </summary>
+        /// <param name="progress">The progress</param>
+        /// <returns>The string</returns>
         public static string SerializeProgress(CampaignProgress progress)
         {
             StringBuilder sb = new StringBuilder();
@@ -310,6 +585,12 @@ namespace Alis.Sample.InfernalProtocol
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Deserializes the progress using the specified progress
+        /// </summary>
+        /// <param name="progress">The progress</param>
+        /// <param name="text">The text</param>
+        /// <returns>The bool</returns>
         public static bool DeserializeProgress(CampaignProgress progress, string text)
         {
             if (progress == null || string.IsNullOrWhiteSpace(text)) return false;
@@ -322,6 +603,12 @@ namespace Alis.Sample.InfernalProtocol
             return true;
         }
 
+        /// <summary>
+        /// Writes the file using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <param name="text">The text</param>
+        /// <returns>The bool</returns>
         private bool WriteFile(string path, string text)
         {
             if (string.IsNullOrEmpty(text)) return false;
@@ -337,12 +624,22 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Reads the file using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <returns>The string</returns>
         private static string ReadFile(string path)
         {
             try { return File.Exists(path) ? File.ReadAllText(path) : null; }
             catch (Exception) { return null; }
         }
 
+        /// <summary>
+        /// Parses the scalars using the specified lines
+        /// </summary>
+        /// <param name="lines">The lines</param>
+        /// <returns>The result</returns>
         private static Dictionary<string, string> ParseScalars(string[] lines)
         {
             Dictionary<string, string> result = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -357,6 +654,11 @@ namespace Alis.Sample.InfernalProtocol
             return result;
         }
 
+        /// <summary>
+        /// Joins the bools using the specified values
+        /// </summary>
+        /// <param name="values">The values</param>
+        /// <returns>The string</returns>
         private static string JoinBools(bool[] values)
         {
             StringBuilder sb = new StringBuilder();
@@ -364,6 +666,11 @@ namespace Alis.Sample.InfernalProtocol
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Joins the ints using the specified values
+        /// </summary>
+        /// <param name="values">The values</param>
+        /// <returns>The string</returns>
         private static string JoinInts(int[] values)
         {
             StringBuilder sb = new StringBuilder();
@@ -371,6 +678,11 @@ namespace Alis.Sample.InfernalProtocol
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Joins the floats using the specified values
+        /// </summary>
+        /// <param name="values">The values</param>
+        /// <returns>The string</returns>
         private static string JoinFloats(float[] values)
         {
             StringBuilder sb = new StringBuilder();
@@ -378,21 +690,47 @@ namespace Alis.Sample.InfernalProtocol
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Parses the int using the specified s
+        /// </summary>
+        /// <param name="s">The </param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The int</returns>
         private static int ParseInt(Dictionary<string, string> s, string key, int fallback)
         {
             return s.TryGetValue(key, out string v) && int.TryParse(v, NumberStyles.Integer, Ci, out int r) ? r : fallback;
         }
 
+        /// <summary>
+        /// Parses the float using the specified s
+        /// </summary>
+        /// <param name="s">The </param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The float</returns>
         private static float ParseFloat(Dictionary<string, string> s, string key, float fallback)
         {
             return s.TryGetValue(key, out string v) && float.TryParse(v, NumberStyles.Float, Ci, out float r) ? r : fallback;
         }
 
+        /// <summary>
+        /// Parses the difficulty using the specified s
+        /// </summary>
+        /// <param name="s">The </param>
+        /// <param name="key">The key</param>
+        /// <returns>The difficulty</returns>
         private static Difficulty ParseDifficulty(Dictionary<string, string> s, string key)
         {
             return s.TryGetValue(key, out string v) && Enum.TryParse(v, out Difficulty d) ? d : Difficulty.Normal;
         }
 
+        /// <summary>
+        /// Parses the int list using the specified s
+        /// </summary>
+        /// <param name="s">The </param>
+        /// <param name="key">The key</param>
+        /// <param name="target">The target</param>
         private static void ParseIntList(Dictionary<string, string> s, string key, int[] target)
         {
             if (!s.TryGetValue(key, out string value)) return;
@@ -400,6 +738,12 @@ namespace Alis.Sample.InfernalProtocol
             for (int i = 0; i < parts.Length && i < target.Length; i++) int.TryParse(parts[i], NumberStyles.Integer, Ci, out target[i]);
         }
 
+        /// <summary>
+        /// Parses the bool list using the specified s
+        /// </summary>
+        /// <param name="s">The </param>
+        /// <param name="key">The key</param>
+        /// <param name="target">The target</param>
         private static void ParseBoolList(Dictionary<string, string> s, string key, bool[] target)
         {
             if (!s.TryGetValue(key, out string value)) return;
@@ -407,6 +751,12 @@ namespace Alis.Sample.InfernalProtocol
             for (int i = 0; i < parts.Length && i < target.Length; i++) target[i] = parts[i].Trim() == "1" || parts[i].Trim().Equals("true", StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Parses the float list using the specified s
+        /// </summary>
+        /// <param name="s">The </param>
+        /// <param name="key">The key</param>
+        /// <param name="target">The target</param>
         private static void ParseFloatList(Dictionary<string, string> s, string key, float[] target)
         {
             if (!s.TryGetValue(key, out string value)) return;
@@ -414,6 +764,10 @@ namespace Alis.Sample.InfernalProtocol
             for (int i = 0; i < parts.Length && i < target.Length; i++) float.TryParse(parts[i], NumberStyles.Float, Ci, out target[i]);
         }
 
+        /// <summary>
+        /// Builds the default directory
+        /// </summary>
+        /// <returns>The string</returns>
         private static string BuildDefaultDirectory()
         {
             string root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);

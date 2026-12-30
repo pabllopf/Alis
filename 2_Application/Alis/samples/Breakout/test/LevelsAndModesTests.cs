@@ -6,10 +6,21 @@ using Xunit;
 
 namespace Alis.Sample.Breakout.Tests
 {
+    /// <summary>
+    /// The levels and modes tests class
+    /// </summary>
     public sealed class LevelsAndModesTests
     {
+        /// <summary>
+        /// Temps the dir
+        /// </summary>
+        /// <returns>The string</returns>
         private static string TempDir() => Path.Combine(Path.GetTempPath(), "BreakoutTests", Guid.NewGuid().ToString("N"));
 
+        /// <summary>
+        /// Classics the game
+        /// </summary>
+        /// <returns>The </returns>
         private static BreakoutGame ClassicGame()
         {
             BreakoutGame g = new BreakoutGame(TempDir());
@@ -17,6 +28,10 @@ namespace Alis.Sample.Breakout.Tests
             return g;
         }
 
+        /// <summary>
+        /// Destroys the all destructible using the specified g
+        /// </summary>
+        /// <param name="g">The </param>
         private static void DestroyAllDestructible(BreakoutGame g)
         {
             foreach (Block b in g.Blocks.ToList())
@@ -25,6 +40,9 @@ namespace Alis.Sample.Breakout.Tests
             }
         }
 
+        /// <summary>
+        /// Tests that level catalog should have 30 distinct designed levels across 10 formations
+        /// </summary>
         [Fact]
         public void LevelCatalog_ShouldHave30DistinctDesignedLevelsAcross10Formations()
         {
@@ -73,6 +91,9 @@ namespace Alis.Sample.Breakout.Tests
             Assert.Equal(11, Enum.GetValues(typeof(PowerUpType)).Length);
         }
 
+        /// <summary>
+        /// Tests that generated waves should be deterministic and progressive
+        /// </summary>
         [Fact]
         public void GeneratedWaves_ShouldBeDeterministicAndProgressive()
         {
@@ -87,6 +108,16 @@ namespace Alis.Sample.Breakout.Tests
             Assert.True(a.Generated && a.Index == 3);
         }
 
+        /// <summary>
+        /// Adds the obstacle using the specified g
+        /// </summary>
+        /// <param name="g">The </param>
+        /// <param name="type">The type</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <returns>The ob</returns>
         private static Obstacle AddObstacle(BreakoutGame g, ObstacleType type, float x, float y, float w, float h)
         {
             Obstacle ob = new Obstacle { Id = 500 + g.Obstacles.Count, Type = type, BaseX = x, BaseY = y, X = x, Y = y, Width = w, Height = h, Strength = 1.4f };
@@ -94,6 +125,10 @@ namespace Alis.Sample.Breakout.Tests
             return ob;
         }
 
+        /// <summary>
+        /// Physicses the sandbox
+        /// </summary>
+        /// <returns>The </returns>
         private static BreakoutGame PhysicsSandbox()
         {
             BreakoutGame g = new BreakoutGame(TempDir());
@@ -106,6 +141,15 @@ namespace Alis.Sample.Breakout.Tests
             return g;
         }
 
+        /// <summary>
+        /// Adds the test ball using the specified g
+        /// </summary>
+        /// <param name="g">The </param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="vx">The vx</param>
+        /// <param name="vy">The vy</param>
+        /// <returns>The </returns>
         private static Ball AddTestBall(BreakoutGame g, float x, float y, float vx, float vy)
         {
             Ball b = new Ball { X = x, Y = y, VX = vx, VY = vy, Radius = 8f, State = BallState.Active };
@@ -113,6 +157,9 @@ namespace Alis.Sample.Breakout.Tests
             return b;
         }
 
+        /// <summary>
+        /// Tests that obstacles should move and collide predictably
+        /// </summary>
         [Fact]
         public void Obstacles_ShouldMoveAndCollidePredictably()
         {
@@ -147,11 +194,19 @@ namespace Alis.Sample.Breakout.Tests
             Assert.NotEqual(sx, sb.X);
         }
 
+        /// <summary>
+        /// Rotates the setup using the specified g
+        /// </summary>
+        /// <param name="g">The </param>
+        /// <param name="ob">The ob</param>
         private static void RotateSetup(BreakoutGame g, Obstacle ob)
         {
             ob.Angle = 0f; ob.AngleSpeed = 0f;
         }
 
+        /// <summary>
+        /// Tests that special obstacles should bounce boost teleport and toggle
+        /// </summary>
         [Fact]
         public void SpecialObstacles_ShouldBounceBoostTeleportAndToggle()
         {
@@ -206,6 +261,9 @@ namespace Alis.Sample.Breakout.Tests
             Assert.True(pass.Y > 412f, "ball should pass through an inactive barrier");
         }
 
+        /// <summary>
+        /// Tests that classic flow should complete levels advance and win campaign
+        /// </summary>
         [Fact]
         public void ClassicFlow_ShouldCompleteLevelsAdvanceAndWinCampaign()
         {
@@ -240,6 +298,9 @@ namespace Alis.Sample.Breakout.Tests
             Assert.Equal(BreakoutScreen.MainMenu, final.Screen);
         }
 
+        /// <summary>
+        /// Tests that modes should have distinct rules and flow
+        /// </summary>
         [Fact]
         public void Modes_ShouldHaveDistinctRulesAndFlow()
         {
@@ -289,6 +350,9 @@ namespace Alis.Sample.Breakout.Tests
             Assert.Contains("WAVE", LevelDefinitions.GenerateWave(1, 99, false).Name.ToUpperInvariant());
         }
 
+        /// <summary>
+        /// Tests that challenges should evaluate conditions and persist completion
+        /// </summary>
         [Fact]
         public void Challenges_ShouldEvaluateConditionsAndPersistCompletion()
         {
@@ -340,6 +404,9 @@ namespace Alis.Sample.Breakout.Tests
             Assert.True(points.Score >= 500);
         }
 
+        /// <summary>
+        /// Tests that fixed step update should be independent of frame rate
+        /// </summary>
         [Fact]
         public void FixedStepUpdate_ShouldBeIndependentOfFrameRate()
         {

@@ -18,16 +18,49 @@ namespace Alis.Sample.RopePhysics
     /// </summary>
     public sealed class PhysicsWorld
     {
+        /// <summary>
+        /// The physics particle
+        /// </summary>
         private readonly List<PhysicsParticle> _particles = new List<PhysicsParticle>();
+        /// <summary>
+        /// The physics body
+        /// </summary>
         private readonly List<PhysicsBody> _bodies = new List<PhysicsBody>();
+        /// <summary>
+        /// The static collider
+        /// </summary>
         private readonly List<StaticCollider> _colliders = new List<StaticCollider>();
+        /// <summary>
+        /// The gravity zone
+        /// </summary>
         private readonly List<GravityZone> _gravityZones = new List<GravityZone>();
+        /// <summary>
+        /// The stopwatch
+        /// </summary>
         private readonly Stopwatch _stopwatch = new Stopwatch();
+        /// <summary>
+        /// The next particle id
+        /// </summary>
         private int _nextParticleId = 1;
+        /// <summary>
+        /// The next body id
+        /// </summary>
         private int _nextBodyId = 1;
+        /// <summary>
+        /// The next collider id
+        /// </summary>
         private int _nextColliderId = 1;
+        /// <summary>
+        /// The fixed delta time
+        /// </summary>
         private float _stepDt = RopeConfig.FixedDeltaTime;
+        /// <summary>
+        /// The default solver iterations
+        /// </summary>
         private int _solverIterations = RopeConfig.DefaultSolverIterations;
+        /// <summary>
+        /// The default gravity
+        /// </summary>
         private Vector2F _gravity = new Vector2F(0f, RopeConfig.DefaultGravity);
 
         /// <summary>Initializes the physics world and its constraint/collision systems.</summary>
@@ -354,6 +387,9 @@ namespace Alis.Sample.RopePhysics
             body.ApplyImpulseAt(impulse, worldPoint, _stepDt > 1e-7f ? _stepDt : RopeConfig.FixedDeltaTime);
         }
 
+        /// <summary>
+        /// Updates the kinematics
+        /// </summary>
         private void UpdateKinematics()
         {
             for (int i = 0; i < _bodies.Count; i++)
@@ -397,6 +433,10 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Sanitizes the dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void Sanitize(float dt)
         {
             float maxDisp = RopeConfig.MaxSpeed * dt * 3f;

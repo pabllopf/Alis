@@ -32,6 +32,9 @@ namespace Alis.Core.Sample.Validators
                     ValidateComponentLifecycle));
         }
 
+        /// <summary>
+        /// Validates the builder and keys
+        /// </summary>
         private static void ValidateBuilderAndKeys()
         {
             SampleConfig config = SampleConfig
@@ -71,6 +74,9 @@ namespace Alis.Core.Sample.Validators
             AssertEx.NotNull(marker, "Component interfaces must inherit the IComponentBase marker.");
         }
 
+        /// <summary>
+        /// Validates the component lifecycle
+        /// </summary>
         private static void ValidateComponentLifecycle()
         {
             SampleLifecycle.ResetCounters();

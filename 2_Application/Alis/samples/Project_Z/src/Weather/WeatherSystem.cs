@@ -9,8 +9,15 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.ProjectZ
 {
+    /// <summary>
+    /// The weather system class
+    /// </summary>
     public static class WeatherSystem
     {
+        /// <summary>
+        /// Initializes the world
+        /// </summary>
+        /// <param name="world">The world</param>
         public static void Initialize(WorldState world)
         {
             if (world == null) return;
@@ -22,6 +29,11 @@ namespace Alis.Sample.ProjectZ
             BuildForecast(world);
         }
 
+        /// <summary>
+        /// Updates the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="gameHours">The game hours</param>
         public static void Update(WorldState world, float gameHours)
         {
             if (world == null || world.Weather == null || gameHours <= 0f) return;
@@ -54,6 +66,10 @@ namespace Alis.Sample.ProjectZ
             if (w.ForecastDay != TimeSystem.Day(world)) BuildForecast(world);
         }
 
+        /// <summary>
+        /// Recalculates the world
+        /// </summary>
+        /// <param name="world">The world</param>
         private static void Recalculate(WorldState world)
         {
             WeatherState w = world.Weather;
@@ -75,6 +91,11 @@ namespace Alis.Sample.ProjectZ
             Recalculate(world);
         }
 
+        /// <summary>
+        /// Computes the precipitation using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <returns>The float</returns>
         public static float ComputePrecipitation(WeatherState w)
         {
             switch (w.Current)
@@ -86,6 +107,12 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Computes the cloudiness using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="intensity">The intensity</param>
+        /// <returns>The float</returns>
         public static float ComputeCloudiness(WeatherKind kind, float intensity)
         {
             switch (kind)
@@ -102,6 +129,11 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Computes the fog using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <returns>The float</returns>
         public static float ComputeFog(WeatherState w)
         {
             switch (w.Current)
@@ -115,12 +147,24 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Computes the wind using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="intensity">The intensity</param>
+        /// <returns>The float</returns>
         public static float ComputeWind(WorldState world, WeatherKind kind, float intensity)
         {
             float baseWind = kind == WeatherKind.Storm ? 38f : kind == WeatherKind.Rain ? 16f : kind == WeatherKind.Snow ? 18f : kind == WeatherKind.Fog ? 4f : 7f;
             return baseWind * (0.55f + intensity * 0.7f);
         }
 
+        /// <summary>
+        /// Gets the season base temperature using the specified season
+        /// </summary>
+        /// <param name="season">The season</param>
+        /// <returns>The float</returns>
         public static float GetSeasonBaseTemperature(Season season)
         {
             switch (season)
@@ -132,6 +176,11 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Computes the temperature using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <returns>The float</returns>
         public static float ComputeTemperature(WorldState world)
         {
             WeatherState w = world.Weather;
@@ -154,6 +203,10 @@ namespace Alis.Sample.ProjectZ
             return seasonBase + diurnal + offset;
         }
 
+        /// <summary>
+        /// Chooses the next weather using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
         private static void ChooseNextWeather(WorldState world)
         {
             WeatherState w = world.Weather;
@@ -183,6 +236,10 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Builds the forecast using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
         public static void BuildForecast(WorldState world)
         {
             WeatherState w = world.Weather;
@@ -198,6 +255,12 @@ namespace Alis.Sample.ProjectZ
             }
         }
 
+        /// <summary>
+        /// Forecasts the kind using the specified rng
+        /// </summary>
+        /// <param name="rng">The rng</param>
+        /// <param name="season">The season</param>
+        /// <returns>The weather kind</returns>
         private static WeatherKind ForecastKind(Rng rng, Season season)
         {
             WeatherKind[] pool = season == Season.Winter
@@ -208,6 +271,11 @@ namespace Alis.Sample.ProjectZ
             return pool[rng.NextInt(0, pool.Length)];
         }
 
+        /// <summary>
+        /// Gets the forecast summary using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <returns>The string</returns>
         public static string GetForecastSummary(WorldState world)
         {
             if (world?.Weather?.Forecast == null || world.Weather.Forecast.Count == 0) return "No forecast available.";
@@ -215,6 +283,11 @@ namespace Alis.Sample.ProjectZ
             return (e.DayOffset == 0 ? "Today" : "In " + e.DayOffset + " day(s)") + ": " + e.Kind + ", high " + e.HighC.ToString("0") + "C / low " + e.LowC.ToString("0") + "C";
         }
 
+        /// <summary>
+        /// Gets the visibility multiplier using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <returns>The float</returns>
         public static float GetVisibilityMultiplier(WorldState world)
         {
             if (world == null || world.Weather == null) return 1f;
@@ -236,6 +309,11 @@ namespace Alis.Sample.ProjectZ
             return Math.Max(0.42f, Math.Min(1f, m));
         }
 
+        /// <summary>
+        /// Gets the movement multiplier using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <returns>The float</returns>
         public static float GetMovementMultiplier(WorldState world)
         {
             if (world == null || world.Weather == null) return 1f;
@@ -253,6 +331,11 @@ namespace Alis.Sample.ProjectZ
             return Math.Max(0.72f, Math.Min(1f, m));
         }
 
+        /// <summary>
+        /// Gets the vehicle traction multiplier using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <returns>The float</returns>
         public static float GetVehicleTractionMultiplier(WorldState world)
         {
             if (world == null || world.Weather == null) return 1f;
@@ -264,6 +347,12 @@ namespace Alis.Sample.ProjectZ
             return Math.Max(0.55f, m);
         }
 
+        /// <summary>
+        /// Gets the food spoilage multiplier using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="refrigerated">The refrigerated</param>
+        /// <returns>The multiplier</returns>
         public static float GetFoodSpoilageMultiplier(WorldState world, bool refrigerated)
         {
             float temp = world?.Weather?.TemperatureC ?? 20f;
@@ -277,6 +366,11 @@ namespace Alis.Sample.ProjectZ
             return multiplier;
         }
 
+        /// <summary>
+        /// Ises the precipitating using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <returns>The bool</returns>
         public static bool IsPrecipitating(WorldState world)
         {
             return world?.Weather != null && world.Weather.Precipitation > 0.02f;

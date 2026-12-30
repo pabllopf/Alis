@@ -10,12 +10,38 @@ using System.Linq;
 
 namespace Alis.Sample.FarmingSimulator
 {
+    /// <summary>
+    /// The crop system class
+    /// </summary>
     public static class CropSystem
     {
+        /// <summary>
+        /// Ises the owned using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <returns>The bool</returns>
         public static bool IsOwned(Parcel p) => p != null && (p.Owner == PlotOwner.Player || p.Owner == PlotOwner.Leased);
+        /// <summary>
+        /// Ises the growing using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <returns>The bool</returns>
         public static bool IsGrowing(Parcel p) => p != null && !string.IsNullOrEmpty(p.CropId) && p.Stage >= CropStage.Seeded && p.Stage <= CropStage.ReadyHarvest;
+        /// <summary>
+        /// Ises the prepared using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <returns>The bool</returns>
         public static bool IsPrepared(Parcel p) => p != null && p.Stage == CropStage.Cultivated;
 
+        /// <summary>
+        /// Applies the land operation using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
+        /// <param name="op">The op</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool ApplyLandOperation(FarmWorld w, Parcel p, ToolOperation op, out string msg)
         {
             msg = string.Empty;
@@ -53,8 +79,22 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Requireds the seed kg using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <param name="crop">The crop</param>
+        /// <returns>The double</returns>
         public static double RequiredSeedKg(Parcel p, CropDef crop) => Math.Max(1.0, p.Surface * 10.0 * crop.SeedRate);
 
+        /// <summary>
+        /// Cans the seed using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
+        /// <param name="crop">The crop</param>
+        /// <param name="reason">The reason</param>
+        /// <returns>The bool</returns>
         public static bool CanSeed(FarmWorld w, Parcel p, CropDef crop, out string reason)
         {
             reason = string.Empty;
@@ -67,6 +107,16 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Seeds the w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
+        /// <param name="cropId">The crop id</param>
+        /// <param name="seedsKg">The seeds kg</param>
+        /// <param name="msg">The msg</param>
+        /// <param name="consumeFromStorage">The consume from storage</param>
+        /// <returns>The required</returns>
         public static double Seed(FarmWorld w, Parcel p, string cropId, double seedsKg, out string msg, bool consumeFromStorage = false)
         {
             msg = string.Empty;
@@ -96,6 +146,15 @@ namespace Alis.Sample.FarmingSimulator
             return required;
         }
 
+        /// <summary>
+        /// Applies the fertilizer using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
+        /// <param name="productId">The product id</param>
+        /// <param name="kg">The kg</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool ApplyFertilizer(FarmWorld w, Parcel p, string productId, double kg, out string msg)
         {
             msg = string.Empty;
@@ -136,6 +195,15 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Applies the spray using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
+        /// <param name="productId">The product id</param>
+        /// <param name="liters">The liters</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool ApplySpray(FarmWorld w, Parcel p, string productId, double liters, out string msg)
         {
             msg = string.Empty;
@@ -156,6 +224,14 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Irrigates the w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
+        /// <param name="liters">The liters</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The bool</returns>
         public static bool Irrigate(FarmWorld w, Parcel p, double liters, out string msg)
         {
             msg = string.Empty;
@@ -170,6 +246,11 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Updates the hourly using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="hours">The hours</param>
         public static void UpdateHourly(FarmWorld w, double hours)
         {
             if (hours <= 0) return;
@@ -233,6 +314,12 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Stages the for using the specified crop
+        /// </summary>
+        /// <param name="crop">The crop</param>
+        /// <param name="hours">The hours</param>
+        /// <returns>The crop stage</returns>
         public static CropStage StageFor(CropDef crop, float hours)
         {
             if (hours < crop.GerminationHours * 0.5f) return CropStage.Seeded;
@@ -246,6 +333,11 @@ namespace Alis.Sample.FarmingSimulator
             return CropStage.ReadyHarvest;
         }
 
+        /// <summary>
+        /// Yields the potential using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <returns>The float</returns>
         public static float YieldPotential(Parcel p)
         {
             CropDef crop = CropCatalog.Get(p.CropId);
@@ -269,7 +361,17 @@ namespace Alis.Sample.FarmingSimulator
             return Math.Max(0f, result);
         }
 
+        /// <summary>
+        /// Estimateds the yield using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <returns>The float</returns>
         public static float EstimatedYield(Parcel p) => IsGrowing(p) ? YieldPotential(p) * (0.85f + 0.15f * GrowthFraction(p)) : 0f;
+        /// <summary>
+        /// Growths the fraction using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <returns>The float</returns>
         public static float GrowthFraction(Parcel p)
         {
             CropDef c = CropCatalog.Get(p.CropId);
@@ -277,6 +379,12 @@ namespace Alis.Sample.FarmingSimulator
             return FarmMath.Clamp01(p.GrowthHours / Math.Max(1f, c.GerminationHours + c.GrowthHours));
         }
 
+        /// <summary>
+        /// Cans the harvest manually using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <param name="reason">The reason</param>
+        /// <returns>The bool</returns>
         public static bool CanHarvestManually(Parcel p, out string reason)
         {
             reason = string.Empty;
@@ -286,11 +394,26 @@ namespace Alis.Sample.FarmingSimulator
             return true;
         }
 
+        /// <summary>
+        /// Harvesters the supports using the specified vehicle
+        /// </summary>
+        /// <param name="vehicle">The vehicle</param>
+        /// <param name="crop">The crop</param>
+        /// <returns>The bool</returns>
         public static bool HarvesterSupports(VehicleDef vehicle, CropDef crop)
         {
             return vehicle != null && crop != null && vehicle.Category == VehicleCategory.Harvester && vehicle.HarvestClass.HasValue && vehicle.HarvestClass.Value == crop.HarvestClass;
         }
 
+        /// <summary>
+        /// Harvests the w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
+        /// <param name="efficiency">The efficiency</param>
+        /// <param name="quality">The quality</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The yield</returns>
         public static float Harvest(FarmWorld w, Parcel p, float efficiency, out float quality, out string msg)
         {
             quality = 1f; msg = string.Empty;
@@ -316,6 +439,14 @@ namespace Alis.Sample.FarmingSimulator
             return yield;
         }
 
+        /// <summary>
+        /// Harvests the manually using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="p">The </param>
+        /// <param name="quality">The quality</param>
+        /// <param name="msg">The msg</param>
+        /// <returns>The float</returns>
         public static float HarvestManually(FarmWorld w, Parcel p, out float quality, out string msg)
         {
             if (!CanHarvestManually(p, out msg)) { quality = 1f; return 0; }

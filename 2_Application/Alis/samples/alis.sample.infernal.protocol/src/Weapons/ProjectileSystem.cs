@@ -9,46 +9,151 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The projectile class
+    /// </summary>
     public sealed class Projectile
     {
+        /// <summary>
+        /// The id
+        /// </summary>
         public int Id;
+        /// <summary>
+        /// The active
+        /// </summary>
         public bool Active;
+        /// <summary>
+        /// The kind
+        /// </summary>
         public ProjectileKind Kind;
+        /// <summary>
+        /// The owner
+        /// </summary>
         public ProjectileOwner Owner;
+        /// <summary>
+        /// The position
+        /// </summary>
         public Vec2 Position;
+        /// <summary>
+        /// The 
+        /// </summary>
         public float Z;
+        /// <summary>
+        /// The unit
+        /// </summary>
         public Vec2 Direction = Vec2.UnitX;
+        /// <summary>
+        /// The speed
+        /// </summary>
         public float Speed;
+        /// <summary>
+        /// The damage
+        /// </summary>
         public float Damage;
+        /// <summary>
+        /// The radius
+        /// </summary>
         public float Radius = 0.18f;
+        /// <summary>
+        /// The range
+        /// </summary>
         public float Range = 30f;
+        /// <summary>
+        /// The traveled
+        /// </summary>
         public float Traveled;
+        /// <summary>
+        /// The age
+        /// </summary>
         public float Age;
+        /// <summary>
+        /// The explosive radius
+        /// </summary>
         public float ExplosiveRadius;
+        /// <summary>
+        /// The bullet
+        /// </summary>
         public DamageType DamageType = DamageType.Bullet;
+        /// <summary>
+        /// The homing
+        /// </summary>
         public bool Homing;
+        /// <summary>
+        /// The homing target id
+        /// </summary>
         public int HomingTargetId = -1;
+        /// <summary>
+        /// The remote detonable
+        /// </summary>
         public bool RemoteDetonable;
+        /// <summary>
+        /// The detonated
+        /// </summary>
         public bool Detonated;
+        /// <summary>
+        /// The owner id
+        /// </summary>
         public float OwnerId;
+        /// <summary>
+        /// The spin
+        /// </summary>
         public float Spin;
+        /// <summary>
+        /// The trail timer
+        /// </summary>
         public float TrailTimer;
+        /// <summary>
+        /// The piercing
+        /// </summary>
         public bool Piercing;
+        /// <summary>
+        /// The exploded
+        /// </summary>
         public bool Exploded;
+        /// <summary>
+        /// The list
+        /// </summary>
         public List<int> HitTargets = new List<int>();
+        /// <summary>
+        /// The bounces
+        /// </summary>
         public int Bounces;
+        /// <summary>
+        /// The base speed
+        /// </summary>
         public float BaseSpeed;
+        /// <summary>
+        /// The gravity
+        /// </summary>
         public float Gravity;
+        /// <summary>
+        /// The vertical velocity
+        /// </summary>
         public float VerticalVelocity;
     }
 
     /// <summary>Fixed-capacity projectile pool with wall/actor collision and explosive detonation requests.</summary>
     public sealed class ProjectileSystem
     {
+        /// <summary>
+        /// The max projectiles
+        /// </summary>
         private readonly Projectile[] _pool = new Projectile[GameConfig.MaxProjectiles];
+        /// <summary>
+        /// The next id
+        /// </summary>
         private int _nextId = 1;
+        /// <summary>
+        /// The spawned
+        /// </summary>
         private int _spawned;
+        /// <summary>
+        /// Gets the value of the spawned count
+        /// </summary>
         public int SpawnedCount => _spawned;
+        /// <summary>
+        /// Gets the value of the active count
+        /// </summary>
         public int ActiveCount
         {
             get
@@ -59,6 +164,9 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ProjectileSystem"/> class
+        /// </summary>
         public ProjectileSystem()
         {
             for (int i = 0; i < _pool.Length; i++)
@@ -67,6 +175,9 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Resets this instance
+        /// </summary>
         public void Reset()
         {
             _nextId = 1;
@@ -78,6 +189,20 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Spawns the kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="owner">The owner</param>
+        /// <param name="position">The position</param>
+        /// <param name="z">The </param>
+        /// <param name="direction">The direction</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="damage">The damage</param>
+        /// <param name="range">The range</param>
+        /// <param name="damageType">The damage type</param>
+        /// <param name="radius">The radius</param>
+        /// <returns>The </returns>
         public Projectile Spawn(ProjectileKind kind, ProjectileOwner owner, Vec2 position, float z, Vec2 direction,
             float speed, float damage, float range, DamageType damageType, float radius = 0.18f)
         {
@@ -120,6 +245,17 @@ namespace Alis.Sample.InfernalProtocol
             return p;
         }
 
+        /// <summary>
+        /// Spawns the rocket using the specified position
+        /// </summary>
+        /// <param name="position">The position</param>
+        /// <param name="z">The </param>
+        /// <param name="direction">The direction</param>
+        /// <param name="damage">The damage</param>
+        /// <param name="remote">The remote</param>
+        /// <param name="homing">The homing</param>
+        /// <param name="targetId">The target id</param>
+        /// <returns>The </returns>
         public Projectile SpawnRocket(Vec2 position, float z, Vec2 direction, float damage, bool remote, bool homing, int targetId)
         {
             Projectile p = Spawn(ProjectileKind.Rocket, ProjectileOwner.Player, position, z, direction, 15f, damage, 34f, DamageType.Explosive, 0.2f);
@@ -131,6 +267,14 @@ namespace Alis.Sample.InfernalProtocol
             return p;
         }
 
+        /// <summary>
+        /// Spawns the grenade using the specified position
+        /// </summary>
+        /// <param name="position">The position</param>
+        /// <param name="z">The </param>
+        /// <param name="direction">The direction</param>
+        /// <param name="damage">The damage</param>
+        /// <returns>The </returns>
         public Projectile SpawnGrenade(Vec2 position, float z, Vec2 direction, float damage)
         {
             Projectile p = Spawn(ProjectileKind.Grenade, ProjectileOwner.Player, position, z, direction, 13f, damage, 18f, DamageType.Explosive, 0.22f);
@@ -141,6 +285,12 @@ namespace Alis.Sample.InfernalProtocol
             return p;
         }
 
+        /// <summary>
+        /// Lasts the active of kind using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="owner">The owner</param>
+        /// <returns>The projectile</returns>
         public Projectile LastActiveOfKind(ProjectileKind kind, ProjectileOwner owner)
         {
             for (int i = _pool.Length - 1; i >= 0; i--)
@@ -151,6 +301,11 @@ namespace Alis.Sample.InfernalProtocol
             return null;
         }
 
+        /// <summary>
+        /// Detonates the remote using the specified detonated
+        /// </summary>
+        /// <param name="detonated">The detonated</param>
+        /// <returns>The bool</returns>
         public bool DetonateRemote(out Projectile detonated)
         {
             detonated = null;
@@ -167,6 +322,11 @@ namespace Alis.Sample.InfernalProtocol
             return false;
         }
 
+        /// <summary>
+        /// Updates the game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="dt">The dt</param>
         public void Update(InfernalGame game, float dt)
         {
             if (game == null || dt <= 0f) return;
@@ -255,6 +415,10 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Deactivates the p
+        /// </summary>
+        /// <param name="p">The </param>
         public void Deactivate(Projectile p)
         {
             if (p == null) return;
@@ -262,6 +426,10 @@ namespace Alis.Sample.InfernalProtocol
             p.HitTargets.Clear();
         }
 
+        /// <summary>
+        /// Actives the projectiles
+        /// </summary>
+        /// <returns>An enumerable of projectile</returns>
         public IEnumerable<Projectile> ActiveProjectiles()
         {
             for (int i = 0; i < _pool.Length; i++)

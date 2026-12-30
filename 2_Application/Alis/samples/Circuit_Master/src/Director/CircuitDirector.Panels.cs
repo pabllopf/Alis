@@ -14,20 +14,53 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.CircuitMaster
 {
+    /// <summary>
+    /// The circuit director class
+    /// </summary>
     public sealed partial class CircuitDirector
     {
+        /// <summary>
+        /// The library item class
+        /// </summary>
         private sealed class LibraryItem
         {
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string Key = string.Empty;
+            /// <summary>
+            /// The kind
+            /// </summary>
             public ComponentKind Kind;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string Name = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string Description = string.Empty;
+            /// <summary>
+            /// The is custom
+            /// </summary>
             public bool IsCustom;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string SubcircuitId = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string IconKey = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string FavoriteKey = string.Empty;
         }
 
+        /// <summary>
+        /// Checks the challenge
+        /// </summary>
         private void CheckChallenge()
         {
             ChallengeEvaluation result = _game.EvaluateActiveChallenge();
@@ -35,6 +68,10 @@ namespace Alis.Sample.CircuitMaster
             if (result.Passed) Sfx("sfx_success.wav"); else Sfx("sfx_fail.wav");
         }
 
+        /// <summary>
+        /// Draws the top bar using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawTopBar(UiBatch ui)
         {
             UiWidgets.Panel(ui, 0f, 0f, CircuitMasterGame.DesignWidth, TopBarH, Theme, false, false);
@@ -109,6 +146,10 @@ namespace Alis.Sample.CircuitMaster
             ui.Text(info, x + 24f, y2 + 5f, Theme.MutedText, 0.64f, UiTextAlign.Left, false);
         }
 
+        /// <summary>
+        /// Builds the library items
+        /// </summary>
+        /// <returns>The items</returns>
         private List<LibraryItem> BuildLibraryItems()
         {
             List<LibraryItem> items = new List<LibraryItem>();
@@ -152,6 +193,11 @@ namespace Alis.Sample.CircuitMaster
             return items;
         }
 
+        /// <summary>
+        /// Creates the catalog using the specified e
+        /// </summary>
+        /// <param name="e">The </param>
+        /// <returns>The library item</returns>
         private static LibraryItem FromCatalog(ComponentCatalogEntry e)
         {
             return new LibraryItem
@@ -161,6 +207,11 @@ namespace Alis.Sample.CircuitMaster
             };
         }
 
+        /// <summary>
+        /// Creates the subcircuit using the specified def
+        /// </summary>
+        /// <param name="def">The def</param>
+        /// <returns>The library item</returns>
         private static LibraryItem FromSubcircuit(SubcircuitDefinition def)
         {
             return new LibraryItem
@@ -171,6 +222,10 @@ namespace Alis.Sample.CircuitMaster
             };
         }
 
+        /// <summary>
+        /// Draws the left panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawLeftPanel(UiBatch ui)
         {
             UiWidgets.Panel(ui, 0f, TopBarH, LeftW, 720f - TopBarH, Theme, false, false);
@@ -267,11 +322,34 @@ namespace Alis.Sample.CircuitMaster
             Label(ui, "WHEEL scroll  •  click item then click canvas", 116f, 704f, Theme.MutedText, 0.58f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Smalls the button using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="enabled">The enabled</param>
+        /// <returns>The bool</returns>
         private bool SmallButton(UiBatch ui, float x, float y, float w, string label, bool selected = false, bool enabled = true)
         {
             return Button(ui, x, y, w, 22f, label, selected, enabled, 0.58f);
         }
 
+        /// <summary>
+        /// Ints the prop row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="c">The </param>
+        /// <param name="key">The key</param>
+        /// <param name="label">The label</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <param name="step">The step</param>
+        /// <param name="y">The </param>
+        /// <param name="suffix">The suffix</param>
         private void IntPropRow(UiBatch ui, CircuitComponent c, string key, string label, int min, int max, int step, ref float y, string suffix = "")
         {
             if (_blockUiInput || _game.SubcircuitReadOnly) { }
@@ -285,6 +363,19 @@ namespace Alis.Sample.CircuitMaster
             y += 27f;
         }
 
+        /// <summary>
+        /// Floats the prop row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="c">The </param>
+        /// <param name="key">The key</param>
+        /// <param name="label">The label</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <param name="step">The step</param>
+        /// <param name="y">The </param>
+        /// <param name="suffix">The suffix</param>
+        /// <param name="format">The format</param>
         private void FloatPropRow(UiBatch ui, CircuitComponent c, string key, string label, float min, float max, float step, ref float y, string suffix = "", string format = "0.##")
         {
             float current = c.GetFloat(key, min);
@@ -303,6 +394,14 @@ namespace Alis.Sample.CircuitMaster
             y += 27f;
         }
 
+        /// <summary>
+        /// Bools the prop row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="c">The </param>
+        /// <param name="key">The key</param>
+        /// <param name="label">The label</param>
+        /// <param name="y">The </param>
         private void BoolPropRow(UiBatch ui, CircuitComponent c, string key, string label, ref float y)
         {
             bool current = c.GetBool(key, false);
@@ -313,6 +412,12 @@ namespace Alis.Sample.CircuitMaster
             y += 27f;
         }
 
+        /// <summary>
+        /// Cycles the color row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="c">The </param>
+        /// <param name="y">The </param>
         private void CycleColorRow(UiBatch ui, CircuitComponent c, ref float y)
         {
             string current = c.GetProperty("Color", "red");
@@ -327,6 +432,12 @@ namespace Alis.Sample.CircuitMaster
             y += 27f;
         }
 
+        /// <summary>
+        /// Draws the component properties using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="c">The </param>
+        /// <param name="y">The </param>
         private void DrawComponentProperties(UiBatch ui, CircuitComponent c, ref float y)
         {
             bool ro = _game.SubcircuitReadOnly;
@@ -545,6 +656,10 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Draws the right panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawRightPanel(UiBatch ui)
         {
             UiWidgets.Panel(ui, CanvasRight, TopBarH, RightW, 720f - TopBarH - BottomH, Theme, false, false);
@@ -671,6 +786,12 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Draws the technical text using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="entry">The entry</param>
+        /// <param name="y">The </param>
         private void DrawTechnicalText(UiBatch ui, ComponentCatalogEntry entry, ref float y)
         {
             float scale = 0.62f;
@@ -680,6 +801,15 @@ namespace Alis.Sample.CircuitMaster
             if (!string.IsNullOrEmpty(entry.Example)) TechnicalSection(ui, ref y, "EXAMPLE", entry.Example, Theme.Text, scale);
         }
 
+        /// <summary>
+        /// Technicals the section using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="y">The </param>
+        /// <param name="title">The title</param>
+        /// <param name="body">The body</param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
         private void TechnicalSection(UiBatch ui, ref float y, string title, string body, Color color, float scale)
         {
             float bottom = 584f;
@@ -696,6 +826,10 @@ namespace Alis.Sample.CircuitMaster
             y += 2f;
         }
 
+        /// <summary>
+        /// Draws the bottom panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBottomPanel(UiBatch ui)
         {
             UiWidgets.Panel(ui, CanvasLeft, CanvasBottom, CircuitMasterGame.DesignWidth - CanvasLeft, BottomH, Theme, false, false);
@@ -725,6 +859,11 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Draws the console tab using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="y">The </param>
         private void DrawConsoleTab(UiBatch ui, float y)
         {
             if (!string.IsNullOrEmpty(_game.ProbeTerminalId))
@@ -741,6 +880,11 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Draws the errors tab using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="y">The </param>
         private void DrawErrorsTab(UiBatch ui, float y)
         {
             if (_game.Diagnostics.Count == 0)
@@ -768,6 +912,10 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Probes the terminal for history
+        /// </summary>
+        /// <returns>The string</returns>
         private string ProbeTerminalForHistory()
         {
             if (!string.IsNullOrEmpty(_game.ProbeTerminalId)) return _game.ProbeTerminalId;
@@ -778,6 +926,11 @@ namespace Alis.Sample.CircuitMaster
             return string.Empty;
         }
 
+        /// <summary>
+        /// Draws the analyzer tab using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="y">The </param>
         private void DrawAnalyzerTab(UiBatch ui, float y)
         {
             string probe = ProbeTerminalForHistory();
@@ -810,6 +963,18 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Draws the waveform using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="samples">The samples</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="color">The color</param>
+        /// <param name="tickMs">The tick ms</param>
+        /// <param name="timeScale">The time scale</param>
         private void DrawWaveform(UiBatch ui, int[] samples, float x, float y, float w, float h, Color color, float tickMs, float timeScale)
         {
             ui.Rect(x, y, w, h, new Color(4, 9, 16, 255));
@@ -832,6 +997,16 @@ namespace Alis.Sample.CircuitMaster
             ui.Text(tickMs.ToString("0", CultureInfo.InvariantCulture) + " ms/tick", x + 6f, y + 5f, Theme.MutedText, 0.58f, UiTextAlign.Left, false);
         }
 
+        /// <summary>
+        /// Draws the mini wave using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="samples">The samples</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="color">The color</param>
         private void DrawMiniWave(UiBatch ui, int[] samples, float x, float y, float w, float h, Color color)
         {
             if (samples.Length == 0) return;
@@ -849,6 +1024,11 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Draws the scope tab using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="y">The </param>
         private void DrawScopeTab(UiBatch ui, float y)
         {
             if (Button(ui, CanvasLeft + 8f, y, 78f, 20f, _game.Oscilloscope.Settings.Paused ? "RESUME" : "PAUSE", false, true, 0.6f))
@@ -882,6 +1062,11 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Draws the multimeter tab using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="y">The </param>
         private void DrawMultimeterTab(UiBatch ui, float y)
         {
             string probe = _game.ProbeTerminalId;
@@ -899,6 +1084,11 @@ namespace Alis.Sample.CircuitMaster
             if (r.Width > 1) ui.Text(T("BUS VALUE") + ": 0x" + r.Value.ToString("X"), CanvasLeft + 620f, y + 26f, Theme.Accent, 0.68f, UiTextAlign.Left, false);
         }
 
+        /// <summary>
+        /// Draws the stats tab using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="y">The </param>
         private void DrawStatsTab(UiBatch ui, float y)
         {
             string[] lines =
@@ -912,6 +1102,11 @@ namespace Alis.Sample.CircuitMaster
             for (int i = 0; i < lines.Length; i++) ui.Text(lines[i], CanvasLeft + 14f, y + i * 16f, i == 4 ? Theme.AccentSoft : Theme.Text, 0.62f, UiTextAlign.Left, false);
         }
 
+        /// <summary>
+        /// Draws the generator tab using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="y">The </param>
         private void DrawGeneratorTab(UiBatch ui, float y)
         {
             CircuitComponent gen = _game.SelectedComponents.Count > 0 ? _game.FindActiveComponent(FirstSelectedComponent()) : null;
@@ -954,6 +1149,10 @@ namespace Alis.Sample.CircuitMaster
             if (samples.Length > 0) DrawWaveform(ui, samples, CanvasLeft + 14f, y + 28f, 1000f, 48f, Theme.Accent, _game.Simulation.Settings.TickMs, _scopeTimeScale);
         }
 
+        /// <summary>
+        /// Draws the tutorial and challenge overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawTutorialAndChallengeOverlay(UiBatch ui)
         {
             if (_game.ActiveChallenge != null)
@@ -994,6 +1193,10 @@ namespace Alis.Sample.CircuitMaster
             }
         }
 
+        /// <summary>
+        /// Draws the evaluation modal using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawEvaluationModal(UiBatch ui)
         {
             ChallengeEvaluation result = _game.LastEvaluation;

@@ -8,20 +8,59 @@ using System;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The glory kill system class
+    /// </summary>
     public sealed class GloryKillSystem
     {
+        /// <summary>
+        /// Gets or sets the value of the active
+        /// </summary>
         public bool Active { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the target
+        /// </summary>
         public Enemy Target { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the timer
+        /// </summary>
         public float Timer { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the duration
+        /// </summary>
         public float Duration { get; private set; } = GameConfig.GloryDuration;
+        /// <summary>
+        /// Gets or sets the value of the variation
+        /// </summary>
         public int Variation { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the impact applied
+        /// </summary>
         public bool ImpactApplied { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the prompt target
+        /// </summary>
         public Enemy PromptTarget { get; private set; }
+        /// <summary>
+        /// Gets the value of the prompt visible
+        /// </summary>
         public bool PromptVisible => !Active && PromptTarget != null;
+        /// <summary>
+        /// Gets the value of the player invulnerable
+        /// </summary>
         public bool PlayerInvulnerable => Active;
+        /// <summary>
+        /// Gets or sets the value of the total glory kills
+        /// </summary>
         public int TotalGloryKills { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the health restored
+        /// </summary>
         public float HealthRestored { get; private set; }
 
+        /// <summary>
+        /// Resets this instance
+        /// </summary>
         public void Reset()
         {
             Active = false;
@@ -33,6 +72,10 @@ namespace Alis.Sample.InfernalProtocol
             HealthRestored = 0f;
         }
 
+        /// <summary>
+        /// Updates the prompt using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
         public void UpdatePrompt(InfernalGame game)
         {
             if (game == null || game.Player == null || game.Player.IsDead || Active)
@@ -44,6 +87,11 @@ namespace Alis.Sample.InfernalProtocol
             PromptTarget = game.Enemies.NearestStaggered(game.Player.Position, GameConfig.GloryRange, game.Player.Forward, true);
         }
 
+        /// <summary>
+        /// Tries the start using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <returns>The bool</returns>
         public bool TryStart(InfernalGame game)
         {
             if (Active || game == null || game.Player == null || game.Player.IsDead) return false;
@@ -68,6 +116,11 @@ namespace Alis.Sample.InfernalProtocol
             return true;
         }
 
+        /// <summary>
+        /// Updates the game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="dt">The dt</param>
         public void Update(InfernalGame game, float dt)
         {
             if (!Active) { UpdatePrompt(game); return; }
@@ -105,6 +158,9 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Cancels this instance
+        /// </summary>
         public void Cancel()
         {
             Active = false;

@@ -138,6 +138,9 @@ namespace Alis.Sample.BeatEmUp
     /// <summary>Catalog of the five Neon City zones.</summary>
     public static class LevelCatalog
     {
+        /// <summary>
+        /// The build
+        /// </summary>
         private static readonly List<LevelDef> Levels = Build();
 
         /// <summary>Gets all zones.</summary>
@@ -151,6 +154,10 @@ namespace Alis.Sample.BeatEmUp
             return Levels[index];
         }
 
+        /// <summary>
+        /// Builds
+        /// </summary>
+        /// <returns>The levels</returns>
         private static List<LevelDef> Build()
         {
             List<LevelDef> levels = new List<LevelDef>
@@ -169,6 +176,10 @@ namespace Alis.Sample.BeatEmUp
             return levels;
         }
 
+        /// <summary>
+        /// Builds the downtown
+        /// </summary>
+        /// <returns>The level</returns>
         private static LevelDef BuildDowntown()
         {
             LevelDef level = new LevelDef
@@ -219,6 +230,10 @@ namespace Alis.Sample.BeatEmUp
             return level;
         }
 
+        /// <summary>
+        /// Builds the subway
+        /// </summary>
+        /// <returns>The level</returns>
         private static LevelDef BuildSubway()
         {
             LevelDef level = new LevelDef
@@ -274,6 +289,10 @@ namespace Alis.Sample.BeatEmUp
             return level;
         }
 
+        /// <summary>
+        /// Builds the industrial
+        /// </summary>
+        /// <returns>The level</returns>
         private static LevelDef BuildIndustrial()
         {
             LevelDef level = new LevelDef
@@ -328,6 +347,10 @@ namespace Alis.Sample.BeatEmUp
             return level;
         }
 
+        /// <summary>
+        /// Builds the headquarters
+        /// </summary>
+        /// <returns>The level</returns>
         private static LevelDef BuildHeadquarters()
         {
             LevelDef level = new LevelDef
@@ -384,6 +407,10 @@ namespace Alis.Sample.BeatEmUp
             return level;
         }
 
+        /// <summary>
+        /// Builds the rooftop
+        /// </summary>
+        /// <returns>The level</returns>
         private static LevelDef BuildRooftop()
         {
             LevelDef level = new LevelDef
@@ -432,6 +459,14 @@ namespace Alis.Sample.BeatEmUp
             return level;
         }
 
+        /// <summary>
+        /// Arenas the camera x
+        /// </summary>
+        /// <param name="cameraX">The camera</param>
+        /// <param name="name">The name</param>
+        /// <param name="boss">The boss</param>
+        /// <param name="waves">The waves</param>
+        /// <returns>The arena def</returns>
         private static ArenaDef Arena(float cameraX, string name, bool boss, params WaveDef[] waves)
         {
             return new ArenaDef
@@ -446,11 +481,25 @@ namespace Alis.Sample.BeatEmUp
             };
         }
 
+        /// <summary>
+        /// Waves the spawns
+        /// </summary>
+        /// <param name="spawns">The spawns</param>
+        /// <returns>The wave def</returns>
         private static WaveDef Wave(params EnemySpawnDef[] spawns)
         {
             return new WaveDef { Spawns = new List<EnemySpawnDef>(spawns) };
         }
 
+        /// <summary>
+        /// Spawns the kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="side">The side</param>
+        /// <param name="edgeOffset">The edge offset</param>
+        /// <param name="laneOffset">The lane offset</param>
+        /// <param name="delay">The delay</param>
+        /// <returns>The enemy spawn def</returns>
         private static EnemySpawnDef Spawn(EnemyKind kind, int side, float edgeOffset, float laneOffset, float delay)
         {
             return new EnemySpawnDef
@@ -463,6 +512,11 @@ namespace Alis.Sample.BeatEmUp
             };
         }
 
+        /// <summary>
+        /// Propses the items
+        /// </summary>
+        /// <param name="items">The items</param>
+        /// <returns>The list</returns>
         private static List<PropDef> Props(params (PropType type, float x, float y, PickupKind? drop)[] items)
         {
             List<PropDef> list = new List<PropDef>();
@@ -474,6 +528,11 @@ namespace Alis.Sample.BeatEmUp
             return list;
         }
 
+        /// <summary>
+        /// Ambients the items
+        /// </summary>
+        /// <param name="items">The items</param>
+        /// <returns>The list</returns>
         private static List<AmbientDef> Ambient(params (float x, float y, Color color)[] items)
         {
             List<AmbientDef> list = new List<AmbientDef>();

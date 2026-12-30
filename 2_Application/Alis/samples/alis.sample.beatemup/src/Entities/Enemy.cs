@@ -73,6 +73,10 @@ namespace Alis.Sample.BeatEmUp
         public bool CanAttackNow => IsAlive && AttackCooldown <= 0f && State == FighterState.Neutral &&
                                     AiState != EnemyAiState.Attack && !IsTelegraphing;
 
+        /// <summary>
+        /// Configures the kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
         private void Configure(EnemyKind kind)
         {
             switch (kind)

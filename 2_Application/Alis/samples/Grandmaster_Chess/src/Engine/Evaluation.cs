@@ -11,6 +11,11 @@ namespace Alis.Sample.GrandmasterChess
     /// <summary>Static evaluation in centipawns. Positive values favour the side to move in search.</summary>
     public static class Evaluation
     {
+        /// <summary>
+        /// Evaluates the for side to move using the specified pos
+        /// </summary>
+        /// <param name="pos">The pos</param>
+        /// <returns>The int</returns>
         public static int EvaluateForSideToMove(ChessPosition pos)
         {
             int white = EvaluateWhite(pos);
@@ -117,6 +122,13 @@ namespace Alis.Sample.GrandmasterChess
             return score;
         }
 
+        /// <summary>
+        /// Mobilities the pos
+        /// </summary>
+        /// <param name="pos">The pos</param>
+        /// <param name="color">The color</param>
+        /// <param name="weight">The weight</param>
+        /// <returns>The int</returns>
         private static int Mobility(ChessPosition pos, PieceColor color, int weight)
         {
             int total = 0;
@@ -161,6 +173,11 @@ namespace Alis.Sample.GrandmasterChess
             return total * weight;
         }
 
+        /// <summary>
+        /// Pawns the advance using the specified own row
+        /// </summary>
+        /// <param name="ownRow">The own row</param>
+        /// <returns>The int</returns>
         private static int PawnAdvance(int ownRow)
         {
             switch (ownRow)
@@ -174,6 +191,11 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Passeds the pawn bonus using the specified row
+        /// </summary>
+        /// <param name="row">The row</param>
+        /// <returns>The int</returns>
         private static int PassedPawnBonus(int row)
         {
             // row is absolute row (0 = eighth rank), white pawns advance toward 0.
@@ -190,21 +212,52 @@ namespace Alis.Sample.GrandmasterChess
             }
         }
 
+        /// <summary>
+        /// Centers the file bonus using the specified f
+        /// </summary>
+        /// <param name="f">The </param>
+        /// <returns>The int</returns>
         private static int CenterFileBonus(int f) => (f == 3 || f == 4) ? 14 : (f == 2 || f == 5) ? 6 : 0;
+        /// <summary>
+        /// Developments the bonus using the specified own row
+        /// </summary>
+        /// <param name="ownRow">The own row</param>
+        /// <param name="homeRow">The home row</param>
+        /// <param name="value">The value</param>
+        /// <returns>The int</returns>
         private static int DevelopmentBonus(int ownRow, int homeRow, int value) => ownRow == homeRow ? -value : 0;
 
+        /// <summary>
+        /// Knights the position using the specified f
+        /// </summary>
+        /// <param name="f">The </param>
+        /// <param name="r">The </param>
+        /// <returns>The int</returns>
         private static int KnightPosition(int f, int r)
         {
             double distance = Math.Abs(f - 3.5) + Math.Abs(r - 3.5);
             return (int)Math.Round(28 - distance * 6);
         }
 
+        /// <summary>
+        /// Bishops the position using the specified f
+        /// </summary>
+        /// <param name="f">The </param>
+        /// <param name="r">The </param>
+        /// <returns>The int</returns>
         private static int BishopPosition(int f, int r)
         {
             double distance = Math.Abs(f - 3.5) + Math.Abs(r - 3.5);
             return (int)Math.Round(12 - distance * 1.5);
         }
 
+        /// <summary>
+        /// Rooks the position using the specified f
+        /// </summary>
+        /// <param name="f">The </param>
+        /// <param name="r">The </param>
+        /// <param name="ownRow">The own row</param>
+        /// <returns>The bonus</returns>
         private static int RookPosition(int f, int r, int ownRow)
         {
             int bonus = 0;
@@ -213,6 +266,14 @@ namespace Alis.Sample.GrandmasterChess
             return bonus;
         }
 
+        /// <summary>
+        /// Kings the position using the specified pos
+        /// </summary>
+        /// <param name="pos">The pos</param>
+        /// <param name="sq">The sq</param>
+        /// <param name="white">The white</param>
+        /// <param name="middlegame">The middlegame</param>
+        /// <returns>The score</returns>
         private static int KingPosition(ChessPosition pos, int sq, bool white, bool middlegame)
         {
             int f = sq & 7, r = sq >> 3;

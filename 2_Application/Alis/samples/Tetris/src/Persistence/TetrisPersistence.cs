@@ -13,27 +13,88 @@ using System.Text;
 
 namespace Alis.Sample.Tetris
 {
+    /// <summary>
+    /// The tetris settings class
+    /// </summary>
     public sealed class TetrisSettings
     {
+        /// <summary>
+        /// The music enabled
+        /// </summary>
         public bool MusicEnabled = true;
+        /// <summary>
+        /// The sfx enabled
+        /// </summary>
         public bool SfxEnabled = true;
+        /// <summary>
+        /// The music volume
+        /// </summary>
         public int MusicVolume = 45;
+        /// <summary>
+        /// The sfx volume
+        /// </summary>
         public int SfxVolume = 72;
+        /// <summary>
+        /// The das seconds
+        /// </summary>
         public double DasSeconds = 0.167;
+        /// <summary>
+        /// The arr seconds
+        /// </summary>
         public double ArrSeconds = 0.033;
+        /// <summary>
+        /// The lock delay
+        /// </summary>
         public double LockDelay = 0.5;
+        /// <summary>
+        /// The default start level
+        /// </summary>
         public int DefaultStartLevel = 1;
+        /// <summary>
+        /// The ghost enabled
+        /// </summary>
         public bool GhostEnabled = true;
+        /// <summary>
+        /// The ghost opacity
+        /// </summary>
         public double GhostOpacity = 0.35;
+        /// <summary>
+        /// The next count
+        /// </summary>
         public int NextCount = 5;
+        /// <summary>
+        /// The board size
+        /// </summary>
         public int BoardSize = 1;
+        /// <summary>
+        /// The classic
+        /// </summary>
         public VisualTheme Theme = VisualTheme.Classic;
+        /// <summary>
+        /// The beveled
+        /// </summary>
         public BlockStyle BlockStyle = BlockStyle.Beveled;
+        /// <summary>
+        /// The background style
+        /// </summary>
         public int BackgroundStyle = 0;
+        /// <summary>
+        /// The show grid
+        /// </summary>
         public bool ShowGrid = true;
+        /// <summary>
+        /// The default keys
+        /// </summary>
         public int[] KeyBindings = DefaultKeys();
+        /// <summary>
+        /// The default color overrides
+        /// </summary>
         public int[] PieceColorOverrides = DefaultColorOverrides();
 
+        /// <summary>
+        /// Defaults the keys
+        /// </summary>
+        /// <returns>The int array</returns>
         public static int[] DefaultKeys()
         {
             return new[]
@@ -44,11 +105,20 @@ namespace Alis.Sample.Tetris
             };
         }
 
+        /// <summary>
+        /// Defaults the color overrides
+        /// </summary>
+        /// <returns>The int array</returns>
         public static int[] DefaultColorOverrides()
         {
             return new[] { -1, -1, -1, -1, -1, -1, -1 };
         }
 
+        /// <summary>
+        /// Gets the key using the specified action
+        /// </summary>
+        /// <param name="action">The action</param>
+        /// <returns>The console key</returns>
         public ConsoleKey GetKey(TetrisAction action)
         {
             int idx = (int)action;
@@ -58,6 +128,11 @@ namespace Alis.Sample.Tetris
             return (ConsoleKey)value;
         }
 
+        /// <summary>
+        /// Sets the key using the specified action
+        /// </summary>
+        /// <param name="action">The action</param>
+        /// <param name="key">The key</param>
         public void SetKey(TetrisAction action, ConsoleKey key)
         {
             int idx = (int)action;
@@ -66,6 +141,9 @@ namespace Alis.Sample.Tetris
             KeyBindings[idx] = (int)key;
         }
 
+        /// <summary>
+        /// Sanitizes this instance
+        /// </summary>
         public void Sanitize()
         {
             MusicVolume = Clamp(MusicVolume, 0, 100);
@@ -86,7 +164,22 @@ namespace Alis.Sample.Tetris
             for (int i = 0; i < 7; i++) if (PieceColorOverrides[i] < -1 || PieceColorOverrides[i] > 0xFFFFFF) PieceColorOverrides[i] = -1;
         }
 
+        /// <summary>
+        /// Clamps the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The int</returns>
         internal static int Clamp(int value, int min, int max) => Math.Max(min, Math.Min(max, value));
+        /// <summary>
+        /// Safes the range using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The double</returns>
         internal static double SafeRange(double value, double min, double max, double fallback)
         {
             if (double.IsNaN(value) || double.IsInfinity(value)) return fallback;
@@ -94,30 +187,100 @@ namespace Alis.Sample.Tetris
         }
     }
 
+    /// <summary>
+    /// The tetris stats block class
+    /// </summary>
     public sealed class TetrisStatsBlock
     {
+        /// <summary>
+        /// The games played
+        /// </summary>
         public int GamesPlayed;
+        /// <summary>
+        /// The games finished
+        /// </summary>
         public int GamesFinished;
+        /// <summary>
+        /// The games completed
+        /// </summary>
         public int GamesCompleted;
+        /// <summary>
+        /// The high score
+        /// </summary>
         public int HighScore;
+        /// <summary>
+        /// The highest level
+        /// </summary>
         public int HighestLevel = 1;
+        /// <summary>
+        /// The highest lines
+        /// </summary>
         public int HighestLines;
+        /// <summary>
+        /// The total lines
+        /// </summary>
         public int TotalLines;
+        /// <summary>
+        /// The total play time
+        /// </summary>
         public double TotalPlayTime;
+        /// <summary>
+        /// The tetrises
+        /// </summary>
         public int Tetrises;
+        /// <summary>
+        /// The spins
+        /// </summary>
         public int TSpins;
+        /// <summary>
+        /// The spin minis
+        /// </summary>
         public int TSpinMinis;
+        /// <summary>
+        /// The spin fulls
+        /// </summary>
         public int TSpinFulls;
+        /// <summary>
+        /// The perfect clears
+        /// </summary>
         public int PerfectClears;
+        /// <summary>
+        /// The max combo
+        /// </summary>
         public int MaxCombo;
+        /// <summary>
+        /// The max back to back
+        /// </summary>
         public int MaxBackToBack;
+        /// <summary>
+        /// The pieces used
+        /// </summary>
         public int PiecesUsed;
+        /// <summary>
+        /// The hold uses
+        /// </summary>
         public int HoldUses;
+        /// <summary>
+        /// The soft drop cells
+        /// </summary>
         public int SoftDropCells;
+        /// <summary>
+        /// The hard drop cells
+        /// </summary>
         public int HardDropCells;
+        /// <summary>
+        /// The lines by piece
+        /// </summary>
         public int[] LinesByPiece = new int[7];
+        /// <summary>
+        /// The pieces by type
+        /// </summary>
         public int[] PiecesByType = new int[7];
 
+        /// <summary>
+        /// Records the r
+        /// </summary>
+        /// <param name="r">The </param>
         public void Record(TetrisRunResult r)
         {
             if (r == null) return;
@@ -147,6 +310,11 @@ namespace Alis.Sample.Tetris
             }
         }
 
+        /// <summary>
+        /// Lines the share using the specified piece index
+        /// </summary>
+        /// <param name="pieceIndex">The piece index</param>
+        /// <returns>The double</returns>
         public double LineShare(int pieceIndex)
         {
             if (pieceIndex < 0 || pieceIndex >= 7) return 0.0;
@@ -155,6 +323,11 @@ namespace Alis.Sample.Tetris
             return total > 0 ? (double)Math.Max(0, LinesByPiece[pieceIndex]) / total * 100.0 : 0.0;
         }
 
+        /// <summary>
+        /// Pieces the share using the specified piece index
+        /// </summary>
+        /// <param name="pieceIndex">The piece index</param>
+        /// <returns>The double</returns>
         public double PieceShare(int pieceIndex)
         {
             if (pieceIndex < 0 || pieceIndex >= 7) return 0.0;
@@ -164,52 +337,170 @@ namespace Alis.Sample.Tetris
         }
     }
 
+    /// <summary>
+    /// The tetris score entry class
+    /// </summary>
     public sealed class TetrisScoreEntry
     {
+        /// <summary>
+        /// The score
+        /// </summary>
         public int Score;
+        /// <summary>
+        /// The mode
+        /// </summary>
         public GameMode Mode;
+        /// <summary>
+        /// The level
+        /// </summary>
         public int Level;
+        /// <summary>
+        /// The lines
+        /// </summary>
         public int Lines;
+        /// <summary>
+        /// The duration seconds
+        /// </summary>
         public double DurationSeconds;
+        /// <summary>
+        /// The pieces used
+        /// </summary>
         public int PiecesUsed;
+        /// <summary>
+        /// The tetrises
+        /// </summary>
         public int Tetrises;
+        /// <summary>
+        /// The spins
+        /// </summary>
         public int TSpins;
+        /// <summary>
+        /// The max combo
+        /// </summary>
         public int MaxCombo;
+        /// <summary>
+        /// The completed
+        /// </summary>
         public bool Completed;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string ChallengeId = string.Empty;
+        /// <summary>
+        /// The date utc
+        /// </summary>
         public DateTime DateUtc;
     }
 
+    /// <summary>
+    /// The tetris history entry class
+    /// </summary>
     public sealed class TetrisHistoryEntry
     {
+        /// <summary>
+        /// The score
+        /// </summary>
         public int Score;
+        /// <summary>
+        /// The mode
+        /// </summary>
         public GameMode Mode;
+        /// <summary>
+        /// The level
+        /// </summary>
         public int Level;
+        /// <summary>
+        /// The lines
+        /// </summary>
         public int Lines;
+        /// <summary>
+        /// The duration seconds
+        /// </summary>
         public double DurationSeconds;
+        /// <summary>
+        /// The pieces used
+        /// </summary>
         public int PiecesUsed;
+        /// <summary>
+        /// The tetrises
+        /// </summary>
         public int Tetrises;
+        /// <summary>
+        /// The spins
+        /// </summary>
         public int TSpins;
+        /// <summary>
+        /// The max combo
+        /// </summary>
         public int MaxCombo;
+        /// <summary>
+        /// The completed
+        /// </summary>
         public bool Completed;
+        /// <summary>
+        /// The challenge won
+        /// </summary>
         public bool ChallengeWon;
+        /// <summary>
+        /// The challenge failed
+        /// </summary>
         public bool ChallengeFailed;
+        /// <summary>
+        /// The ended by abandon
+        /// </summary>
         public bool EndedByAbandon;
+        /// <summary>
+        /// The time expired
+        /// </summary>
         public bool TimeExpired;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string ChallengeId = string.Empty;
+        /// <summary>
+        /// The date utc
+        /// </summary>
         public DateTime DateUtc;
     }
 
+    /// <summary>
+    /// The tetris save data class
+    /// </summary>
     public sealed class TetrisSaveData
     {
+        /// <summary>
+        /// The tetris settings
+        /// </summary>
         public TetrisSettings Settings = new TetrisSettings();
+        /// <summary>
+        /// The tetris stats block
+        /// </summary>
         public TetrisStatsBlock Overall = new TetrisStatsBlock();
+        /// <summary>
+        /// The create mode stats
+        /// </summary>
         public TetrisStatsBlock[] ModeStats = CreateModeStats();
+        /// <summary>
+        /// The tetris score entry
+        /// </summary>
         public readonly List<TetrisScoreEntry> Leaderboard = new List<TetrisScoreEntry>();
+        /// <summary>
+        /// The tetris history entry
+        /// </summary>
         public readonly List<TetrisHistoryEntry> History = new List<TetrisHistoryEntry>();
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         public readonly Dictionary<string, DateTime> UnlockedAchievements = new Dictionary<string, DateTime>(StringComparer.Ordinal);
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         public readonly Dictionary<string, ChallengeProgress> ChallengeProgress = new Dictionary<string, ChallengeProgress>(StringComparer.Ordinal);
 
+        /// <summary>
+        /// Creates the mode stats
+        /// </summary>
+        /// <returns>The data</returns>
         public static TetrisStatsBlock[] CreateModeStats()
         {
             TetrisStatsBlock[] data = new TetrisStatsBlock[7];
@@ -218,13 +509,32 @@ namespace Alis.Sample.Tetris
         }
     }
 
+    /// <summary>
+    /// The tetris save system class
+    /// </summary>
     public static class TetrisSaveSystem
     {
+        /// <summary>
+        /// The header
+        /// </summary>
         public const string Header = "TETRIS_BLOCK_MASTER_SAVE_V1";
+        /// <summary>
+        /// The file name
+        /// </summary>
         private const string FileName = "tetris_block_master_v1.sav";
+        /// <summary>
+        /// The invariant culture
+        /// </summary>
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+        /// <summary>
+        /// The stat field count
+        /// </summary>
         private const int StatFieldCount = 33;
 
+        /// <summary>
+        /// Gets the default directory
+        /// </summary>
+        /// <returns>The string</returns>
         public static string GetDefaultDirectory()
         {
             string root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -232,32 +542,87 @@ namespace Alis.Sample.Tetris
             return Path.Combine(root, "TetrisBlockMaster", "Save");
         }
 
+        /// <summary>
+        /// Saves the path using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <returns>The string</returns>
         public static string SavePath(string directory)
         {
             if (string.IsNullOrWhiteSpace(directory)) directory = GetDefaultDirectory();
             return Path.Combine(directory, FileName);
         }
 
+        /// <summary>
+        /// Bs the 64 using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string B64(string value) => Convert.ToBase64String(Encoding.UTF8.GetBytes(value ?? string.Empty));
+        /// <summary>
+        /// Uns the b 64 using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string UnB64(string value) => Encoding.UTF8.GetString(Convert.FromBase64String(value ?? string.Empty));
+        /// <summary>
+        /// Clamps the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The int</returns>
         private static int Clamp(int value, int min, int max) => Math.Max(min, Math.Min(max, value));
+        /// <summary>
+        /// Parses the bool using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The bool</returns>
         private static bool ParseBool(string value) => value == "1";
+        /// <summary>
+        /// Parses the double using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The result</returns>
         private static double ParseDouble(string value, double fallback)
         {
             if (!double.TryParse(value, NumberStyles.Float, Inv, out double result) || double.IsNaN(result) || double.IsInfinity(result)) return fallback;
             return result;
         }
+        /// <summary>
+        /// Nons the negative using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The double</returns>
         private static double NonNegative(string value) => Math.Max(0.0, ParseDouble(value, 0.0));
+        /// <summary>
+        /// Parses the long using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The long</returns>
         private static long ParseLong(string value, long fallback)
         {
             return long.TryParse(value, NumberStyles.Integer, Inv, out long result) ? result : fallback;
         }
+        /// <summary>
+        /// Parses the date using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The date time</returns>
         private static DateTime ParseDate(string value)
         {
             long ticks = ParseLong(value, 0);
             return ticks >= DateTime.MinValue.Ticks && ticks <= DateTime.MaxValue.Ticks ? new DateTime(ticks, DateTimeKind.Utc) : DateTime.UtcNow;
         }
 
+        /// <summary>
+        /// Appends the stats using the specified sb
+        /// </summary>
+        /// <param name="sb">The sb</param>
+        /// <param name="key">The key</param>
+        /// <param name="st">The st</param>
         private static void AppendStats(StringBuilder sb, string key, TetrisStatsBlock st)
         {
             st = st ?? new TetrisStatsBlock();
@@ -273,6 +638,12 @@ namespace Alis.Sample.Tetris
             sb.AppendLine();
         }
 
+        /// <summary>
+        /// Parses the stats using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <param name="offset">The offset</param>
+        /// <returns>The st</returns>
         private static TetrisStatsBlock ParseStats(string[] p, int offset)
         {
             TetrisStatsBlock st = new TetrisStatsBlock();
@@ -301,6 +672,13 @@ namespace Alis.Sample.Tetris
             return st;
         }
 
+        /// <summary>
+        /// Saves the directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="data">The data</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         public static bool Save(string directory, TetrisSaveData data, out string error)
         {
             error = string.Empty;
@@ -368,6 +746,12 @@ namespace Alis.Sample.Tetris
             catch (Exception ex) { error = "Save failed: " + ex.Message; return false; }
         }
 
+        /// <summary>
+        /// Loads the directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="error">The error</param>
+        /// <returns>The tetris save data</returns>
         public static TetrisSaveData Load(string directory, out string error)
         {
             error = string.Empty;
@@ -518,6 +902,10 @@ namespace Alis.Sample.Tetris
             }
         }
 
+        /// <summary>
+        /// Sorts the and trim using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
         private static void SortAndTrim(TetrisSaveData data)
         {
             data.Leaderboard.Sort((a, b) => b.Score != a.Score ? b.Score.CompareTo(a.Score) : b.DateUtc.CompareTo(a.DateUtc));
@@ -537,12 +925,31 @@ namespace Alis.Sample.Tetris
     /// <summary>Coordinates persistence, statistics, records, achievements and challenge progress outside the simulation.</summary>
     public sealed class GameConfiguration
     {
+        /// <summary>
+        /// The directory
+        /// </summary>
         public readonly string Directory;
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         public readonly HashSet<string> LastRunNewAchievements = new HashSet<string>(StringComparer.Ordinal);
+        /// <summary>
+        /// The data
+        /// </summary>
         public TetrisSaveData Data;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string LastError = string.Empty;
+        /// <summary>
+        /// The last run new high score
+        /// </summary>
         public bool LastRunNewHighScore;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="GameConfiguration"/> class
+        /// </summary>
+        /// <param name="directory">The directory</param>
         public GameConfiguration(string directory = null)
         {
             Directory = string.IsNullOrWhiteSpace(directory) ? TetrisSaveSystem.GetDefaultDirectory() : directory;
@@ -550,10 +957,24 @@ namespace Alis.Sample.Tetris
             if (!string.IsNullOrEmpty(error) && error != "No save file.") LastError = error;
         }
 
+        /// <summary>
+        /// Gets the value of the settings
+        /// </summary>
         public TetrisSettings Settings => Data.Settings;
+        /// <summary>
+        /// Gets the value of the overall
+        /// </summary>
         public TetrisStatsBlock Overall => Data.Overall;
+        /// <summary>
+        /// Gets the value of the stats
+        /// </summary>
         public TetrisStatsBlock Stats => Data.Overall;
 
+        /// <summary>
+        /// Modes the stats using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <returns>The tetris stats block</returns>
         public TetrisStatsBlock ModeStats(GameMode mode)
         {
             int idx = (int)mode;
@@ -561,8 +982,17 @@ namespace Alis.Sample.Tetris
             return Data.ModeStats[idx];
         }
 
+        /// <summary>
+        /// Gets the mode high score using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <returns>The int</returns>
         public int GetModeHighScore(GameMode mode) => ModeStats(mode).HighScore;
 
+        /// <summary>
+        /// Saves this instance
+        /// </summary>
+        /// <returns>The ok</returns>
         public bool Save()
         {
             bool ok = TetrisSaveSystem.Save(Directory, Data, out string error);
@@ -570,14 +1000,28 @@ namespace Alis.Sample.Tetris
             return ok;
         }
 
+        /// <summary>
+        /// Reloads this instance
+        /// </summary>
         public void Reload()
         {
             Data = TetrisSaveSystem.Load(Directory, out string error);
             LastError = string.IsNullOrEmpty(error) || error == "No save file." ? string.Empty : error;
         }
 
+        /// <summary>
+        /// Ises the achievement unlocked using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The bool</returns>
         public bool IsAchievementUnlocked(string id) => !string.IsNullOrEmpty(id) && Data.UnlockedAchievements.ContainsKey(id);
 
+        /// <summary>
+        /// Gets the challenge progress using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="create">The create</param>
+        /// <returns>The cp</returns>
         public ChallengeProgress GetChallengeProgress(string id, bool create = false)
         {
             if (string.IsNullOrEmpty(id)) return null;
@@ -589,6 +1033,12 @@ namespace Alis.Sample.Tetris
             return cp;
         }
 
+        /// <summary>
+        /// Unlocks the from result using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
+        /// <param name="collect">The collect</param>
+        /// <returns>The changed</returns>
         private bool UnlockFromResult(TetrisRunResult result, bool collect)
         {
             bool changed = false;

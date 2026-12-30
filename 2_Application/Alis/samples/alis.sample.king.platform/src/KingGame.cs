@@ -60,6 +60,9 @@ namespace Alis.Sample.King.Platform
         GameOver
     }
 
+    /// <summary>
+    /// The king game class
+    /// </summary>
     public sealed class KingGame
     {
         /// <summary>Logical viewport width.</summary>

@@ -16,8 +16,16 @@ using Xunit;
 
 namespace Alis.Sample.InfernalProtocol.Test
 {
+    /// <summary>
+    /// The visual asset integrity tests class
+    /// </summary>
     public class VisualAssetIntegrityTests
     {
+        /// <summary>
+        /// Reads the embedded asset using the specified resource
+        /// </summary>
+        /// <param name="resource">The resource</param>
+        /// <returns>The byte array</returns>
         private static byte[] ReadEmbeddedAsset(string resource)
         {
             using Stream stream = typeof(InfernalGame).Assembly.GetManifestResourceStream("Alis.Assets.assets.zip");
@@ -33,6 +41,13 @@ namespace Alis.Sample.InfernalProtocol.Test
             return copy.ToArray();
         }
 
+        /// <summary>
+        /// Loads the top down bgra using the specified resource
+        /// </summary>
+        /// <param name="resource">The resource</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <returns>The pixels</returns>
         private static byte[] LoadTopDownBgra(string resource, out int width, out int height)
         {
             byte[] file = ReadEmbeddedAsset(resource);
@@ -52,6 +67,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             return pixels;
         }
 
+        /// <summary>
+        /// Tests that enemy and boss sheets should keep every animation row inside its own cell
+        /// </summary>
         [Fact]
         public void EnemyAndBossSheets_ShouldKeepEveryAnimationRowInsideItsOwnCell()
         {
@@ -94,6 +112,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             }
         }
 
+        /// <summary>
+        /// Tests that enemy death row should be ground aligned puddle that fits bottom of cell
+        /// </summary>
         [Fact]
         public void EnemyDeathRow_ShouldBeGroundAlignedPuddleThatFitsBottomOfCell()
         {
@@ -129,6 +150,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             }
         }
 
+        /// <summary>
+        /// Tests that effects project particle bursts to world position and renderer draws them
+        /// </summary>
         [Fact]
         public void Effects_ProjectParticleBurstsToWorldPositionAndRendererDrawsThem()
         {
@@ -164,6 +188,9 @@ namespace Alis.Sample.InfernalProtocol.Test
                 "Particle sprites should be queued in the rendered batch");
         }
 
+        /// <summary>
+        /// Tests that enemy kill should emit blood burst and mark death animation for renderer
+        /// </summary>
         [Fact]
         public void EnemyKill_ShouldEmitBloodBurstAndMarkDeathAnimationForRenderer()
         {
@@ -196,6 +223,9 @@ namespace Alis.Sample.InfernalProtocol.Test
             Assert.True(batch.Count > 500);
         }
 
+        /// <summary>
+        /// Tests that dead enemy should finish corpse fade and be removed from the active pool
+        /// </summary>
         [Fact]
         public void DeadEnemy_ShouldFinishCorpseFadeAndBeRemovedFromTheActivePool()
         {

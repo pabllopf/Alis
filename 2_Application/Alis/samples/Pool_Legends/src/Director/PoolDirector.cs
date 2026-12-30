@@ -17,109 +17,378 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.PoolLegends
 {
+    /// <summary>
+    /// The pool particle class
+    /// </summary>
     internal sealed class PoolParticle
     {
+        /// <summary>
+        /// The vy
+        /// </summary>
         public float X, Y, VX, VY;
+        /// <summary>
+        /// The size
+        /// </summary>
         public float Life, MaxLife, Size;
+        /// <summary>
+        /// The color
+        /// </summary>
         public Color Color;
+        /// <summary>
+        /// The image
+        /// </summary>
         public string Image = "Props/particle_spark.bmp";
+        /// <summary>
+        /// The gravity
+        /// </summary>
         public float Gravity;
     }
 
+    /// <summary>
+    /// The pool toast class
+    /// </summary>
     internal sealed class PoolToast
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Text = string.Empty;
+        /// <summary>
+        /// The color
+        /// </summary>
         public Color Color;
+        /// <summary>
+        /// The life
+        /// </summary>
         public float Life;
+        /// <summary>
+        /// The max life
+        /// </summary>
         public float MaxLife;
     }
 
+    /// <summary>
+    /// The pool director class
+    /// </summary>
+    /// <seealso cref="ImmediateModeGame"/>
     public sealed partial class PoolDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The design
+        /// </summary>
         public const float DesignW = 1280f;
+        /// <summary>
+        /// The design
+        /// </summary>
         public const float DesignH = 720f;
 
+        /// <summary>
+        /// The config
+        /// </summary>
         private readonly PoolConfiguration _config;
+        /// <summary>
+        /// The game
+        /// </summary>
         private readonly PoolGame _game;
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, Image> _images = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The pool particle
+        /// </summary>
         private readonly List<PoolParticle> _particles = new List<PoolParticle>();
+        /// <summary>
+        /// The pool toast
+        /// </summary>
         private readonly List<PoolToast> _toasts = new List<PoolToast>();
+        /// <summary>
+        /// The console key
+        /// </summary>
         private readonly HashSet<ConsoleKey> _keysDown = new HashSet<ConsoleKey>();
+        /// <summary>
+        /// The random
+        /// </summary>
         private readonly Random _rng = new Random(20260501);
 
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private PoolScreen _screen = PoolScreen.MainMenu;
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private PoolScreen _optionsReturn = PoolScreen.MainMenu;
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private PoolScreen _loadReturn = PoolScreen.MainMenu;
+        /// <summary>
+        /// The quick match
+        /// </summary>
         private PoolGameMode _selectedMode = PoolGameMode.QuickMatch;
+        /// <summary>
+        /// The eight ball
+        /// </summary>
         private RulesMode _selectedRules = RulesMode.EightBall;
+        /// <summary>
+        /// The intermediate
+        /// </summary>
         private AIDifficulty _selectedDifficulty = AIDifficulty.Intermediate;
+        /// <summary>
+        /// The player setup kind
+        /// </summary>
         private int _playerSetupKind; // 0 solo vs AI, 1 local 2P, 2 cutthroat 3P
+        /// <summary>
+        /// The name
+        /// </summary>
         private string _p1Name = "Player 1";
+        /// <summary>
+        /// The name
+        /// </summary>
         private string _p2Name = "Player 2";
+        /// <summary>
+        /// The name
+        /// </summary>
         private string _p3Name = "Rival";
+        /// <summary>
+        /// The editing name
+        /// </summary>
         private int _editingName = -1;
+        /// <summary>
+        /// The eight ball
+        /// </summary>
         private RulesConfig _draftConfig = RulesConfig.ForMode(RulesMode.EightBall);
+        /// <summary>
+        /// The mode card
+        /// </summary>
         private int _modeCard;
+        /// <summary>
+        /// The training tab
+        /// </summary>
         private int _trainingTab;
+        /// <summary>
+        /// The training selected
+        /// </summary>
         private int _trainingSelected;
+        /// <summary>
+        /// The challenge selected
+        /// </summary>
         private int _challengeSelected;
+        /// <summary>
+        /// The scenario selected
+        /// </summary>
         private int _scenarioSelected;
+        /// <summary>
+        /// The custom tab
+        /// </summary>
         private int _customTab;
+        /// <summary>
+        /// The custom selected
+        /// </summary>
         private int _customSelected;
+        /// <summary>
+        /// The editor preset
+        /// </summary>
         private int _editorPreset;
+        /// <summary>
+        /// The editor tool
+        /// </summary>
         private int _editorTool;
+        /// <summary>
+        /// The editor add ball
+        /// </summary>
         private int _editorAddBall = 3;
+        /// <summary>
+        /// The editor save slot
+        /// </summary>
         private int _editorSaveSlot = 1;
+        /// <summary>
+        /// The editor dragging ball
+        /// </summary>
         private int _editorDraggingBall = -1;
+        /// <summary>
+        /// The editor versus ai
+        /// </summary>
         private bool _editorVersusAi;
+        /// <summary>
+        /// The tournament size
+        /// </summary>
         private int _tournamentSize = 4;
+        /// <summary>
+        /// The eight ball
+        /// </summary>
         private RulesMode _tournamentRules = RulesMode.EightBall;
+        /// <summary>
+        /// The intermediate
+        /// </summary>
         private AIDifficulty _tournamentDifficulty = AIDifficulty.Intermediate;
 
+        /// <summary>
+        /// The paused
+        /// </summary>
         private bool _paused;
+        /// <summary>
+        /// The match finished handled
+        /// </summary>
         private bool _matchFinishedHandled;
+        /// <summary>
+        /// The training finished handled
+        /// </summary>
         private bool _trainingFinishedHandled;
+        /// <summary>
+        /// The challenge finished handled
+        /// </summary>
         private bool _challengeFinishedHandled;
+        /// <summary>
+        /// The result dismissed
+        /// </summary>
         private bool _resultDismissed;
+        /// <summary>
+        /// The result won
+        /// </summary>
         private bool _resultWon;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _resultTitle = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _lastRewardMessage = string.Empty;
+        /// <summary>
+        /// The last summary
+        /// </summary>
         private MatchSummary _lastSummary;
+        /// <summary>
+        /// The last tournament report
+        /// </summary>
         private TournamentReport _lastTournamentReport;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _lastCareerSummary = string.Empty;
+        /// <summary>
+        /// The last history count
+        /// </summary>
         private int _lastHistoryCount;
+        /// <summary>
+        /// The pending table click
+        /// </summary>
         private bool _pendingTableClick;
+        /// <summary>
+        /// The pending click
+        /// </summary>
         private float _pendingClickX, _pendingClickY;
+        /// <summary>
+        /// The was ai preparing
+        /// </summary>
         private bool _wasAiPreparing;
 
+        /// <summary>
+        /// The time
+        /// </summary>
         private float _time;
+        /// <summary>
+        /// The screen fade
+        /// </summary>
         private float _screenFade = 1f;
+        /// <summary>
+        /// The frame time smoothed
+        /// </summary>
         private float _frameTimeSmoothed = 1f / 60f;
+        /// <summary>
+        /// The last mouse
+        /// </summary>
         private float _mouseX, _mouseY, _lastMouseX, _lastMouseY;
+        /// <summary>
+        /// The mouse moved
+        /// </summary>
         private bool _mouseValid, _mouseMoved;
+        /// <summary>
+        /// The right down
+        /// </summary>
         private bool _leftPressed, _leftDown, _rightPressed, _rightDown;
+        /// <summary>
+        /// The shake
+        /// </summary>
         private float _shakeTime, _shakeAmount, _shakeX, _shakeY;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _bannerText = string.Empty;
+        /// <summary>
+        /// The color
+        /// </summary>
         private Color _bannerColor = new Color(255, 210, 110, 255);
+        /// <summary>
+        /// The banner timer
+        /// </summary>
         private float _bannerTimer;
+        /// <summary>
+        /// The cached prediction
+        /// </summary>
         private TrajectoryPrediction _cachedPrediction;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _predictionKey = string.Empty;
 
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The music ready
+        /// </summary>
         private bool _musicReady;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _musicTrack = string.Empty;
+        /// <summary>
+        /// The last music volume
+        /// </summary>
         private float _lastMusicVolume = -1f;
 
+        /// <summary>
+        /// Gets the value of the configuration
+        /// </summary>
         public PoolConfiguration Configuration => _config;
+        /// <summary>
+        /// Gets the value of the game
+        /// </summary>
         public PoolGame Game => _game;
+        /// <summary>
+        /// Gets the value of the profile
+        /// </summary>
         public PoolProfile Profile => _config.Profile;
+        /// <summary>
+        /// Gets the value of the settings
+        /// </summary>
         public PoolSettings Settings => _config.Settings;
+        /// <summary>
+        /// Gets the value of the screen
+        /// </summary>
         public PoolScreen Screen => _screen;
+        /// <summary>
+        /// Gets the value of the design width
+        /// </summary>
         protected override float DesignWidth => DesignW;
+        /// <summary>
+        /// Gets the value of the design height
+        /// </summary>
         protected override float DesignHeight => DesignH;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PoolDirector"/> class
+        /// </summary>
         public PoolDirector() : this(null) { }
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PoolDirector"/> class
+        /// </summary>
+        /// <param name="config">The config</param>
         public PoolDirector(PoolConfiguration config)
         {
             _config = config ?? new PoolConfiguration();
@@ -135,6 +404,9 @@ namespace Alis.Sample.PoolLegends
         //  Lifecycle, assets, audio, toasts and particles
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Ons the game start
+        /// </summary>
         protected override void OnGameStart()
         {
             _config.Settings.Sanitize();
@@ -143,12 +415,20 @@ namespace Alis.Sample.PoolLegends
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Ons the game exit
+        /// </summary>
         protected override void OnGameExit()
         {
             try { _config.SaveSettings(); _config.SaveProfile(); } catch (Exception) { }
             try { if (_musicReady) _music.Stop(); } catch (Exception) { }
         }
 
+        /// <summary>
+        /// Gets the image using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <returns>The loaded</returns>
         private Image GetImage(string name)
         {
             if (string.IsNullOrWhiteSpace(name)) return null;
@@ -158,6 +438,11 @@ namespace Alis.Sample.PoolLegends
             return loaded;
         }
 
+        /// <summary>
+        /// Sfxes the file
+        /// </summary>
+        /// <param name="file">The file</param>
+        /// <param name="scale">The scale</param>
         private void Sfx(string file, float scale = 1f)
         {
             if (string.IsNullOrEmpty(file)) return;
@@ -167,6 +452,9 @@ namespace Alis.Sample.PoolLegends
             try { PlaySound(file, volume); } catch (Exception) { }
         }
 
+        /// <summary>
+        /// Updates the music track
+        /// </summary>
         private void UpdateMusicTrack()
         {
             string wanted = "Audio/music_menu.wav";
@@ -197,6 +485,12 @@ namespace Alis.Sample.PoolLegends
             catch (Exception) { }
         }
 
+        /// <summary>
+        /// Shows the toast using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="color">The color</param>
+        /// <param name="life">The life</param>
         private void ShowToast(string text, Color color, float life = 3.4f)
         {
             if (string.IsNullOrWhiteSpace(text)) return;
@@ -205,17 +499,44 @@ namespace Alis.Sample.PoolLegends
             while (_toasts.Count > 6) _toasts.RemoveAt(0);
         }
 
+        /// <summary>
+        /// Shows the banner using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="color">The color</param>
+        /// <param name="seconds">The seconds</param>
         private void ShowBanner(string text, Color color, float seconds = 2.4f)
         {
             _bannerText = text ?? string.Empty; _bannerColor = color; _bannerTimer = seconds;
         }
 
+        /// <summary>
+        /// Spawns the particle using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="vx">The vx</param>
+        /// <param name="vy">The vy</param>
+        /// <param name="life">The life</param>
+        /// <param name="size">The size</param>
+        /// <param name="color">The color</param>
+        /// <param name="image">The image</param>
+        /// <param name="gravity">The gravity</param>
         private void SpawnParticle(float x, float y, float vx, float vy, float life, float size, Color color, string image = "Props/particle_spark.bmp", float gravity = 0f)
         {
             if (!_config.Settings.Particles || _particles.Count >= 320) return;
             _particles.Add(new PoolParticle { X = x, Y = y, VX = vx, VY = vy, Life = life, MaxLife = life, Size = size, Color = color, Image = image, Gravity = gravity });
         }
 
+        /// <summary>
+        /// Spawns the burst using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="color">The color</param>
+        /// <param name="count">The count</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="image">The image</param>
         private void SpawnBurst(float x, float y, Color color, int count = 8, float speed = 90f, string image = "Props/particle_spark.bmp")
         {
             for (int i = 0; i < count; i++)
@@ -226,6 +547,10 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Updates the particles using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateParticles(float dt)
         {
             for (int i = _particles.Count - 1; i >= 0; i--)
@@ -237,6 +562,9 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Reads the pointer
+        /// </summary>
         private void ReadPointer()
         {
             _lastMouseX = _mouseX; _lastMouseY = _mouseY;
@@ -259,6 +587,10 @@ namespace Alis.Sample.PoolLegends
         //  Frame update
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Updates the game using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         protected override void UpdateGame(float deltaTime)
         {
             _time += deltaTime;
@@ -274,6 +606,10 @@ namespace Alis.Sample.PoolLegends
             UpdateMusicTrack();
         }
 
+        /// <summary>
+        /// Updates the shake using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateShake(float dt)
         {
             if (_shakeTime > 0f)
@@ -286,12 +622,20 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Adds the shake using the specified amount
+        /// </summary>
+        /// <param name="amount">The amount</param>
         private void AddShake(float amount)
         {
             if (!_config.Settings.ScreenShake) return;
             _shakeAmount = Math.Max(_shakeAmount, Math.Min(7f, amount)); _shakeTime = 0.22f;
         }
 
+        /// <summary>
+        /// Updates the gameplay using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateGameplay(float dt)
         {
             if (_game.Match == null) return;
@@ -353,14 +697,27 @@ namespace Alis.Sample.PoolLegends
             else _pendingTableClick = false;
         }
 
+        /// <summary>
+        /// Ins the table area using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         private bool InTableArea(float x, float y) => x >= 14f && x <= 1018f && y >= 74f && y <= 656f;
 
+        /// <summary>
+        /// Ises the result overlay visible
+        /// </summary>
+        /// <returns>The bool</returns>
         public bool IsResultOverlayVisible()
         {
             if (_resultDismissed) return false;
             return (_matchFinishedHandled && _game.Match != null && _game.Match.GameOver) || (_game.TrainingActive && _trainingFinishedHandled) || (_game.ChallengeActive && _challengeFinishedHandled);
         }
 
+        /// <summary>
+        /// Processes the game events
+        /// </summary>
         private void ProcessGameEvents()
         {
             List<PoolEvent> events = _game.DrainEvents();
@@ -416,6 +773,9 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Autoes the save after shot
+        /// </summary>
         private void AutoSaveAfterShot()
         {
             if (_game.History == null) return;
@@ -431,6 +791,9 @@ namespace Alis.Sample.PoolLegends
         //  Result handling and match summaries
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Handles the result detection
+        /// </summary>
         private void HandleResultDetection()
         {
             if (_game.Match != null && _game.Match.GameOver && !_matchFinishedHandled) HandleMatchFinished();
@@ -438,6 +801,9 @@ namespace Alis.Sample.PoolLegends
             if (_game.ChallengeActive && _game.Challenges != null && (_game.Challenges.Completed || _game.Challenges.Failed) && !_challengeFinishedHandled) HandleChallengeFinished();
         }
 
+        /// <summary>
+        /// Handles the match finished
+        /// </summary>
         private void HandleMatchFinished()
         {
             _matchFinishedHandled = true;
@@ -496,6 +862,9 @@ namespace Alis.Sample.PoolLegends
             _config.SaveSettings();
         }
 
+        /// <summary>
+        /// Handles the training finished
+        /// </summary>
         private void HandleTrainingFinished()
         {
             _trainingFinishedHandled = true;
@@ -526,6 +895,9 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Handles the challenge finished
+        /// </summary>
         private void HandleChallengeFinished()
         {
             _challengeFinishedHandled = true;
@@ -551,15 +923,30 @@ namespace Alis.Sample.PoolLegends
         //  Navigation and match setup actions
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Goes the to screen using the specified screen
+        /// </summary>
+        /// <param name="screen">The screen</param>
         private void GoToScreen(PoolScreen screen)
         {
             _screen = screen; _screenFade = 0.55f; _paused = false; _editingName = -1;
             Sfx("Audio/ui_button.wav", 0.35f);
         }
 
+        /// <summary>
+        /// Opens the options using the specified return to
+        /// </summary>
+        /// <param name="returnTo">The return to</param>
         private void OpenOptions(PoolScreen returnTo) { _optionsReturn = returnTo; GoToScreen(PoolScreen.Options); }
+        /// <summary>
+        /// Opens the load using the specified return to
+        /// </summary>
+        /// <param name="returnTo">The return to</param>
         private void OpenLoad(PoolScreen returnTo) { _loadReturn = returnTo; GoToScreen(PoolScreen.LoadGame); }
 
+        /// <summary>
+        /// Resets the round state
+        /// </summary>
         private void ResetRoundState()
         {
             _paused = false; _matchFinishedHandled = false; _trainingFinishedHandled = false; _challengeFinishedHandled = false; _resultDismissed = false;
@@ -569,6 +956,9 @@ namespace Alis.Sample.PoolLegends
             _draftConfig = _game.Setup.RuleConfig != null ? _game.Setup.RuleConfig.Clone() : RulesConfig.ForMode(_game.Setup.Rules);
         }
 
+        /// <summary>
+        /// Starts the configured match
+        /// </summary>
         private void StartConfiguredMatch()
         {
             PoolProfile profile = _config.Profile; profile.EnsureDefaults();
@@ -594,6 +984,9 @@ namespace Alis.Sample.PoolLegends
             ShowBanner(PoolNames.RulesName(setup.Rules).ToUpperInvariant() + "  -  " + PoolNames.ModeName(setup.Mode).ToUpperInvariant(), new Color(255, 214, 120, 255), 2.2f);
         }
 
+        /// <summary>
+        /// Starts the free practice
+        /// </summary>
         private void StartFreePractice()
         {
             MatchSetup setup = MatchSetup.ForMode(PoolGameMode.Practice, RulesMode.FreePractice, AIDifficulty.Intermediate);
@@ -604,6 +997,9 @@ namespace Alis.Sample.PoolLegends
             ShowBanner("FREE PRACTICE", new Color(158, 212, 255, 255), 2f);
         }
 
+        /// <summary>
+        /// Starts the career stage
+        /// </summary>
         private void StartCareerStage()
         {
             PoolProfile profile = _config.Profile; profile.EnsureDefaults();
@@ -616,6 +1012,10 @@ namespace Alis.Sample.PoolLegends
             ShowBanner("CAREER: " + stage.Title.ToUpperInvariant(), new Color(255, 214, 120, 255), 2.2f);
         }
 
+        /// <summary>
+        /// Starts the tournament using the specified size
+        /// </summary>
+        /// <param name="size">The size</param>
         private void StartTournament(int size)
         {
             PoolProfile profile = _config.Profile; profile.EnsureDefaults();
@@ -626,6 +1026,9 @@ namespace Alis.Sample.PoolLegends
             ShowToast(profile.ActiveTournament.Name + " started: " + profile.ActiveTournament.Size + " players, " + PoolNames.RulesName(_tournamentRules) + ".", new Color(255, 220, 140, 255), 2.4f);
         }
 
+        /// <summary>
+        /// Plays the tournament match
+        /// </summary>
         private void PlayTournamentMatch()
         {
             PoolProfile profile = _config.Profile; profile.EnsureDefaults();
@@ -638,6 +1041,10 @@ namespace Alis.Sample.PoolLegends
             ShowBanner(profile.ActiveTournament.RoundName.ToUpperInvariant() + "  vs " + setup.Player2Name.ToUpperInvariant(), new Color(255, 214, 120, 255), 2.4f);
         }
 
+        /// <summary>
+        /// Starts the training index using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
         private void StartTrainingIndex(int index)
         {
             _game.StartTraining(_config.Profile, index, _config.Settings);
@@ -645,6 +1052,10 @@ namespace Alis.Sample.PoolLegends
             ShowBanner("TRAINING: " + _game.Training.Current.Name.ToUpperInvariant(), new Color(158, 212, 255, 255), 2f);
         }
 
+        /// <summary>
+        /// Starts the challenge index using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
         private void StartChallengeIndex(int index)
         {
             _game.StartChallenge(_config.Profile, index, _config.Settings);
@@ -652,6 +1063,11 @@ namespace Alis.Sample.PoolLegends
             ShowBanner("CHALLENGE: " + _game.Challenges.Current.Name.ToUpperInvariant(), new Color(255, 214, 120, 255), 2f);
         }
 
+        /// <summary>
+        /// Plays the scenario using the specified scenario
+        /// </summary>
+        /// <param name="scenario">The scenario</param>
+        /// <param name="versusAi">The versus ai</param>
         private void PlayScenario(PoolScenario scenario, bool versusAi)
         {
             if (scenario == null) return;
@@ -660,6 +1076,9 @@ namespace Alis.Sample.PoolLegends
             ShowBanner("SCENARIO: " + scenario.Name.ToUpperInvariant(), new Color(158, 212, 255, 255), 2f);
         }
 
+        /// <summary>
+        /// Restarts the current match
+        /// </summary>
         private void RestartCurrentMatch()
         {
             if (_game.TrainingActive && _game.Training != null) StartTrainingIndex(_game.Training.CurrentIndex);
@@ -667,6 +1086,9 @@ namespace Alis.Sample.PoolLegends
             else { _game.RestartMatch(); ResetRoundState(); _screen = PoolScreen.Game; _lastHistoryCount = 0; ShowBanner("RACK RESET", new Color(158, 212, 255, 255), 1.6f); }
         }
 
+        /// <summary>
+        /// Exits the to menu
+        /// </summary>
         private void ExitToMenu()
         {
             if (_game.Match != null && _game.Setup.Mode != PoolGameMode.Practice && !_game.Match.GameOver && !_game.TrainingActive && !_game.ChallengeActive)
@@ -675,6 +1097,11 @@ namespace Alis.Sample.PoolLegends
             _paused = false; _screen = PoolScreen.MainMenu; _screenFade = 0.7f;
         }
 
+        /// <summary>
+        /// Dismisses the result and go using the specified target
+        /// </summary>
+        /// <param name="target">The target</param>
+        /// <param name="trainingTab">The training tab</param>
         private void DismissResultAndGo(PoolScreen target, int trainingTab = 0)
         {
             _resultDismissed = true; _paused = false; _trainingTab = trainingTab; GoToScreen(target);
@@ -684,6 +1111,9 @@ namespace Alis.Sample.PoolLegends
         //  Table click resolution (called from DrawGame after UI buttons had priority)
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Resolves the pending table click
+        /// </summary>
         private void ResolvePendingTableClick()
         {
             if (!_pendingTableClick) return;
@@ -702,6 +1132,10 @@ namespace Alis.Sample.PoolLegends
             ShootCurrent();
         }
 
+        /// <summary>
+        /// Shoots the current
+        /// </summary>
+        /// <returns>The ok</returns>
         private bool ShootCurrent()
         {
             if (_game.Match == null || _game.Match.GameOver || _game.IsAiTurn || _game.IsShotInProgress) return false;
@@ -721,6 +1155,11 @@ namespace Alis.Sample.PoolLegends
             return ok;
         }
 
+        /// <summary>
+        /// Nearests the pocket to ball using the specified ball id
+        /// </summary>
+        /// <param name="ballId">The ball id</param>
+        /// <returns>The best</returns>
         private int NearestPocketToBall(int ballId)
         {
             if (ballId < 0 || _game.Physics == null) return -1;
@@ -740,6 +1179,11 @@ namespace Alis.Sample.PoolLegends
         //  Save / load
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Saves the match slot using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <returns>The ok</returns>
         private bool SaveMatchSlot(int slot)
         {
             if (_game.Physics == null || _game.Match == null) return false;
@@ -749,6 +1193,11 @@ namespace Alis.Sample.PoolLegends
             return ok;
         }
 
+        /// <summary>
+        /// Loads the match slot using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <returns>The bool</returns>
         private bool LoadMatchSlot(int slot)
         {
             PoolMatchSnapshot snap = PoolSaveSystem.LoadMatch(_config.Directory, slot, out string err);
@@ -756,6 +1205,10 @@ namespace Alis.Sample.PoolLegends
             return ApplyLoadedSnapshot(snap);
         }
 
+        /// <summary>
+        /// Loads the auto match
+        /// </summary>
+        /// <returns>The bool</returns>
         private bool LoadAutoMatch()
         {
             PoolMatchSnapshot snap = PoolSaveSystem.LoadAutoMatch(_config.Directory, out string err);
@@ -763,6 +1216,11 @@ namespace Alis.Sample.PoolLegends
             return ApplyLoadedSnapshot(snap);
         }
 
+        /// <summary>
+        /// Applies the loaded snapshot using the specified snap
+        /// </summary>
+        /// <param name="snap">The snap</param>
+        /// <returns>The bool</returns>
         private bool ApplyLoadedSnapshot(PoolMatchSnapshot snap)
         {
             if (!_game.LoadSnapshot(snap, _config.Profile, _config.Settings)) { ShowToast("Could not load match.", new Color(255, 140, 132, 255)); return false; }
@@ -775,6 +1233,10 @@ namespace Alis.Sample.PoolLegends
         //  Input
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Ons the game key pressed using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
             if (key == ConsoleKey.F11)
@@ -820,11 +1282,19 @@ namespace Alis.Sample.PoolLegends
             if (key == ConsoleKey.O) { _game.SetPower(_game.CurrentPower - 0.04f); return; }
         }
 
+        /// <summary>
+        /// Ons the game key released using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         protected override void OnGameKeyReleased(ConsoleKey key)
         {
             _keysDown.Remove(key);
         }
 
+        /// <summary>
+        /// Handles the name key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleNameKey(ConsoleKey key)
         {
             if (key == ConsoleKey.Backspace)
@@ -839,11 +1309,19 @@ namespace Alis.Sample.PoolLegends
             if (key >= ConsoleKey.D0 && key <= ConsoleKey.D9) { string s = CurrentEditingName(); if (s.Length < 18) CurrentEditingNameSet(s + (char)('0' + (int)(key - ConsoleKey.D0))); return; }
         }
 
+        /// <summary>
+        /// Currents the editing name
+        /// </summary>
+        /// <returns>The string</returns>
         private string CurrentEditingName()
         {
             switch (_editingName) { case 1: return _p2Name; case 2: return _p3Name; default: return _p1Name; }
         }
 
+        /// <summary>
+        /// Currents the editing name set using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
         private void CurrentEditingNameSet(string value)
         {
             switch (_editingName)
@@ -854,6 +1332,9 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Backs the from setup
+        /// </summary>
         private void BackFromSetup()
         {
             switch (_screen)
@@ -866,6 +1347,9 @@ namespace Alis.Sample.PoolLegends
             }
         }
 
+        /// <summary>
+        /// Cycles the aim help
+        /// </summary>
         private void CycleAimHelp()
         {
             _config.Settings.AimHelp = (AimHelpMode)(((int)_config.Settings.AimHelp + 1) % 5);
@@ -878,6 +1362,9 @@ namespace Alis.Sample.PoolLegends
         //  Shared gameplay calls used by render overlays
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Toggles the pause
+        /// </summary>
         private void TogglePause() { _paused = !_paused; Sfx("Audio/ui_button.wav", 0.3f); }
     }
 }

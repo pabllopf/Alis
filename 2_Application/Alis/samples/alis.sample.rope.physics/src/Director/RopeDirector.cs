@@ -19,26 +19,86 @@ namespace Alis.Sample.RopePhysics
     /// <summary>ALIS ImmediateModeGame director for RopeBound.</summary>
     public sealed partial class RopeDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The rope game
+        /// </summary>
         private readonly RopeGame _game = new RopeGame();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, Image> _images =
             new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The audio
+        /// </summary>
         private RopeAudio _audio;
+        /// <summary>
+        /// The time
+        /// </summary>
         private float _time;
+        /// <summary>
+        /// The last delta
+        /// </summary>
         private float _lastDelta;
+        /// <summary>
+        /// The smoothed fps
+        /// </summary>
         private float _smoothedFps = 60f;
+        /// <summary>
+        /// The mouse
+        /// </summary>
         private float _mouseX;
+        /// <summary>
+        /// The mouse
+        /// </summary>
         private float _mouseY;
+        /// <summary>
+        /// The mouse valid
+        /// </summary>
         private bool _mouseValid;
+        /// <summary>
+        /// The up
+        /// </summary>
         private bool _up;
+        /// <summary>
+        /// The down
+        /// </summary>
         private bool _down;
+        /// <summary>
+        /// The left
+        /// </summary>
         private bool _left;
+        /// <summary>
+        /// The right
+        /// </summary>
         private bool _right;
+        /// <summary>
+        /// The last master
+        /// </summary>
         private float _lastMaster = -1f;
+        /// <summary>
+        /// The last music
+        /// </summary>
         private float _lastMusic = -1f;
+        /// <summary>
+        /// The last sfx
+        /// </summary>
         private float _lastSfx = -1f;
+        /// <summary>
+        /// The last shake
+        /// </summary>
         private bool _lastShake = true;
+        /// <summary>
+        /// The lab param row
+        /// </summary>
         private int _labParamRow;
+        /// <summary>
+        /// The hurt flash
+        /// </summary>
         private float _hurtFlash;
+        /// <summary>
+        /// The pickup flash
+        /// </summary>
         private float _pickupFlash;
 
         /// <summary>Gets simulation driven by this director.</summary>
@@ -223,6 +283,11 @@ namespace Alis.Sample.RopePhysics
             UpdateMovementKey(key, false);
         }
 
+        /// <summary>
+        /// Updates the movement key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="down">The down</param>
         private void UpdateMovementKey(ConsoleKey key, bool down)
         {
             if (key == ConsoleKey.W || key == ConsoleKey.UpArrow)
@@ -243,6 +308,10 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Handles the menu key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleMenuKey(ConsoleKey key)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
@@ -272,6 +341,10 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Handles the options key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleOptionsKey(ConsoleKey key)
         {
             int row = _game.OptionsRowIndex;
@@ -302,6 +375,10 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Handles the level select key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleLevelSelectKey(ConsoleKey key)
         {
             if (key == ConsoleKey.LeftArrow || key == ConsoleKey.A)
@@ -332,6 +409,10 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Handles the playing key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandlePlayingKey(ConsoleKey key)
         {
             if (key == ConsoleKey.Escape)
@@ -349,6 +430,10 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Handles the lab key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleLabKey(ConsoleKey key)
         {
             if (key == ConsoleKey.Escape)
@@ -415,6 +500,9 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Handles the pointer
+        /// </summary>
         private void HandlePointer()
         {
             if (Context?.Pointer == null || !Context.Pointer.HasData || !_mouseValid)
@@ -432,6 +520,11 @@ namespace Alis.Sample.RopePhysics
             HandlePointerAction(left, right);
         }
 
+        /// <summary>
+        /// Handles the pointer action using the specified left
+        /// </summary>
+        /// <param name="left">The left</param>
+        /// <param name="right">The right</param>
         private void HandlePointerAction(bool left, bool right)
         {
             if (_game.Screen == RopeScreen.Options)
@@ -526,6 +619,12 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Ises the lab pointer over ui using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         private static bool IsLabPointerOverUi(float x, float y)
         {
             return RopeUiLayout.LabToolbarPanel.Contains(x, y) ||
@@ -533,6 +632,10 @@ namespace Alis.Sample.RopePhysics
                    RopeUiLayout.LabHelpPanel.Contains(x, y);
         }
 
+        /// <summary>
+        /// Handles the debug toggle click
+        /// </summary>
+        /// <returns>The bool</returns>
         private bool HandleDebugToggleClick()
         {
             for (int row = 0; row < PhysicsDebug.AllFlags.Length; row++)
@@ -548,6 +651,10 @@ namespace Alis.Sample.RopePhysics
             return false;
         }
 
+        /// <summary>
+        /// Handles the lab toolbar click
+        /// </summary>
+        /// <returns>The bool</returns>
         private bool HandleLabToolbarClick()
         {
             for (int i = 0; i < 7; i++)
@@ -562,6 +669,10 @@ namespace Alis.Sample.RopePhysics
             return false;
         }
 
+        /// <summary>
+        /// Handles the lab param click
+        /// </summary>
+        /// <returns>The bool</returns>
         private bool HandleLabParamClick()
         {
             for (int row = 0; row < _game.Lab.ParameterCount; row++)
@@ -591,6 +702,9 @@ namespace Alis.Sample.RopePhysics
             return false;
         }
 
+        /// <summary>
+        /// Handles the options click
+        /// </summary>
         private void HandleOptionsClick()
         {
             for (int row = 0; row < 4; row++)
@@ -626,6 +740,9 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Updates the music
+        /// </summary>
         private void UpdateMusic()
         {
             if (_audio == null)
@@ -650,6 +767,9 @@ namespace Alis.Sample.RopePhysics
             _audio.SetMusic(music);
         }
 
+        /// <summary>
+        /// Caches the volumes
+        /// </summary>
         private void CacheVolumes()
         {
             _lastMaster = _game.Settings.MasterVolume;
@@ -658,6 +778,9 @@ namespace Alis.Sample.RopePhysics
             _lastShake = _game.Settings.ScreenShake;
         }
 
+        /// <summary>
+        /// Syncs the audio settings
+        /// </summary>
         private void SyncAudioSettings()
         {
             if (_audio == null)
@@ -676,6 +799,9 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>
+        /// Toggles the fullscreen
+        /// </summary>
         private void ToggleFullscreen()
         {
             if (Context?.GraphicManager == null)
@@ -707,6 +833,11 @@ namespace Alis.Sample.RopePhysics
             HandlePointerAction(left, right);
         }
 
+        /// <summary>
+        /// Gets the image using the specified resource
+        /// </summary>
+        /// <param name="resource">The resource</param>
+        /// <returns>The loaded</returns>
         private Image GetImage(string resource)
         {
             if (string.IsNullOrEmpty(resource))

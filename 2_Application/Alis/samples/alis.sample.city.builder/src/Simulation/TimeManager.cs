@@ -11,6 +11,9 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Tracks minute, hour, day, week, month and year with configurable simulation speed.</summary>
     public sealed class TimeManager
     {
+        /// <summary>
+        /// The total minutes
+        /// </summary>
         private double _totalMinutes = 8.0 * 60.0;
 
         /// <summary>Gets or sets current simulation speed.</summary>

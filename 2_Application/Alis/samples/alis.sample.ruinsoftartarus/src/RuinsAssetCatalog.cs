@@ -227,6 +227,10 @@ namespace Alis.Sample.RuinsOfTartarus
             return ItemSprites[3 + index];
         }
 
+        /// <summary>
+        /// Builds the keycaps
+        /// </summary>
+        /// <returns>The string array</returns>
         private static string[] BuildKeycaps()
         {
             List<string> list = new List<string>();
@@ -250,6 +254,12 @@ namespace Alis.Sample.RuinsOfTartarus
             return list.ToArray();
         }
 
+        /// <summary>
+        /// Builds the prefixed using the specified folder
+        /// </summary>
+        /// <param name="folder">The folder</param>
+        /// <param name="names">The names</param>
+        /// <returns>The result</returns>
         private static string[] BuildPrefixed(string folder, params string[] names)
         {
             string[] result = new string[names.Length];
@@ -261,6 +271,10 @@ namespace Alis.Sample.RuinsOfTartarus
             return result;
         }
 
+        /// <summary>
+        /// Builds the decoration sprites
+        /// </summary>
+        /// <returns>The string array</returns>
         private static string[] BuildDecorationSprites()
         {
             List<string> list = new List<string>();
@@ -287,6 +301,12 @@ namespace Alis.Sample.RuinsOfTartarus
             return list.ToArray();
         }
 
+        /// <summary>
+        /// Adds the prefixed using the specified list
+        /// </summary>
+        /// <param name="list">The list</param>
+        /// <param name="prefix">The prefix</param>
+        /// <param name="indexes">The indexes</param>
         private static void AddPrefixed(List<string> list, string prefix, params int[] indexes)
         {
             for (int i = 0; i < indexes.Length; i++)
@@ -295,6 +315,13 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Adds the indexed using the specified list
+        /// </summary>
+        /// <param name="list">The list</param>
+        /// <param name="prefix">The prefix</param>
+        /// <param name="first">The first</param>
+        /// <param name="last">The last</param>
         private static void AddIndexed(List<string> list, string prefix, int first, int last)
         {
             for (int i = first; i <= last; i++)
@@ -303,6 +330,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Builds the all images
+        /// </summary>
+        /// <returns>The string array</returns>
         private static string[] BuildAllImages()
         {
             List<string> list = new List<string>();

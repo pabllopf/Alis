@@ -176,6 +176,9 @@ namespace Alis.Core.Sample.Models
         IWithColor<SampleConfigBuilder, string>,
         IWithTag<SampleConfigBuilder, string>
     {
+        /// <summary>
+        /// The sample config
+        /// </summary>
         private readonly SampleConfig _config = new SampleConfig();
 
         /// <inheritdoc />

@@ -13,6 +13,9 @@ namespace Alis.Sample.CityBuilder.Test
     /// <summary>Environment, service coverage and district happiness tests.</summary>
     public class EnvironmentAndServicesTests
     {
+        /// <summary>
+        /// Tests that day night and lighting should compute phases ambient light windows and lamps
+        /// </summary>
         [Fact]
         public void DayNightAndLighting_ShouldComputePhasesAmbientLightWindowsAndLamps()
         {
@@ -86,6 +89,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.Equal(0, lighting.LitLampCount);
         }
 
+        /// <summary>
+        /// Tests that pollution should emit diffuse absorb rain wash pollute water and expose heatmap
+        /// </summary>
         [Fact]
         public void Pollution_ShouldEmitDiffuseAbsorbRainWashPolluteWaterAndExposeHeatmap()
         {
@@ -180,6 +186,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.Equal(0f, small.Pollution.GetAir(40, 40), 3);
         }
 
+        /// <summary>
+        /// Tests that education should assign students measure saturation and coverage
+        /// </summary>
         [Fact]
         public void Education_ShouldAssignStudentsMeasureSaturationAndCoverage()
         {
@@ -242,6 +251,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.Equal(0f, empty.Education.GetCoverageAt(empty.Map, 20, 20), 3);
         }
 
+        /// <summary>
+        /// Tests that healthcare should assign patients handle saturation and epidemic demand
+        /// </summary>
         [Fact]
         public void Healthcare_ShouldAssignPatientsHandleSaturationAndEpidemicDemand()
         {
@@ -289,6 +301,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.Equal(0f, hidden.Healthcare.GetCoverageAt(hidden.Map, 20, 20), 3);
         }
 
+        /// <summary>
+        /// Tests that police should compute coverage reduce crime and stop when disabled
+        /// </summary>
         [Fact]
         public void Police_ShouldComputeCoverageReduceCrimeAndStopWhenDisabled()
         {
@@ -330,6 +345,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.True(police.CrimeRate >= crimeWithout - 0.001f);
         }
 
+        /// <summary>
+        /// Tests that parks should track quality coverage and decorations
+        /// </summary>
         [Fact]
         public void Parks_ShouldTrackQualityCoverageAndDecorations()
         {
@@ -374,6 +392,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.Equal(0f, empty.Parks.GetCoverageAt(empty.Map, 20, 20), 3);
         }
 
+        /// <summary>
+        /// Tests that fire should ignite extinguish with station or destroy without coverage
+        /// </summary>
         [Fact]
         public void Fire_ShouldIgniteExtinguishWithStationOrDestroyWithoutCoverage()
         {
@@ -440,6 +461,9 @@ namespace Alis.Sample.CityBuilder.Test
             Assert.Equal(BuildingState.Normal, damaged.State);
         }
 
+        /// <summary>
+        /// Tests that happiness should compute district factors taxes events services and pollution
+        /// </summary>
         [Fact]
         public void Happiness_ShouldComputeDistrictFactorsTaxesEventsServicesAndPollution()
         {

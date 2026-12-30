@@ -15,6 +15,9 @@ namespace Alis.Sample.BeatEmUp
     /// </summary>
     public sealed class Prop
     {
+        /// <summary>
+        /// The next id
+        /// </summary>
         private static int _nextId = 1;
 
         /// <summary>Initializes a prop of the given type.</summary>
@@ -171,6 +174,9 @@ namespace Alis.Sample.BeatEmUp
     /// <summary>Collectible reward dropped by props.</summary>
     public sealed class Pickup
     {
+        /// <summary>
+        /// The next id
+        /// </summary>
         private static int _nextId = 1;
 
         /// <summary>Initializes a pickup.</summary>

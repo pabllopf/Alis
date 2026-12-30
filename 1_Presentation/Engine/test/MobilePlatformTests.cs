@@ -7,6 +7,10 @@ namespace Alis.App.Engine.Test
     /// <summary>Contract tests for the shared Android/iOS build profile, hosts, audio and documentation.</summary>
     public class MobilePlatformTests
     {
+        /// <summary>
+        /// Finds the root
+        /// </summary>
+        /// <returns>The directory</returns>
         private static string FindRoot()
         {
             string directory = AppContext.BaseDirectory;

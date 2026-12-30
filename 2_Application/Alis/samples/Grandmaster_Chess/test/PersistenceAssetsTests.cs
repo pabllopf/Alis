@@ -10,10 +10,20 @@ using Xunit;
 
 namespace Alis.Sample.GrandmasterChess.Tests
 {
+    /// <summary>
+    /// The persistence assets tests class
+    /// </summary>
     public sealed class PersistenceAssetsTests
     {
+        /// <summary>
+        /// Temps the dir
+        /// </summary>
+        /// <returns>The string</returns>
         private static string TempDir() => Path.Combine(Path.GetTempPath(), "GrandmasterChessTests", Guid.NewGuid().ToString("N"));
 
+        /// <summary>
+        /// Tests that save data should round trip settings stats puzzles achievements and games
+        /// </summary>
         [Fact]
         public void SaveData_ShouldRoundTripSettingsStatsPuzzlesAchievementsAndGames()
         {
@@ -101,6 +111,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.Equal(175, loaded.Data.PuzzleScores["p03"]);
         }
 
+        /// <summary>
+        /// Tests that save data should reject corrupt truncated and unknown files without throwing
+        /// </summary>
         [Fact]
         public void SaveData_ShouldRejectCorruptTruncatedAndUnknownFilesWithoutThrowing()
         {
@@ -135,6 +148,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.NotNull(none.Settings);
         }
 
+        /// <summary>
+        /// Tests that saved game should preserve custom position castling and reject tampered moves
+        /// </summary>
         [Fact]
         public void SavedGame_ShouldPreserveCustomPositionCastlingAndRejectTamperedMoves()
         {
@@ -166,6 +182,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.NotEqual(string.Empty, error);
         }
 
+        /// <summary>
+        /// Tests that configuration should record match once persist progression and unlock achievements
+        /// </summary>
         [Fact]
         public void Configuration_ShouldRecordMatchOncePersistProgressionAndUnlockAchievements()
         {
@@ -211,6 +230,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.InRange(reloaded.Stats.EstimatedRating, 100, 4000);
         }
 
+        /// <summary>
+        /// Tests that puzzle progression should award points once and keep best score
+        /// </summary>
         [Fact]
         public void PuzzleProgression_ShouldAwardPointsOnceAndKeepBestScore()
         {
@@ -232,6 +254,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.Equal(1, reloaded.Stats.BestPuzzleStreak);
         }
 
+        /// <summary>
+        /// Tests that export import files should write and read pgn and fen with validation
+        /// </summary>
         [Fact]
         public void ExportImportFiles_ShouldWriteAndReadPgnAndFenWithValidation()
         {
@@ -255,6 +280,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.False(SaveManager.TryReadText(Path.Combine(dir, "missing.pgn"), out _, out error));
         }
 
+        /// <summary>
+        /// Tests that localization tables should exist in english spanish and french with parity
+        /// </summary>
         [Fact]
         public void LocalizationTables_ShouldExistInEnglishSpanishAndFrenchWithParity()
         {
@@ -281,6 +309,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             foreach (string key in en.Keys) Assert.False(string.IsNullOrWhiteSpace(fr[key]), "Empty French translation: " + key);
         }
 
+        /// <summary>
+        /// Tests that embedded assets should contain all sprites boards icons backgrounds and audio
+        /// </summary>
         [Fact]
         public void EmbeddedAssets_ShouldContainAllSpritesBoardsIconsBackgroundsAndAudio()
         {
@@ -329,6 +360,9 @@ namespace Alis.Sample.GrandmasterChess.Tests
             Assert.True(music.Length > 100000);
         }
 
+        /// <summary>
+        /// Tests that themes should expose six distinct palettes and descriptions
+        /// </summary>
         [Fact]
         public void Themes_ShouldExposeSixDistinctPalettesAndDescriptions()
         {
@@ -343,13 +377,27 @@ namespace Alis.Sample.GrandmasterChess.Tests
         }
     }
 
+    /// <summary>
+    /// The chess settings defaults class
+    /// </summary>
     internal static class ChessSettingsDefaults
     {
+        /// <summary>
+        /// The music
+        /// </summary>
         public const int Music = 55;
     }
 
+    /// <summary>
+    /// The save test extensions class
+    /// </summary>
     internal static class SaveTestExtensions
     {
+        /// <summary>
+        /// Datas the count using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <returns>The int</returns>
         public static int DataCount(this ChessSaveData data) => data.SavedGames.Count + data.CompletedPuzzles.Count + data.CompletedLessons.Count + data.Stats.GamesPlayed;
     }
 }

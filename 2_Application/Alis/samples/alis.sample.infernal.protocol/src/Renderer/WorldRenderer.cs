@@ -13,28 +13,76 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The world renderer class
+    /// </summary>
     public sealed class WorldRenderer
     {
+        /// <summary>
+        /// The lighting renderer
+        /// </summary>
         private readonly LightingRenderer _lighting = new LightingRenderer();
+        /// <summary>
+        /// The floor renderer
+        /// </summary>
         private readonly FloorCeilingRenderer _floorRenderer;
+        /// <summary>
+        /// The wall renderer
+        /// </summary>
         private readonly WallRenderer _wallRenderer;
+        /// <summary>
+        /// The billboard renderer
+        /// </summary>
         private readonly BillboardRenderer _billboardRenderer = new BillboardRenderer();
+        /// <summary>
+        /// The billboard item
+        /// </summary>
         private readonly List<BillboardItem> _items = new List<BillboardItem>(256);
+        /// <summary>
+        /// The ray column count
+        /// </summary>
         private readonly float[] _wallDepth = new float[GameConfig.RayColumnCount];
+        /// <summary>
+        /// The active game
+        /// </summary>
         private InfernalGame _activeGame;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="WorldRenderer"/> class
+        /// </summary>
         public WorldRenderer()
         {
             _floorRenderer = new FloorCeilingRenderer(_lighting);
             _wallRenderer = new WallRenderer(_lighting);
         }
 
+        /// <summary>
+        /// Gets the value of the lighting
+        /// </summary>
         public LightingRenderer Lighting => _lighting;
+        /// <summary>
+        /// Gets the value of the wall depth
+        /// </summary>
         public float[] WallDepth => _wallDepth;
+        /// <summary>
+        /// Gets or sets the value of the last billboard count
+        /// </summary>
         public int LastBillboardCount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last occluded column count
+        /// </summary>
         public int LastOccludedColumnCount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last floor band count
+        /// </summary>
         public int LastFloorBandCount { get; private set; }
 
+        /// <summary>
+        /// Renders the ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="game">The game</param>
+        /// <param name="resolve">The resolve</param>
         public void Render(UiBatch ui, InfernalGame game, Func<string, Image> resolve)
         {
             if (ui == null || game == null || game.Level == null || game.Map == null || game.Player == null || resolve == null) return;
@@ -347,8 +395,26 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Maps the floor using the specified map
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <param name="pos">The pos</param>
+        /// <returns>The float</returns>
         private static float MapFloor(WorldMap map, Vec2 pos) => map.FloorHeightAt(pos);
 
+        /// <summary>
+        /// Draws the enemy death using the specified player
+        /// </summary>
+        /// <param name="player">The player</param>
+        /// <param name="resolve">The resolve</param>
+        /// <param name="e">The </param>
+        /// <param name="sheet">The sheet</param>
+        /// <param name="cellW">The cell</param>
+        /// <param name="cellH">The cell</param>
+        /// <param name="col">The col</param>
+        /// <param name="drawWidth">The draw width</param>
+        /// <param name="sortKey">The sort key</param>
         private void DrawEnemyDeath(PlayerController player, Func<string, Image> resolve, Enemy e, Image sheet,
             int cellW, int cellH, int col, float drawWidth, int sortKey)
         {
@@ -374,6 +440,15 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Adds the enemy shadow using the specified player
+        /// </summary>
+        /// <param name="player">The player</param>
+        /// <param name="position">The position</param>
+        /// <param name="floorZ">The floor</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="sortKey">The sort key</param>
         private void AddEnemyShadow(PlayerController player, Vec2 position, float floorZ, float width, float height, int sortKey)
         {
             const float shadowHeight = 0.18f;
@@ -389,6 +464,12 @@ namespace Alis.Sample.InfernalProtocol
             });
         }
 
+        /// <summary>
+        /// Draws the particles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="game">The game</param>
+        /// <param name="resolve">The resolve</param>
         private void DrawParticles(UiBatch ui, InfernalGame game, Func<string, Image> resolve)
         {
             if (game.Effects == null || game.Effects.Particles == null) return;
@@ -430,6 +511,19 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Adds the sprite fit using the specified player
+        /// </summary>
+        /// <param name="player">The player</param>
+        /// <param name="resolve">The resolve</param>
+        /// <param name="position">The position</param>
+        /// <param name="baseZ">The base</param>
+        /// <param name="boxWidth">The box width</param>
+        /// <param name="boxHeight">The box height</param>
+        /// <param name="resource">The resource</param>
+        /// <param name="tint">The tint</param>
+        /// <param name="alpha">The alpha</param>
+        /// <param name="sortKey">The sort key</param>
         private void AddSpriteFit(PlayerController player, Func<string, Image> resolve, Vec2 position, float baseZ,
             float boxWidth, float boxHeight, string resource, Color tint, float alpha, int sortKey)
         {
@@ -444,6 +538,23 @@ namespace Alis.Sample.InfernalProtocol
             AddSprite(player, resolve, position, baseZ, width, height, resource, 0, 0, 0, 0, tint, alpha, sortKey);
         }
 
+        /// <summary>
+        /// Adds the sprite using the specified player
+        /// </summary>
+        /// <param name="player">The player</param>
+        /// <param name="resolve">The resolve</param>
+        /// <param name="position">The position</param>
+        /// <param name="baseZ">The base</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="resource">The resource</param>
+        /// <param name="srcX">The src</param>
+        /// <param name="srcY">The src</param>
+        /// <param name="srcW">The src</param>
+        /// <param name="srcH">The src</param>
+        /// <param name="tint">The tint</param>
+        /// <param name="alpha">The alpha</param>
+        /// <param name="sortKey">The sort key</param>
         private void AddSprite(PlayerController player, Func<string, Image> resolve, Vec2 position, float baseZ, float width,
             float height, string resource, float srcX, float srcY, float srcW, float srcH, Color tint, float alpha, int sortKey)
         {
@@ -460,6 +571,16 @@ namespace Alis.Sample.InfernalProtocol
             });
         }
 
+        /// <summary>
+        /// Adds the glow using the specified player
+        /// </summary>
+        /// <param name="player">The player</param>
+        /// <param name="position">The position</param>
+        /// <param name="centerZ">The center</param>
+        /// <param name="worldSize">The world size</param>
+        /// <param name="color">The color</param>
+        /// <param name="alpha">The alpha</param>
+        /// <param name="sortKey">The sort key</param>
         private void AddGlow(PlayerController player, Vec2 position, float centerZ, float worldSize, Color32 color, float alpha, int sortKey)
         {
             if (alpha <= 0.005f || worldSize <= 0.05f) return;
@@ -475,6 +596,17 @@ namespace Alis.Sample.InfernalProtocol
             });
         }
 
+        /// <summary>
+        /// Adds the centered glow using the specified player
+        /// </summary>
+        /// <param name="player">The player</param>
+        /// <param name="position">The position</param>
+        /// <param name="centerZ">The center</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="color">The color</param>
+        /// <param name="alpha">The alpha</param>
+        /// <param name="sortKey">The sort key</param>
         private void AddCenteredGlow(PlayerController player, Vec2 position, float centerZ, float width, float height, Color32 color, float alpha, int sortKey)
         {
             if (alpha <= 0.005f) return;
@@ -488,6 +620,14 @@ namespace Alis.Sample.InfernalProtocol
             });
         }
 
+        /// <summary>
+        /// Sprites the tint using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="position">The position</param>
+        /// <param name="z">The </param>
+        /// <param name="distanceEstimate">The distance estimate</param>
+        /// <returns>The color</returns>
         private Color SpriteTint(InfernalGame game, Vec2 position, float z, float distanceEstimate)
         {
             LightingSample light = _lighting.Sample(game.Level.Definition, game.Map, game.Effects, game.Time, position, z);
@@ -495,6 +635,13 @@ namespace Alis.Sample.InfernalProtocol
             return ReadableTint(baseTint, distanceEstimate, 16f);
         }
 
+        /// <summary>
+        /// Readables the tint using the specified raw tint
+        /// </summary>
+        /// <param name="rawTint">The raw tint</param>
+        /// <param name="distance">The distance</param>
+        /// <param name="boost">The boost</param>
+        /// <returns>The color</returns>
         private static Color ReadableTint(Color rawTint, float distance, float boost = 0f)
         {
             float fog = LightingRenderer.FogFactor(distance);
@@ -505,6 +652,13 @@ namespace Alis.Sample.InfernalProtocol
             return new Color(r, g, b, 255);
         }
 
+        /// <summary>
+        /// Enemies the tint using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="e">The </param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private Color EnemyTint(InfernalGame game, Enemy e, out float alpha)
         {
             alpha = e.State == EnemyAIState.Dying ? GameConfig.Clamp(1.35f - e.DeathTimer * 0.65f, 0.08f, 1f) : 1f;
@@ -543,6 +697,11 @@ namespace Alis.Sample.InfernalProtocol
             return new Color(r, g, b, 255);
         }
 
+        /// <summary>
+        /// Mins the 255 using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The int</returns>
         private static int Min255(int value) => value > 255 ? 255 : value < 0 ? 0 : value;
     }
 }

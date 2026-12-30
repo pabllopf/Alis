@@ -16,6 +16,12 @@ namespace Alis.Sample.RopePhysics.Test
     /// </summary>
     public class PhysicsEngineTests
     {
+        /// <summary>
+        /// Steps the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="seconds">The seconds</param>
+        /// <param name="dt">The dt</param>
         private static void Step(PhysicsWorld world, float seconds, float dt = RopeConfig.FixedDeltaTime)
         {
             int frames = Math.Max(1, (int) Math.Ceiling(seconds / dt));
@@ -25,6 +31,9 @@ namespace Alis.Sample.RopePhysics.Test
             }
         }
 
+        /// <summary>
+        /// Tests that vec should perform safe math
+        /// </summary>
         [Fact]
         public void Vec_ShouldPerformSafeMath()
         {
@@ -49,6 +58,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.InRange(Vec.Hash01(42, 7), 0f, 0.999999f);
         }
 
+        /// <summary>
+        /// Tests that verlet should integrate gravity damping impulse and sanitize
+        /// </summary>
         [Fact]
         public void Verlet_ShouldIntegrateGravityDampingImpulseAndSanitize()
         {
@@ -109,6 +121,9 @@ namespace Alis.Sample.RopePhysics.Test
             rejected.SetImpulseCheck();
         }
 
+        /// <summary>
+        /// Tests that distance constraint should hold rest length and stretch softly
+        /// </summary>
         [Fact]
         public void DistanceConstraint_ShouldHoldRestLengthAndStretchSoftly()
         {
@@ -147,6 +162,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.Equal(2, soft.Particles.Count);
         }
 
+        /// <summary>
+        /// Tests that pin spring rope angular rigid constraints should work and respect limits
+        /// </summary>
         [Fact]
         public void PinSpringRopeAngularRigidConstraints_ShouldWorkAndRespectLimits()
         {
@@ -248,6 +266,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.Equal("Rigid", rigid.Kind);
         }
 
+        /// <summary>
+        /// Tests that constraint solver should create activate deactivate update remove and skip invalid
+        /// </summary>
         [Fact]
         public void ConstraintSolver_ShouldCreateActivateDeactivateUpdateRemoveAndSkipInvalid()
         {
@@ -307,6 +328,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.Equal(0, world.Constraints.Count);
         }
 
+        /// <summary>
+        /// Tests that gravity zones should override gravity direction and magnitude
+        /// </summary>
         [Fact]
         public void GravityZones_ShouldOverrideGravityDirectionAndMagnitude()
         {
@@ -325,6 +349,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.Equal(Vec.Zero, world.Gravity);
         }
 
+        /// <summary>
+        /// Tests that body collisions should resolve static and dynamic contacts
+        /// </summary>
         [Fact]
         public void BodyCollisions_ShouldResolveStaticAndDynamicContacts()
         {
@@ -401,6 +428,9 @@ namespace Alis.Sample.RopePhysics.Test
             Assert.True(platform.Collidable);
         }
 
+        /// <summary>
+        /// Tests that frame rate independence should remain stable across render frequencies
+        /// </summary>
         [Fact]
         public void FrameRateIndependence_ShouldRemainStableAcrossRenderFrequencies()
         {
@@ -442,8 +472,15 @@ namespace Alis.Sample.RopePhysics.Test
         }
     }
 
+    /// <summary>
+    /// The physics body test extensions class
+    /// </summary>
     internal static class PhysicsBodyTestExtensions
     {
+        /// <summary>
+        /// Sets the impulse check using the specified body
+        /// </summary>
+        /// <param name="body">The body</param>
         public static void SetImpulseCheck(this PhysicsBody body)
         {
             // Helper used only to touch API surface safely in tests.

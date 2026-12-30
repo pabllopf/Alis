@@ -11,8 +11,16 @@ namespace Alis.Sample.CityBuilder
     /// <summary>Paints and queries urban zoning designations on map cells.</summary>
     public sealed class ZoningSystem
     {
+        /// <summary>
+        /// The map
+        /// </summary>
         private readonly CityMap _map;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ZoningSystem"/> class
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <exception cref="ArgumentNullException"></exception>
         public ZoningSystem(CityMap map)
         {
             _map = map ?? throw new ArgumentNullException(nameof(map));

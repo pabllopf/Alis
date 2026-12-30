@@ -10,29 +10,72 @@ using System.Linq;
 
 namespace Alis.Sample.FarmingSimulator
 {
+    /// <summary>
+    /// The farm game class
+    /// </summary>
     public sealed class FarmGame
     {
+        /// <summary>
+        /// Gets or sets the value of the world
+        /// </summary>
         public FarmWorld World { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the options
+        /// </summary>
         public FarmOptions Options { get; private set; } = new FarmOptions();
+        /// <summary>
+        /// Gets or sets the value of the settings
+        /// </summary>
         public FarmSettings Settings { get; set; } = new FarmSettings();
+        /// <summary>
+        /// Gets or sets the value of the accumulator
+        /// </summary>
         public float Accumulator { get; private set; }
+        /// <summary>
+        /// Gets the value of the has world
+        /// </summary>
         public bool HasWorld => World != null;
+        /// <summary>
+        /// Gets or sets the value of the last step count
+        /// </summary>
         public int LastStepCount { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the real time
+        /// </summary>
         public float RealTime { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the last message
+        /// </summary>
         public string LastMessage { get; private set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the session start money
+        /// </summary>
         public double SessionStartMoney { get; private set; }
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="FarmGame"/> class
+        /// </summary>
+        /// <param name="settings">The settings</param>
         public FarmGame(FarmSettings settings = null)
         {
             Settings = settings ?? new FarmSettings();
             Settings.Sanitize();
         }
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="FarmGame"/> class
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="settings">The settings</param>
         public FarmGame(FarmWorld world, FarmSettings settings = null) : this(settings)
         {
             if (world != null) { World = world; Options = world.Options ?? new FarmOptions(); SessionStartMoney = world.StartingMoney; }
         }
 
+        /// <summary>
+        /// News the game using the specified options
+        /// </summary>
+        /// <param name="options">The options</param>
         public void NewGame(FarmOptions options = null)
         {
             Options = (options ?? new FarmOptions()).Clone();
@@ -44,6 +87,10 @@ namespace Alis.Sample.FarmingSimulator
             LastMessage = "Welcome to " + World.FarmName + "!";
         }
 
+        /// <summary>
+        /// Loads the world
+        /// </summary>
+        /// <param name="world">The world</param>
         public void Load(FarmWorld world)
         {
             if (world == null) return;
@@ -52,6 +99,11 @@ namespace Alis.Sample.FarmingSimulator
             LastMessage = "Farm loaded: " + World.FarmName;
         }
 
+        /// <summary>
+        /// Builds the world using the specified opts
+        /// </summary>
+        /// <param name="opts">The opts</param>
+        /// <returns>The </returns>
         public static FarmWorld BuildWorld(FarmOptions opts)
         {
             FarmOptions options = opts ?? new FarmOptions();
@@ -83,6 +135,10 @@ namespace Alis.Sample.FarmingSimulator
             return w;
         }
 
+        /// <summary>
+        /// Generates the terrain using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         private static void GenerateTerrain(FarmWorld w)
         {
             int n = w.Width * w.Height;
@@ -111,6 +167,10 @@ namespace Alis.Sample.FarmingSimulator
                 }
         }
 
+        /// <summary>
+        /// Generates the parcels using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         private static void GenerateParcels(FarmWorld w)
         {
             w.Parcels.Clear();
@@ -136,6 +196,19 @@ namespace Alis.Sample.FarmingSimulator
             AddParcel(w, 8, "Hilltop Reserve", 78, 8, 12, 13, PlotOwner.Locked, 48000, 0.86f);
         }
 
+        /// <summary>
+        /// Adds the parcel using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="pw">The pw</param>
+        /// <param name="ph">The ph</param>
+        /// <param name="owner">The owner</param>
+        /// <param name="price">The price</param>
+        /// <param name="quality">The quality</param>
         private static void AddParcel(FarmWorld w, int id, string name, int x, int y, int pw, int ph, PlotOwner owner, float price, float quality)
         {
             w.Parcels.Add(new Parcel
@@ -148,6 +221,10 @@ namespace Alis.Sample.FarmingSimulator
             if (id > w.NextParcelId) w.NextParcelId = id + 1;
         }
 
+        /// <summary>
+        /// Setup the starting buildings using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         private static void SetupStartingBuildings(FarmWorld w)
         {
             w.Buildings.Clear();
@@ -163,6 +240,10 @@ namespace Alis.Sample.FarmingSimulator
             cold.Storage.CapacityKg = 3500f; cold.Storage.Refrigerated = true;
         }
 
+        /// <summary>
+        /// Setup the starting fleet using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         private static void SetupStartingFleet(FarmWorld w)
         {
             w.Vehicles.Clear(); w.Implements.Clear();
@@ -177,6 +258,14 @@ namespace Alis.Sample.FarmingSimulator
             w.SelectedVehicleId = tractor.Id; w.SelectedParcelId = w.Parcels.Count > 0 ? w.Parcels[0].Id : -1;
         }
 
+        /// <summary>
+        /// Adds the vehicle using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="defId">The def id</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The </returns>
         private static VehicleInstance AddVehicle(FarmWorld w, string defId, float x, float y)
         {
             VehicleDef def = VehicleCatalog.Get(defId);
@@ -186,12 +275,24 @@ namespace Alis.Sample.FarmingSimulator
             w.Vehicles.Add(v); return v;
         }
 
+        /// <summary>
+        /// Adds the implement using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="defId">The def id</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The im</returns>
         private static ImplementInstance AddImplement(FarmWorld w, string defId, float x, float y)
         {
             ImplementInstance im = new ImplementInstance { Id = w.NextId(), DefId = defId, X = x, Y = y, Condition = 1f };
             w.Implements.Add(im); return im;
         }
 
+        /// <summary>
+        /// Setup the starting inventory using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         private static void SetupStartingInventory(FarmWorld w)
         {
             w.Emit(FarmEventType.Menu, "Starting inventory loaded.");
@@ -205,6 +306,10 @@ namespace Alis.Sample.FarmingSimulator
             w.ProductQuality["wheat"] = 0.82; w.ProductQuality["hay"] = 0.8;
         }
 
+        /// <summary>
+        /// Applies the mode setup using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
         private static void ApplyModeSetup(FarmWorld w)
         {
             switch (w.Mode)
@@ -256,10 +361,23 @@ namespace Alis.Sample.FarmingSimulator
             w.SelectedSeedProductId = "seed_" + w.SelectedCropId;
         }
 
+        /// <summary>
+        /// Pauses this instance
+        /// </summary>
         public void Pause() { if (World != null) World.Paused = true; }
+        /// <summary>
+        /// Resumes this instance
+        /// </summary>
         public void Resume() { if (World != null) World.Paused = false; }
+        /// <summary>
+        /// Toggles the pause
+        /// </summary>
         public void TogglePause() { if (World != null) World.Paused = !World.Paused; }
 
+        /// <summary>
+        /// Updates the delta seconds
+        /// </summary>
+        /// <param name="deltaSeconds">The delta seconds</param>
         public void Update(float deltaSeconds)
         {
             if (World == null || World.Paused) return;
@@ -272,6 +390,10 @@ namespace Alis.Sample.FarmingSimulator
             if (hours > 0) AdvanceHours(hours);
         }
 
+        /// <summary>
+        /// Advances the hours using the specified hours
+        /// </summary>
+        /// <param name="hours">The hours</param>
         public void AdvanceHours(double hours)
         {
             if (World == null || hours <= 0) return;
@@ -303,6 +425,10 @@ namespace Alis.Sample.FarmingSimulator
             }
         }
 
+        /// <summary>
+        /// Processes the new day using the specified day
+        /// </summary>
+        /// <param name="day">The day</param>
         private void ProcessNewDay(int day)
         {
             World.LastProcessedDay = day;
@@ -321,6 +447,9 @@ namespace Alis.Sample.FarmingSimulator
             UpdateOrganicScore();
         }
 
+        /// <summary>
+        /// Updates the organic score
+        /// </summary>
         private void UpdateOrganicScore()
         {
             if (World.Parcels.Count == 0) return;
@@ -333,8 +462,18 @@ namespace Alis.Sample.FarmingSimulator
             else if (World.OrganicScore >= 0.8f && World.Mode != FarmMode.Realistic) World.OrganicCertified = true;
         }
 
+        /// <summary>
+        /// Advances the days using the specified days
+        /// </summary>
+        /// <param name="days">The days</param>
         public void AdvanceDays(int days) { if (days > 0) AdvanceHours(days * 24.0); }
 
+        /// <summary>
+        /// Drives the selected using the specified throttle
+        /// </summary>
+        /// <param name="throttle">The throttle</param>
+        /// <param name="steer">The steer</param>
+        /// <param name="deltaSeconds">The delta seconds</param>
         public void DriveSelected(float throttle, float steer, float deltaSeconds)
         {
             if (World == null || World.Paused || deltaSeconds <= 0f) return;
@@ -347,6 +486,11 @@ namespace Alis.Sample.FarmingSimulator
             if (!string.IsNullOrEmpty(msg)) LastMessage = msg;
         }
 
+        /// <summary>
+        /// Applies the field work tick using the specified delta seconds
+        /// </summary>
+        /// <param name="deltaSeconds">The delta seconds</param>
+        /// <param name="message">The message</param>
         public void ApplyFieldWorkTick(float deltaSeconds, out string message)
         {
             message = string.Empty;
@@ -357,6 +501,10 @@ namespace Alis.Sample.FarmingSimulator
             if (!string.IsNullOrEmpty(message)) LastMessage = message;
         }
 
+        /// <summary>
+        /// Drains the events
+        /// </summary>
+        /// <returns>The list</returns>
         public List<FarmEvent> DrainEvents()
         {
             List<FarmEvent> list = new List<FarmEvent>();
@@ -366,6 +514,12 @@ namespace Alis.Sample.FarmingSimulator
             return list;
         }
 
+        /// <summary>
+        /// Saves the slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         public bool Save(int slot, out string error)
         {
             if (World == null) { error = "No world."; return false; }

@@ -8,8 +8,17 @@ using System;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The boss state machine class
+    /// </summary>
     public static class BossStateMachine
     {
+        /// <summary>
+        /// Updates the e
+        /// </summary>
+        /// <param name="e">The </param>
+        /// <param name="game">The game</param>
+        /// <param name="dt">The dt</param>
         public static void Update(Enemy e, InfernalGame game, float dt)
         {
             if (e == null || game == null || !e.IsAlive || dt <= 0f) return;
@@ -201,6 +210,14 @@ namespace Alis.Sample.InfernalProtocol
             e.Z = map.FloorHeightAt(e.Position);
         }
 
+        /// <summary>
+        /// Performs the special using the specified e
+        /// </summary>
+        /// <param name="e">The </param>
+        /// <param name="game">The game</param>
+        /// <param name="distance">The distance</param>
+        /// <param name="toPlayer">The to player</param>
+        /// <param name="toPlayerYaw">The to player yaw</param>
         private static void PerformSpecial(Enemy e, InfernalGame game, float distance, Vec2 toPlayer, float toPlayerYaw)
         {
             WorldMap map = game.Map;
@@ -300,6 +317,20 @@ namespace Alis.Sample.InfernalProtocol
             game.Statistics?.RecordEvent("BOSS_SPECIAL");
         }
 
+        /// <summary>
+        /// Spawns the fan using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="e">The </param>
+        /// <param name="origin">The origin</param>
+        /// <param name="z">The </param>
+        /// <param name="dir">The dir</param>
+        /// <param name="count">The count</param>
+        /// <param name="spread">The spread</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="damage">The damage</param>
+        /// <param name="explosiveRadius">The explosive radius</param>
+        /// <param name="homing">The homing</param>
         private static void SpawnFan(InfernalGame game, Enemy e, Vec2 origin, float z, Vec2 dir, int count, float spread,
             float speed, float damage, float explosiveRadius, bool homing)
         {
@@ -316,6 +347,18 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Spawns the ring using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="e">The </param>
+        /// <param name="origin">The origin</param>
+        /// <param name="z">The </param>
+        /// <param name="count">The count</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="damage">The damage</param>
+        /// <param name="explosiveRadius">The explosive radius</param>
+        /// <param name="homing">The homing</param>
         private static void SpawnRing(InfernalGame game, Enemy e, Vec2 origin, float z, int count, float speed, float damage,
             float explosiveRadius, bool homing)
         {

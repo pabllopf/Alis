@@ -6,15 +6,32 @@ using Xunit;
 
 namespace Alis.Sample.ProjectZ.Tests
 {
+    /// <summary>
+    /// The project director tests class
+    /// </summary>
     public sealed class ProjectZDirectorTests
     {
+        /// <summary>
+        /// The non public
+        /// </summary>
         private const BindingFlags PrivateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
 
+        /// <summary>
+        /// Sets the field using the specified director
+        /// </summary>
+        /// <param name="director">The director</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void SetField(ProjectZDirector director, string name, object value)
         {
             typeof(ProjectZDirector).GetField(name, PrivateInstance).SetValue(director, value);
         }
 
+        /// <summary>
+        /// Sets the traits using the specified director
+        /// </summary>
+        /// <param name="director">The director</param>
+        /// <param name="traits">The traits</param>
         private static void SetTraits(ProjectZDirector director, params TraitType[] traits)
         {
             HashSet<TraitType> set = (HashSet<TraitType>)typeof(ProjectZDirector).GetField("_selectedTraits", PrivateInstance).GetValue(director);
@@ -22,11 +39,21 @@ namespace Alis.Sample.ProjectZ.Tests
             for (int i = 0; i < traits.Length; i++) set.Add(traits[i]);
         }
 
+        /// <summary>
+        /// Invokes the director
+        /// </summary>
+        /// <param name="director">The director</param>
+        /// <param name="method">The method</param>
+        /// <param name="args">The args</param>
         private static void Invoke(ProjectZDirector director, string method, params object[] args)
         {
             typeof(ProjectZDirector).GetMethod(method, PrivateInstance).Invoke(director, args);
         }
 
+        /// <summary>
+        /// Draws the director
+        /// </summary>
+        /// <param name="director">The director</param>
         private static void Draw(ProjectZDirector director)
         {
             UiBatch ui = new UiBatch();
@@ -34,6 +61,9 @@ namespace Alis.Sample.ProjectZ.Tests
             Assert.True(ui.Count > 0, "The director should submit UI commands for the active screen.");
         }
 
+        /// <summary>
+        /// Tests that director renders menus creation panels pause and death without exceptions
+        /// </summary>
         [Fact]
         public void Director_RendersMenusCreationPanelsPauseAndDeathWithoutExceptions()
         {

@@ -8,17 +8,38 @@ using System.Collections.Generic;
 
 namespace Alis.Sample.Minesweeper
 {
+    /// <summary>
+    /// The achievement definition class
+    /// </summary>
     public sealed class AchievementDefinition
     {
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Id = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Title = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Description = string.Empty;
+        /// <summary>
+        /// Initializes a new instance of the <see cref="AchievementDefinition"/> class
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="title">The title</param>
+        /// <param name="description">The description</param>
         public AchievementDefinition(string id, string title, string description) { Id = id; Title = title; Description = description; }
     }
 
     /// <summary>Every achievement is evaluated from real recorded outcomes; nothing is unlocked by UI clicks.</summary>
     public static class AchievementCatalog
     {
+        /// <summary>
+        /// The achievement definition
+        /// </summary>
         private static readonly AchievementDefinition[] Definitions =
         {
             new AchievementDefinition("first_win", "First Win", "Win your first board."),
@@ -33,14 +54,29 @@ namespace Alis.Sample.Minesweeper
             new AchievementDefinition("insane_legend", "Insane Legend", "Win on Insane difficulty.")
         };
 
+        /// <summary>
+        /// Gets the value of the all
+        /// </summary>
         public static IReadOnlyList<AchievementDefinition> All => Definitions;
 
+        /// <summary>
+        /// Gets the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The achievement definition</returns>
         public static AchievementDefinition Get(string id)
         {
             for (int i = 0; i < Definitions.Length; i++) if (Definitions[i].Id == id) return Definitions[i];
             return null;
         }
 
+        /// <summary>
+        /// Evaluates the data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="session">The session</param>
+        /// <param name="outcome">The outcome</param>
+        /// <returns>The unlocked</returns>
         public static List<string> Evaluate(MinesweeperSaveData data, GameSession session, SessionOutcome outcome)
         {
             List<string> unlocked = new List<string>();
@@ -59,6 +95,12 @@ namespace Alis.Sample.Minesweeper
             return unlocked;
         }
 
+        /// <summary>
+        /// Unlocks the data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="unlocked">The unlocked</param>
+        /// <param name="id">The id</param>
         private static void Unlock(MinesweeperSaveData data, List<string> unlocked, string id)
         {
             if (data.Achievements.Add(id)) unlocked.Add(id);

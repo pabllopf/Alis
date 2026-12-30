@@ -8,10 +8,26 @@ using System;
 
 namespace Alis.Sample.InfernalProtocol
 {
+    /// <summary>
+    /// The enemy ai class
+    /// </summary>
     public static class EnemyAI
     {
+        /// <summary>
+        /// Angles the to using the specified from
+        /// </summary>
+        /// <param name="from">The from</param>
+        /// <param name="to">The to</param>
+        /// <returns>The float</returns>
         private static float AngleTo(Vec2 from, Vec2 to) => (float)Math.Atan2(to.Y - from.Y, to.X - from.X);
 
+        /// <summary>
+        /// Rotates the towards using the specified current
+        /// </summary>
+        /// <param name="current">The current</param>
+        /// <param name="target">The target</param>
+        /// <param name="maxDelta">The max delta</param>
+        /// <returns>The float</returns>
         public static float RotateTowards(float current, float target, float maxDelta)
         {
             float diff = target - current;
@@ -21,6 +37,12 @@ namespace Alis.Sample.InfernalProtocol
             return current + Math.Sign(diff) * maxDelta;
         }
 
+        /// <summary>
+        /// Updates the e
+        /// </summary>
+        /// <param name="e">The </param>
+        /// <param name="game">The game</param>
+        /// <param name="dt">The dt</param>
         public static void Update(Enemy e, InfernalGame game, float dt)
         {
             if (e == null || game == null || dt <= 0f) return;
@@ -210,6 +232,14 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Follows the path using the specified e
+        /// </summary>
+        /// <param name="e">The </param>
+        /// <param name="map">The map</param>
+        /// <param name="target">The target</param>
+        /// <param name="dt">The dt</param>
+        /// <param name="moveDir">The move dir</param>
         private static void FollowPath(Enemy e, WorldMap map, Vec2 target, float dt, out Vec2 moveDir)
         {
             e.RepathTimer -= dt;
@@ -239,6 +269,14 @@ namespace Alis.Sample.InfernalProtocol
             if (direct.LengthSquared > 0.001f) moveDir = direct.Normalized;
         }
 
+        /// <summary>
+        /// Moves the enemy using the specified e
+        /// </summary>
+        /// <param name="e">The </param>
+        /// <param name="game">The game</param>
+        /// <param name="dir">The dir</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="dt">The dt</param>
         private static void MoveEnemy(Enemy e, InfernalGame game, Vec2 dir, float speed, float dt)
         {
             WorldMap map = game.Map;
@@ -259,6 +297,13 @@ namespace Alis.Sample.InfernalProtocol
             e.Z = map.FloorHeightAt(e.Position) + (e.Stats != null && e.Stats.Flying ? 0.72f + (float)Math.Sin(e.Age * 2.8f + e.RuntimeId) * 0.12f : 0.72f * 0f);
         }
 
+        /// <summary>
+        /// Cans the enemy stand using the specified e
+        /// </summary>
+        /// <param name="e">The </param>
+        /// <param name="game">The game</param>
+        /// <param name="next">The next</param>
+        /// <returns>The bool</returns>
         private static bool CanEnemyStand(Enemy e, InfernalGame game, Vec2 next)
         {
             if (!game.Map.IsPositionFree(next, e.Radius)) return false;
@@ -270,6 +315,12 @@ namespace Alis.Sample.InfernalProtocol
             return true;
         }
 
+        /// <summary>
+        /// Performs the attack using the specified e
+        /// </summary>
+        /// <param name="e">The </param>
+        /// <param name="game">The game</param>
+        /// <param name="hasLos">The has los</param>
         private static void PerformAttack(Enemy e, InfernalGame game, bool hasLos)
         {
             PlayerController player = game.Player;
@@ -327,6 +378,13 @@ namespace Alis.Sample.InfernalProtocol
             }
         }
 
+        /// <summary>
+        /// Offsets the direction using the specified from
+        /// </summary>
+        /// <param name="from">The from</param>
+        /// <param name="to">The to</param>
+        /// <param name="angleOffset">The angle offset</param>
+        /// <returns>The vec</returns>
         public static Vec2 OffsetDirection(Vec2 from, Vec2 to, float angleOffset)
         {
             Vec2 dir = (to - from).Normalized;
@@ -334,6 +392,18 @@ namespace Alis.Sample.InfernalProtocol
             return Vec2.Rotate(dir, angleOffset);
         }
 
+        /// <summary>
+        /// Spawns the enemy projectile using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
+        /// <param name="e">The </param>
+        /// <param name="origin">The origin</param>
+        /// <param name="z">The </param>
+        /// <param name="kind">The kind</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="damage">The damage</param>
+        /// <param name="explosiveRadius">The explosive radius</param>
+        /// <param name="directionOverride">The direction override</param>
         public static void SpawnEnemyProjectile(InfernalGame game, Enemy e, Vec2 origin, float z, EnemyFireKind kind,
             float speed, float damage, float explosiveRadius, Vec2? directionOverride = null)
         {
@@ -350,11 +420,37 @@ namespace Alis.Sample.InfernalProtocol
             game.QueueSound("shotgun");
         }
 
-        public enum EnemyFireKind { Fireball, LargeFireball, ArachnoidBolt, HomingOrb, IronBomb }
+        /// <summary>
+        /// The enemy fire kind enum
+        /// </summary>
+        public enum EnemyFireKind { /// <summary>
+/// The fireball enemy fire kind
+/// </summary>
+Fireball, /// <summary>
+/// The large fireball enemy fire kind
+/// </summary>
+LargeFireball, /// <summary>
+/// The arachnoid bolt enemy fire kind
+/// </summary>
+ArachnoidBolt, /// <summary>
+/// The homing orb enemy fire kind
+/// </summary>
+HomingOrb, /// <summary>
+/// The iron bomb enemy fire kind
+/// </summary>
+IronBomb }
     }
 
+    /// <summary>
+    /// The enemy ai compatibility class
+    /// </summary>
     internal static class EnemyAICompatibility
     {
+        /// <summary>
+        /// Definitions the is melee using the specified e
+        /// </summary>
+        /// <param name="e">The </param>
+        /// <returns>The bool</returns>
         public static bool DefinitionIsMelee(this Enemy e) => e.Stats != null && !e.Stats.Ranged;
     }
 }

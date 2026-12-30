@@ -10,14 +10,25 @@ using System.Linq;
 
 namespace Alis.Sample.Breakout
 {
+    /// <summary>
+    /// The breakout game class
+    /// </summary>
     public sealed partial class BreakoutGame
     {
+        /// <summary>
+        /// The color rgba
+        /// </summary>
         private static readonly ColorRgba[] MulticolorPalette =
         {
             new ColorRgba(255, 82, 148), new ColorRgba(255, 190, 64), new ColorRgba(112, 240, 156),
             new ColorRgba(78, 214, 255), new ColorRgba(154, 124, 255), new ColorRgba(255, 110, 72)
         };
 
+        /// <summary>
+        /// Blocks the color using the specified block
+        /// </summary>
+        /// <param name="block">The block</param>
+        /// <returns>The color rgba</returns>
         public ColorRgba BlockColor(Block block)
         {
             if (block == null) return CurrentLevel.PrimaryColor;
@@ -36,6 +47,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Updates the balls using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateBalls(float dt)
         {
             if (Balls.Count == 0) { LoseLife(); return; }
@@ -79,6 +94,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Resolves the ball collisions using the specified ball
+        /// </summary>
+        /// <param name="ball">The ball</param>
         private void ResolveBallCollisions(Ball ball)
         {
             float r = ball.Radius;
@@ -154,12 +173,22 @@ namespace Alis.Sample.Breakout
             if (ResolveBallObstacles(ball)) return;
         }
 
+        /// <summary>
+        /// Walls the impact using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private void WallImpact(float x, float y)
         {
             PlayCue("sfx_bounce_wall.wav");
             EffectsSystem.SpawnSparkBurst(Particles, x, y, new ColorRgba(180, 230, 255), Settings.ParticlesEnabled, Rng, 4);
         }
 
+        /// <summary>
+        /// Resolves the ball blocks using the specified ball
+        /// </summary>
+        /// <param name="ball">The ball</param>
+        /// <returns>The bool</returns>
         private bool ResolveBallBlocks(Ball ball)
         {
             float r = ball.Radius;
@@ -205,6 +234,11 @@ namespace Alis.Sample.Breakout
             return true;
         }
 
+        /// <summary>
+        /// Resolves the ball obstacles using the specified ball
+        /// </summary>
+        /// <param name="ball">The ball</param>
+        /// <returns>The bool</returns>
         private bool ResolveBallObstacles(Ball ball)
         {
             float r = ball.Radius;
@@ -315,6 +349,14 @@ namespace Alis.Sample.Breakout
             return false;
         }
 
+        /// <summary>
+        /// Damages the block using the specified block
+        /// </summary>
+        /// <param name="block">The block</param>
+        /// <param name="damage">The damage</param>
+        /// <param name="chain">The chain</param>
+        /// <param name="chainDepth">The chain depth</param>
+        /// <returns>The bool</returns>
         public bool DamageBlock(Block block, int damage, bool chain = false, int chainDepth = 0)
         {
             if (block == null || !block.Alive || block.Type == BlockType.Indestructible || damage <= 0) return false;
@@ -333,6 +375,12 @@ namespace Alis.Sample.Breakout
             return true;
         }
 
+        /// <summary>
+        /// Destroys the block using the specified block
+        /// </summary>
+        /// <param name="block">The block</param>
+        /// <param name="chain">The chain</param>
+        /// <param name="chainDepth">The chain depth</param>
         private void DestroyBlock(Block block, bool chain, int chainDepth)
         {
             if (block == null || !block.Alive) return;
@@ -410,6 +458,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Updates the drops using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateDrops(float dt)
         {
             for (int i = Drops.Count - 1; i >= 0; i--)
@@ -436,6 +488,10 @@ namespace Alis.Sample.Breakout
             }
         }
 
+        /// <summary>
+        /// Updates the lasers using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateLasers(float dt)
         {
             for (int i = Lasers.Count - 1; i >= 0; i--)
