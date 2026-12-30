@@ -12,11 +12,14 @@
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlot.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP1.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/OpenGL/TextureUploader.cs",
-    "",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP12.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Media/FFmpeg/src/Video/AudioVideoWriter.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP15.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/Platforms/Osx/Native/ObjectiveCInterop.cs",
-    "pabllopf-official_alis:4_Operation/Graphic/src/Effects/WorldEffectsRenderer.cs"
+    "pabllopf-official_alis:4_Operation/Graphic/src/Effects/WorldEffectsRenderer.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP2.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Glfw/src/Vulkan.cs",
+    "pabllopf-official_alis:4_Operation/Physic/src/Common/PathManager.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Glfw/src/Structs/Monitor.cs"
   ]
 }

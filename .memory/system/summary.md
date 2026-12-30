@@ -189,3 +189,23 @@ CoverageAfter: pending SonarCloud rescan
 TestsAdded: 3
 Status: DONE
 ```
+
+## 1_Presentation/Extension/Graphic/Glfw/src/Structs/Monitor.cs
+
+```text
+File: 1_Presentation/Extension/Graphic/Glfw/src/Structs/Monitor.cs
+CoverageBefore: 60.0%
+CoverageAfter: pending SonarCloud rescan
+TestsAdded: 1
+Status: DONE
+```
+
+## 4_Operation/Physic/src/Common/PathManager.cs
+
+```text
+File: 4_Operation/Physic/src/Common/PathManager.cs
+CoverageBefore: 46.6%
+CoverageAfter: pending SonarCloud rescan
+TestsAdded: 4
+Status: DONE
+```
