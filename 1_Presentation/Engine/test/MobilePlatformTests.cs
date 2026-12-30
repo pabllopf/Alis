@@ -61,6 +61,11 @@ namespace Alis.App.Engine.Test
             Assert.Contains("CFBundleIdentifier", launcherText);
             Assert.DoesNotContain("mlaunch", launcherText);
 
+            string directoryProps = File.ReadAllText(Path.Combine(root, "Directory.Build.props"));
+            Assert.Contains("MSBuildProjectExtensionsPath", directoryProps);
+            Assert.Contains("_AlisConfigurationForAssets", directoryProps);
+            Assert.Contains("obj\\$(_AlisConfigurationForAssets)\\", directoryProps);
+
             string library = File.ReadAllText(Path.Combine(root, ".config", "Library.props"));
             Assert.Contains("net10.0-ios", library);
             Assert.Contains("net10.0-android", library);
