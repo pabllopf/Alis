@@ -185,8 +185,7 @@ namespace Alis.Core.Aspect.Data.Generator
             _stringBuilder.AppendLine(ExcludeFromCodeCoverage);
             _stringBuilder.AppendLine($"        {_typeSymbol.Name} IJsonDesSerializable<{_typeSymbol.Name}>.CreateFromProperties(Dictionary<string, string> properties)");
             _stringBuilder.AppendLine("        {");
-            _stringBuilder.AppendLine($"            return new {_typeSymbol.Name}");
-            _stringBuilder.AppendLine("            {");
+            _stringBuilder.AppendLine($"            {_typeSymbol.Name} result = new {_typeSymbol.Name}();");
 
             foreach (ISymbol member in GetSerializableProperties(_typeSymbol))
             {
@@ -208,7 +207,7 @@ namespace Alis.Core.Aspect.Data.Generator
                 AddDeserializationCode(_stringBuilder, name, jsonName, type);
             }
 
-            _stringBuilder.AppendLine("            };");
+            _stringBuilder.AppendLine("            return result;");
             _stringBuilder.AppendLine("        }");
             _stringBuilder.AppendLine("");
         }
@@ -329,38 +328,38 @@ namespace Alis.Core.Aspect.Data.Generator
             {
                 if (arrayType.Rank == 1)
                 {
-                    sb.AppendLine($"            yield return (\"{jsonName}\", SerializeArray({propertyName}));");
+                    sb.AppendLine($"            yield return (\"{jsonName}\", SerializeArray(this.{propertyName}));");
                 }
                 else if (arrayType.Rank == 2)
                 {
-                    sb.AppendLine($"            yield return (\"{jsonName}\", Serialize2DArray({propertyName}));");
+                    sb.AppendLine($"            yield return (\"{jsonName}\", Serialize2DArray(this.{propertyName}));");
                 }
             }
             else if (TypeConversionHelper.IsListOrCollection(type))
             {
-                sb.AppendLine($"            yield return (\"{jsonName}\", SerializeCollection({propertyName}));");
+                sb.AppendLine($"            yield return (\"{jsonName}\", SerializeCollection(this.{propertyName}));");
             }
             else if (TypeConversionHelper.IsDictionary(type))
             {
-                sb.AppendLine($"            yield return (\"{jsonName}\", SerializeDictionary({propertyName}));");
+                sb.AppendLine($"            yield return (\"{jsonName}\", SerializeDictionary(this.{propertyName}));");
             }
             else if (type.TypeKind == TypeKind.Enum)
             {
-                sb.AppendLine($"            yield return (\"{jsonName}\", {propertyName}.ToString());");
+                sb.AppendLine($"            yield return (\"{jsonName}\", this.{propertyName}.ToString());");
             }
             else if (TypeConversionHelper.IsComplexType(type))
             {
-                sb.AppendLine($"            yield return (\"{jsonName}\", {propertyName} != null && {propertyName} is IJsonSerializable s ? JsonNativeAot.Serialize(s) : null);");
+                sb.AppendLine($"            yield return (\"{jsonName}\", this.{propertyName} != null && this.{propertyName} is IJsonSerializable s ? JsonNativeAot.Serialize(s) : null);");
             }
             else
             {
                 if (type.IsValueType)
                 {
-                    sb.AppendLine($"            yield return (\"{jsonName}\", {propertyName}.ToString());");
+                    sb.AppendLine($"            yield return (\"{jsonName}\", this.{propertyName}.ToString());");
                 }
                 else
                 {
-                    sb.AppendLine($"            yield return (\"{jsonName}\", {propertyName}?.ToString());");
+                    sb.AppendLine($"            yield return (\"{jsonName}\", this.{propertyName}?.ToString());");
                 }
             }
         }
@@ -378,31 +377,31 @@ namespace Alis.Core.Aspect.Data.Generator
 
             if (type.TypeKind == TypeKind.Enum)
             {
-                sb.AppendLine($"                {name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && Enum.TryParse<{typeName}>(v_{name}, out var e_{name}) ? e_{name} : default,");
+                sb.AppendLine($"                result.{name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && Enum.TryParse<{typeName}>(v_{name}, out var e_{name}) ? e_{name} : default;");
             }
             else if (type is IArrayTypeSymbol arrayType)
             {
                 if (arrayType.Rank == 1)
                 {
                     string elemType = arrayType.ElementType.ToDisplayString();
-                    sb.AppendLine($"                {name} = DeserializeArray<{elemType}>(properties.TryGetValue(\"{jsonName}\", out var v_{name}) ? v_{name} : null),");
+                    sb.AppendLine($"                result.{name} = DeserializeArray<{elemType}>(properties.TryGetValue(\"{jsonName}\", out var v_{name}) ? v_{name} : null);");
                 }
                 else if (arrayType.Rank == 2)
                 {
                     string elemType = arrayType.ElementType.ToDisplayString();
-                    sb.AppendLine($"                {name} = Deserialize2DArray<{elemType}>(properties.TryGetValue(\"{jsonName}\", out var v_{name}) ? v_{name} : null),");
+                    sb.AppendLine($"                result.{name} = Deserialize2DArray<{elemType}>(properties.TryGetValue(\"{jsonName}\", out var v_{name}) ? v_{name} : null);");
                 }
             }
             else if (TypeConversionHelper.IsListOrCollection(type) && type is INamedTypeSymbol namedType && (namedType.TypeArguments.Length == 1))
             {
                 string itemType = namedType.TypeArguments[0].ToDisplayString();
-                sb.AppendLine($"                {name} = DeserializeList<{itemType}>(properties.TryGetValue(\"{jsonName}\", out var v_{name}) ? v_{name} : null),");
+                sb.AppendLine($"                result.{name} = DeserializeList<{itemType}>(properties.TryGetValue(\"{jsonName}\", out var v_{name}) ? v_{name} : null);");
             }
             else if (TypeConversionHelper.IsDictionary(type) && type is INamedTypeSymbol dictType && (dictType.TypeArguments.Length == 2))
             {
                 string keyType = dictType.TypeArguments[0].ToDisplayString();
                 string valueType = dictType.TypeArguments[1].ToDisplayString();
-                sb.AppendLine($"                {name} = DeserializeDictionary<{keyType}, {valueType}>(properties.TryGetValue(\"{jsonName}\", out var v_{name}) ? v_{name} : null),");
+                sb.AppendLine($"                result.{name} = DeserializeDictionary<{keyType}, {valueType}>(properties.TryGetValue(\"{jsonName}\", out var v_{name}) ? v_{name} : null);");
             }
             else
             {
@@ -423,46 +422,46 @@ namespace Alis.Core.Aspect.Data.Generator
             switch (type.SpecialType)
             {
                 case SpecialType.System_Boolean:
-                    sb.AppendLine($"                {name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && bool.TryParse(v_{name}, out var b_{name}) ? b_{name} : false,");
+                    sb.AppendLine($"                result.{name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && bool.TryParse(v_{name}, out var b_{name}) ? b_{name} : false;");
                     break;
                 case SpecialType.System_Char:
-                    sb.AppendLine($"                {name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && char.TryParse(v_{name}, out var c_{name}) ? c_{name} : '\\0',");
+                    sb.AppendLine($"                result.{name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && char.TryParse(v_{name}, out var c_{name}) ? c_{name} : '\\0';");
                     break;
                 case SpecialType.System_Byte:
-                    sb.AppendLine($"                {name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && byte.TryParse(v_{name}, out var b_{name}) ? b_{name} : (byte)0,");
+                    sb.AppendLine($"                result.{name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && byte.TryParse(v_{name}, out var b_{name}) ? b_{name} : (byte)0;");
                     break;
                 case SpecialType.System_SByte:
-                    sb.AppendLine($"                {name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && sbyte.TryParse(v_{name}, out var sb_{name}) ? sb_{name} : (sbyte)0,");
+                    sb.AppendLine($"                result.{name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && sbyte.TryParse(v_{name}, out var sb_{name}) ? sb_{name} : (sbyte)0;");
                     break;
                 case SpecialType.System_Int16:
-                    sb.AppendLine($"                {name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && short.TryParse(v_{name}, out var s_{name}) ? s_{name} : (short)0,");
+                    sb.AppendLine($"                result.{name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && short.TryParse(v_{name}, out var s_{name}) ? s_{name} : (short)0;");
                     break;
                 case SpecialType.System_UInt16:
-                    sb.AppendLine($"                {name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && ushort.TryParse(v_{name}, out var us_{name}) ? us_{name} : (ushort)0,");
+                    sb.AppendLine($"                result.{name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && ushort.TryParse(v_{name}, out var us_{name}) ? us_{name} : (ushort)0;");
                     break;
                 case SpecialType.System_Int32:
-                    sb.AppendLine($"                {name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && int.TryParse(v_{name}, out var i_{name}) ? i_{name} : 0,");
+                    sb.AppendLine($"                result.{name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && int.TryParse(v_{name}, out var i_{name}) ? i_{name} : 0;");
                     break;
                 case SpecialType.System_UInt32:
-                    sb.AppendLine($"                {name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && uint.TryParse(v_{name}, out var ui_{name}) ? ui_{name} : 0u,");
+                    sb.AppendLine($"                result.{name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && uint.TryParse(v_{name}, out var ui_{name}) ? ui_{name} : 0u;");
                     break;
                 case SpecialType.System_Int64:
-                    sb.AppendLine($"                {name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && long.TryParse(v_{name}, out var l_{name}) ? l_{name} : 0L,");
+                    sb.AppendLine($"                result.{name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && long.TryParse(v_{name}, out var l_{name}) ? l_{name} : 0L;");
                     break;
                 case SpecialType.System_UInt64:
-                    sb.AppendLine($"                {name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && ulong.TryParse(v_{name}, out var ul_{name}) ? ul_{name} : 0UL,");
+                    sb.AppendLine($"                result.{name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && ulong.TryParse(v_{name}, out var ul_{name}) ? ul_{name} : 0UL;");
                     break;
                 case SpecialType.System_Single:
-                    sb.AppendLine($"                {name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && float.TryParse(v_{name}, out var f_{name}) ? f_{name} : 0f,");
+                    sb.AppendLine($"                result.{name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && float.TryParse(v_{name}, out var f_{name}) ? f_{name} : 0f;");
                     break;
                 case SpecialType.System_Double:
-                    sb.AppendLine($"                {name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && double.TryParse(v_{name}, out var d_{name}) ? d_{name} : 0d,");
+                    sb.AppendLine($"                result.{name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && double.TryParse(v_{name}, out var d_{name}) ? d_{name} : 0d;");
                     break;
                 case SpecialType.System_Decimal:
-                    sb.AppendLine($"                {name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && decimal.TryParse(v_{name}, out var dec_{name}) ? dec_{name} : 0m,");
+                    sb.AppendLine($"                result.{name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && decimal.TryParse(v_{name}, out var dec_{name}) ? dec_{name} : 0m;");
                     break;
                 case SpecialType.System_String:
-                    sb.AppendLine($"                {name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) ? v_{name} : null,");
+                    sb.AppendLine($"                result.{name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) ? v_{name} : null;");
                     break;
                 default:
                     AddDeserializationCodeForExtendedTypes(sb, name, jsonName, typeName);
@@ -482,25 +481,25 @@ namespace Alis.Core.Aspect.Data.Generator
             switch (typeName)
             {
                 case "System.DateTime":
-                    sb.AppendLine($"                {name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && DateTime.TryParse(v_{name}, out var dt_{name}) ? dt_{name} : default,");
+                    sb.AppendLine($"                result.{name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && DateTime.TryParse(v_{name}, out var dt_{name}) ? dt_{name} : default;");
                     break;
                 case "System.DateTimeOffset":
-                    sb.AppendLine($"                {name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && DateTimeOffset.TryParse(v_{name}, out var dto_{name}) ? dto_{name} : default,");
+                    sb.AppendLine($"                result.{name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && DateTimeOffset.TryParse(v_{name}, out var dto_{name}) ? dto_{name} : default;");
                     break;
                 case "System.TimeSpan":
-                    sb.AppendLine($"                {name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && TimeSpan.TryParse(v_{name}, out var ts_{name}) ? ts_{name} : default,");
+                    sb.AppendLine($"                result.{name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && TimeSpan.TryParse(v_{name}, out var ts_{name}) ? ts_{name} : default;");
                     break;
                 case "System.Guid":
-                    sb.AppendLine($"                {name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && Guid.TryParse(v_{name}, out var g_{name}) ? g_{name} : Guid.Empty,");
+                    sb.AppendLine($"                result.{name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && Guid.TryParse(v_{name}, out var g_{name}) ? g_{name} : Guid.Empty;");
                     break;
                 case "System.Uri":
-                    sb.AppendLine($"                {name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && Uri.TryCreate(v_{name}, UriKind.RelativeOrAbsolute, out var u_{name}) ? u_{name} : null,");
+                    sb.AppendLine($"                result.{name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && Uri.TryCreate(v_{name}, UriKind.RelativeOrAbsolute, out var u_{name}) ? u_{name} : null;");
                     break;
                 case "System.Version":
-                    sb.AppendLine($"                {name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) ? new Version(v_{name} ?? \"0.0.0.0\") : new Version(\"0.0.0.0\"),");
+                    sb.AppendLine($"                result.{name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) ? new Version(v_{name} ?? \"0.0.0.0\") : new Version(\"0.0.0.0\");");
                     break;
                 default:
-                    sb.AppendLine($"                {name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && !string.IsNullOrEmpty(v_{name}) ? JsonNativeAot.Deserialize<{typeName}>(v_{name}) : default,");
+                    sb.AppendLine($"                result.{name} = properties.TryGetValue(\"{jsonName}\", out var v_{name}) && !string.IsNullOrEmpty(v_{name}) ? JsonNativeAot.Deserialize<{typeName}>(v_{name}) : default;");
                     break;
             }
         }

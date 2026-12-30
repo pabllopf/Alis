@@ -46,6 +46,8 @@
         <_AlisHostArch Condition="'$(_AlisHostArch)' == ''">x64</_AlisHostArch>
 
         <Configurations>Debug;Release;Android;Browser;Ios;Linux;Osx;Win</Configurations>
+        <!-- Use the supported legacy Resource designer source file on all Android projects. -->
+        <AndroidUseDesignerAssembly Condition="'$(AndroidUseDesignerAssembly)' == ''">false</AndroidUseDesignerAssembly>
         <Platforms>AnyCPU;x64;x86;arm;arm64;simulator_arm64;simulator_x64;wasm</Platforms>
         <!-- Target-specific RIDs and projects' OutDir already separate outputs; avoid extra bin/<platform>/ pivots. -->
         <AppendPlatformToOutputPath>false</AppendPlatformToOutputPath>

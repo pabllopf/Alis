@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
 
@@ -504,7 +505,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             bool hasHuman = false;
             for (int i = 0; i < seats.Count; i++)
             {
-                SkirmishSeat seat = seats[i];
+                SkirmishSeat seat = seats.ElementAt(i);
                 if (seat == null)
                 {
                     throw new ArgumentException("Participant seats cannot contain null entries.", nameof(seats));
@@ -586,7 +587,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             List<(int Owner, int Col, int Row)> goldBases = new List<(int, int, int)>();
             for (int i = 0; i < seats.Count; i++)
             {
-                SkirmishSeat seat = seats[i];
+                SkirmishSeat seat = seats.ElementAt(i);
                 if (!db.TryFaction(string.IsNullOrEmpty(seat.FactionId) ? "lacedaemonians" : seat.FactionId, out FactionDef faction))
                 {
                     throw new ArgumentException("Unknown participant faction: " + seat.FactionId, nameof(seats));
@@ -658,7 +659,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
 
             for (int i = 0; i < seats.Count; i++)
             {
-                SkirmishSeat seat = seats[i];
+                SkirmishSeat seat = seats.ElementAt(i);
                 if (!seat.IsAi)
                 {
                     continue;
@@ -676,7 +677,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             int hostileCount = 0;
             for (int i = 0; i < seats.Count; i++)
             {
-                SkirmishSeat seat = seats[i];
+                SkirmishSeat seat = seats.ElementAt(i);
                 bool alliedWithHost = seat.OwnerId == hostOwner || (hostTeam > 0 && Math.Max(0, seat.Team) == hostTeam);
                 string mainBuilding = MainBuilding(seatFactions[i]);
                 if (seat.IsHuman && alliedWithHost)
