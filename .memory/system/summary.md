@@ -19,3 +19,13 @@ CoverageAfter: pending SonarCloud rescan
 TestsAdded: 3
 Status: DONE
 ```
+
+## 1_Presentation/Extension/Graphic/Sdl2/src/Mapping/KeyCodes.cs
+
+```text
+File: 1_Presentation/Extension/Graphic/Sdl2/src/Mapping/KeyCodes.cs
+CoverageBefore: 0.0%
+CoverageAfter: pending SonarCloud rescan
+TestsAdded: 55
+Status: DONE
+```
