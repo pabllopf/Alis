@@ -79,9 +79,15 @@ Unit-test projects run on the host SDK rather than inside WebAssembly. In
 builds for non-`Any CPU` platforms; they can still be built and run individually
 with the normal `dotnet test` workflow. Under `Android` and `Ios` solution
 configurations, test projects and desktop host tools (`Alis.App.Installer`,
-`Alis.App.Engine`, `Alis.Benchmark`) map to the `Debug` project configuration
-and are not built, so IDE project loading keeps desktop target frameworks instead
-of requiring mobile targets for tests or tools.
+`Alis.App.Engine`, `Alis.Benchmark`) follow the mobile project configuration so
+their restore assets stay per mobile configuration, while `Config.props` marks
+them as desktop-only and `Directory.Build.targets` loads them as empty desktop
+shells (no project references or compile items) for mobile configurations. This
+prevents desktop tests/tools from referencing mobile-targeting projects, which
+would otherwise produce Rider project-load errors (`NU1201`) and repeated
+restore/project-model reloads that delay the Android run button. They continue
+to load with their normal desktop target frameworks, references and sources in
+`Debug`, `Release` and other desktop configurations.
 
 ## Mobile targets
 

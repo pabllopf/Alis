@@ -4,4 +4,16 @@
         its assets to obj/$(Configuration)/$(TargetFramework)/$(RuntimeIdentifier)/,
         so assets.manifest and assets.pack are no longer shared across TFM/RID.
     -->
+
+    <!--
+        Tests and desktop-only tools stay desktop projects when the IDE solution uses a mobile
+        configuration. Their references point at projects evaluated for the mobile target framework,
+        which is incompatible with desktop test/tool assemblies; keeping those references makes
+        Rider report project load errors and repeatedly rewrites restore assets. Load them as empty
+        desktop shells for mobile solution configurations so mobile builds stay clean and fast.
+    -->
+    <ItemGroup Condition="'$(_AlisDesktopOnly)' == 'true' AND ('$(_AlisIsAndroid)' == 'true' OR '$(_AlisIsIos)' == 'true')">
+        <Compile Remove="@(Compile)" />
+        <ProjectReference Remove="@(ProjectReference)" />
+    </ItemGroup>
 </Project>

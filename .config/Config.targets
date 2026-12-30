@@ -24,7 +24,7 @@
     </PropertyGroup>
 
     <!-- Executables and samples collapse to one runnable framework for the selected platform. -->
-    <PropertyGroup Condition="'$(AlisGeneratorMode)' != 'true' AND '$(AlisLibraryMode)' != 'true' AND '$(_AlisSelectsRid)' == 'true' AND '$(TargetFramework)' == '' AND '$(TargetFrameworks)' != ''">
+    <PropertyGroup Condition="'$(AlisGeneratorMode)' != 'true' AND '$(_AlisDesktopOnly)' != 'true' AND '$(AlisLibraryMode)' != 'true' AND '$(_AlisSelectsRid)' == 'true' AND '$(TargetFramework)' == '' AND '$(TargetFrameworks)' != ''">
         <TargetFramework Condition="'$(_AlisHasNet10)' == 'true'">net10.0</TargetFramework>
         <TargetFramework Condition="'$(TargetFramework)' == '' AND '$(_AlisHasNet8)' == 'true'">net8.0</TargetFramework>
         <TargetFrameworks Condition="'$(TargetFramework)' != ''"></TargetFrameworks>

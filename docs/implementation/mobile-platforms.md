@@ -24,6 +24,7 @@ target-framework selection and native build profile.
 | Platform services | `PlatformLauncher.OpenUrl` uses Android `Intent`/`Uri` and iOS `UIApplication.OpenUrl`. Mobile builds avoid unsupported console APIs: console logging omits foreground colors, MCP stdio falls back to empty streams, and simple dialogs do not read `Console.ReadLine()`. | Done |
 | Engine export | `EngineExportService` exposes `android-arm64`, `android-x64`, `ios-arm64`, `ios-simulator-arm64` and `ios-simulator-x64` targets. Android produces APKs, iOS device builds publish an app bundle, and simulator builds use `dotnet build` and package the `.app`. CLI and Export window list them automatically. | Done |
 | Tests and docs | Host-side touch/input tests, export target/argument tests, mobile config/implementation contract tests and this document. | Done |
+| Rider Android run configuration | Every executable sample `src/*.csproj` includes `AndroidManifest.xml` and becomes a `net10.0-android` app head under `Android` configurations, so Rider's Xamarin.Android integration creates a facet and run configuration for each sample on `Android|arm64`. Tests and desktop-only tools are loaded as empty desktop shells under mobile solution configurations (see `build-configurations.md`) so incompatible project references no longer produce `NU1201` load errors or trigger repeated restore/project-model reloads that leave the Rider Run button disabled. | Done |
 
 ## macOS arm64 prerequisites
 

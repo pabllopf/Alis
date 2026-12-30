@@ -40,9 +40,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -72,9 +72,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -103,9 +103,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -134,9 +134,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -165,9 +165,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -196,9 +196,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -227,9 +227,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -258,9 +258,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -289,9 +289,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -320,9 +320,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -351,9 +351,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -382,9 +382,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -413,9 +413,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -444,9 +444,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -475,9 +475,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -506,9 +506,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -537,9 +537,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -568,9 +568,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -599,9 +599,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -630,9 +630,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -661,9 +661,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -692,9 +692,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -723,9 +723,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -754,9 +754,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -785,9 +785,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -816,9 +816,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -847,9 +847,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -878,9 +878,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -909,9 +909,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -940,9 +940,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -972,9 +972,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -1004,9 +1004,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -1042,9 +1042,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="3_Structuration/Core/generator/Alis.Core.Generator.csproj">
@@ -1098,9 +1098,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="4_Operation/Ecs/sample/Alis.Core.Ecs.Sample.csproj">
@@ -1148,9 +1148,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="4_Operation/Graphic/sample/Alis.Core.Graphic.Sample.csproj">
@@ -1198,9 +1198,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="4_Operation/Audio/generator/Alis.Core.Audio.Generator.csproj">
@@ -1248,9 +1248,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="4_Operation/Physic/generator/Alis.Core.Physic.Generator.csproj">
@@ -1304,9 +1304,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="5_Declaration/Aspect/sample/Alis.Core.Aspect.Sample.csproj">
@@ -1351,9 +1351,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="6_Ideation/Memory/sample/Alis.Core.Aspect.Memory.Sample.csproj">
@@ -1401,9 +1401,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="6_Ideation/Fluent/sample/Alis.Core.Aspect.Fluent.Sample.csproj">
@@ -1451,9 +1451,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="6_Ideation/Math/generator/Alis.Core.Aspect.Math.Generator.csproj">
@@ -1501,9 +1501,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="6_Ideation/Time/generator/Alis.Core.Aspect.Time.Generator.csproj">
@@ -1551,9 +1551,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="6_Ideation/Data/sample/Alis.Core.Aspect.Data.Sample.csproj">
@@ -1601,9 +1601,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="6_Ideation/Logging/generator/Alis.Core.Aspect.Logging.Generator.csproj">
@@ -1781,8 +1781,8 @@
             <Platform Solution="*|wasm" Project="wasm" />
             <Build Solution="Android|*" Project="false" />
             <Build Solution="Ios|*" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
+            <BuildType Solution="Ios|*" Project="Ios" />
         </Project>
         <Project Path="1_Presentation/Installer/test/Alis.App.Installer.Test.csproj">
             <Platform Solution="*|x64" Project="AnyCPU" />
@@ -1799,9 +1799,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -1816,8 +1816,8 @@
             <Platform Solution="*|wasm" Project="wasm" />
             <Build Solution="Android|*" Project="false" />
             <Build Solution="Ios|*" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
+            <BuildType Solution="Ios|*" Project="Ios" />
         </Project>
     </Folder>
 
@@ -1832,8 +1832,8 @@
             <Platform Solution="*|wasm" Project="wasm" />
             <Build Solution="Android|*" Project="false" />
             <Build Solution="Ios|*" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
+            <BuildType Solution="Ios|*" Project="Ios" />
         </Project>
         <Project Path="1_Presentation/Engine/test/Alis.App.Engine.Test.csproj">
             <Platform Solution="*|x64" Project="AnyCPU" />
@@ -1850,9 +1850,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -1887,9 +1887,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Extension/Ads/GoogleAds/sample/Alis.Extension.Ads.GoogleAds.Sample.csproj">
@@ -1930,9 +1930,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Extension/Ai/Agent/sample/Alis.Extension.Ai.Agent.Sample.csproj">
@@ -1971,9 +1971,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Extension/Security/sample/Alis.Extension.Security.Sample.csproj">
@@ -2074,9 +2074,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Extension/Payment/Stripe/sample/Alis.Extension.Payment.Stripe.Sample.csproj">
@@ -2115,9 +2115,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
@@ -2148,9 +2148,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Extension/Io/FileDialog/sample/Alis.Extension.Io.FileDialog.Sample.csproj">
@@ -2189,9 +2189,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Extension/Updater/sample/Alis.Extension.Updater.Sample.csproj">
@@ -2230,9 +2230,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Extension/Language/Translator/sample/Alis.Extension.Language.Translator.Sample.csproj">
@@ -2272,9 +2272,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Extension/Language/Dialogue/sample/Alis.Extension.Language.Dialogue.Sample.csproj">
@@ -2313,9 +2313,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Extension/Math/ProceduralDungeon/sample/Alis.Extension.Math.ProceduralDungeon.Sample.csproj">
@@ -2355,9 +2355,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Extension/Math/HighSpeedPriorityQueue/sample/Alis.Extension.Math.HighSpeedPriorityQueue.Sample.csproj">
@@ -2396,9 +2396,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Extension/Graphic/Ui/sample/Alis.Extension.Graphic.Ui.Sample.csproj">
@@ -2437,9 +2437,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Extension/Graphic/Sfml/sample/Alis.Extension.Graphic.Sfml.Sample.csproj">
@@ -2479,9 +2479,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Extension/Graphic/Glfw/sample/Alis.Extension.Graphic.Glfw.Sample.csproj">
@@ -2520,9 +2520,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Extension/Graphic/Sdl2/sample/Alis.Extension.Graphic.Sdl2.Sample.csproj">
@@ -2561,9 +2561,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Extension/Profile/sample/Alis.Extension.Profile.Sample.csproj">
@@ -2603,9 +2603,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Extension/Cloud/DropBox/sample/Alis.Extension.Cloud.DropBox.Sample.csproj">
@@ -2644,9 +2644,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Extension/Cloud/GoogleDrive/sample/Alis.Extension.Cloud.GoogleDrive.Sample.csproj">
@@ -2685,9 +2685,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Extension/Thread/sample/Alis.Extension.Thread.Sample.csproj">
@@ -2727,9 +2727,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Extension/Media/FFmpeg/sample/Alis.Extension.Media.FFmpeg.Sample.csproj">
@@ -2768,9 +2768,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Extension/Graphic/OpenGL/sample/Alis.Extension.Graphic.OpenGL.Sample.csproj">
@@ -2808,9 +2808,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Extension/Graphic/Vulkan/sample/Alis.Extension.Graphic.Vulkan.Sample.csproj">
@@ -2848,9 +2848,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Extension/Graphic/Direct3D/sample/Alis.Extension.Graphic.Direct3D.Sample.csproj">
@@ -2888,9 +2888,9 @@
             <Build Solution="*|simulator_arm64" Project="false" />
             <Build Solution="*|simulator_x64" Project="false" />
             <Build Solution="*|wasm" Project="false" />
-            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Android|*" Project="Android" />
             <Build Solution="Android|*" Project="false" />
-            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Ios" />
             <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Extension/Graphic/Metal/sample/Alis.Extension.Graphic.Metal.Sample.csproj">

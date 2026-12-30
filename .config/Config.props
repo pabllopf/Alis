@@ -22,14 +22,17 @@
         <AlisGeneratorMode Condition="'$(AlisGeneratorMode)' == ''">false</AlisGeneratorMode>
         <AlisTestMode Condition="'$(AlisTestMode)' == '' AND ($(AlisProjectDirNormalized.Contains('/test/')) OR $(MSBuildProjectName.EndsWith('.Test')))">true</AlisTestMode>
         <AlisTestMode Condition="'$(AlisTestMode)' == ''">false</AlisTestMode>
+        <!-- Tests and desktop-only tools must not be rebuilt as mobile projects when the solution uses a mobile configuration. -->
+        <_AlisDesktopOnly>false</_AlisDesktopOnly>
+        <_AlisDesktopOnly Condition="'$(AlisTestMode)' == 'true' OR '$(MSBuildProjectName)' == 'Alis.App.Engine' OR '$(MSBuildProjectName)' == 'Alis.App.Installer' OR '$(MSBuildProjectName)' == 'Alis.Benchmark'">true</_AlisDesktopOnly>
         <!-- Only sample projects become native mobile app heads; desktop tools such as the installer stay desktop. -->
         <_AlisIsSample>false</_AlisIsSample>
         <_AlisIsSample Condition="$(AlisProjectDirNormalized.Contains('/sample/')) OR $(AlisProjectDirNormalized.EndsWith('/sample')) OR $(AlisProjectDirNormalized.Contains('/samples/')) OR $(AlisProjectDirNormalized.EndsWith('/samples'))">true</_AlisIsSample>
         <!-- Analyzers always run in the host process, so they must stay AnyCPU without a RID. -->
         <PlatformTarget Condition="'$(AlisGeneratorMode)' == 'true'">AnyCPU</PlatformTarget>
         <RuntimeIdentifier Condition="'$(AlisGeneratorMode)' == 'true'"></RuntimeIdentifier>
-        <!-- Test projects run on the host SDK; a web platform selection must not turn them into browser apps. -->
-        <RuntimeIdentifier Condition="'$(AlisTestMode)' == 'true'"></RuntimeIdentifier>
+        <!-- Test projects and desktop tools run on the host SDK; a mobile platform selection must not turn them into mobile apps. -->
+        <RuntimeIdentifier Condition="'$(_AlisDesktopOnly)' == 'true'"></RuntimeIdentifier>
     </PropertyGroup>
 
     <PropertyGroup>
