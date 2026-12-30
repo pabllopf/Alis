@@ -9,3 +9,13 @@ CoverageAfter: pending SonarCloud rescan
 TestsAdded: 6
 Status: DONE
 ```
+
+## 1_Presentation/Extension/Graphic/Glfw/src/NativeWindow.cs
+
+```text
+File: 1_Presentation/Extension/Graphic/Glfw/src/NativeWindow.cs
+CoverageBefore: 0.0%
+CoverageAfter: pending SonarCloud rescan
+TestsAdded: 3
+Status: DONE
+```
