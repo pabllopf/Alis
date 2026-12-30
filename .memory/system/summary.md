@@ -79,3 +79,13 @@ CoverageAfter: pending SonarCloud rescan
 TestsAdded: 5
 Status: DONE
 ```
+
+## 1_Presentation/Extension/Graphic/Ui/src/Extras/Node/ImNodes.cs
+
+```text
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Node/ImNodes.cs
+CoverageBefore: 8.4%
+CoverageAfter: pending SonarCloud rescan
+TestsAdded: 2
+Status: DONE
+```
