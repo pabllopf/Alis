@@ -169,3 +169,13 @@ CoverageAfter: pending SonarCloud rescan
 TestsAdded: 1
 Status: DONE
 ```
+
+## 4_Operation/Graphic/src/Platforms/Osx/Native/ObjectiveCInterop.cs
+
+```text
+File: 4_Operation/Graphic/src/Platforms/Osx/Native/ObjectiveCInterop.cs
+CoverageBefore: 51.1%
+CoverageAfter: pending SonarCloud rescan
+TestsAdded: 2
+Status: DONE
+```
