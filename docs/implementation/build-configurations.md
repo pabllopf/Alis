@@ -77,7 +77,11 @@ their `Assets/` folder next to the bundle.
 Unit-test projects run on the host SDK rather than inside WebAssembly. In
 `alis.slnx` and `alis.sln` they map to `Any CPU` and are excluded from solution
 builds for non-`Any CPU` platforms; they can still be built and run individually
-with the normal `dotnet test` workflow.
+with the normal `dotnet test` workflow. Under `Android` and `Ios` solution
+configurations, test projects and desktop host tools (`Alis.App.Installer`,
+`Alis.App.Engine`, `Alis.Benchmark`) map to the `Debug` project configuration
+and are not built, so IDE project loading keeps desktop target frameworks instead
+of requiring mobile targets for tests or tools.
 
 ## Mobile targets
 
