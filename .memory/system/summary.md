@@ -179,3 +179,13 @@ CoverageAfter: pending SonarCloud rescan
 TestsAdded: 2
 Status: DONE
 ```
+
+## 4_Operation/Graphic/src/Effects/WorldEffectsRenderer.cs
+
+```text
+File: 4_Operation/Graphic/src/Effects/WorldEffectsRenderer.cs
+CoverageBefore: 54.5%
+CoverageAfter: pending SonarCloud rescan
+TestsAdded: 3
+Status: DONE
+```
