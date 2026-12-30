@@ -29,3 +29,13 @@ CoverageAfter: pending SonarCloud rescan
 TestsAdded: 55
 Status: DONE
 ```
+
+## 1_Presentation/Extension/Graphic/Glfw/src/GlfwNative.cs
+
+```text
+File: 1_Presentation/Extension/Graphic/Glfw/src/GlfwNative.cs
+CoverageBefore: 0.0%
+CoverageAfter: pending SonarCloud rescan
+TestsAdded: 4
+Status: DONE
+```
