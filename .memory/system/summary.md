@@ -89,3 +89,13 @@ CoverageAfter: pending SonarCloud rescan
 TestsAdded: 2
 Status: DONE
 ```
+
+## 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlot.cs
+
+```text
+File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlot.cs
+CoverageBefore: 16.2%
+CoverageAfter: pending SonarCloud rescan
+TestsAdded: 1
+Status: DONE
+```
