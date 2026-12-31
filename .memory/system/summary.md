@@ -669,3 +669,11 @@
 - TestsAdded: 1
 - Commit: test: GenericPriorityQueueNode.cs
 - Status: COMPLETED
+
+## AgentChat.cs
+- File: 1_Presentation/Extension/Ai/Agent/src/Chat/AgentChat.cs
+- CoverageBefore: 85.9%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 3
+- Commit: test: AgentChat.cs
+- Status: COMPLETED
