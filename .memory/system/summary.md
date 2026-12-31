@@ -485,3 +485,11 @@
 - TestsAdded: 4
 - Commit: test: MobileNativePlatformBase.cs
 - Status: COMPLETED
+
+## UiWidgets.cs
+- File: 4_Operation/Graphic/src/Ui/UiWidgets.cs
+- CoverageBefore: 75.8%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 6
+- Commit: test: UiWidgets.cs
+- Status: COMPLETED
