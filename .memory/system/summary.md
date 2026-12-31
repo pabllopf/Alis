@@ -77,3 +77,11 @@
 - TestsAdded: 4
 - Commit: test: ImPlot.cs
 - Status: COMPLETED
+
+## OpenGlGraphicsSession.cs
+- File: 1_Presentation/Extension/Graphic/OpenGL/src/OpenGlGraphicsSession.cs
+- CoverageBefore: 23.8%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 3
+- Commit: test: OpenGlGraphicsSession.cs
+- Status: COMPLETED
