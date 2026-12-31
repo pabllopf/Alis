@@ -725,3 +725,11 @@
 - TestsAdded: 1
 - Commit: test: ImGuiP5.cs
 - Status: COMPLETED
+
+## AudioEngine.cs
+- File: 4_Operation/Audio/src/AudioEngine.cs
+- CoverageBefore: 88.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 4
+- Commit: test: AudioEngine.cs
+- Status: COMPLETED
