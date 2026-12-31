@@ -365,3 +365,11 @@
 - TestsAdded: 6
 - Commit: test: MusicDirector.cs
 - Status: COMPLETED
+
+## Mouse.cs
+- File: 1_Presentation/Extension/Graphic/Sfml/src/Windows/Mouse.cs
+- CoverageBefore: 70.8%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: Mouse.cs
+- Status: COMPLETED
