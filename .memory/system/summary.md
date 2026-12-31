@@ -101,3 +101,11 @@
 - TestsAdded: 3
 - Commit: test: ImageLoader.cs
 - Status: COMPLETED
+
+## NativeAppMenu.cs
+- File: 4_Operation/Graphic/src/Platforms/NativeAppMenu.cs
+- CoverageBefore: 30.9%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 6
+- Commit: test: NativeAppMenu.cs
+- Status: COMPLETED
