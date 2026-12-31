@@ -437,3 +437,11 @@
 - TestsAdded: 1
 - Commit: test: ImPlotP20.cs
 - Status: COMPLETED
+
+## PlatformCapabilities.cs
+- File: 4_Operation/Graphic/src/Backends/PlatformCapabilities.cs
+- CoverageBefore: 73.9%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 4
+- Commit: test: PlatformCapabilities.cs
+- Status: COMPLETED
