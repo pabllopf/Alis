@@ -1,0 +1,44 @@
+/*
+ * Test-only native shim for the legacy CSFML 2.x sprite constructor entry points.
+ * The installed CSFML 3.0 library expects an extra texture argument in sfSprite_create,
+ * so these stubs let the managed constructors execute their managed bodies safely.
+ */
+
+#include <stdlib.h>
+
+typedef struct
+{
+    int left;
+    int top;
+    int width;
+    int height;
+} IntRect;
+
+void* sfSprite_create(void)
+{
+    return malloc(16);
+}
+
+void* sfSprite_copy(void* sprite)
+{
+    (void) sprite;
+    return malloc(16);
+}
+
+void sfSprite_destroy(void* sprite)
+{
+    free(sprite);
+}
+
+void sfSprite_setTexture(void* sprite, void* texture, int adjustToNewSize)
+{
+    (void) sprite;
+    (void) texture;
+    (void) adjustToNewSize;
+}
+
+void sfSprite_setTextureRect(void* sprite, IntRect rect)
+{
+    (void) sprite;
+    (void) rect;
+}

@@ -307,6 +307,7 @@
 
     <PropertyGroup>
         <MouseDesktopShimSource>$(MSBuildThisFileDirectory)Native/mouse_desktop_shim.c</MouseDesktopShimSource>
+        <SpriteShimSource>$(MSBuildThisFileDirectory)Native/sprite_shim.c</SpriteShimSource>
     </PropertyGroup>
 
     <Target Name="BuildMouseDesktopShim"
@@ -317,6 +318,16 @@
               Command="/usr/bin/clang -dynamiclib -o &quot;$(OutDir)libalis_mouse_shim.dylib&quot; &quot;$(MouseDesktopShimSource)&quot;" />
         <Exec Condition="$([MSBuild]::IsOSPlatform('linux')) AND Exists('/usr/bin/cc')"
               Command="/usr/bin/cc -shared -fPIC -o &quot;$(OutDir)libalis_mouse_shim.so&quot; &quot;$(MouseDesktopShimSource)&quot;" />
+    </Target>
+
+    <Target Name="BuildSpriteShim"
+            BeforeTargets="BeforeBuild"
+            Condition="Exists('$(SpriteShimSource)')">
+        <MakeDir Directories="$(OutDir)" />
+        <Exec Condition="$([MSBuild]::IsOSPlatform('osx')) AND Exists('/usr/bin/clang')"
+              Command="/usr/bin/clang -dynamiclib -o &quot;$(OutDir)libalis_sprite_shim.dylib&quot; &quot;$(SpriteShimSource)&quot;" />
+        <Exec Condition="$([MSBuild]::IsOSPlatform('linux')) AND Exists('/usr/bin/cc')"
+              Command="/usr/bin/cc -shared -fPIC -o &quot;$(OutDir)libalis_sprite_shim.so&quot; &quot;$(SpriteShimSource)&quot;" />
     </Target>
 
 

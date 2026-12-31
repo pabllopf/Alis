@@ -621,3 +621,11 @@
 - TestsAdded: 1
 - Commit: test: FastPriorityQueueNode.cs
 - Status: COMPLETED
+
+## Sprite.cs
+- File: 1_Presentation/Extension/Graphic/Sfml/src/Render/Sprite.cs
+- CoverageBefore: 83.7%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: Sprite.cs
+- Status: COMPLETED

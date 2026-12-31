@@ -77,6 +77,7 @@
     "pabllopf-official_alis:4_Operation/Graphic/src/Ui/UiMenu.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/Ui/UiRenderer.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/ImVector.cs",
-    "pabllopf-official_alis:1_Presentation/Extension/Math/HighSpeedPriorityQueue/src/FastPriorityQueueNode.cs"
+    "pabllopf-official_alis:1_Presentation/Extension/Math/HighSpeedPriorityQueue/src/FastPriorityQueueNode.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sfml/src/Render/Sprite.cs"
   ]
 }
