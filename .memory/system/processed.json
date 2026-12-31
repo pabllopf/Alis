@@ -69,6 +69,7 @@
     "pabllopf-official_alis:4_Operation/Physic/src/Common/Decomposition/CDT/Util/FixedBitArray3.cs",
     "pabllopf-official_alis:4_Operation/Physic/src/Common/Decomposition/CDT/Util/FixedArray3.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP18.cs",
-    "pabllopf-official_alis:4_Operation/Graphic/src/AssetPathSafety.cs"
+    "pabllopf-official_alis:4_Operation/Graphic/src/AssetPathSafety.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Ai/Agent/src/Json/AgentJson.cs"
   ]
 }
