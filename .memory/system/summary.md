@@ -21,3 +21,11 @@
 - TestsAdded: 7
 - Commit: test: SampleLocalization.cs
 - Status: COMPLETED
+
+## KeyCodes.cs
+- File: 1_Presentation/Extension/Graphic/Sdl2/src/Mapping/KeyCodes.cs
+- CoverageBefore: 0.0%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 3
+- Commit: test: KeyCodes.cs
+- Status: COMPLETED
