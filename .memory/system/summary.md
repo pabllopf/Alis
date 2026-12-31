@@ -877,3 +877,11 @@
 - TestsAdded: 6
 - Commit: test: AgentSession.cs
 - Status: COMPLETED
+
+## AgentSettings.cs
+- File: 1_Presentation/Extension/Ai/Agent/src/AgentSettings.cs
+- CoverageBefore: 92.7%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 5
+- Commit: test: AgentSettings.cs
+- Status: COMPLETED
