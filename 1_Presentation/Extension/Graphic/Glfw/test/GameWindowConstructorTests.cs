@@ -29,7 +29,6 @@
 
 using System;
 using System.IO;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using Alis.Extension.Graphic.Glfw.Structs;
 using Xunit;
@@ -42,11 +41,11 @@ namespace Alis.Extension.Graphic.Glfw.Test
     public class GameWindowConstructorTests
     {
         /// <summary>
-        ///     Tests that the default constructor throws when GLFW is unavailable, or creates a valid
-        ///     window when GLFW is available on the current platform.
+        ///     Verifies that the parameterless constructor creates a valid hidden window with the
+        ///     default title and dimensions, or throws when the native GLFW library is unavailable.
         /// </summary>
         [Fact]
-        public void DefaultConstructor_WhenGlfwUnavailable_Throws()
+        public void DefaultConstructor_WhenGlfwAvailable_CreatesValidWindowWithDefaultState()
         {
             if (!IsGlfwAvailable())
             {
@@ -56,23 +55,27 @@ namespace Alis.Extension.Graphic.Glfw.Test
 
             if (!GlfwTestBootstrap.Ready)
             {
-                Assert.NotNull(typeof(GameWindow).GetConstructor(BindingFlags.Public | BindingFlags.Instance, null, Type.EmptyTypes, null));
+                Assert.Null(GlfwTestBootstrap.GameWindowInstance);
                 return;
             }
 
             GameWindow window = GlfwTestBootstrap.GameWindowInstance;
+
             Assert.NotNull(window);
             Assert.False(window.IsInvalid);
+            Assert.False(window.IsClosed);
             Assert.NotEqual(IntPtr.Zero, window.Handle);
-            Assert.Equal(string.Empty, window.title);
+            Assert.Equal(string.Empty, window.Title);
+            Assert.Equal(800, window.ClientWidth);
+            Assert.Equal(600, window.ClientHeight);
         }
 
         /// <summary>
-        ///     Tests that the sized constructor throws when GLFW is unavailable, or creates a valid
-        ///     window with the requested title when GLFW is available on the current platform.
+        ///     Verifies that the sized constructor creates a valid hidden window with the requested
+        ///     dimensions and title, or throws when the native GLFW library is unavailable.
         /// </summary>
         [Fact]
-        public void SizedConstructor_WhenGlfwUnavailable_Throws()
+        public void SizedConstructor_WhenGlfwAvailable_CreatesWindowWithRequestedDimensionsAndTitle()
         {
             if (!IsGlfwAvailable())
             {
@@ -82,23 +85,27 @@ namespace Alis.Extension.Graphic.Glfw.Test
 
             if (!GlfwTestBootstrap.Ready)
             {
-                Assert.NotNull(typeof(GameWindow).GetConstructor(BindingFlags.Public | BindingFlags.Instance, null, new[] {typeof(int), typeof(int), typeof(string)}, null));
+                Assert.Null(GlfwTestBootstrap.GameWindowSizedInstance);
                 return;
             }
 
             GameWindow window = GlfwTestBootstrap.GameWindowSizedInstance;
+
             Assert.NotNull(window);
             Assert.False(window.IsInvalid);
+            Assert.False(window.IsClosed);
             Assert.NotEqual(IntPtr.Zero, window.Handle);
-            Assert.Equal("alis-sized", window.title);
+            Assert.Equal("alis-sized", window.Title);
+            Assert.Equal(320, window.ClientWidth);
+            Assert.Equal(200, window.ClientHeight);
         }
 
         /// <summary>
-        ///     Tests that the full constructor throws when GLFW is unavailable, or creates a valid
-        ///     window with the requested title when GLFW is available on the current platform.
+        ///     Verifies that the full constructor creates a valid hidden window with the requested
+        ///     title and shared monitor/window parameters, or throws when GLFW is unavailable.
         /// </summary>
         [Fact]
-        public void FullConstructor_WhenGlfwUnavailable_Throws()
+        public void FullConstructor_WhenGlfwAvailable_CreatesWindowWithRequestedTitleAndState()
         {
             if (!IsGlfwAvailable())
             {
@@ -108,41 +115,20 @@ namespace Alis.Extension.Graphic.Glfw.Test
 
             if (!GlfwTestBootstrap.Ready)
             {
-                Assert.NotNull(typeof(GameWindow).GetConstructor(BindingFlags.Public | BindingFlags.Instance, null, new[] {typeof(int), typeof(int), typeof(string), typeof(Monitor), typeof(Window)}, null));
+                Assert.Null(GlfwTestBootstrap.GameWindowFullInstance);
                 return;
             }
 
             GameWindow window = GlfwTestBootstrap.GameWindowFullInstance;
+
             Assert.NotNull(window);
             Assert.False(window.IsInvalid);
+            Assert.False(window.IsClosed);
             Assert.NotEqual(IntPtr.Zero, window.Handle);
-            Assert.Equal("alis-full", window.title);
+            Assert.Equal("alis-full", window.Title);
+            Assert.Equal(320, window.ClientWidth);
+            Assert.Equal(200, window.ClientHeight);
         }
-
-        /// <summary>
-        ///     Verifies that GameWindow exposes the three expected public constructor signatures.
-        /// </summary>
-        /// <param name="parameterTypes">The expected constructor parameter types.</param>
-        [Theory]
-        [MemberData(nameof(ConstructorSignatures))]
-        public void Constructors_ShouldExposeExpectedSignatures(Type[] parameterTypes)
-        {
-            ConstructorInfo constructor = typeof(GameWindow).GetConstructor(BindingFlags.Public | BindingFlags.Instance, null, parameterTypes, null);
-
-            Assert.NotNull(constructor);
-            Assert.True(constructor.IsPublic);
-            Assert.Equal(typeof(GameWindow), constructor.DeclaringType);
-        }
-
-        /// <summary>
-        ///     Gets the public constructor parameter type matrices exposed by GameWindow.
-        /// </summary>
-        public static TheoryData<Type[]> ConstructorSignatures => new TheoryData<Type[]>
-        {
-            Type.EmptyTypes,
-            new[] {typeof(int), typeof(int), typeof(string)},
-            new[] {typeof(int), typeof(int), typeof(string), typeof(Monitor), typeof(Window)}
-        };
 
         /// <summary>
         ///     Determines whether the native GLFW library can be resolved from the process or the
