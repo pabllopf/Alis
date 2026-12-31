@@ -685,3 +685,11 @@
 - TestsAdded: 1
 - Commit: test: VertexBuffer.cs
 - Status: COMPLETED
+
+## Context.cs
+- File: 1_Presentation/Extension/Graphic/Sfml/src/Windows/Context.cs
+- CoverageBefore: 86.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: Context.cs
+- Status: COMPLETED
