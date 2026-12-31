@@ -140,3 +140,8 @@ int alis_imgui_p7_shim_get_count(int which)
         default: return -1;
     }
 }
+
+unsigned char igDragFloat4(void)
+{
+    return 0;
+}
