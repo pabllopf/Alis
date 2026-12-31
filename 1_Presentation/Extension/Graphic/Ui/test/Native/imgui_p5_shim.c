@@ -19,6 +19,17 @@ typedef struct
     float w;
 } Vec4;
 
+unsigned char igSliderFloat4(const void* label, const void* v, float vMin, float vMax, const void* format, int flags)
+{
+    (void) label;
+    (void) v;
+    (void) vMin;
+    (void) vMax;
+    (void) format;
+    (void) flags;
+    return 0;
+}
+
 void* igAcceptDragDropPayload(const void* type, int flags)
 {
     (void) type;
