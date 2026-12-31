@@ -145,3 +145,11 @@ unsigned char igDragFloat4(void)
 {
     return 0;
 }
+
+void ImFontAtlas_GetTexDataAsAlpha8(void)
+{
+}
+
+void ImFontAtlas_GetTexDataAsRGBA32(void)
+{
+}

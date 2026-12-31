@@ -957,3 +957,11 @@
 - TestsAdded: 1
 - Commit: test: AudioFrame.cs
 - Status: COMPLETED
+
+## ImFontAtlasPtr.cs
+- File: 1_Presentation/Extension/Graphic/Ui/src/ImFontAtlasPtr.cs
+- CoverageBefore: 94.7%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: ImFontAtlasPtr.cs
+- Status: COMPLETED
