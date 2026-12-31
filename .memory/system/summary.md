@@ -821,3 +821,11 @@
 - TestsAdded: 2
 - Commit: test: ImGuiP8.cs
 - Status: COMPLETED
+
+## GraphicsBackends.cs
+- File: 4_Operation/Graphic/src/Backends/GraphicsBackends.cs
+- CoverageBefore: 91.0%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 4
+- Commit: test: GraphicsBackends.cs
+- Status: COMPLETED
