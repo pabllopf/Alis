@@ -1,5 +1,5 @@
 using System;
-using System.Runtime.InteropServices;
+using System.IO;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Sfml.Systems;
 using Alis.Extension.Graphic.Sfml.Windows;
@@ -19,9 +19,19 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         [Fact]
         public void DesktopMouseWrappers_WithBlockedNativeLibrary_ThrowDllNotFoundException()
         {
-            if (NativeLibrary.TryLoad(Csfml.Window, out _))
+            string assemblyDir = Path.GetDirectoryName(typeof(MouseDesktopFallbackCoverageTests).Assembly.Location) ?? string.Empty;
+            string[] libraryNames =
             {
-                return;
+                Path.Combine(assemblyDir, "csfml-window"),
+                Path.Combine(assemblyDir, "libcsfml-window"),
+                Path.Combine(assemblyDir, "libcsfml-window.dylib")
+            };
+            foreach (string libraryName in libraryNames)
+            {
+                if (File.Exists(libraryName))
+                {
+                    return;
+                }
             }
 
             using (NativeUnavailableScope.Block(Csfml.Window))
