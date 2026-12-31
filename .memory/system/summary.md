@@ -381,3 +381,11 @@
 - TestsAdded: 6
 - Commit: test: Localization.cs
 - Status: COMPLETED
+
+## MacNativePlatform.cs
+- File: 4_Operation/Graphic/src/Platforms/Osx/MacNativePlatform.cs
+- CoverageBefore: 71.3%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 6
+- Commit: test: MacNativePlatform.cs
+- Status: COMPLETED

@@ -47,6 +47,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sfml/src/Render/RenderWindow.cs",
     "pabllopf-official_alis:4_Operation/Audio/src/MusicDirector.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sfml/src/Windows/Mouse.cs",
-    "pabllopf-official_alis:6_Ideation/Data/src/Localization/Localization.cs"
+    "pabllopf-official_alis:6_Ideation/Data/src/Localization/Localization.cs",
+    "pabllopf-official_alis:4_Operation/Graphic/src/Platforms/Osx/MacNativePlatform.cs"
   ]
 }
