@@ -349,3 +349,11 @@
 - TestsAdded: 1
 - Commit: test: ImPlotP9.cs
 - Status: COMPLETED
+
+## RenderWindow.cs
+- File: 1_Presentation/Extension/Graphic/Sfml/src/Render/RenderWindow.cs
+- CoverageBefore: 70.1%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: RenderWindow.cs
+- Status: COMPLETED
