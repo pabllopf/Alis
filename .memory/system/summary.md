@@ -509,3 +509,11 @@
 - TestsAdded: 3
 - Commit: test: UiViewport.cs
 - Status: COMPLETED
+
+## SoundBuffer.cs
+- File: 1_Presentation/Extension/Graphic/Sfml/src/Audios/SoundBuffer.cs
+- CoverageBefore: 77.5%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: SoundBuffer.cs
+- Status: COMPLETED
