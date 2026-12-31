@@ -464,7 +464,7 @@ namespace Alis.App.Engine.Test.Editor
         [Fact]
         public void EditorState_Play_AdvancesRuntimeAnimationAndEvents()
         {
-            EditorState editor = new EditorState();
+            EditorState editor = TestEditorScenes.CreateWithSampleScene();
             SceneObject hero = editor.Scene.FindObject(7);
             Assert.NotNull(hero);
             Assert.Equal(0, hero.SpriteFrame);
@@ -501,7 +501,7 @@ namespace Alis.App.Engine.Test.Editor
         [Fact]
         public void EditorState_Clips_UndoAndDeleteClearReferences()
         {
-            EditorState editor = new EditorState();
+            EditorState editor = TestEditorScenes.CreateWithSampleScene();
             SceneObject ground = editor.Scene.FindObject(1);
             int initialAnimationClips = editor.Scene.AnimationClips.Count;
             int initialAudioClips = editor.Scene.AudioClips.Count;

@@ -33,11 +33,12 @@ namespace Alis.App.Engine.Test
         /// <summary>
         /// Nodes the graph window renders free graph and sample blueprint
         /// </summary>
-        [NativeImGuiFact]
+        [NativeImGuiFact(true)]
         public void NodeGraphWindow_RendersFreeGraphAndSampleBlueprint()
         {
             using NativeImGuiSession session = NativeImGuiSession.Create();
             SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+            TestEditorScenes.LoadSampleScene(spaceWork.Editor);
             NodeGraphWindow window = new NodeGraphWindow(spaceWork);
             try
             {
@@ -79,11 +80,12 @@ namespace Alis.App.Engine.Test
         /// <summary>
         /// Nodes the graph window drag moves nodes at configured speed and undo restores position
         /// </summary>
-        [NativeImGuiFact]
+        [NativeImGuiFact(true)]
         public void NodeGraphWindow_DragMovesNodesAtConfiguredSpeedAndUndoRestoresPosition()
         {
             using NativeImGuiSession session = NativeImGuiSession.Create();
             SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+            TestEditorScenes.LoadSampleScene(spaceWork.Editor);
             spaceWork.Editor.SelectObject(15);
             SceneObject owner = spaceWork.Editor.GetSelectedObject();
             SceneGraphNode node = owner.NodeGraph.Nodes[0];
@@ -132,11 +134,12 @@ namespace Alis.App.Engine.Test
         /// <summary>
         /// Nodes the graph window dragging node outside canvas keeps canvas anchored
         /// </summary>
-        [NativeImGuiFact]
+        [NativeImGuiFact(true)]
         public void NodeGraphWindow_DraggingNodeOutsideCanvasKeepsCanvasAnchored()
         {
             using NativeImGuiSession session = NativeImGuiSession.Create();
             SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+            TestEditorScenes.LoadSampleScene(spaceWork.Editor);
             spaceWork.Editor.SelectObject(15);
             SceneObject owner = spaceWork.Editor.GetSelectedObject();
             SceneGraphNode node = owner.NodeGraph.Nodes[0];
@@ -206,6 +209,7 @@ namespace Alis.App.Engine.Test
         public void ConsoleWindow_NodeCommandsCreateWireInspectRemoveAndReportErrors()
         {
             SpaceWork spaceWork = new SpaceWork();
+            TestEditorScenes.LoadSampleScene(spaceWork.Editor);
             TextWriter originalOut = Console.Out;
             ConsoleWindow window = new ConsoleWindow(spaceWork);
             try

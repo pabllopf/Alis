@@ -378,6 +378,7 @@ namespace Alis.App.Engine.Test.Agent
                 {
                     Project = new Project("Automation", root, "Local", "now", "1.0.0")
                 };
+                TestEditorScenes.LoadSampleScene(spaceWork.Editor);
                 EditorAutomationController automation = new EditorAutomationController(spaceWork);
                 Dictionary<string, object> windows = automation.ListWindows();
                 List<object> list = AgentJson.GetArray(windows, "windows");

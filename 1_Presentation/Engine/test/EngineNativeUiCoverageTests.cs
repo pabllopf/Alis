@@ -246,6 +246,7 @@ namespace Alis.App.Engine.Test
         {
             using NativeImGuiSession session = NativeImGuiSession.Create();
             SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+            TestEditorScenes.LoadSampleScene(spaceWork.Editor);
             TopMenuAction.SetSpaceWork(spaceWork);
             string objectName = spaceWork.Editor.Scene.Objects[0].Name;
             TopMenuAction.ExecuteMenuAction("Search");
@@ -328,7 +329,7 @@ namespace Alis.App.Engine.Test
         /// <summary>
         ///     Disposing the console window releases its writer and is idempotent.
         /// </summary>
-        [Fact]
+        [NativeImGuiFact]
         public void ConsoleWindow_Dispose_WhenCalledTwice_DoesNotThrow()
         {
             using NativeImGuiSession session = NativeImGuiSession.Create();
@@ -347,7 +348,7 @@ namespace Alis.App.Engine.Test
         /// <summary>
         ///     Disposing the console window asynchronously releases its writer.
         /// </summary>
-        [Fact]
+        [NativeImGuiFact]
         public async Task ConsoleWindow_DisposeAsync_WhenCalled_ReleasesWriter()
         {
             using NativeImGuiSession session = NativeImGuiSession.Create();

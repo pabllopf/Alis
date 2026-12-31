@@ -406,7 +406,7 @@ namespace Alis.App.Engine.Test.Editor
         [Fact]
         public void EditorState_Joints_UndoRedoAndDeleteCascades()
         {
-            EditorState editor = new EditorState();
+            EditorState editor = TestEditorScenes.CreateWithSampleScene();
             int initialJoints = editor.Scene.Joints.Count;
             SceneObject crate = editor.Scene.FindObject(4);
             SceneObject ground = editor.Scene.FindObject(1);

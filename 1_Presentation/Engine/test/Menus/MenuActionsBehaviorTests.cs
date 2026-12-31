@@ -49,7 +49,7 @@ namespace Alis.App.Engine.Test.Menus
             Assert.True(commands >= 115, "Expected expanded menus, found " + commands);
             foreach (string action in new[]
                      {
-                         "Load Sample Scene", "Revert Scene", "Select Same Layer", "Select Same Tag",
+                         "Revert Scene", "Select Same Layer", "Select Same Tag",
                          "Select Next Object", "Select Previous Object", "Paste at View Center",
                          "Reset Play", "Graphics Settings...", "Graphics Tier", "Rendering", "Zoom In", "Zoom Out",
                          "Reset Zoom", "Toggle Fullscreen", "Toggle VSync", "Show All Tool Windows",
@@ -63,8 +63,12 @@ namespace Alis.App.Engine.Test.Menus
                 Assert.Contains(action, registered);
             }
 
-            Assert.Contains(groups, group => group.Title == "File" &&
-                                             group.Items.Exists(item => item.ActionId == "Load Sample Scene"));
+            if (EngineBuildInfo.IsDebugBuild)
+            {
+                Assert.Contains("Load Sample Scene", registered);
+                Assert.Contains(groups, group => group.Title == "File" &&
+                                                 group.Items.Exists(item => item.ActionId == "Load Sample Scene"));
+            }
             Assert.Contains(groups, group => group.Title == "Edit" &&
                                              group.Items.Exists(item => item.ActionId == "Select Same Tag"));
             Assert.Contains(groups, group => group.Title == "View" &&
@@ -81,7 +85,7 @@ namespace Alis.App.Engine.Test.Menus
         [Fact]
         public void EditorState_SupportsMultiSelectionRenameViewLockAndHistory()
         {
-            EditorState editor = new EditorState();
+            EditorState editor = TestEditorScenes.CreateWithSampleScene();
             int total = editor.Scene.Objects.Count;
             Assert.True(total > 1);
 

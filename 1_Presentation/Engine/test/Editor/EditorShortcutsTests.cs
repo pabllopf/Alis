@@ -30,6 +30,12 @@ namespace Alis.App.Engine.Test.Editor
                 ShortcutDefinition definition = definitions[i];
                 Assert.False(string.IsNullOrWhiteSpace(definition.Id));
                 Assert.False(string.IsNullOrWhiteSpace(definition.LabelKey));
+                if (!EngineBuildInfo.IsDebugBuild &&
+                    string.Equals(definition.ActionId, "Load Sample Scene", StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
                 Assert.Contains(definition.ActionId, registered);
             }
 

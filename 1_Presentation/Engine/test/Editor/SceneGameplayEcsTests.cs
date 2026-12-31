@@ -574,7 +574,7 @@ namespace Alis.App.Engine.Test.Editor
         [Fact]
         public void EditorState_InputAndBehaviorEditing_Work()
         {
-            EditorState editor = new EditorState();
+            EditorState editor = TestEditorScenes.CreateWithSampleScene();
             editor.Play();
             SceneObject editorPlayer = editor.Scene.FindObject(3);
             float editorStartX = editorPlayer.Position.X;

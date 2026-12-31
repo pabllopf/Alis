@@ -147,6 +147,7 @@ namespace Alis.App.Engine.Test.Menus
         public void SceneObjectResults_RevealSceneHierarchyAndInspector()
         {
             SpaceWork spaceWork = new SpaceWork();
+            TestEditorScenes.LoadSampleScene(spaceWork.Editor);
             try
             {
                 TopMenuAction.SetSpaceWork(spaceWork);

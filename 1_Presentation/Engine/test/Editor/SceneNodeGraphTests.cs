@@ -391,7 +391,7 @@ namespace Alis.App.Engine.Test.Editor
         [Fact]
         public void EditorState_CreatesEtchesEditsUndoesAndBlocksGraphsWhilePlaying()
         {
-            EditorState editor = new EditorState();
+            EditorState editor = TestEditorScenes.CreateWithSampleScene();
             SceneObject owner = editor.Scene.FindObject(16);
             Assert.NotNull(owner);
             Assert.Null(owner.NodeGraph);

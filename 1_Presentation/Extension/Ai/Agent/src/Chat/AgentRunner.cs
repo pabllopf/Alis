@@ -384,8 +384,8 @@ namespace Alis.Extension.Ai.Agent
                 }
 
                 AddAssistantToolCallMessage(messages, response.Content, requestedTools);
-                ExecuteToolCalls(messages, requestedTools, registry, onToolCall, cancellationToken, round,
-                    ref toolCalls);
+                ExecuteToolCalls(messages, requestedTools, registry, onToolCall, round,
+                    ref toolCalls , cancellationToken);
             }
 
             return AgentRunResult.Fail("The model exceeded the maximum number of tool rounds (" + MaxToolRounds + ").", toolCalls);
@@ -420,24 +420,24 @@ namespace Alis.Extension.Ai.Agent
         /// <summary>Executes all requested tool calls and appends their results to the transcript.</summary>
         private void ExecuteToolCalls(List<AgentChatCompletionMessage> messages,
             List<AgentToolCallRequest> requestedTools, McpToolRegistry registry,
-            Action<AgentToolInvocation> onToolCall, CancellationToken cancellationToken, int round,
-            ref int toolCalls)
+            Action<AgentToolInvocation> onToolCall, int round,
+            ref int toolCalls, CancellationToken cancellationToken)
         {
             for (int i = 0; i < requestedTools.Count; i++)
             {
                 AgentToolCallRequest call = requestedTools[i];
                 if (call != null)
                 {
-                    ExecuteToolCall(messages, call, registry, onToolCall, cancellationToken, round, i,
-                        ref toolCalls);
+                    ExecuteToolCall(messages, call, registry, onToolCall, round, i,
+                        ref toolCalls, cancellationToken);
                 }
             }
         }
 
         /// <summary>Executes one requested tool call and records its transcript entry.</summary>
         private void ExecuteToolCall(List<AgentChatCompletionMessage> messages, AgentToolCallRequest call,
-            McpToolRegistry registry, Action<AgentToolInvocation> onToolCall, CancellationToken cancellationToken,
-            int round, int index, ref int toolCalls)
+            McpToolRegistry registry, Action<AgentToolInvocation> onToolCall,
+            int round, int index, ref int toolCalls, CancellationToken cancellationToken)
         {
             string callId = string.IsNullOrWhiteSpace(call.Id)
                 ? "call_" + round.ToString() + "_" + index.ToString()

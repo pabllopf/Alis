@@ -717,6 +717,7 @@ namespace Alis.Extension.Graphic.Ui
                     flag,
                     callback,
                     userData) != 0;
+                input = NativePointerReader.ReadNullTerminatedUtf8(buffer);
                 return result;
             }
             finally
@@ -984,7 +985,6 @@ namespace Alis.Extension.Graphic.Ui
                     flag,
                     callback,
                     userData) != 0;
-                input = NativePointerReader.ReadNullTerminatedUtf8(buffer);
                 return result;
             }
             finally

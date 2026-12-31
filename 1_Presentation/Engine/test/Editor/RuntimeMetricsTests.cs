@@ -68,7 +68,7 @@ namespace Alis.App.Engine.Test.Editor
         [Fact]
         public void EditorState_PlaySessionRecordsRuntimeAndResourceMetrics()
         {
-            EditorState editor = new EditorState();
+            EditorState editor = TestEditorScenes.CreateWithSampleScene();
             Assert.False(editor.Metrics.IsRecording);
             Assert.Equal(0, editor.Metrics.History.Count);
 
@@ -221,7 +221,7 @@ namespace Alis.App.Engine.Test.Editor
         /// <summary>
         /// Metricses the window renders im plot dashboard while playing and after stop
         /// </summary>
-        [NativeImGuiFact]
+        [NativeImGuiFact(true)]
         public void MetricsWindow_RendersImPlotDashboardWhilePlayingAndAfterStop()
         {
             using NativeImGuiSession session = NativeImGuiSession.Create();

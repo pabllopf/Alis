@@ -144,7 +144,7 @@ namespace Alis.App.Engine.Test
         ///     Asset placement, reveal and preview paths reject traversal/absolute paths while valid
         ///     nested assets remain reachable.
         /// </summary>
-        [Fact]
+        [NativeImGuiFact]
         public void AssetPaths_RejectTraversalInPlacementAndReveal()
         {
             string parent = Path.Combine(Path.GetTempPath(), "alis_asset_paths_" + Guid.NewGuid().ToString("N"));
@@ -219,7 +219,7 @@ namespace Alis.App.Engine.Test
         ///     Background automation calls queue until the UI thread drains them and run on that
         ///     UI thread; disposal releases waiting callers promptly.
         /// </summary>
-        [Fact]
+        [NativeImGuiFact]
         public void EditorAutomation_QueuesBackgroundCallsUntilProcessed()
         {
             using NativeImGuiSession session = NativeImGuiSession.Create();

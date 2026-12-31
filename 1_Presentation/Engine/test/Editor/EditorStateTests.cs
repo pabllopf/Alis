@@ -382,7 +382,7 @@ namespace Alis.App.Engine.Test.Editor
         [Fact]
         public void EditorState_CopyPaste_CreatesIndependentObject()
         {
-            EditorState editor = new EditorState();
+            EditorState editor = TestEditorScenes.CreateWithSampleScene();
             SceneObject original = editor.Scene.Objects[0];
             editor.SelectObject(original.Id);
 
@@ -402,7 +402,7 @@ namespace Alis.App.Engine.Test.Editor
         [Fact]
         public void EditorState_Play_SimulatesRuntimeCopyOnly()
         {
-            EditorState editor = new EditorState();
+            EditorState editor = TestEditorScenes.CreateWithSampleScene();
             SceneObject editorObject = editor.Scene.FindObject(3);
             Vector2F editorStart = editorObject.Position;
 
@@ -462,7 +462,7 @@ namespace Alis.App.Engine.Test.Editor
         [Fact]
         public void EditorState_StopAtCurrentFrame_FreezesRuntimeAtFrame()
         {
-            EditorState editor = new EditorState();
+            EditorState editor = TestEditorScenes.CreateWithSampleScene();
             editor.Play();
             editor.Tick(0.05f);
             float frozenTime = editor.RuntimeTime;
@@ -491,7 +491,7 @@ namespace Alis.App.Engine.Test.Editor
         [Fact]
         public void EditorState_ResetPlay_StopsAndResetsReadyForPlay()
         {
-            EditorState editor = new EditorState();
+            EditorState editor = TestEditorScenes.CreateWithSampleScene();
             SceneObject origin = editor.Scene.Objects[0];
             Vector2F editorPosition = origin.Position;
             editor.Play();
@@ -529,7 +529,7 @@ namespace Alis.App.Engine.Test.Editor
             string root = Path.Combine(Path.GetTempPath(), "alis-engine-editor-tests-" + Guid.NewGuid().ToString("N"));
             try
             {
-                EditorState editor = new EditorState();
+                EditorState editor = TestEditorScenes.CreateWithSampleScene();
                 editor.Scene.Name = "Round Trip Scene";
                 editor.Scene.Objects[0].Name = "Saved Ground";
 

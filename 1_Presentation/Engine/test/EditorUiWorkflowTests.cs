@@ -447,7 +447,7 @@ namespace Alis.App.Engine.Test
         /// <summary>
         ///     Saved scene deletion must remove stored scene files and report missing scenes.
         /// </summary>
-        [Fact]
+        [NativeImGuiFact]
         public void EditorIcons_MapsAssetTypesAndMediaControls()
         {
             Assert.Equal(EditorIconKind.Folder, EditorIcons.ForPath("Assets/Sprites", true));

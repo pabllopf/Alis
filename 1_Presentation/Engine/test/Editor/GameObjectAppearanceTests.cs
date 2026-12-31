@@ -110,6 +110,7 @@ namespace Alis.App.Engine.Test
             try
             {
                 SpaceWork spaceWork = new SpaceWork();
+                TestEditorScenes.LoadSampleScene(spaceWork.Editor);
                 spaceWork.Project = new Project("Tags Project", root, "Local", "now", "0.8.6");
 
                 Assert.True(spaceWork.TryAddTag("Collectible", out string tag, out string error), error);
@@ -210,6 +211,7 @@ namespace Alis.App.Engine.Test
             {
                 using NativeImGuiSession session = NativeImGuiSession.Create();
                 SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+                TestEditorScenes.LoadSampleScene(spaceWork.Editor);
                 spaceWork.Project = new Project("Appearance Project", root, "Local", "now", "0.8.6");
                 Assert.True(spaceWork.TryAddTag("Boss", out string tag, out string error), error);
                 Assert.True(spaceWork.TryAddLayer("Actors", out int layer, out error), error);

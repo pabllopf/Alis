@@ -2459,15 +2459,23 @@ namespace Alis.App.Engine.Editor
         /// </summary>
         public void NewScene()
         {
+            ReplaceScene(new SceneDocument { Name = "New Scene" });
+            SetStatus(Loc.T("New scene"));
+        }
+
+        /// <summary>
+        ///     Replaces the scene with the supplied document and resets transient editor state.
+        /// </summary>
+        internal void ReplaceScene(SceneDocument scene)
+        {
             Stop();
-            Scene = new SceneDocument { Name = "New Scene" };
+            Scene = scene ?? new SceneDocument { Name = "New Scene" };
             LastSavedSceneName = string.Empty;
             DeselectAll();
             _undoStack.Clear();
             _redoStack.Clear();
             ResetView();
             FrameSceneRequested = true;
-            SetStatus(Loc.T("New scene"));
         }
 
         /// <summary>

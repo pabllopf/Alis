@@ -81,6 +81,7 @@ namespace Alis.App.Engine.Test
         {
             using NativeImGuiSession session = NativeImGuiSession.Create();
             SpaceWork spaceWork = session.CreateSpaceWork();
+            TestEditorScenes.LoadSampleScene(spaceWork.Editor);
             SceneObject selected = spaceWork.Editor.Scene.Objects[0];
             spaceWork.Editor.SelectObject(selected.Id);
             SceneCustomComponent custom = spaceWork.Editor.AddCustomComponent(selected, "Health");
@@ -126,6 +127,7 @@ namespace Alis.App.Engine.Test
         {
             using NativeImGuiSession session = NativeImGuiSession.Create();
             SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+            TestEditorScenes.LoadSampleScene(spaceWork.Editor);
             SceneObject selected = spaceWork.Editor.Scene.Objects[0];
             selected.Components = new System.Collections.Generic.List<SceneComponentKind>();
             spaceWork.Editor.SelectObject(selected.Id);
