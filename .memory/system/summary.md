@@ -573,3 +573,11 @@
 - TestsAdded: 3
 - Commit: test: BatchPartitioner.cs
 - Status: COMPLETED
+
+## JsonSerializer.cs
+- File: 6_Ideation/Data/src/Json/Serialization/JsonSerializer.cs
+- CoverageBefore: 82.0%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 3
+- Commit: test: JsonSerializer.cs
+- Status: COMPLETED
