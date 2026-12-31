@@ -629,3 +629,11 @@
 - TestsAdded: 2
 - Commit: test: Sprite.cs
 - Status: COMPLETED
+
+## RenderTargetBase.cs
+- File: 1_Presentation/Extension/Graphic/Sfml/src/Render/RenderTargetBase.cs
+- CoverageBefore: 83.9%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: RenderTargetBase.cs
+- Status: COMPLETED
