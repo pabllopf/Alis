@@ -677,3 +677,11 @@
 - TestsAdded: 3
 - Commit: test: AgentChat.cs
 - Status: COMPLETED
+
+## VertexBuffer.cs
+- File: 1_Presentation/Extension/Graphic/Sfml/src/Render/VertexBuffer.cs
+- CoverageBefore: 86.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: VertexBuffer.cs
+- Status: COMPLETED

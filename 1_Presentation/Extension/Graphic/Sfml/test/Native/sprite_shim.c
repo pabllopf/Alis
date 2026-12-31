@@ -42,3 +42,17 @@ void sfSprite_setTextureRect(void* sprite, IntRect rect)
     (void) sprite;
     (void) rect;
 }
+
+void sfRenderWindow_drawVertexBuffer(void* window, void* vertexBuffer, void* states)
+{
+    (void) window;
+    (void) vertexBuffer;
+    (void) states;
+}
+
+void sfRenderTexture_drawVertexBuffer(void* target, void* vertexBuffer, void* states)
+{
+    (void) target;
+    (void) vertexBuffer;
+    (void) states;
+}
