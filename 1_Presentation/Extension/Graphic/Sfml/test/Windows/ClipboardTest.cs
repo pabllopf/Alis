@@ -126,7 +126,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that GetContents returns a string.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void GetContents_ReturnsString()
         {
             string result = Clipboard.Contents;
@@ -136,7 +136,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that SetContents does not throw.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void SetContents_DoesNotThrow()
         {
             using ClipboardSnapshot snapshot = new ClipboardSnapshot();
@@ -146,7 +146,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that set and get contents round trips correctly.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void SetAndGetContents_RoundTrip()
         {
             using ClipboardSnapshot snapshot = new ClipboardSnapshot();
@@ -159,7 +159,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that set and get contents works with unicode text.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void SetAndGetContents_UnicodeText()
         {
             using ClipboardSnapshot snapshot = new ClipboardSnapshot();
@@ -172,7 +172,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that set and get contents works with empty string.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void SetAndGetContents_EmptyString()
         {
             using ClipboardSnapshot snapshot = new ClipboardSnapshot();
@@ -184,7 +184,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that set and get contents works with long string.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void SetAndGetContents_LongString()
         {
             using ClipboardSnapshot snapshot = new ClipboardSnapshot();
@@ -197,7 +197,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that contents getter throws when native library is unavailable
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Contents_Getter_WithoutNativeLibrary_Throws()
         {
             if (!CanLoadWindowLibrary())
@@ -209,7 +209,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that contents setter throws when native library is unavailable
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Contents_Setter_WithoutNativeLibrary_Throws()
         {
             if (!CanLoadWindowLibrary())

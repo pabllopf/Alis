@@ -43,7 +43,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests that desktop mode returns non zero width
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void DesktopMode_ReturnsNonZeroWidth()
         {
             VideoMode vm = VideoMode.DesktopMode;
@@ -53,7 +53,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests that desktop mode returns non zero height
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void DesktopMode_ReturnsNonZeroHeight()
         {
             VideoMode vm = VideoMode.DesktopMode;
@@ -63,7 +63,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests that desktop mode returns non zero bits per pixel
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void DesktopMode_ReturnsNonZeroBitsPerPixel()
         {
             VideoMode vm = VideoMode.DesktopMode;
@@ -73,7 +73,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests that fullscreen modes returns non null array
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void FullscreenModes_ReturnsNonNullArray()
         {
             VideoMode[] modes = VideoMode.FullscreenModes;
@@ -83,7 +83,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests that fullscreen modes returns at least one mode
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void FullscreenModes_ReturnsAtLeastOneMode()
         {
             VideoMode[] modes = VideoMode.FullscreenModes;
@@ -93,7 +93,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests that each fullscreen mode has valid dimensions
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void FullscreenModes_EachModeHasValidDimensions()
         {
             VideoMode[] modes = VideoMode.FullscreenModes;
@@ -108,7 +108,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests that isValid returns true for valid video mode
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void IsValid_WithDesktopMode_ReturnsTrue()
         {
             VideoMode vm = VideoMode.DesktopMode;
@@ -118,7 +118,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests that isValid returns true for the current desktop resolution
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void IsValid_WithCommonResolution_ReturnsTrue()
         {
             VideoMode vm = VideoMode.DesktopMode;
@@ -128,7 +128,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests that isValid returns false for zero resolution
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void IsValid_WithZeroResolution_ReturnsFalse()
         {
             VideoMode vm = new VideoMode(0, 0, 0);
@@ -138,7 +138,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests that constructor with width and height defaults bpp to 32
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_WithWidthAndHeight_DefaultsBppTo32()
         {
             VideoMode vm = new VideoMode(1280, 720);
@@ -150,7 +150,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests that constructor with width height and bpp assigns all fields
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_WithWidthHeightAndBpp_AssignsAllFields()
         {
             VideoMode vm = new VideoMode(2560, 1440, 24);
@@ -162,7 +162,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests that constructor with zero values assigns zero fields
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_WithZeroValues_AssignsZeroFields()
         {
             VideoMode vm = new VideoMode(0, 0, 0);
@@ -174,7 +174,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests that to string contains width height and bits per pixel values
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void ToString_ContainsAllValues()
         {
             VideoMode vm = new VideoMode(640, 480, 16);
@@ -187,7 +187,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests that to string contains component labels
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void ToString_ContainsComponentLabels()
         {
             VideoMode vm = new VideoMode(800, 600);
@@ -200,7 +200,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests that fields can be mutated directly
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Fields_CanBeMutatedDirectly()
         {
             VideoMode vm = new VideoMode(1, 2, 3);
@@ -215,7 +215,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests that isValid throws when native library is unavailable
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void IsValid_WithoutNativeLibrary_Throws()
         {
             if (!CanLoadWindowLibrary())
@@ -228,7 +228,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests that desktop mode throws when native library is unavailable
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void DesktopMode_WithoutNativeLibrary_Throws()
         {
             if (!CanLoadWindowLibrary())
@@ -240,7 +240,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests that fullscreen modes throws when native library is unavailable
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void FullscreenModes_WithoutNativeLibrary_Throws()
         {
             if (!CanLoadWindowLibrary())

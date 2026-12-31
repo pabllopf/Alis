@@ -321,6 +321,12 @@ Recent commits (Dec 2026) focused on:
 - **`.memory/system` was intentionally removed from tracking** in commit
   `7a98b1f19` (`chore: remove tracked project memory files`). Do not recreate
   that coverage-run scratch format as tracked files unless asked.
+- **Stale GlfwPreloadHook test assets**: an earlier local session injected a
+  `GlfwPreloadHook.dll` startup hook into the NuGet testhost package/cache and
+  test bin folders. Stale `obj/*/project.assets.json` files then referenced the
+  missing DLL and produced `MSB3106` warnings across test projects. Fix locally
+  by deleting affected test `obj` folders (and leftover `bin/**/GlfwPreloadHook.dll`)
+  and running `dotnet restore alis.slnx`; never commit these generated paths.
 - **Generated/untracked sample artifacts**: previous sessions noted untracked
   sample artifacts under `1_Presentation/Engine/sample/.../Settings/`; check
   `git status` before staging/committing and never commit bin/obj/assets output.

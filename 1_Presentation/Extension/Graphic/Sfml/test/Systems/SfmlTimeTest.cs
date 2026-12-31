@@ -41,7 +41,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests that <see cref="SfmlTime.Zero" /> is not equal to the default value.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Zero_IsNotEmpty()
         {
             Assert.Equal(default(SfmlTime), SfmlTime.Zero);
@@ -50,7 +50,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests that <see cref="SfmlTime.Zero" /> equals itself.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Equals_ReturnsTrueForSameValues()
         {
             SfmlTime t1 = SfmlTime.Zero;
@@ -63,7 +63,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests that <see cref="SfmlTime.GetHashCode" /> returns consistent values.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void GetHashCode_ReturnsConsistentValue()
         {
             SfmlTime t1 = SfmlTime.Zero;
@@ -74,7 +74,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests the less-than operator.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void OperatorLessThan_Works()
         {
             SfmlTime zero = SfmlTime.Zero;
@@ -85,7 +85,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests the greater-than operator.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void OperatorGreaterThan_Works()
         {
             SfmlTime zero = SfmlTime.Zero;
@@ -96,7 +96,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests the addition operator.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void OperatorAddition_Works()
         {
             SfmlTime zero = SfmlTime.Zero;
@@ -107,7 +107,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests the subtraction operator.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void OperatorSubtraction_Works()
         {
             SfmlTime zero = SfmlTime.Zero;
@@ -118,7 +118,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests the multiplication operator with a scalar.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void OperatorMultiply_Scalar_Works()
         {
             SfmlTime zero = SfmlTime.Zero;
@@ -129,7 +129,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests the multiplication operator with a long.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void OperatorMultiply_Long_Works()
         {
             SfmlTime zero = SfmlTime.Zero;
@@ -140,7 +140,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests the multiplication operator with a scalar on the left.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void OperatorMultiply_LeftScalar_Works()
         {
             SfmlTime zero = SfmlTime.Zero;
@@ -151,7 +151,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests the multiplication operator with a long on the left.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void OperatorMultiply_LeftLong_Works()
         {
             SfmlTime zero = SfmlTime.Zero;
@@ -162,7 +162,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests the division operator between two time values.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void OperatorDivision_Time_Works()
         {
             SfmlTime t1 = SfmlTime.FromSeconds(10.0f);
@@ -174,7 +174,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests the division operator with a scalar.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void OperatorDivision_Scalar_Works()
         {
             SfmlTime zero = SfmlTime.Zero;
@@ -185,7 +185,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests the division operator with a long.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void OperatorDivision_Long_Works()
         {
             SfmlTime zero = SfmlTime.Zero;
@@ -196,7 +196,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests the modulo operator.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void OperatorModulo_Works()
         {
             SfmlTime t1 = SfmlTime.FromSeconds(10.0f);

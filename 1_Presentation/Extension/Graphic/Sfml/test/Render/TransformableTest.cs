@@ -14,7 +14,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that default constructor sets defaults
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void DefaultConstructor_SetsDefaults()
         {
             Transformable t = new Transformable();
@@ -31,7 +31,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that position setter updates value
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Position_Setter_UpdatesValue()
         {
             Transformable t = new Transformable();
@@ -43,7 +43,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that position setter invalidates transform
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Position_Setter_InvalidatesTransform()
         {
             Transformable t = new Transformable();
@@ -54,7 +54,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that rotation setter updates value
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Rotation_Setter_UpdatesValue()
         {
             Transformable t = new Transformable();
@@ -65,7 +65,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that rotation setter invalidates transform
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Rotation_Setter_InvalidatesTransform()
         {
             Transformable t = new Transformable();
@@ -76,7 +76,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that scale setter updates value
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Scale_Setter_UpdatesValue()
         {
             Transformable t = new Transformable();
@@ -88,7 +88,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that scale setter invalidates transform
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Scale_Setter_InvalidatesTransform()
         {
             Transformable t = new Transformable();
@@ -99,7 +99,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that origin setter updates value
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Origin_Setter_UpdatesValue()
         {
             Transformable t = new Transformable();
@@ -111,7 +111,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that transform changes after origin change
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Transform_Changes_AfterOriginChange()
         {
             Transformable t = new Transformable();
@@ -124,7 +124,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that inverse transform returns non null
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void InverseTransform_ReturnsNonNull()
         {
             Transformable t = new Transformable();
@@ -134,7 +134,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that inverse transform caches result
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void InverseTransform_CachesResult()
         {
             Transformable t = new Transformable();
@@ -146,7 +146,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that inverse transform invalidated by position change
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void InverseTransform_Invalidated_ByPositionChange()
         {
             Transformable t = new Transformable();
@@ -159,7 +159,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that inverse transform invalidated by rotation change
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void InverseTransform_Invalidated_ByRotationChange()
         {
             Transformable t = new Transformable();
@@ -172,7 +172,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that inverse transform invalidated by scale change
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void InverseTransform_Invalidated_ByScaleChange()
         {
             Transformable t = new Transformable();
@@ -185,7 +185,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that inverse transform invalidated by origin change
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void InverseTransform_Invalidated_ByOriginChange()
         {
             Transformable t = new Transformable();
@@ -198,7 +198,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that transform with position translates correctly
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Transform_WithPosition_TranslatesCorrectly()
         {
             Transformable t = new Transformable();
@@ -212,7 +212,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that transform with scale scales correctly
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Transform_WithScale_ScalesCorrectly()
         {
             Transformable t = new Transformable();
@@ -227,7 +227,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that copy constructor copies properties
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void CopyConstructor_CopiesProperties()
         {
             Transformable original = new Transformable();
@@ -246,7 +246,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that destroy does not throw
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Destroy_DoesNotThrow()
         {
             Transformable t = new Transformable();

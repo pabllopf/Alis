@@ -61,7 +61,7 @@ namespace Alis.Extension.Graphic.Sdl2.Test
         /// <summary>
         ///     Tests that the font lifecycle init open style query and close works
         /// </summary>
-        [RequireSdl2TtfFact]
+        [Fact]
         public void Init_OpenFont_StyleQueries_AndClose_Work()
         {
             IntPtr font = OpenSampleFont();
@@ -79,7 +79,7 @@ namespace Alis.Extension.Graphic.Sdl2.Test
         /// <summary>
         ///     Tests that font outline is queried and mutated correctly
         /// </summary>
-        [RequireSdl2TtfFact]
+        [Fact]
         public void GetAndSetFontOutline_RoundTrip()
         {
             IntPtr font = OpenSampleFont();
@@ -97,7 +97,7 @@ namespace Alis.Extension.Graphic.Sdl2.Test
         /// <summary>
         ///     Tests that font hinting is queried and mutated correctly
         /// </summary>
-        [RequireSdl2TtfFact]
+        [Fact]
         public void GetAndSetFontHinting_RoundTrip()
         {
             IntPtr font = OpenSampleFont();
@@ -115,7 +115,7 @@ namespace Alis.Extension.Graphic.Sdl2.Test
         /// <summary>
         ///     Tests that font metric accessors return positive values for an open font
         /// </summary>
-        [RequireSdl2TtfFact]
+        [Fact]
         public void FontMetrics_ReturnPositiveValues()
         {
             IntPtr font = OpenSampleFont();
@@ -131,7 +131,7 @@ namespace Alis.Extension.Graphic.Sdl2.Test
         /// <summary>
         ///     Tests that kerning can be toggled and face properties are reported
         /// </summary>
-        [RequireSdl2TtfFact]
+        [Fact]
         public void FontFace_AndKerning_Work()
         {
             IntPtr font = OpenSampleFont();
@@ -149,7 +149,7 @@ namespace Alis.Extension.Graphic.Sdl2.Test
         /// <summary>
         ///     Tests that glyph queries succeed for the provided glyph A
         /// </summary>
-        [RequireSdl2TtfFact]
+        [Fact]
         public void GlyphIsProvided_AndGlyphMetrics_Work()
         {
             IntPtr font = OpenSampleFont();
@@ -165,7 +165,7 @@ namespace Alis.Extension.Graphic.Sdl2.Test
         /// <summary>
         ///     Tests that text sizing reports positive dimensions
         /// </summary>
-        [RequireSdl2TtfFact]
+        [Fact]
         public void SizeText_SizeUtf8_AndSizeUnicode_Work()
         {
             IntPtr font = OpenSampleFont();
@@ -191,7 +191,7 @@ namespace Alis.Extension.Graphic.Sdl2.Test
         /// <summary>
         ///     Tests that solid rendering produces valid surfaces
         /// </summary>
-        [RequireSdl2TtfFact]
+        [Fact]
         public void RenderSolid_Variants_ProduceSurfaces()
         {
             IntPtr font = OpenSampleFont();
@@ -215,7 +215,7 @@ namespace Alis.Extension.Graphic.Sdl2.Test
         /// <summary>
         ///     Tests that shaded rendering produces valid surfaces
         /// </summary>
-        [RequireSdl2TtfFact]
+        [Fact]
         public void RenderShaded_Variants_ProduceSurfaces()
         {
             IntPtr font = OpenSampleFont();
@@ -240,7 +240,7 @@ namespace Alis.Extension.Graphic.Sdl2.Test
         /// <summary>
         ///     Tests that blended rendering produces valid surfaces
         /// </summary>
-        [RequireSdl2TtfFact]
+        [Fact]
         public void RenderBlended_Variants_ProduceSurfaces()
         {
             IntPtr font = OpenSampleFont();
@@ -273,7 +273,7 @@ namespace Alis.Extension.Graphic.Sdl2.Test
         /// <summary>
         ///     Tests that kerning size queries do not throw and error helpers round trip
         /// </summary>
-        [RequireSdl2TtfFact]
+        [Fact]
         public void ErrorHelpers_AndKerningSize_DoNotThrow()
         {
             SdlTtf.SetError("coverage ttf error");
@@ -286,7 +286,7 @@ namespace Alis.Extension.Graphic.Sdl2.Test
         /// <summary>
         ///     Tests that byte swapped unicode was init open font index and quit lifecycle work
         /// </summary>
-        [RequireSdl2TtfFact]
+        [Fact]
         public void ByteSwappedUnicode_WasInit_OpenFontIndex_AndQuit_Work()
         {
             SdlTtf.ByteSwappedUnicode(1);

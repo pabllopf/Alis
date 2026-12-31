@@ -60,7 +60,7 @@ namespace Alis.Extension.Graphic.Sfml.Test
         /// <summary>
         /// Tests the touch is down returns a bool
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Touch_IsDown_ReturnsBool()
         {
             bool result = Touch.IsDown(0);
@@ -70,7 +70,7 @@ namespace Alis.Extension.Graphic.Sfml.Test
         /// <summary>
         /// Tests the touch get position returns a position
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Touch_GetPosition_ReturnsPosition()
         {
             _ = Touch.GetPosition(0);
@@ -79,7 +79,7 @@ namespace Alis.Extension.Graphic.Sfml.Test
         /// <summary>
         /// Tests the touch get position with null window returns a position
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Touch_GetPosition_NullWindow_ReturnsPosition()
         {
             _ = Touch.GetPosition(0, null);
@@ -88,7 +88,7 @@ namespace Alis.Extension.Graphic.Sfml.Test
         /// <summary>
         /// Tests the keyboard is key pressed returns a bool
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Keyboard_IsKeyPressed_ReturnsBool()
         {
             bool result = Keyboard.IsKeyPressed(Keyboard.Key.A);
@@ -98,7 +98,7 @@ namespace Alis.Extension.Graphic.Sfml.Test
         /// <summary>
         /// Tests the keyboard set virtual keyboard visible does not throw
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Keyboard_SetVirtualKeyboardVisible_DoesNotThrow()
         {
             Keyboard.SetVirtualKeyboardVisible(false);

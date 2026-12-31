@@ -47,7 +47,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that drawing to a real render window executes the native draw call.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Draw_ToRenderWindow_ExecutesNativeDraw()
         {
             if (!SfmlTestBootstrap.Ready)

@@ -43,7 +43,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the pixel constructor with null pixels does not throw and keeps the pointer zero
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_WithNullPixels_ReturnsZeroPointer()
         {
             using Cursor cursor = new Cursor(null, new Vector2F(1, 1), new Vector2F(0, 0));

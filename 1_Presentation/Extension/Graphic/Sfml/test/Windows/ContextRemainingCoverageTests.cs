@@ -41,7 +41,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests that the creation settings are readable
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Settings_IsReadable()
         {
             Context context = new Context();
@@ -58,7 +58,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
                 /// <summary>
         /// Tests that the global context is created and cached
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Global_CreatesAndCachesContext()
         {
             Context first = Context.Global;
@@ -72,7 +72,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests that the string description identifies a context
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void ToString_IdentifiesContext()
         {
             Context context = new Context();
@@ -89,7 +89,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests that the finalizer destroys the native context without crashing
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Finalizer_DestroysNativeContext()
         {
             Context context = new Context();

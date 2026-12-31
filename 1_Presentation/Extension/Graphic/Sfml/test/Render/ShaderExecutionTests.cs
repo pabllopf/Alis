@@ -53,7 +53,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the shader from string with a valid fragment source
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void FromString_ValidFragmentSource_ReturnsShader()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -64,7 +64,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the shader from string throws on invalid source
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void FromString_InvalidSource_Throws()
         {
             Assert.Throws<LoadingFailedException>(() => Shader.FromString(null, null, "this is not a shader"));
@@ -73,7 +73,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the shader from string with a vertex and a fragment source
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void FromString_VertexAndFragment_ReturnsShader()
         {
             using Shader shader = Shader.FromString("void main() { gl_Position = gl_Vertex; }", null, FragmentSource);
@@ -83,7 +83,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the constructor from file throws on a nonexistent path
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Constructor_FromFile_NonexistentPath_Throws()
         {
             Assert.Throws<LoadingFailedException>(() => new Shader(null, null, "/nonexistent/shader.glsl"));
@@ -92,7 +92,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the constructor from stream with a valid fragment stream
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Constructor_FromStream_ValidFragment_ReturnsShader()
         {
             byte[] bytes = Encoding.UTF8.GetBytes(FragmentSource);
@@ -104,7 +104,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the constructor from stream throws on an empty stream
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Constructor_FromStream_EmptyStream_Throws()
         {
             using MemoryStream stream = new MemoryStream();
@@ -114,7 +114,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the constructor from a zero pointer
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_FromPointer_ZeroPointer()
         {
             using Shader shader = new Shader(IntPtr.Zero);
@@ -124,7 +124,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the is available property returns without throwing
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void IsAvailable_ReturnsWithoutThrowing()
         {
             bool available = Shader.IsAvailable;
@@ -134,7 +134,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the is geometry available property returns without throwing
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void IsGeometryAvailable_ReturnsWithoutThrowing()
         {
             bool available = Shader.IsGeometryAvailable;
@@ -144,7 +144,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the current texture static field is null
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void CurrentTexture_IsNull()
         {
             Assert.Null(Shader.CurrentTexture);
@@ -153,7 +153,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the current texture type constructor
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void CurrentTextureType_Constructor_ReturnsInstance()
         {
             Shader.CurrentTextureType current = new Shader.CurrentTextureType();
@@ -163,7 +163,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the native handle is readable on a real shader
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void NativeHandle_OnRealShader_ReturnsValue()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -174,7 +174,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set uniform float overload
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetUniform_Float_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -184,7 +184,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set uniform vec2 overload
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetUniform_Vec2_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -194,7 +194,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set uniform vec3 overload
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetUniform_Vec3_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -204,7 +204,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set uniform vec4 overload
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetUniform_Vec4_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -214,7 +214,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set uniform int overload
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetUniform_Int_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -224,7 +224,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set uniform ivec2 overload
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetUniform_Ivec2_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -234,7 +234,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set uniform ivec3 overload
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetUniform_Ivec3_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -244,7 +244,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set uniform ivec4 overload
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetUniform_Ivec4_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -254,7 +254,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set uniform bool overload
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetUniform_Bool_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -264,7 +264,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set uniform bvec2 overload
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetUniform_Bvec2_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -274,7 +274,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set uniform bvec3 overload
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetUniform_Bvec3_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -284,7 +284,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set uniform bvec4 overload
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetUniform_Bvec4_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -294,7 +294,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set uniform mat3 overload
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetUniform_Mat3_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -304,7 +304,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set uniform mat4 overload
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetUniform_Mat4_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -314,7 +314,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set uniform texture overload with a real texture
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetUniform_Texture_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -325,7 +325,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set uniform current texture overload
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetUniform_CurrentTexture_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -335,7 +335,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set uniform array float overload
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetUniformArray_Float_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -345,7 +345,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set uniform array vec2 overload
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetUniformArray_Vec2_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -355,7 +355,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set uniform array vec3 overload
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetUniformArray_Vec3_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -365,7 +365,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set uniform array vec4 overload
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetUniformArray_Vec4_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -375,7 +375,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set uniform array mat3 overload
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetUniformArray_Mat3_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -385,7 +385,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set uniform array mat4 overload
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetUniformArray_Mat4_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -395,7 +395,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set parameter float overload throws entry point not found
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetParameter_Float_ThrowsEntryPointNotFound()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -405,7 +405,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set parameter float2 overload throws entry point not found
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetParameter_Float2_ThrowsEntryPointNotFound()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -415,7 +415,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set parameter float3 overload throws entry point not found
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetParameter_Float3_ThrowsEntryPointNotFound()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -425,7 +425,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set parameter float4 overload throws entry point not found
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetParameter_Float4_ThrowsEntryPointNotFound()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -435,7 +435,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set parameter vector2f overload throws entry point not found
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetParameter_Vector2F_ThrowsEntryPointNotFound()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -445,7 +445,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set parameter color overload throws entry point not found
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetParameter_Color_ThrowsEntryPointNotFound()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -455,7 +455,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set parameter transform overload throws entry point not found
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetParameter_Transform_ThrowsEntryPointNotFound()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -466,7 +466,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set parameter texture overload throws entry point not found
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetParameter_Texture_ThrowsEntryPointNotFound()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -477,7 +477,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the set parameter current texture overload throws entry point not found
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetParameter_CurrentTexture_ThrowsEntryPointNotFound()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -487,7 +487,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the bind with a shader and with null
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Bind_ShaderAndNull_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -498,7 +498,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the to string returns the shader description
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void ToString_ReturnsDescription()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -508,7 +508,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests the dispose sets the pointer to zero
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Dispose_SetsPointerToZero()
         {
             Shader shader = Shader.FromString(null, null, FragmentSource);
@@ -520,7 +520,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the dispose of a zero pointer shader does not throw
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Dispose_ZeroPointer_DoesNotThrow()
         {
             using Shader shader = new Shader(IntPtr.Zero);

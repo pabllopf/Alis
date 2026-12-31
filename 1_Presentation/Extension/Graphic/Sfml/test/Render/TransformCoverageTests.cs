@@ -51,7 +51,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the identity transform leaves points unchanged.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void TransformPoint_WhenIdentity_ReturnsSamePoint()
         {
             Vector2F point = Transform.Identity.TransformPoint(new Vector2F(3f, 4f));
@@ -63,7 +63,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the identity transform leaves raw coordinates unchanged.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void TransformPoint_WhenIdentityWithRawCoords_ReturnsSameCoords()
         {
             Vector2F point = Transform.Identity.TransformPoint(3f, 4f);
@@ -75,7 +75,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that a translation transform shifts the point by the matrix offset.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void TransformPoint_WhenTranslated_ShiftsPoint()
         {
             Vector2F point = Translation(10f, 20f).TransformPoint(new Vector2F(1f, 2f));
@@ -87,7 +87,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that Translate applies its offset to the transform.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Translate_WhenCalled_UsesVector2FOffset()
         {
             Transform transform = Transform.Identity;
@@ -102,7 +102,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that a translation combined through Combine behaves like matrix addition of the offset.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Combine_WhenCombinedWithTranslation_TranslatesPoints()
         {
             Transform transform = Transform.Identity;
@@ -117,7 +117,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that rotating 90 degrees around the origin maps (1, 0) to (0, 1).
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Rotate_WhenRotationByNinetyDegrees_MapsXAxisToYAxis()
         {
             Transform transform = Transform.Identity;
@@ -132,7 +132,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that Rotate rotates around the given center via the raw overload and keeps the center fixed.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Rotate_WhenAroundCenter_RawOverloadKeepsCenterFixed()
         {
             Transform transform = Transform.Identity;
@@ -147,7 +147,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that Rotate keeps the vector center fixed.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Rotate_WhenAroundVectorCenter_CenterRemainsFixed()
         {
             Transform transform = Transform.Identity;
@@ -162,7 +162,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that Scale multiplies coordinates by the factor.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Scale_WhenScaled_MultipliesCoordinates()
         {
             Transform transform = Transform.Identity;
@@ -177,7 +177,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the raw centered Scale overload keeps the center fixed.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Scale_WhenAroundCenter_RawOverloadKeepsCenterFixed()
         {
             Transform transform = Transform.Identity;
@@ -192,7 +192,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the Vector2F centered Scale overload keeps the center fixed.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Scale_WhenAroundVectorCenter_CenterRemainsFixed()
         {
             Transform transform = Transform.Identity;
@@ -207,7 +207,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the Vector2F-only Scale overload scales coordinates.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Scale_WhenVectorOnly_MultipliesCoordinates()
         {
             Transform transform = Transform.Identity;
@@ -222,7 +222,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the inverse of a translation cancels it back.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void GetInverse_WhenTranslated_MapsBackToOriginal()
         {
             Transform inverse = Translation(10f, 20f).GetInverse();
@@ -236,7 +236,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that TransformRect on a translated matrix moves the rectangle.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void TransformRect_WhenTranslated_ContainsShiftedBounds()
         {
             Transform transform = Translation(10f, 20f);
@@ -250,7 +250,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that identical matrices are equal and different ones are not.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Equals_WhenMatrixValuesDiffer_ReturnsFalse()
         {
             Transform left = Translation(1f, 2f);
@@ -264,7 +264,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that Equals(object) accepts boxed transforms and rejects other objects.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void EqualsBoxedObject_WhenTypesDiffer_ReturnsCorrectResult()
         {
             Transform transform = Transform.Identity;
@@ -277,7 +277,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that equal matrices hash identically and note different values.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void GetHashCode_WhenMatricesDiffer_ReturnsDistinctHashes()
         {
             Transform left = Transform.Identity;
@@ -291,7 +291,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the multiplication operator combines transforms with translation applied last.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void OperatorMultiply_WhenCombiningTranslationAndRotation_ShiftsRotatedPoint()
         {
             Transform rotation = Transform.Identity;
@@ -307,7 +307,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the multiplication operator between transform and point dispatches to TransformPoint.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void OperatorMultiply_WhenTransformingPoint_TranslatesPoint()
         {
             Vector2F point = Translation(4f, 4f) * new Vector2F(1f, 1f);
@@ -319,7 +319,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the string representation exposes all nine entries of the matrix.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void ToString_WhenIdentity_PrintsMatrixEntries()
         {
             string text = Transform.Identity.ToString();
@@ -332,7 +332,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that a singular matrix has a deterministic hash.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void GetHashCode_WhenCalledTwice_IsStable()
         {
             Transform transform = Translation(2f, 3f);

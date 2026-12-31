@@ -44,7 +44,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that every native step executed on the main thread completed without an exception.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void WorkerSteps_AllSucceeded()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -58,7 +58,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the base window reported itself open.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void IsOpen_Get_ReturnsTrue()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -72,7 +72,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the position getter and setter completed.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Position_GetSet_Completed()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -86,7 +86,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the size getter and setter completed.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Size_GetSet_Completed()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -100,7 +100,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the system handle query completed or recorded the missing entry point.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void SystemHandle_Get_ReturnsNonZero()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -114,7 +114,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the title setter completed.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void SetTitle_Completed()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -128,7 +128,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the visibility setter completed.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void SetVisible_Completed()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -142,7 +142,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the cursor setters completed.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void MouseCursorSetters_Completed()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -156,7 +156,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the vertical sync and key repeat setters completed.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void SyncAndRepeatSetters_Completed()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -170,7 +170,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that activating the window returned a value.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void SetActive_ReturnsValue()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -184,7 +184,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the framerate and joystick setters completed.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void LimitsSetters_Completed()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -198,7 +198,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the focus query returned a value.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void HasFocus_ReturnsValue()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -212,7 +212,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the display call completed.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Display_Completed()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -226,7 +226,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the poll event call completed without throwing.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void PollEvent_DoesNotThrow()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -240,7 +240,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the blocking wait event call completed without throwing.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void WaitEvent_DoesNotThrow()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -254,7 +254,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the wait and dispatch events call completed without throwing.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void WaitAndDispatchEvents_DoesNotThrow()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -268,7 +268,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that closing the window made it report closed.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Close_ThenIsOpen_ReturnsFalse()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -282,7 +282,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the string representation starts with the type name.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void ToString_ContainsTypeName()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -296,7 +296,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that disposing the window destroyed the native handle.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Dispose_DestroysNativeHandle()
         {
             if (!SfmlTestBootstrap.Ready)

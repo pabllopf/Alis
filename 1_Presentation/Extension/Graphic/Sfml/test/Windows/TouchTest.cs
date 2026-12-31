@@ -35,7 +35,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests that the main thread worker queried the touch position relative to the persistent window
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void GetPosition_WithWindow_MainThreadWorkerSucceeded()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -49,7 +49,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests that get position with a window delegates to the window touch lookup
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void GetPosition_WithWindow_DelegatesToWindow()
         {
             MockTouchWindow window = new MockTouchWindow();

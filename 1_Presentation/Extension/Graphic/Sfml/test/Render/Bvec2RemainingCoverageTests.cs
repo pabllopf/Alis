@@ -41,7 +41,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that constructor assigns components
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_AssignsComponents()
         {
             Bvec2 vec = new Bvec2(true, false);

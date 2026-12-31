@@ -47,7 +47,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that creating a window with default style reports itself open.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_WithDefaultStyle_ReportsOpen()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -62,7 +62,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that creating a window with a custom style reports itself open.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_WithExplicitStyle_ReportsOpen()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -77,7 +77,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that creating a window with explicit settings reports itself open.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_WithExplicitSettings_ReportsOpen()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -93,7 +93,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         ///     Tests that every window operation completes after closing the window, and
         ///     that the closed window reports itself not open.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Close_AfterOperations_ReportsClosed()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -123,7 +123,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the context settings read back the values requested at creation.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Settings_Get_ReturnsRequestedDepthBits()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -139,7 +139,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the position and size getters and setters complete on a live window.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Position_And_Size_SetGet_Complete()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -162,7 +162,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the internal mouse position setter and getter complete on a live window.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void MouseInternals_SetGet_Complete()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -180,7 +180,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the internal touch position getter completes on a live window.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void TouchPosition_InternalGet_Completes()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -197,7 +197,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the active state returns a boolean for both active and inactive states.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void SetActive_ReturnsBooleanForBothStates()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -215,7 +215,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that dispatching events on a newly created window completes.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void DispatchEvents_OnLiveWindow_Completes()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -234,7 +234,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that wait and dispatch events on a closed window returns immediately.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void WaitAndDispatchEvents_AfterClose_DoesNotThrow()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -250,7 +250,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that polling events on a closed window returns false.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void PollEvent_AfterClose_ReturnsFalse()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -267,7 +267,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that waiting for events on a closed window returns false.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void WaitEvent_AfterClose_ReturnsFalse()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -285,7 +285,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         ///     Tests that a live window focus query, display call and string description
         ///     report the wrapper state.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void HasFocus_Display_And_ToString_Execute()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -304,7 +304,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that setting the mouse cursor to a system cursor completes.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void SetMouseCursor_WithSystemCursor_Completes()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -322,7 +322,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         ///     Tests that creating a window from a native platform handle works when
         ///     creating windows from existing controls.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_FromNativeHandle_CreatesWindow()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -348,7 +348,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that creating a window from a native handle without settings works.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_FromNativeHandle_DefaultSettings_CreatesWindow()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -374,7 +374,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that disposing the window destroys the native handle.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Dispose_AfterClose_NullsNativeHandle()
         {
             if (!SfmlTestBootstrap.Ready)

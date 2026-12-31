@@ -43,7 +43,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the key pressed query executes without throwing.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void IsKeyPressed_ExecutesWithoutThrowing()
         {
             bool pressed = Keyboard.IsKeyPressed(Keyboard.Key.Space);
@@ -53,7 +53,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that toggling the virtual keyboard visibility executes without throwing.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void SetVirtualKeyboardVisible_ExecutesWithoutThrowing()
         {
             Keyboard.SetVirtualKeyboardVisible(true);

@@ -42,7 +42,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that constructor copies dimensions from source event
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_CopiesDimensionsFromSourceEvent()
         {
             SizeEvent source = new SizeEvent
@@ -60,7 +60,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that constructor copies default dimensions when event is untouched
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_CopiesDefaultDimensionsFromUntouchedEvent()
         {
             SizeEvent source = new SizeEvent();
@@ -74,7 +74,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that instance is assignable to event args base type
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_InstanceIsAssignableToEventArgs()
         {
             SizeEventArgs args = new SizeEventArgs(new SizeEvent());
@@ -87,7 +87,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that width property round trips assigned values
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Width_PropertyRoundTripsAssignedValues()
         {
             SizeEventArgs args = new SizeEventArgs(new SizeEvent());
@@ -100,7 +100,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that height property round trips assigned values
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Height_PropertyRoundTripsAssignedValues()
         {
             SizeEventArgs args = new SizeEventArgs(new SizeEvent());
@@ -113,7 +113,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that to string includes dimensions formatting
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void ToString_IncludesDimensionsFormatting()
         {
             SizeEvent source = new SizeEvent
@@ -130,7 +130,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that to string reflects updated property values
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void ToString_ReflectsUpdatedPropertyValues()
         {
             SizeEventArgs args = new SizeEventArgs(new SizeEvent());

@@ -43,7 +43,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the clipboard contents can be read.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Contents_Get_ReturnsNonNullString()
         {
             string contents = Clipboard.Contents;
@@ -53,7 +53,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that the clipboard contents round trip and the original value is restored.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Contents_SetThenGet_RoundTripsAndRestores()
         {
             using ClipboardSnapshot snapshot = new ClipboardSnapshot();

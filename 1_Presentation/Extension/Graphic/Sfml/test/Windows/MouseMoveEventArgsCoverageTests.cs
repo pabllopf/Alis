@@ -42,7 +42,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that constructor copies coordinates from source event
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_CopiesCoordinatesFromSourceEvent()
         {
             MouseMoveEvent source = new MouseMoveEvent
@@ -60,7 +60,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that constructor copies default coordinates when event is untouched
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_CopiesDefaultCoordinatesFromUntouchedEvent()
         {
             MouseMoveEvent source = new MouseMoveEvent();
@@ -74,7 +74,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that instance is assignable to event args base type
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_InstanceIsAssignableToEventArgs()
         {
             MouseMoveEventArgs args = new MouseMoveEventArgs(new MouseMoveEvent());
@@ -87,7 +87,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that x property round trips assigned values
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void X_PropertyRoundTripsAssignedValues()
         {
             MouseMoveEventArgs args = new MouseMoveEventArgs(new MouseMoveEvent());
@@ -100,7 +100,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that y property round trips assigned values
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Y_PropertyRoundTripsAssignedValues()
         {
             MouseMoveEventArgs args = new MouseMoveEventArgs(new MouseMoveEvent());
@@ -113,7 +113,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that to string includes coordinates formatting
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void ToString_IncludesCoordinatesFormatting()
         {
             MouseMoveEvent source = new MouseMoveEvent
@@ -130,7 +130,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that to string reflects updated property values
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void ToString_ReflectsUpdatedPropertyValues()
         {
             MouseMoveEventArgs args = new MouseMoveEventArgs(new MouseMoveEvent());

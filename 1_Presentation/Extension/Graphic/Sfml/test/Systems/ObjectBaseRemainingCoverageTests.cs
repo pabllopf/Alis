@@ -83,7 +83,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests that constructor assigns c pointer
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_AssignsCPointer()
         {
             IntPtr expected = new IntPtr(1234);
@@ -95,7 +95,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests that c pointer getter returns assigned pointer
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void CPointer_Getter_ReturnsAssignedPointer()
         {
             MockObjectBase obj = new MockObjectBase(IntPtr.Zero);
@@ -108,7 +108,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests that dispose with valid pointer calls destroy
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Dispose_WithValidPointer_CallsDestroy()
         {
             MockObjectBase obj = new MockObjectBase(new IntPtr(42));
@@ -123,7 +123,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests that dispose with zero pointer does not call destroy
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Dispose_WithZeroPointer_DoesNotCallDestroy()
         {
             MockObjectBase obj = new MockObjectBase(IntPtr.Zero);
@@ -136,7 +136,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests that dispose called twice only destroys once
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Dispose_CalledTwice_DestroysOnlyOnce()
         {
             MockObjectBase obj = new MockObjectBase(new IntPtr(42));
@@ -151,7 +151,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests that finalizer calls dispose without throwing
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Finalizer_CallsDispose_WithoutThrowing()
         {
             CreateUnreferencedObject(new IntPtr(99));
@@ -199,7 +199,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests that finalizer catches destroy exception
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Finalizer_CatchesDestroyException()
         {
             CreateUnreferencedThrowingObject(new IntPtr(77));

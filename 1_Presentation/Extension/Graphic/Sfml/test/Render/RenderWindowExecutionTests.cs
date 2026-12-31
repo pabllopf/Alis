@@ -45,7 +45,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the bootstrap created the persistent window on the main thread.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Bootstrap_CreatesLiveWindow()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -59,7 +59,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that every native step executed on the main thread completed without an exception.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void WorkerSteps_AllSucceeded()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -73,7 +73,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the live window reports itself open.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void IsOpen_Get_ReturnsTrue()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -87,7 +87,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the creation settings report the requested depth bits.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Settings_Get_ReturnsRequestedDepthBits()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -101,7 +101,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the position getter and setter completed without throwing.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Position_GetSet_Completed()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -115,7 +115,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the size getter and setter completed without throwing.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Size_GetSet_Completed()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -129,7 +129,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the view set on the live window is returned with its size.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void View_SetThenGet_SizeMatches()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -144,7 +144,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the default view matches the window size.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void DefaultView_Get_MatchesWindowSize()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -159,7 +159,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the viewport query completed without throwing.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void GetViewport_Completed()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -173,7 +173,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the pixel to coords mapping completed without throwing.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void MapPixelToCoords_Completed()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -187,7 +187,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the coords to pixel mapping completed without throwing.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void MapCoordsToPixel_Completed()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -201,7 +201,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the push and pop GL states calls completed.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void GlStates_PushPop_Completed()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -215,7 +215,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that polling an event does not throw.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void PollEvent_DoesNotThrow()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -229,7 +229,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the mouse and touch queries do not throw.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void MouseAndTouch_DoNotThrow()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -244,7 +244,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that activating the window succeeded.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SetActive_ReturnsTrue()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -258,7 +258,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the string description identifies a render window.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void ToString_ContainsRenderWindow()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -272,7 +272,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the system handle getter throws the missing entry point error because CSFML 3.0 renamed it.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SystemHandle_ThrowsMissingEntryPoint()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -286,7 +286,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the capture call throws the missing entry point error because CSFML 3.0 removed it.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Capture_ThrowsMissingEntryPoint()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -300,7 +300,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that closing the window makes it report closed.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Close_ThenIsOpen_ReturnsFalse()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -314,7 +314,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that disposing the window destroys the native handle and is safe twice.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Dispose_DestroysNativeHandle()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -328,7 +328,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that the one argument handle constructor produced a valid window on the main thread.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Ctor_FromNativeHandle_CreatesValidWindow()
         {
             if (!SfmlTestBootstrap.Ready)

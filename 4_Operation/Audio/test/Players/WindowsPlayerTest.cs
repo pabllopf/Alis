@@ -50,7 +50,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that windows player constructor should initialize properly
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public void WindowsPlayer_Constructor_ShouldInitializeProperly()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -63,7 +63,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that playing property should return false initially
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public void Playing_Property_ShouldReturnFalseInitially()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -76,7 +76,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that paused property should return false initially
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public void Paused_Property_ShouldReturnFalseInitially()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -89,7 +89,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that play should throw file not found exception when file does not exist
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task Play_ShouldThrowFileNotFoundException_WhenFileDoesNotExist()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -101,7 +101,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that pause should not throw when not playing
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task Pause_ShouldNotThrow_WhenNotPlaying()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -114,7 +114,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that resume should not throw when not playing
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task Resume_ShouldNotThrow_WhenNotPlaying()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -128,7 +128,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that stop should set playing and paused to false
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task Stop_ShouldSetPlayingAndPausedToFalse()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -142,7 +142,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that set volume should accept byte parameter
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task SetVolume_ShouldAcceptByteParameter()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -155,7 +155,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that set volume with zero should work
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task SetVolume_WithZero_ShouldWork()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -168,7 +168,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that set volume with max value should work
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task SetVolume_WithMaxValue_ShouldWork()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -181,7 +181,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that multiple pause calls should be safe
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task Pause_MultipleCalls_ShouldBeSafe()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -196,7 +196,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that multiple stop calls should be safe
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task Stop_MultipleCalls_ShouldBeSafe()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -212,7 +212,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that playback finished event should be available
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public void PlaybackFinished_Event_ShouldBeAvailable()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -228,7 +228,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that play loop should throw file not found exception when file does not exist
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task PlayLoop_ShouldThrowFileNotFoundException_WhenFileDoesNotExist()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -241,7 +241,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that play loop without loop should work like normal play
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task PlayLoop_WithoutLoop_ShouldWorkLikeNormalPlay()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -254,7 +254,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that set volume with mid range values should work
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task SetVolume_WithMidRangeValues_ShouldWork()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -269,7 +269,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that resume without pause should not throw
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task Resume_WithoutPause_ShouldNotThrow()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -283,7 +283,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that windows player implements i player interface
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public void WindowsPlayer_ShouldImplementIPlayerInterface()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -294,7 +294,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that windows player implements i disposable interface
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public void WindowsPlayer_ShouldImplementIDisposableInterface()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -305,7 +305,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that set volume over 100 should be rejected
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task SetVolume_Over100_ShouldThrow()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -318,7 +318,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that play with null file name should throw exception
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task Play_WithNullFileName_ShouldThrowException()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -329,7 +329,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that play loop with null file name should throw exception
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task PlayLoop_WithNullFileName_ShouldThrowException()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -340,7 +340,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that play with empty file name should throw exception
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task Play_WithEmptyFileName_ShouldThrowException()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -351,7 +351,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that stop after dispose should not throw
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task Stop_AfterDispose_ShouldNotThrow()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -367,7 +367,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that play loop with loop false should work
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task PlayLoop_WithLoopFalse_ShouldWork()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -379,7 +379,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that set volume after dispose should not throw
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task SetVolume_AfterDispose_ShouldNotThrow()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -393,7 +393,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that pause after dispose should not throw
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task Pause_AfterDispose_ShouldNotThrow()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -407,7 +407,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that resume after dispose should not throw
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task Resume_AfterDispose_ShouldNotThrow()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -421,7 +421,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that playback finished event should be raiseable
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public void PlaybackFinished_Event_ShouldBeRaiseable()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -436,7 +436,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that playback finished event can be unsubscribed
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public void PlaybackFinished_Event_CanBeUnsubscribed()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -451,7 +451,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that playback finished event with multiple handlers should work
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public void PlaybackFinished_Event_WithMultipleHandlers_ShouldWork()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -467,7 +467,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that set volume with all valid values should work
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task SetVolume_WithAllValidValues_ShouldWork()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -483,7 +483,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that pause stop sequence should reset state
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task Pause_Stop_Sequence_ShouldResetState()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -498,7 +498,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that resume stop sequence should reset state
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task Resume_Stop_Sequence_ShouldResetState()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -515,7 +515,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that play with whitespace file name should throw exception
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task Play_WithWhitespaceFileName_ShouldThrowException()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -526,7 +526,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that play loop with whitespace file name should throw exception
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task PlayLoop_WithWhitespaceFileName_ShouldThrowException()
         {
             WindowsPlayer player = new WindowsPlayer();
@@ -537,7 +537,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that play with invalid path characters should throw exception
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task Play_WithInvalidPathCharacters_ShouldThrowException()
         {
             WindowsPlayer player = new WindowsPlayer();

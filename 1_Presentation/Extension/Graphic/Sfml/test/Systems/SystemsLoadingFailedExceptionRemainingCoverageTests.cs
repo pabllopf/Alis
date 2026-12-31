@@ -42,7 +42,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests that default constructor sets default message
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void DefaultConstructor_SetsDefaultMessage()
         {
             LoadingFailedException ex = new LoadingFailedException();
@@ -53,7 +53,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests that constructor with resource name sets message
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_WithResourceName_SetsMessage()
         {
             LoadingFailedException ex = new LoadingFailedException("texture");
@@ -64,7 +64,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests that constructor with resource name and inner exception sets message
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_WithResourceNameAndInnerException_SetsMessage()
         {
             Exception inner = new Exception("cause");
@@ -77,7 +77,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests that constructor with resource name and filename sets message
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_WithResourceNameAndFilename_SetsMessage()
         {
             LoadingFailedException ex = new LoadingFailedException("font", "arial.ttf");
@@ -88,7 +88,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Systems
         /// <summary>
         ///     Tests that constructor with resource name filename and inner exception sets message
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_WithResourceNameFilenameAndInnerException_SetsMessage()
         {
             Exception inner = new Exception("io error");

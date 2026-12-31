@@ -45,7 +45,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that mac player constructor should initialize properly
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void MacPlayer_Constructor_ShouldInitializeProperly()
         {
             MacPlayer player = new MacPlayer();
@@ -58,7 +58,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that playing property should return false initially
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void Playing_Property_ShouldReturnFalseInitially()
         {
             MacPlayer player = new MacPlayer();
@@ -71,7 +71,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that paused property should return false initially
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void Paused_Property_ShouldReturnFalseInitially()
         {
             MacPlayer player = new MacPlayer();
@@ -84,7 +84,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that set volume with valid input should work
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public async Task SetVolume_WithValidInput_ShouldWork()
         {
             MacPlayer player = new MacPlayer();
@@ -98,7 +98,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that set volume with invalid input should throw exception
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public async Task SetVolume_WithInvalidInput_ShouldThrowException()
         {
             MacPlayer player = new MacPlayer();
@@ -110,7 +110,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that set volume with zero should work
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public async Task SetVolume_WithZero_ShouldWork()
         {
             MacPlayer player = new MacPlayer();
@@ -124,7 +124,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that set volume with max value should work
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public async Task SetVolume_WithMaxValue_ShouldWork()
         {
             MacPlayer player = new MacPlayer();
@@ -140,7 +140,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that get bash command with wav file should return afplay
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void GetBashCommand_WithWavFile_ShouldReturnAfplay()
         {
             // Arrange
@@ -157,7 +157,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that get bash command with mp3 file should return afplay
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void GetBashCommand_WithMp3File_ShouldReturnAfplay()
         {
             // Arrange
@@ -174,7 +174,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that get bash command with ogg file should return afplay
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void GetBashCommand_WithOggFile_ShouldReturnAfplay()
         {
             // Arrange
@@ -191,7 +191,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that get bash command with flac file should return afplay
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void GetBashCommand_WithFlacFile_ShouldReturnAfplay()
         {
             // Arrange
@@ -208,7 +208,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that get bash command with any extension should return afplay
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void GetBashCommand_WithAnyExtension_ShouldReturnAfplay()
         {
             // Arrange
@@ -225,7 +225,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that mac player implements i player interface
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void MacPlayer_ShouldImplementIPlayerInterface()
         {
             // Arrange & Act
@@ -238,7 +238,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that mac player extends unix player base
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void MacPlayer_ShouldExtendUnixPlayerBase()
         {
             // Arrange & Act
@@ -251,7 +251,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that set volume with value 101 should throw argument out of range exception
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public async Task SetVolume_WithValue101_ShouldThrowArgumentOutOfRangeException()
         {
             // Arrange
@@ -268,7 +268,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that set volume with value 255 should throw argument out of range exception
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public async Task SetVolume_WithValue255_ShouldThrowArgumentOutOfRangeException()
         {
             // Arrange
@@ -282,7 +282,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that set volume with mid range values should work
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public async Task SetVolume_WithMidRangeValues_ShouldWork()
         {
             // Arrange
@@ -299,7 +299,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that get bash command with no extension should return afplay
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void GetBashCommand_WithNoExtension_ShouldReturnAfplay()
         {
             // Arrange
@@ -316,7 +316,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that get bash command with empty string should return afplay
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void GetBashCommand_WithEmptyString_ShouldReturnAfplay()
         {
             // Arrange
@@ -333,7 +333,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that get bash command with uppercase extension should return afplay
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void GetBashCommand_WithUppercaseExtension_ShouldReturnAfplay()
         {
             // Arrange
@@ -350,7 +350,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that get bash command with mixed case extension should return afplay
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void GetBashCommand_WithMixedCaseExtension_ShouldReturnAfplay()
         {
             // Arrange
@@ -367,7 +367,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that playback finished event should be available
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void PlaybackFinished_Event_ShouldBeAvailable()
         {
             // Arrange
@@ -384,7 +384,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that get bash command should not be null or empty
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void GetBashCommand_ShouldNotBeNullOrEmpty()
         {
             // Arrange
@@ -402,7 +402,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that get bash command with null should return afplay
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void GetBashCommand_WithNull_ShouldReturnAfplay()
         {
             // Arrange
@@ -418,7 +418,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that get bash command with special characters should return afplay
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void GetBashCommand_WithSpecialCharacters_ShouldReturnAfplay()
         {
             // Arrange
@@ -435,7 +435,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that get bash command with path should return afplay
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void GetBashCommand_WithPath_ShouldReturnAfplay()
         {
             // Arrange
@@ -452,7 +452,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that get bash command with aiff file should return afplay
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void GetBashCommand_WithAiffFile_ShouldReturnAfplay()
         {
             // Arrange
@@ -469,7 +469,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that get bash command with aac file should return afplay
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void GetBashCommand_WithAacFile_ShouldReturnAfplay()
         {
             // Arrange
@@ -486,7 +486,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that set volume with boundary values should work
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public async Task SetVolume_WithBoundaryValues_ShouldWork()
         {
             // Arrange
@@ -504,7 +504,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that set volume over 100 with various values should throw exception
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public async Task SetVolume_Over100WithVariousValues_ShouldThrowException()
         {
             // Arrange
@@ -520,7 +520,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that set volume multiple times with different values should work
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public async Task SetVolume_MultipleTimes_WithDifferentValues_ShouldWork()
         {
             // Arrange
@@ -542,7 +542,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that set volume exception should have correct parameter name
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public async Task SetVolume_Exception_ShouldHaveCorrectParameterName()
         {
             // Arrange
@@ -559,7 +559,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that set volume exception should have correct message
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public async Task SetVolume_Exception_ShouldHaveCorrectMessage()
         {
             // Arrange
@@ -576,7 +576,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that get bash command should always return same value
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void GetBashCommand_ShouldAlwaysReturnSameValue()
         {
             // Arrange
@@ -596,7 +596,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that playback finished event without subscribers should not throw
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void PlaybackFinished_Event_WithoutSubscribers_ShouldNotThrow()
         {
             // Arrange
@@ -609,7 +609,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that stop multiple times should be safe
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public async Task Stop_MultipleTimes_ShouldBeSafe()
         {
             // Arrange
@@ -628,7 +628,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that resume multiple times should be safe
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public async Task Resume_MultipleTimes_ShouldBeSafe()
         {
             // Arrange
@@ -646,7 +646,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that pause resume cycle should work correctly
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public async Task Pause_Resume_Cycle_ShouldWorkCorrectly()
         {
             // Arrange
@@ -665,7 +665,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that get bash command with different extensions should maintain consistency
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public void GetBashCommand_WithDifferentExtensions_ShouldMaintainConsistency()
         {
             // Arrange
@@ -687,7 +687,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that set volume is applied to the playback command instead of the system output volume
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public async Task SetVolume_ShouldApplyVolumeToPlaybackCommand_Only()
         {
             MacPlayer player = new MacPlayer();
@@ -702,7 +702,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that zero percent produces a silent playback command
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public async Task SetVolume_WithZero_ShouldProduceSilentPlaybackCommand()
         {
             MacPlayer player = new MacPlayer();
@@ -716,7 +716,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that one hundred percent produces a full volume playback command
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public async Task SetVolume_WithOneHundred_ShouldProduceFullVolumePlaybackCommand()
         {
             MacPlayer player = new MacPlayer();
@@ -730,7 +730,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that an invalid percent leaves the playback volume unchanged
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public async Task SetVolume_WithInvalidPercent_ShouldNotChangePlaybackVolume()
         {
             MacPlayer player = new MacPlayer();
@@ -743,7 +743,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that successive volume changes keep the last value
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public async Task SetVolume_MultipleTimes_ShouldKeepLastValue()
         {
             MacPlayer player = new MacPlayer();
@@ -758,7 +758,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         ///     Tests that the generated playback command never uses the macOS system volume command
         /// </summary>
-        [MacOsOnly]
+        [Fact]
         public async Task SetVolume_ShouldNotUseSystemVolumeCommand()
         {
             MacPlayer player = new MacPlayer();

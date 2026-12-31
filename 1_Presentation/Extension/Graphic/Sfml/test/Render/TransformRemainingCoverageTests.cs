@@ -44,7 +44,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that TransformPoint with float parameters delegates correctly.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void TransformPoint_WithXY_ReturnsTransformedPoint()
         {
             Transform t = Transform.Identity;
@@ -57,7 +57,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that Translate with Vector2F offset modifies the transform.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Translate_WithVector2F_ModifiesTransform()
         {
             Transform t = Transform.Identity;
@@ -71,7 +71,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that Rotate with angle and Vector2F center modifies the transform.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Rotate_WithAngleAndVector2FCenter_ModifiesTransform()
         {
             Transform t = Transform.Identity;
@@ -86,7 +86,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that Scale with Vector2F RequireCSfmlWindowsFactors modifies the transform.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Scale_WithVector2F_ModifiesTransform()
         {
             Transform t = Transform.Identity;
@@ -100,7 +100,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that Scale with Vector2F RequireCSfmlWindowsFactors and center modifies the transform.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Scale_WithVector2FAndCenter_ModifiesTransform()
         {
             Transform t = Transform.Identity;
@@ -115,7 +115,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that Equals with object of type Transform returns correct value.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Equals_ObjectIsTransform_ReturnsTrue()
         {
             Transform t1 = new Transform(1, 2, 3, 4, 5, 6, 7, 8, 9);
@@ -127,7 +127,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that Equals with object of type Transform returns false for different values.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Equals_ObjectIsDifferentTransform_ReturnsFalse()
         {
             Transform t1 = new Transform(1, 0, 0, 0, 1, 0, 0, 0, 1);
@@ -139,7 +139,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that operator * combines two transforms.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Operator_MultiplyTransformTransform_CombinesTransforms()
         {
             Transform t1 = Transform.Identity;
@@ -153,7 +153,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that operator * transforms a point.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Operator_MultiplyTransformVector2F_TransformsPoint()
         {
             Transform t = Transform.Identity;
@@ -167,7 +167,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that operator * transforms a point with a translated transform.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Operator_MultiplyTransformVector2F_WithTranslation_TransformsPoint()
         {
             Transform t = new Transform(1, 0, 5, 0, 1, 10, 0, 0, 1);
@@ -181,7 +181,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that GetInverse returns the inverse transform.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void GetInverse_ReturnsInverseTransform()
         {
             Transform t = new Transform(1, 0, 10, 0, 1, 20, 0, 0, 1);
@@ -195,7 +195,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that TransformRect transforms a rectangle.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void TransformRect_TransformsRectangle()
         {
             Transform t = Transform.Identity;
@@ -211,7 +211,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that Rotate with angle only modifies the transform.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Rotate_WithAngleOnly_ModifiesTransform()
         {
             Transform t = Transform.Identity;
@@ -226,7 +226,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that TransformPoint with Vector2F directly transforms a point.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void TransformPoint_WithVector2F_ReturnsTransformedPoint()
         {
             Transform t = Transform.Identity;
@@ -240,7 +240,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that Translate with floats modifies the transform.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Translate_WithFloats_ModifiesTransform()
         {
             Transform t = Transform.Identity;
@@ -253,7 +253,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that Scale with floats modifies the transform.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Scale_WithFloats_ModifiesTransform()
         {
             Transform t = Transform.Identity;
@@ -266,7 +266,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that Scale with floats and center modifies the transform.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Scale_WithFloatsAndCenter_ModifiesTransform()
         {
             Transform t = Transform.Identity;
@@ -279,7 +279,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that Combine directly combines two transforms.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Combine_CombinesTransforms()
         {
             Transform t = Transform.Identity;
@@ -293,7 +293,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that Rotate with angle and center coordinates modifies the transform.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Rotate_WithAngleAndCenterCoords_ModifiesTransform()
         {
             Transform t = Transform.Identity;
@@ -307,7 +307,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that constructor assigns every matrix element.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_AssignsEveryMatrixElement()
         {
             Transform t = new Transform(1, 2, 3, 4, 5, 6, 7, 8, 9);
@@ -326,7 +326,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that identity transform has unit diagonal and zero offsets.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Identity_HasUnitDiagonal()
         {
             Transform t = Transform.Identity;
@@ -345,7 +345,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that get hash code is stable for equal transforms.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void GetHashCode_IsStableForEqualTransforms()
         {
             Transform first = new Transform(1, 2, 3, 4, 5, 6, 7, 8, 9);
@@ -357,7 +357,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that to string contains every matrix element.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void ToString_ContainsEveryMatrixElement()
         {
             Transform t = new Transform(1, 2, 3, 4, 5, 6, 7, 8, 9);
@@ -377,7 +377,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that to string contains the transform label.
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void ToString_ContainsTransformLabel()
         {
             Transform t = Transform.Identity;
@@ -390,7 +390,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that get inverse throws when native library is unavailable
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void GetInverse_WithoutNativeLibrary_Throws()
         {
             if (!CanLoadGraphicsLibrary())
@@ -403,7 +403,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that transform point throws when native library is unavailable
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void TransformPoint_WithoutNativeLibrary_Throws()
         {
             if (!CanLoadGraphicsLibrary())
@@ -417,7 +417,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that transform rect throws when native library is unavailable
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void TransformRect_WithoutNativeLibrary_Throws()
         {
             if (!CanLoadGraphicsLibrary())
@@ -430,7 +430,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that combine throws when native library is unavailable
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Combine_WithoutNativeLibrary_Throws()
         {
             if (!CanLoadGraphicsLibrary())
@@ -444,7 +444,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that translate throws when native library is unavailable
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Translate_WithoutNativeLibrary_Throws()
         {
             if (!CanLoadGraphicsLibrary())
@@ -458,7 +458,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that rotate throws when native library is unavailable
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Rotate_WithoutNativeLibrary_Throws()
         {
             if (!CanLoadGraphicsLibrary())
@@ -473,7 +473,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that scale throws when native library is unavailable
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Scale_WithoutNativeLibrary_Throws()
         {
             if (!CanLoadGraphicsLibrary())
@@ -489,7 +489,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that typed equals throws when native library is unavailable
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void TypedEquals_WithoutNativeLibrary_Throws()
         {
             if (!CanLoadGraphicsLibrary())
@@ -502,7 +502,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         ///     Tests that multiply operator throws when native library is unavailable
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void MultiplyOperators_WithoutNativeLibrary_Throw()
         {
             if (!CanLoadGraphicsLibrary())

@@ -122,7 +122,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         /// Plays the with existing file should set playing true
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task Play_WithExistingFile_ShouldSetPlayingTrue()
         {
             _player = CreatePlayer();
@@ -147,7 +147,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         /// Plays the loop without loop with existing file should set playing true
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task PlayLoop_WithoutLoop_WithExistingFile_ShouldSetPlayingTrue()
         {
             _player = CreatePlayer();
@@ -168,7 +168,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         /// Plays the loop with loop with existing file should set playing true
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task PlayLoop_WithLoop_WithExistingFile_ShouldSetPlayingTrue()
         {
             _player = CreatePlayer();
@@ -189,7 +189,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         /// Pauses the when playing should set paused true
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task Pause_WhenPlaying_ShouldSetPausedTrue()
         {
             _player = CreatePlayer();
@@ -211,7 +211,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         /// Resumes the when paused should set paused false
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task Resume_WhenPaused_ShouldSetPausedFalse()
         {
             _player = CreatePlayer();
@@ -235,7 +235,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         /// Stops the when playing should set playing false
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task Stop_WhenPlaying_ShouldSetPlayingFalse()
         {
             _player = CreatePlayer();
@@ -258,7 +258,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         /// Plays the pause resume stop sequence should work
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task Play_Pause_Resume_Stop_Sequence_ShouldWork()
         {
             _player = CreatePlayer();
@@ -288,7 +288,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         /// Sets the volume should not throw and should only affect the process audio session
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task SetVolume_ShouldNotThrow()
         {
             _player = CreatePlayer();
@@ -306,7 +306,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         /// Plays the then dispose should work
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task Play_ThenDispose_ShouldWork()
         {
             _player = CreatePlayer();
@@ -328,7 +328,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         /// Multiples the pause resume should work
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task MultiplePauseResume_ShouldWork()
         {
             _player = CreatePlayer();
@@ -355,7 +355,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         /// Playbacks the finished should fire when timer elapses
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task PlaybackFinished_ShouldFireWhenTimerElapses()
         {
             _player = CreatePlayer();
@@ -388,7 +388,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         /// Executes the msi command with status command should set timer interval
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task ExecuteMsiCommand_WithStatusCommand_ShouldSetTimerInterval()
         {
             _player = CreatePlayer();
@@ -418,7 +418,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         /// Executes the msi command with error response should throw invalid operation exception
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public void ExecuteMsiCommand_WithErrorResponse_ShouldThrowInvalidOperationException()
         {
             _player = CreatePlayer();
@@ -449,7 +449,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         /// Plays the loop with resource extraction should succeed
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task PlayLoop_WithResourceExtraction_ShouldSucceed()
         {
             string entryName = "res_loop_test_for_win.wav";
@@ -506,7 +506,7 @@ namespace Alis.Core.Audio.Test.Players
         /// <summary>
         /// Plays the with resource extraction should succeed
         /// </summary>
-        [WindowsOnly]
+        [Fact]
         public async Task Play_WithResourceExtraction_ShouldSucceed()
         {
             string entryName = "res_test_for_win.wav";

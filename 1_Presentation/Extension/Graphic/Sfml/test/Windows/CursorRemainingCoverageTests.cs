@@ -42,7 +42,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests the system constructor does not throw
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void System_Constructor_DoesNotThrow()
         {
             using Cursor cursor = new Cursor(Cursor.CursorType.Arrow);
@@ -52,7 +52,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests the system constructor with hand type does not throw
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void System_Constructor_Hand_DoesNotThrow()
         {
             using Cursor cursor = new Cursor(Cursor.CursorType.Hand);
@@ -62,7 +62,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests the system constructor with text type does not throw
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void System_Constructor_Text_DoesNotThrow()
         {
             using Cursor cursor = new Cursor(Cursor.CursorType.Text);
@@ -72,7 +72,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests the system constructor with cross type does not throw
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void System_Constructor_Cross_DoesNotThrow()
         {
             using Cursor cursor = new Cursor(Cursor.CursorType.Cross);
@@ -82,7 +82,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         /// Tests the dispose is safe on a cursor with a zero pointer
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Dispose_IsSafeOnZeroPointer()
         {
             Cursor cursor = new Cursor(Cursor.CursorType.NotAllowed);

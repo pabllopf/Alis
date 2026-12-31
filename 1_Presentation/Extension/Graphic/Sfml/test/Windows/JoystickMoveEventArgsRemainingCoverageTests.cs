@@ -41,7 +41,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that constructor assigns values from event
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_AssignsValuesFromEvent()
         {
             JoystickMoveEvent moveEvent = new JoystickMoveEvent
@@ -61,7 +61,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that properties get and set values
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Properties_GetAndSetValues()
         {
             JoystickMoveEventArgs args = new JoystickMoveEventArgs(new JoystickMoveEvent());
@@ -78,7 +78,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that to string returns expected format
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void ToString_ReturnsExpectedFormat()
         {
             JoystickMoveEvent moveEvent = new JoystickMoveEvent

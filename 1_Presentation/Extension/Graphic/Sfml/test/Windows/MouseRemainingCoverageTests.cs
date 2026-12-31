@@ -98,7 +98,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that button enum has correct values
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Button_Enum_HasCorrectValues()
         {
             Assert.Equal(0, (int)Mouse.Button.Left);
@@ -112,7 +112,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that wheel enum has correct values
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Wheel_Enum_HasCorrectValues()
         {
             Assert.Equal(0, (int)Mouse.Wheel.VerticalWheel);
@@ -122,7 +122,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that get position with window calls internal get mouse position
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void GetPosition_WithWindow_CallsInternalGetMousePosition()
         {
             MockMouseWindow window = new MockMouseWindow();
@@ -139,7 +139,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that get position with window returns from window
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void GetPosition_WithWindow_ReturnsFromWindow()
         {
             MockMouseWindow window = new MockMouseWindow();
@@ -155,7 +155,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that set position with window calls internal set mouse position
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void SetPosition_WithWindow_CallsInternalSetMousePosition()
         {
             MockMouseWindow window = new MockMouseWindow();
@@ -172,7 +172,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that set position with window sets position on window
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void SetPosition_WithWindow_SetsPositionOnWindow()
         {
             MockMouseWindow window = new MockMouseWindow();
@@ -187,7 +187,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that is button pressed throws when native library is unavailable
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void IsButtonPressed_WithoutNativeLibrary_Throws()
         {
             if (!CanLoadWindowLibrary())
@@ -199,7 +199,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that get position without window throws when native library is unavailable
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void GetPosition_WithoutNativeLibrary_Throws()
         {
             if (!CanLoadWindowLibrary())
@@ -211,7 +211,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that set position without window throws when native library is unavailable
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void SetPosition_WithoutNativeLibrary_Throws()
         {
             if (!CanLoadWindowLibrary())

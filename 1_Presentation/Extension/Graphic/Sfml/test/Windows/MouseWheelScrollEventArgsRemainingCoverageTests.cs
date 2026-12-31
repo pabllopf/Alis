@@ -41,7 +41,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that constructor assigns values from event
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_AssignsValuesFromEvent()
         {
             MouseWheelScrollEvent wheelEvent = new MouseWheelScrollEvent
@@ -63,7 +63,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that properties get and set values
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Properties_GetAndSetValues()
         {
             MouseWheelScrollEventArgs args = new MouseWheelScrollEventArgs(new MouseWheelScrollEvent());
@@ -82,7 +82,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that to string returns expected format
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void ToString_ReturnsExpectedFormat()
         {
             MouseWheelScrollEvent wheelEvent = new MouseWheelScrollEvent

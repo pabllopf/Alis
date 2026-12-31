@@ -136,7 +136,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that drawing a shape to a stub target performs state marshaling without throwing
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Shape_Draw_StubTarget_DoesNotThrow()
         {
             using CircleShape shape = new CircleShape(10.0f);
@@ -149,7 +149,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// Tests that drawing a text to a real render texture executes the native draw dispatch
         /// for the render texture case.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SfmlText_Draw_ToRenderTexture_ExecutesNativeDraw()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -168,7 +168,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// Tests that drawing a text to a real render window executes the native draw dispatch
         /// for the render window case.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void SfmlText_Draw_ToRenderWindow_ExecutesNativeDraw()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -196,7 +196,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// Tests that drawing a vertex array to a real render texture executes the native draw dispatch
         /// for the render texture case.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void VertexArray_Draw_ToRenderTexture_ExecutesNativeDraw()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -218,7 +218,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// Tests that drawing a vertex buffer to a real render texture executes the native draw dispatch
         /// for the render texture case.
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void VertexBuffer_Draw_ToRenderTexture_ExecutesNativeDraw()
         {
             if (!SfmlTestBootstrap.Ready)

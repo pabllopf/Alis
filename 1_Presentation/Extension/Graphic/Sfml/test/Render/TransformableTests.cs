@@ -43,7 +43,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Transforms the caches result
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Transform_CachesResult()
         {
             Transformable t = new Transformable();
@@ -55,7 +55,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Transforms the invalidated by position change
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Transform_Invalidated_ByPositionChange()
         {
             Transformable t = new Transformable();
@@ -68,7 +68,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Transforms the invalidated by rotation change
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Transform_Invalidated_ByRotationChange()
         {
             Transformable t = new Transformable();
@@ -81,7 +81,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Transforms the invalidated by scale change
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Transform_Invalidated_ByScaleChange()
         {
             Transformable t = new Transformable();
@@ -94,7 +94,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Transforms the invalidated by origin change
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Transform_Invalidated_ByOriginChange()
         {
             Transformable t = new Transformable();
@@ -107,7 +107,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Transforms the with rotation rotates correctly
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Transform_WithRotation_RotatesCorrectly()
         {
             Transformable t = new Transformable();
@@ -121,7 +121,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Transforms the with origin offsets transformation
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Transform_WithOrigin_OffsetsTransformation()
         {
             Transformable t = new Transformable();
@@ -136,7 +136,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Transforms the with position rotation scale origin combines correctly
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Transform_WithPositionRotationScaleOrigin_CombinesCorrectly()
         {
             Transformable t = new Transformable();
@@ -152,7 +152,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Transforms the negative rotation rotates clockwise
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Transform_NegativeRotation_RotatesClockwise()
         {
             Transformable t = new Transformable();
@@ -166,7 +166,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Transforms the negative scale flips direction
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Transform_NegativeScale_FlipsDirection()
         {
             Transformable t = new Transformable();
@@ -180,7 +180,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Transforms the identity with no changes
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Transform_Identity_WithNoChanges()
         {
             Transformable t = new Transformable();
@@ -193,7 +193,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Positions the setter invalidates inverse transform
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Position_Setter_InvalidatesInverseTransform()
         {
             Transformable t = new Transformable();
@@ -206,7 +206,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Rotations the setter invalidates inverse transform
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Rotation_Setter_InvalidatesInverseTransform()
         {
             Transformable t = new Transformable();
@@ -219,7 +219,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Scales the setter invalidates inverse transform
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Scale_Setter_InvalidatesInverseTransform()
         {
             Transformable t = new Transformable();
@@ -232,7 +232,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Origins the setter invalidates inverse transform
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Origin_Setter_InvalidatesInverseTransform()
         {
             Transformable t = new Transformable();
@@ -245,7 +245,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Inverses the transform is actually inverse
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void InverseTransform_IsActuallyInverse()
         {
             Transformable t = new Transformable();
@@ -264,7 +264,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Transforms the zero scale produces zero transform
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Transform_ZeroScale_ProducesZeroTransform()
         {
             Transformable t = new Transformable();
@@ -278,7 +278,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Transforms the multiple property changes caches after access
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Transform_MultiplePropertyChanges_CachesAfterAccess()
         {
             Transformable t = new Transformable();
@@ -291,7 +291,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Inverses the transform caches after initial access
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void InverseTransform_CachesAfterInitialAccess()
         {
             Transformable t = new Transformable();
@@ -303,7 +303,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Transformables the dispose sets c pointer to zero
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Transformable_Dispose_SetsCPointerToZero()
         {
             Transformable t = new Transformable();
@@ -314,7 +314,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Transformables the dispose multiple calls do not throw
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Transformable_Dispose_MultipleCalls_DoNotThrow()
         {
             Transformable t = new Transformable();
@@ -325,7 +325,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Positions the set multiple times reflects latest
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Position_SetMultipleTimes_ReflectsLatest()
         {
             Transformable t = new Transformable();
@@ -338,7 +338,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Rotations the set multiple times reflects latest
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Rotation_SetMultipleTimes_ReflectsLatest()
         {
             Transformable t = new Transformable();
@@ -350,7 +350,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Scales the set multiple times reflects latest
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Scale_SetMultipleTimes_ReflectsLatest()
         {
             Transformable t = new Transformable();
@@ -363,7 +363,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Origins the set multiple times reflects latest
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Origin_SetMultipleTimes_ReflectsLatest()
         {
             Transformable t = new Transformable();
@@ -376,7 +376,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Positions the default is zero
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Position_Default_IsZero()
         {
             Transformable t = new Transformable();
@@ -387,7 +387,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Rotations the default is zero
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Rotation_Default_IsZero()
         {
             Transformable t = new Transformable();
@@ -397,7 +397,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Scales the default is one
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Scale_Default_IsOne()
         {
             Transformable t = new Transformable();
@@ -408,7 +408,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Origins the default is zero
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Origin_Default_IsZero()
         {
             Transformable t = new Transformable();
@@ -419,7 +419,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Copies the constructor copies all properties
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void CopyConstructor_CopiesAllProperties()
         {
             Transformable original = new Transformable();
@@ -440,7 +440,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Copies the constructor independent copy
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void CopyConstructor_IndependentCopy()
         {
             Transformable original = new Transformable();
@@ -454,7 +454,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Destroys the sets c pointer to zero
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Destroy_SetsCPointerToZero()
         {
             Transformable t = new Transformable();
@@ -465,7 +465,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Destroys the can be called multiple times
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Destroy_CanBeCalledMultipleTimes()
         {
             Transformable t = new Transformable();

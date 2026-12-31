@@ -41,7 +41,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that constructor converts unicode value to string
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Constructor_ConvertsUnicodeValueToString()
         {
             TextEvent textEvent = new TextEvent
@@ -57,7 +57,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that property gets and sets value
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void Property_GetAndSetValue()
         {
             TextEventArgs args = new TextEventArgs(new TextEvent());
@@ -70,7 +70,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         /// <summary>
         ///     Tests that to string returns expected format
         /// </summary>
-        [RequireCSfmlWindowsFact]
+        [Fact]
         public void ToString_ReturnsExpectedFormat()
         {
             TextEvent textEvent = new TextEvent

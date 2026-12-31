@@ -69,7 +69,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that the default constructor creates a valid native sprite
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Constructor_Default_CreatesValidNativeSprite()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -85,7 +85,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that the texture constructor assigns the provided texture
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Constructor_WithTexture_AssignsTexture()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -102,7 +102,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that the texture and rectangle constructor applies the texture rectangle
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Constructor_WithTextureAndRectangle_AppliesTextureRect()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -120,7 +120,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that the copy constructor duplicates the transform and texture of the source sprite
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Constructor_Copy_CopiesTransformAndTexture()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -148,7 +148,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that the color property round-trips through the native sprite
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Color_SetThenGet_RoundTripsValue()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -169,7 +169,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that setting a null texture stores null and clears the native texture
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Texture_SetNull_StoresNullAndClearsNativeTexture()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -188,7 +188,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that setting a texture stores it and reports the same instance
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Texture_SetAfterNull_StoresNewTexture()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -206,7 +206,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that the texture rectangle property round-trips through the native sprite
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void TextureRect_SetThenGet_RoundTripsValue()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -222,7 +222,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that the local bounds of a sprite without a texture are empty
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void GetLocalBounds_WithoutTexture_ReturnsEmptyRect()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -239,7 +239,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that the local bounds of a textured sprite match the texture size
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void GetLocalBounds_WithTexture_ReturnsTextureSize()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -257,7 +257,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that the global bounds apply the sprite transform to the local bounds
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void GetGlobalBounds_WithScale_AppliesTransformToLocalBounds()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -278,7 +278,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that the global bounds include the sprite position
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void GetGlobalBounds_WithPosition_IncludesPosition()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -298,7 +298,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that ToString describes color, texture and texture rectangle
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void ToString_WithTextureAndRect_DescribesState()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -320,7 +320,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that ToString on a sprite without a texture mentions no texture
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void ToString_WithoutTexture_DescribesEmptyState()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -337,7 +337,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that drawing to a stub render target marshals the render states without throwing
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Draw_StubTarget_DoesNotThrow()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -355,7 +355,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that drawing to a live render window executes the native draw call
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Draw_RenderWindow_ExecutesNativeDraw()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -374,7 +374,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that drawing with explicit render states to the live render window works
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Draw_RenderWindowWithStates_ExecutesNativeDraw()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -393,7 +393,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that disposing the sprite releases the native handle
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Dispose_WhenCalled_DestroysNativeSprite()
         {
             if (!SfmlTestBootstrap.Ready)
@@ -410,7 +410,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         /// <summary>
         /// Tests that the sprite finalizer runs without leaking the native handle
         /// </summary>
-        [RequireCSfmlGraphicsFact]
+        [Fact]
         public void Finalizer_WhenCollected_RunsWithoutException()
         {
             if (!SfmlTestBootstrap.Ready)
