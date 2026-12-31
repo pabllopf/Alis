@@ -305,5 +305,19 @@
        </ItemGroup>
 
 
+    <PropertyGroup>
+        <VulkanProbeShimSource>$(MSBuildThisFileDirectory)Native/vulkan_probe_shim.c</VulkanProbeShimSource>
+    </PropertyGroup>
+
+    <Target Name="BuildVulkanProbeShim"
+            BeforeTargets="BeforeBuild"
+            Condition="Exists('$(VulkanProbeShimSource)')">
+        <MakeDir Directories="$(OutDir)" />
+        <Exec Condition="$([MSBuild]::IsOSPlatform('osx')) AND Exists('/usr/bin/clang')"
+              Command="/usr/bin/clang -dynamiclib -o &quot;$(OutDir)libvulkan.dylib&quot; &quot;$(VulkanProbeShimSource)&quot;" />
+        <Exec Condition="$([MSBuild]::IsOSPlatform('linux')) AND Exists('/usr/bin/cc')"
+              Command="/usr/bin/cc -shared -fPIC -o &quot;$(OutDir)libvulkan.so.1&quot; &quot;$(VulkanProbeShimSource)&quot;" />
+    </Target>
+
     <Import Project="$(SolutionDir).config/Config.targets" />
 </Project>

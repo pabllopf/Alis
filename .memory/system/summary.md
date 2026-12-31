@@ -693,3 +693,11 @@
 - TestsAdded: 1
 - Commit: test: Context.cs
 - Status: COMPLETED
+
+## VulkanGraphicsBackend.cs
+- File: 1_Presentation/Extension/Graphic/Vulkan/src/VulkanGraphicsBackend.cs
+- CoverageBefore: 86.5%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: VulkanGraphicsBackend.cs
+- Status: COMPLETED
