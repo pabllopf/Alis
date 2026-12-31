@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.InteropServices;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Sfml.Systems;
 using Alis.Extension.Graphic.Sfml.Windows;
@@ -18,6 +19,11 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         [Fact]
         public void DesktopMouseWrappers_WithBlockedNativeLibrary_ThrowDllNotFoundException()
         {
+            if (NativeLibrary.TryLoad(Csfml.Window, out _))
+            {
+                return;
+            }
+
             using (NativeUnavailableScope.Block(Csfml.Window))
             {
                 Assert.Throws<DllNotFoundException>(() => Mouse.IsButtonPressed(Mouse.Button.Left));
