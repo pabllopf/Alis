@@ -99,6 +99,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Network/src/Internal/Events.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Media/FFmpeg/src/Audio/AudioPlayer.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Glfw/src/Structs/Window.cs",
-    "pabllopf-official_alis:1_Presentation/Extension/Ai/Agent/src/OpenCodeConfigBuilder.cs"
+    "pabllopf-official_alis:1_Presentation/Extension/Ai/Agent/src/OpenCodeConfigBuilder.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Media/FFmpeg/src/Video/VideoPlayer.cs"
   ]
 }

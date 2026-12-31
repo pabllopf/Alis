@@ -797,3 +797,11 @@
 - TestsAdded: 2
 - Commit: test: OpenCodeConfigBuilder.cs
 - Status: COMPLETED
+
+## VideoPlayer.cs
+- File: 1_Presentation/Extension/Media/FFmpeg/src/Video/VideoPlayer.cs
+- CoverageBefore: 90.2%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: VideoPlayer.cs
+- Status: COMPLETED
