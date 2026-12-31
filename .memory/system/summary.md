@@ -645,3 +645,11 @@
 - TestsAdded: 3
 - Commit: test: AssetRegistry.cs
 - Status: COMPLETED
+
+## WorldEffectsRenderer.cs
+- File: 4_Operation/Graphic/src/Effects/WorldEffectsRenderer.cs
+- CoverageBefore: 85.0%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 3
+- Commit: test: WorldEffectsRenderer.cs
+- Status: COMPLETED
