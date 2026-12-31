@@ -99,7 +99,7 @@ namespace Alis.Core.Aspect.Memory
         ///     Gets or sets the assembly name that is currently considered active.
         ///     All resource resolution calls use this assembly unless otherwise specified.
         /// </summary>
-        private static string ActiveAssemblyName { get; set; }
+        internal static string ActiveAssemblyName { get; set; }
 
         /// <summary>
         ///     Registers an asset loader function for the specified assembly and sets it as
@@ -130,7 +130,6 @@ namespace Alis.Core.Aspect.Memory
                     if (key.StartsWith(prefix, StringComparison.Ordinal))
                     {
                         _extractedPathCache.TryRemove(key, out _);
-                        _extractedFileInfos.TryRemove(key, out _);
                     }
                 }
 
@@ -145,8 +144,6 @@ namespace Alis.Core.Aspect.Memory
                 if (ActiveAssemblyName == null)
                 {
                     ActiveAssemblyName = assemblyName;
-                    _cachedActiveAssemblyName = assemblyName;
-                    _cachedActiveAssemblyKeyPrefix = prefix;
                 }
             }
         }
@@ -200,20 +197,7 @@ namespace Alis.Core.Aspect.Memory
         
         public static MemoryStream GetResourceMemoryStreamByName(string resourceName)
         {
-            if (string.IsNullOrWhiteSpace(resourceName))
-            {
-                throw new ArgumentException("resourceName cannot be empty.", nameof(resourceName));
-            }
-
-            if (ActiveAssemblyName == null)
-            {
-                throw new InvalidOperationException("No active assembly is configured.");
-            }
-
-            if (!RegisteredAssetLoaders.ContainsKey(ActiveAssemblyName))
-            {
-                throw new InvalidOperationException($"The active assembly '{ActiveAssemblyName}' has no assets.pack registered.");
-            }
+            ValidateActiveAssembly(resourceName);
 
             string normalizedKey = NormalizeResourceKey(resourceName);
             ZipEntryInfo entryInfo;
@@ -223,10 +207,7 @@ namespace Alis.Core.Aspect.Memory
             {
                 EnsureZipCachedForActiveAssembly();
 
-                if (!_zipCache.TryGetValue(ActiveAssemblyName, out cacheEntry))
-                {
-                    throw new FileNotFoundException("assets.pack cache is not available.");
-                }
+                cacheEntry = GetCachedZipEntryOrThrow();
 
                 entryInfo = FindZipEntryInfo(cacheEntry, resourceName, normalizedKey);
                 if (entryInfo == null)
@@ -322,10 +303,7 @@ namespace Alis.Core.Aspect.Memory
                 if (!_zipCache.TryGetValue(activeAssembly, out cacheEntry))
                 {
                     EnsureZipCachedForActiveAssembly();
-                    if (!_zipCache.TryGetValue(activeAssembly, out cacheEntry))
-                    {
-                        throw new FileNotFoundException("assets.pack cache is not available.");
-                    }
+                    cacheEntry = GetCachedZipEntryOrThrow();
                 }
 
                 compositeKey = string.Concat(GetActiveAssemblyKeyPrefix(activeAssembly), normalizedKey);
@@ -388,7 +366,7 @@ namespace Alis.Core.Aspect.Memory
         /// <returns>The prefix</returns>
         private static string GetActiveAssemblyKeyPrefix(string activeAssembly)
         {
-            if (ReferenceEquals(_cachedActiveAssemblyName, activeAssembly) && _cachedActiveAssemblyKeyPrefix != null)
+            if (ReferenceEquals(_cachedActiveAssemblyName, activeAssembly))
             {
                 return _cachedActiveAssemblyKeyPrefix;
             }
@@ -407,8 +385,7 @@ namespace Alis.Core.Aspect.Memory
         /// <returns>The cached</returns>
         private static CachedFileInfo GetCachedFileInfo(string compositeKey, string path)
         {
-            if (!_extractedFileInfos.TryGetValue(compositeKey, out CachedFileInfo cached) ||
-                !string.Equals(cached.Path, path, StringComparison.Ordinal))
+            if (!_extractedFileInfos.TryGetValue(compositeKey, out CachedFileInfo cached))
             {
                 cached = new CachedFileInfo(path);
                 _extractedFileInfos[compositeKey] = cached;
@@ -429,14 +406,8 @@ namespace Alis.Core.Aspect.Memory
             /// <param name="path">The path</param>
             public CachedFileInfo(string path)
             {
-                Path = path;
                 Info = new FileInfo(path);
             }
-
-            /// <summary>
-            /// Gets the value of the path
-            /// </summary>
-            public string Path { get; }
 
             /// <summary>
             /// Gets the value of the info
@@ -457,7 +428,6 @@ namespace Alis.Core.Aspect.Memory
                 if ((fi.Length == entryInfo.Length) && (fi.LastWriteTimeUtc == entryInfo.LastWriteTimeUtc.UtcDateTime))
                 {
                     _extractedPathCache[compositeKey] = tempFilePath;
-                    _extractedFileInfos[compositeKey] = new CachedFileInfo(tempFilePath);
                     validatedPath = tempFilePath;
                     return true;
                 }
@@ -730,11 +700,9 @@ namespace Alis.Core.Aspect.Memory
                 {
                     using MemoryStream exact = new MemoryStream((int) remaining);
                     source.CopyTo(exact);
-                    if (exact.TryGetBuffer(out ArraySegment<byte> segment) &&
-                        (segment.Offset == 0) &&
-                        (segment.Count == segment.Array.Length))
+                    if (exact.Length == exact.Capacity)
                     {
-                        return segment.Array;
+                        return exact.GetBuffer();
                     }
 
                     return exact.ToArray();
@@ -818,15 +786,7 @@ namespace Alis.Core.Aspect.Memory
         /// <returns>The sorted resource names.</returns>
         public static string[] GetResourceNames(string prefix = null)
         {
-            if (ActiveAssemblyName == null)
-            {
-                throw new InvalidOperationException("No active assembly is configured.");
-            }
-
-            if (!RegisteredAssetLoaders.ContainsKey(ActiveAssemblyName))
-            {
-                throw new InvalidOperationException($"The active assembly '{ActiveAssemblyName}' has no assets.pack registered.");
-            }
+            ValidateActiveAssemblyState();
 
             string normalizedPrefix = string.IsNullOrWhiteSpace(prefix)
                 ? string.Empty
@@ -834,23 +794,23 @@ namespace Alis.Core.Aspect.Memory
             List<string> names = new List<string>();
             lock (GetAssemblyLock(ActiveAssemblyName))
             {
-                EnsureZipCachedForActiveAssembly();
-                if (!_zipCache.TryGetValue(ActiveAssemblyName, out ZipCacheEntry cacheEntry))
+                lock (_globalLock)
                 {
-                    return Array.Empty<string>();
-                }
+                    EnsureZipCachedForActiveAssembly();
+                    ZipCacheEntry cacheEntry = _zipCache[ActiveAssemblyName];
 
-                foreach (KeyValuePair<string, ZipEntryInfo> pair in cacheEntry.EntriesByFullNameLower)
-                {
-                    string fullName = pair.Value.FullName.Replace('\\', '/');
-                    if (fullName.EndsWith("/", StringComparison.Ordinal))
+                    foreach (KeyValuePair<string, ZipEntryInfo> pair in cacheEntry.EntriesByFullNameLower)
                     {
-                        continue;
-                    }
+                        string fullName = pair.Value.FullName.Replace('\\', '/');
+                        if (fullName.EndsWith("/", StringComparison.Ordinal))
+                        {
+                            continue;
+                        }
 
-                    if (normalizedPrefix.Length == 0 || pair.Key.StartsWith(normalizedPrefix, StringComparison.Ordinal))
-                    {
-                        names.Add(fullName);
+                        if (normalizedPrefix.Length == 0 || pair.Key.StartsWith(normalizedPrefix, StringComparison.Ordinal))
+                        {
+                            names.Add(fullName);
+                        }
                     }
                 }
             }
@@ -871,10 +831,7 @@ namespace Alis.Core.Aspect.Memory
             lock (GetAssemblyLock(ActiveAssemblyName))
             {
                 EnsureZipCachedForActiveAssembly();
-                if (!_zipCache.TryGetValue(ActiveAssemblyName, out ZipCacheEntry cacheEntry))
-                {
-                    throw new FileNotFoundException("assets.pack cache is not available.");
-                }
+                ZipCacheEntry cacheEntry = GetCachedZipEntryOrThrow();
 
                 ZipEntryInfo entryInfo = FindZipEntryInfo(cacheEntry, resourceName, normalizedKey);
                 if (entryInfo == null)
@@ -900,6 +857,14 @@ namespace Alis.Core.Aspect.Memory
                 throw new ArgumentException("resourceName cannot be empty.", nameof(resourceName));
             }
 
+            ValidateActiveAssemblyState();
+        }
+
+        /// <summary>
+        /// Validates that an active assembly is configured and has a registered loader.
+        /// </summary>
+        private static void ValidateActiveAssemblyState()
+        {
             if (ActiveAssemblyName == null)
             {
                 throw new InvalidOperationException("No active assembly is configured.");
@@ -909,6 +874,19 @@ namespace Alis.Core.Aspect.Memory
             {
                 throw new InvalidOperationException($"The active assembly '{ActiveAssemblyName}' has no assets.pack registered.");
             }
+        }
+
+        /// <summary>
+        /// Gets the cached zip entry for the active assembly or throws when unavailable.
+        /// </summary>
+        private static ZipCacheEntry GetCachedZipEntryOrThrow()
+        {
+            if (!_zipCache.TryGetValue(ActiveAssemblyName, out ZipCacheEntry cacheEntry))
+            {
+                throw new FileNotFoundException("assets.pack cache is not available.");
+            }
+
+            return cacheEntry;
         }
     }
 }
