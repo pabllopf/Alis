@@ -357,3 +357,11 @@
 - TestsAdded: 1
 - Commit: test: RenderWindow.cs
 - Status: COMPLETED
+
+## MusicDirector.cs
+- File: 4_Operation/Audio/src/MusicDirector.cs
+- CoverageBefore: 70.8%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 6
+- Commit: test: MusicDirector.cs
+- Status: COMPLETED
