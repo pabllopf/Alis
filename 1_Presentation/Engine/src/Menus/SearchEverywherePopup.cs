@@ -350,6 +350,29 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static string[] _previewCacheLines = Array.Empty<string>();
 
+        /// <summary>Resets transient popup state between independent UI sessions.</summary>
+        internal static void ResetForTests()
+        {
+            _openRequested = false;
+            _focusSearch = false;
+            _query = string.Empty;
+            _activeTab = SearchTab.All;
+            _includeNonProjectItems = false;
+            _showPreview = true;
+            _selectedIndex = 0;
+            _resultsDirty = true;
+            _results.Clear();
+            _indexedProjectRoot = "\0";
+            _indexedRepoRoot = string.Empty;
+            _indexedIncludeNonProject = false;
+            _indexVersion = 0;
+            IndexedPaths.Clear();
+            IndexedFiles.Clear();
+            IndexedClasses.Clear();
+            _previewCachePath = string.Empty;
+            _previewCacheLines = Array.Empty<string>();
+        }
+
         /// <summary>Opens the search-everywhere modal on the next rendered frame.</summary>
         internal static void Open()
         {

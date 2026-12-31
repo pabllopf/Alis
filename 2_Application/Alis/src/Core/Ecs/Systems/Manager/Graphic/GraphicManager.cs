@@ -419,7 +419,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             platform.MakeContextCurrent();
 
             Gl.Initialize(platform.GetProcAddress);
-            if (platform is WebAssemblyPlatform browserPlatform)
+            if (platform is WebAssemblyPlatform)
             {
                 _lastWebGLRestoreSerial = WebAssemblyPlatform.WebGLContextRestoreSerial;
             }

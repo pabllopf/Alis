@@ -54,7 +54,7 @@ namespace Alis.App.Engine.Test
         {
             if (!NativeImGuiSession.CanLoadCImgui())
             {
-                Skip = "cimgui native library is not available on this platform";
+                Skip = "A compatible cimgui native library is not available on this platform";
             }
             else if (requiresExtras && !NativeImGuiSession.SupportsExtras())
             {

@@ -148,7 +148,7 @@ namespace Alis.Core.Aspect.Data.Localization
         }
 
         /// <summary>Gets or registers language metadata while holding the sync lock.</summary>
-        private static LanguageInfo GetOrCreateLanguageLocked(string normalized, string nativeName, string englishName)
+        private static void GetOrCreateLanguageLocked(string normalized, string nativeName, string englishName)
         {
             if (!LanguageMap.TryGetValue(normalized, out LanguageInfo info))
             {
@@ -160,7 +160,7 @@ namespace Alis.Core.Aspect.Data.Localization
                 };
                 LanguageMap[normalized] = info;
                 LanguageList.Add(info);
-                return info;
+                return;
             }
 
             if (!string.IsNullOrWhiteSpace(nativeName))
@@ -172,8 +172,6 @@ namespace Alis.Core.Aspect.Data.Localization
             {
                 info.EnglishName = englishName;
             }
-
-            return info;
         }
 
         /// <summary>Copies non-null translation entries into an ordinal-keyed catalog.</summary>

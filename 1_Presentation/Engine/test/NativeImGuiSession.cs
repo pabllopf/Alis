@@ -31,6 +31,8 @@ using System;
 using System.IO;
 using System.Runtime.InteropServices;
 using Alis.App.Engine.Core;
+using Alis.App.Engine.Menus;
+using Alis.App.Engine.Windows;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Extras.GuizMo;
@@ -72,13 +74,15 @@ namespace Alis.App.Engine.Test
         private const int RtlNoLoad = 0x10;
 
         /// <summary>
-        ///     Determines whether the cimgui native library can be loaded by name or from the
-        ///     test assembly output directory.
+        ///     Determines whether a compatible 1.89.2-era cimgui native library can be loaded by
+        ///     name or from the test assembly output directory.
         /// </summary>
-        /// <returns>True when the library can be loaded; otherwise false.</returns>
+        /// <returns>True when a compatible library can be loaded; otherwise false.</returns>
         internal static bool CanLoadCImgui()
         {
-            return TryLoadCImgui(out _);
+            return TryLoadCImgui(out IntPtr handle) &&
+                   HasExport(handle, "igConvertShortcutMod") &&
+                   HasExport(handle, "igGetKeyMagnitude2d");
         }
 
         /// <summary>
@@ -290,12 +294,23 @@ namespace Alis.App.Engine.Test
         }
 
         /// <summary>
+        ///     Clears process-wide menu, modal and dialog state so a fresh native context does not
+        ///     inherit pending UI actions from an earlier test.
+        /// </summary>
+        private static void ResetTransientUiState()
+        {
+            TopMenuAction.ResetForTests();
+            AssetPackageDialogs.ResetForTests();
+        }
+
+        /// <summary>
         ///     Creates a native ImGui context with a display size and a built font atlas so that
         ///     <see cref="ImGui.NewFrame" /> can run safely in a headless test.
         /// </summary>
         /// <returns>The created session.</returns>
         public static NativeImGuiSession Create(bool enableDocking = false)
         {
+            ResetTransientUiState();
             IntPtr ctx = ImGui.CreateContext();
             ImGui.SetCurrentContext(ctx);
             SyncContextSlots(ctx);
@@ -420,6 +435,7 @@ namespace Alis.App.Engine.Test
         /// </summary>
         public void Dispose()
         {
+            ResetTransientUiState();
             ImGui.SetCurrentContext(IntPtr.Zero);
             if (imPlotContext != IntPtr.Zero)
             {

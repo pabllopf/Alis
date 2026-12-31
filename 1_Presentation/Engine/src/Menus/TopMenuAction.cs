@@ -312,6 +312,23 @@ namespace Alis.App.Engine.Menus
             _spaceWork = space;
         }
 
+        /// <summary>Resets transient menu and modal state between independent UI sessions.</summary>
+        internal static void ResetForTests()
+        {
+            _spaceWork = null;
+            _showAbout = false;
+            _showUndoHistory = false;
+            _showRename = false;
+            _showRemoveUnused = false;
+            _renameTargetId = 0;
+            SelectionScratch.Clear();
+            SearchScratch.Clear();
+            UnusedAssets.Clear();
+            SearchEverywherePopup.ResetForTests();
+            HelpDocumentationPopup.ResetForTests();
+            AssetPackageDialogs.ResetForTests();
+        }
+
         /// <summary>Returns a snapshot of every registered menu action identifier.</summary>
         public static IReadOnlyList<string> GetRegisteredActions()
         {

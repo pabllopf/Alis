@@ -55,6 +55,10 @@ dotnet test <test-project> -f net10.0 --collect:"XPlat Code Coverage"
   classes. Save/restore or reset `GraphicsRenderConfiguration`,
   `AudioConfiguration`, `EngineRuntimeSettings` and `Loc` language state in a
   `finally` block whenever a test changes them.
+- Engine UI tests create fresh native ImGui contexts through `NativeImGuiSession`;
+  the session resets transient menu, modal, search and dialog state on create and
+  dispose, and native-dependent tests skip when the loaded `cimgui` library does
+  not match the wrapper contract.
 - Preference and storage tests must redirect local application data to a
   temporary directory (for example with `Engine2DPlatform.SetBrowserOverride`)
   instead of reading or writing the real user profile.

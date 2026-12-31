@@ -60,7 +60,7 @@ namespace Alis.Extension.Ai.Agent
         {
             Dictionary<string, object> entry = useRemoteServer
                 ? BuildRemoteServerEntry(normalized)
-                : BuildLocalServerEntry(normalized, projectRoot, engineCommand);
+                : BuildLocalServerEntry(projectRoot, engineCommand);
             entry["protocol"] = "legacy";
             return entry;
         }
@@ -87,7 +87,7 @@ namespace Alis.Extension.Ai.Agent
         }
 
         /// <summary>Builds a local stdio MCP server configuration entry.</summary>
-        private static Dictionary<string, object> BuildLocalServerEntry(AgentSettings normalized, string projectRoot,
+        private static Dictionary<string, object> BuildLocalServerEntry(string projectRoot,
             IReadOnlyList<string> engineCommand)
         {
             Dictionary<string, object> entry = new Dictionary<string, object>(StringComparer.Ordinal)

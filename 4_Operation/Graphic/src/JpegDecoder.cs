@@ -361,31 +361,16 @@ namespace Alis.Core.Graphic
                     break;
                 }
 
-                if (marker == 0xD9 || marker == 0xD8)
+                if (IsStandaloneMarker(marker))
                 {
                     continue;
                 }
 
-                if (marker == 0x01 || (marker >= 0xD0 && marker <= 0xD7))
-                {
-                    continue;
-                }
-
-                if (position + 1 >= data.Length)
+                if (!TryReadSegmentPayload(data, ref position, marker, state))
                 {
                     break;
                 }
 
-                int length = ReadUInt16(data, position);
-                if (length < 2 || position + length > data.Length)
-                {
-                    throw new InvalidDataException("Invalid JPEG segment length.");
-                }
-
-                int segment = position + 2;
-                int segmentEnd = position + length;
-                ReadSegment(marker, data, segment, segmentEnd, state);
-                position = segmentEnd;
                 if (state.ScanStart >= 0)
                 {
                     break;
@@ -393,6 +378,31 @@ namespace Alis.Core.Graphic
             }
 
             return state;
+        }
+
+        /// <summary>Returns whether the marker carries no length-prefixed segment payload.</summary>
+        private static bool IsStandaloneMarker(byte marker) =>
+            marker == 0xD9 || marker == 0xD8 || marker == 0x01 || (marker >= 0xD0 && marker <= 0xD7);
+
+        /// <summary>Reads and dispatches one length-prefixed JPEG segment.</summary>
+        private static bool TryReadSegmentPayload(byte[] data, ref int position, byte marker, DecodeState state)
+        {
+            if (position + 1 >= data.Length)
+            {
+                return false;
+            }
+
+            int length = ReadUInt16(data, position);
+            if (length < 2 || position + length > data.Length)
+            {
+                throw new InvalidDataException("Invalid JPEG segment length.");
+            }
+
+            int segment = position + 2;
+            int segmentEnd = position + length;
+            ReadSegment(marker, data, segment, segmentEnd, state);
+            position = segmentEnd;
+            return true;
         }
 
         /// <summary>Skips to the next JPEG marker and consumes the marker bytes.</summary>
