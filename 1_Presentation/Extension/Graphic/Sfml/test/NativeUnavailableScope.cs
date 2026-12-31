@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -46,6 +47,16 @@ namespace Alis.Extension.Graphic.Sfml.Test
         ///     The library blocked in the current asynchronous flow, or null for default resolution.
         /// </summary>
         private static readonly AsyncLocal<string> BlockedLibrary = new AsyncLocal<string>();
+
+        /// <summary>
+        ///     The library redirected in the current asynchronous flow, or null for default resolution.
+        /// </summary>
+        private static readonly AsyncLocal<string> RedirectedLibrary = new AsyncLocal<string>();
+
+        /// <summary>
+        ///     The native handle returned for the redirected library in the current asynchronous flow.
+        /// </summary>
+        private static readonly AsyncLocal<IntPtr> RedirectedHandle = new AsyncLocal<IntPtr>();
 
         /// <summary>
         ///     Guards the one-time resolver registration.
@@ -70,6 +81,20 @@ namespace Alis.Extension.Graphic.Sfml.Test
         }
 
         /// <summary>
+        ///     Starts a scope in which resolving the named native library returns the supplied
+        ///     native library handle instead of using the default loader.
+        /// </summary>
+        /// <param name="libraryName">The native library name to redirect.</param>
+        /// <param name="libraryPath">The path of the native library to load.</param>
+        /// <returns>A disposable scope restoring the previous resolution behavior.</returns>
+        internal static IDisposable Redirect(string libraryName, string libraryPath)
+        {
+            EnsureRegistered();
+            IntPtr handle = NativeLibrary.Load(libraryPath);
+            return new RedirectScope(libraryName, handle);
+        }
+
+        /// <summary>
         ///     Creates an instance of the type without running its constructor so missing-native
         ///     wrapper entry points can be verified without touching a native handle.
         /// </summary>
@@ -80,7 +105,7 @@ namespace Alis.Extension.Graphic.Sfml.Test
             => (T) RuntimeHelpers.GetUninitializedObject(typeof(T));
 
         /// <summary>
-        ///     Registers the library resolver once on the production SFML assembly.
+        ///     Registers the library resolver once on the production and test SFML assemblies.
         /// </summary>
         private static void EnsureRegistered()
         {
@@ -91,19 +116,35 @@ namespace Alis.Extension.Graphic.Sfml.Test
                     return;
                 }
 
-                NativeLibrary.SetDllImportResolver(typeof(ObjectBase).Assembly,
-                    (libraryName, _, _) =>
-                    {
-                        string blocked = BlockedLibrary.Value;
-                        if (blocked != null && string.Equals(blocked, libraryName, StringComparison.Ordinal))
-                        {
-                            throw new DllNotFoundException("Simulated unavailable native library '" + libraryName + "'.");
-                        }
-
-                        return IntPtr.Zero;
-                    });
+                DllImportResolver resolver = Resolve;
+                NativeLibrary.SetDllImportResolver(typeof(ObjectBase).Assembly, resolver);
+                NativeLibrary.SetDllImportResolver(typeof(NativeUnavailableScope).Assembly, resolver);
                 myRegistered = true;
             }
+        }
+
+        /// <summary>
+        ///     Resolves a native library reference for the current asynchronous flow.
+        /// </summary>
+        /// <param name="libraryName">The native library name requested by the runtime.</param>
+        /// <param name="assembly">The assembly declaring the native import.</param>
+        /// <param name="searchPath">The search path requested by the runtime.</param>
+        /// <returns>The redirected handle, or zero to let the runtime use the default loader.</returns>
+        private static IntPtr Resolve(string libraryName, Assembly assembly, DllImportSearchPath? searchPath)
+        {
+            string blocked = BlockedLibrary.Value;
+            if (blocked != null && string.Equals(blocked, libraryName, StringComparison.Ordinal))
+            {
+                throw new DllNotFoundException("Simulated unavailable native library '" + libraryName + "'.");
+            }
+
+            string redirected = RedirectedLibrary.Value;
+            if (redirected != null && string.Equals(redirected, libraryName, StringComparison.Ordinal))
+            {
+                return RedirectedHandle.Value;
+            }
+
+            return IntPtr.Zero;
         }
 
         /// <summary>
@@ -142,6 +183,55 @@ namespace Alis.Extension.Graphic.Sfml.Test
                 }
 
                 BlockedLibrary.Value = myPrevious;
+                myDisposed = true;
+            }
+        }
+
+        /// <summary>
+        ///     Restores the previous redirected library when disposed.
+        /// </summary>
+        private sealed class RedirectScope : IDisposable
+        {
+            /// <summary>
+            ///     The previously redirected library in this asynchronous flow.
+            /// </summary>
+            private readonly string myPreviousLibrary;
+
+            /// <summary>
+            ///     The previously redirected native handle in this asynchronous flow.
+            /// </summary>
+            private readonly IntPtr myPreviousHandle;
+
+            /// <summary>
+            ///     Indicates whether the scope has been disposed.
+            /// </summary>
+            private bool myDisposed;
+
+            /// <summary>
+            ///     Initializes a new instance of the <see cref="RedirectScope" /> class.
+            /// </summary>
+            /// <param name="libraryName">The library to redirect.</param>
+            /// <param name="handle">The native handle to return for the library.</param>
+            internal RedirectScope(string libraryName, IntPtr handle)
+            {
+                myPreviousLibrary = RedirectedLibrary.Value;
+                myPreviousHandle = RedirectedHandle.Value;
+                RedirectedLibrary.Value = libraryName;
+                RedirectedHandle.Value = handle;
+            }
+
+            /// <summary>
+            ///     Restores the previous redirected library and handle.
+            /// </summary>
+            public void Dispose()
+            {
+                if (myDisposed)
+                {
+                    return;
+                }
+
+                RedirectedLibrary.Value = myPreviousLibrary;
+                RedirectedHandle.Value = myPreviousHandle;
                 myDisposed = true;
             }
         }

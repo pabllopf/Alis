@@ -305,6 +305,20 @@
                           Visible="false" />
     </ItemGroup>
 
+    <PropertyGroup>
+        <MouseDesktopShimSource>$(MSBuildThisFileDirectory)Native/mouse_desktop_shim.c</MouseDesktopShimSource>
+    </PropertyGroup>
+
+    <Target Name="BuildMouseDesktopShim"
+            BeforeTargets="BeforeBuild"
+            Condition="Exists('$(MouseDesktopShimSource)')">
+        <MakeDir Directories="$(OutDir)" />
+        <Exec Condition="$([MSBuild]::IsOSPlatform('osx')) AND Exists('/usr/bin/clang')"
+              Command="/usr/bin/clang -dynamiclib -o &quot;$(OutDir)libalis_mouse_shim.dylib&quot; &quot;$(MouseDesktopShimSource)&quot;" />
+        <Exec Condition="$([MSBuild]::IsOSPlatform('linux')) AND Exists('/usr/bin/cc')"
+              Command="/usr/bin/cc -shared -fPIC -o &quot;$(OutDir)libalis_mouse_shim.so&quot; &quot;$(MouseDesktopShimSource)&quot;" />
+    </Target>
+
 
     <Import Project="$(SolutionDir).config/Config.targets" />
 </Project>
