@@ -173,3 +173,11 @@
 - TestsAdded: 4
 - Commit: test: AudioVideoWriter.cs
 - Status: COMPLETED
+
+## TextureLibrary.cs
+- File: 4_Operation/Graphic/src/TextureLibrary.cs
+- CoverageBefore: 58.8%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 5
+- Commit: test: TextureLibrary.cs
+- Status: COMPLETED
