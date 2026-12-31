@@ -397,3 +397,11 @@
 - TestsAdded: 2
 - Commit: test: RenderTexture.cs
 - Status: COMPLETED
+
+## FFMpegWrapper.cs
+- File: 1_Presentation/Extension/Media/FFmpeg/src/FFMpegWrapper.cs
+- CoverageBefore: 72.2%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 3
+- Commit: test: FFMpegWrapper.cs
+- Status: COMPLETED
