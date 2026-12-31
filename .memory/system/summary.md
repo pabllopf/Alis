@@ -453,3 +453,11 @@
 - TestsAdded: 4
 - Commit: test: AudioWriter.cs
 - Status: COMPLETED
+
+## McpClient.cs
+- File: 1_Presentation/Extension/Ai/Agent/src/Mcp/McpClient.cs
+- CoverageBefore: 75.0%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 5
+- Commit: test: McpClient.cs
+- Status: COMPLETED
