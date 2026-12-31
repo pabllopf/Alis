@@ -549,3 +549,11 @@
 - TestsAdded: 1
 - Commit: test: ImPlotP18.cs
 - Status: COMPLETED
+
+## AssetPathSafety.cs
+- File: 4_Operation/Graphic/src/AssetPathSafety.cs
+- CoverageBefore: 80.0%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 5
+- Commit: test: AssetPathSafety.cs
+- Status: COMPLETED
