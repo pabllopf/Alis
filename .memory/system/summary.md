@@ -861,3 +861,11 @@
 - TestsAdded: 1
 - Commit: test: SfmlText.cs
 - Status: COMPLETED
+
+## BrowserPlayer.cs
+- File: 4_Operation/Audio/src/Players/BrowserPlayer.cs
+- CoverageBefore: 92.2%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: BrowserPlayer.cs
+- Status: COMPLETED

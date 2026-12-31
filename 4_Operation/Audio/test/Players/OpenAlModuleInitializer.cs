@@ -50,6 +50,9 @@ namespace Alis.Core.Audio.Test.Players
         internal static void Initialize()
         {
             NativeLibrary.SetDllImportResolver(typeof(BrowserPlayer).Assembly, ResolveOpenAlLibrary);
+            NativeLibrary.SetDllImportResolver(typeof(OpenAlModuleInitializer).Assembly, ResolveOpenAlLibrary);
+            OpenAlShimBootstrap.InitializeShim();
+            OpenAlShimBootstrap.RunFailureScenarios();
         }
 
         /// <summary>
@@ -64,6 +67,16 @@ namespace Alis.Core.Audio.Test.Players
             if (libraryName != "openal32")
             {
                 return IntPtr.Zero;
+            }
+
+            if (OpenAlShimBootstrap.IsBlocking)
+            {
+                throw new DllNotFoundException("Simulated unavailable OpenAL native library.");
+            }
+
+            if (OpenAlShimBootstrap.ShimHandle != IntPtr.Zero)
+            {
+                return OpenAlShimBootstrap.ShimHandle;
             }
 
             if (NativeLibrary.TryLoad("/System/Library/Frameworks/OpenAL.framework/OpenAL", out IntPtr frameworkHandle))

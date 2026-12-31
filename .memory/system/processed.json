@@ -107,6 +107,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Ai/Agent/src/Chat/AgentTranscriptCodec.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/ImGuiP7.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/Platforms/Web/WebAssemblyDisplayManager.cs",
-    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sfml/src/Render/SfmlText.cs"
+    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sfml/src/Render/SfmlText.cs",
+    "pabllopf-official_alis:4_Operation/Audio/src/Players/BrowserPlayer.cs"
   ]
 }

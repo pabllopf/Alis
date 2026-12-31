@@ -305,5 +305,19 @@
        </ItemGroup>
 
 
+    <PropertyGroup>
+        <OpenAlShimSource>$(MSBuildThisFileDirectory)Players/Native/openal_shim.c</OpenAlShimSource>
+    </PropertyGroup>
+
+    <Target Name="BuildOpenAlShim"
+            BeforeTargets="BeforeBuild"
+            Condition="Exists('$(OpenAlShimSource)')">
+        <MakeDir Directories="$(OutDir)" />
+        <Exec Condition="$([MSBuild]::IsOSPlatform('osx')) AND Exists('/usr/bin/clang')"
+              Command="/usr/bin/clang -dynamiclib -o &quot;$(OutDir)libalis_openal_shim.dylib&quot; &quot;$(OpenAlShimSource)&quot;" />
+        <Exec Condition="$([MSBuild]::IsOSPlatform('linux')) AND Exists('/usr/bin/cc')"
+              Command="/usr/bin/cc -shared -fPIC -o &quot;$(OutDir)libalis_openal_shim.so&quot; &quot;$(OpenAlShimSource)&quot;" />
+    </Target>
+
     <Import Project="$(SolutionDir).config/Config.targets" />
 </Project>
