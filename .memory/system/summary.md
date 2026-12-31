@@ -933,3 +933,11 @@
 - TestsAdded: 1
 - Commit: test: ImGuiP1.cs
 - Status: COMPLETED
+
+## AudioLibrary.cs
+- File: 4_Operation/Audio/src/AudioLibrary.cs
+- CoverageBefore: 93.9%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: AudioLibrary.cs
+- Status: COMPLETED
