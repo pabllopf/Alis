@@ -909,3 +909,11 @@
 - TestsAdded: 1
 - Commit: test: SceneBuilder.cs
 - Status: COMPLETED
+
+## SoftwareFramebuffer.cs
+- File: 4_Operation/Graphic/src/Backends/SoftwareFramebuffer.cs
+- CoverageBefore: 93.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 7
+- Commit: test: SoftwareFramebuffer.cs
+- Status: COMPLETED
