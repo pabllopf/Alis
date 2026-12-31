@@ -33,6 +33,7 @@ using Alis.Benchmark.ClassVsStruct;
 using Alis.Benchmark.CustomCollections.Arrays;
 using Alis.Benchmark.CustomCollections.Lists;
 using Alis.Benchmark.CustomCollections.Stacks;
+using Alis.Benchmark.Data;
 using Alis.Benchmark.CustomEcs;
 using Alis.Benchmark.CustomNeighborCache;
 using Alis.Benchmark.EntityComponentSystem.CreateEntityWithOneComponent;
@@ -107,6 +108,7 @@ namespace Alis.Benchmark
                 typeof(AlisEcsBenchmark),
                 typeof(CustomNeighborCacheBenchmark),
                 typeof(MemoryBenchmarks),
+                typeof(JsonParserBenchmarks),
                 typeof(AlisPerformanceBenchmarks)
             });
 

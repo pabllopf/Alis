@@ -29,7 +29,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Text;
 using Alis.Core.Aspect.Data.Json.Exceptions;
 using Alis.Core.Aspect.Data.Json.Helpers;
 
@@ -318,7 +317,7 @@ namespace Alis.Core.Aspect.Data.Json.Parsing
             }
 
             position++;
-            StringBuilder result = new StringBuilder();
+            int start = position;
 
             while (position < json.Length)
             {
@@ -327,10 +326,10 @@ namespace Alis.Core.Aspect.Data.Json.Parsing
                 if ((current == '"') && !_escapeSequenceHandler.IsEscaped(json, position))
                 {
                     position++;
-                    return _escapeSequenceHandler.Unescape(result.ToString());
+                    string value = json.Substring(start, position - start - 1);
+                    return _escapeSequenceHandler.Unescape(value);
                 }
 
-                result.Append(current);
                 position++;
             }
 
