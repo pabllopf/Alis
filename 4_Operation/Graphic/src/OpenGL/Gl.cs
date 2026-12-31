@@ -31,6 +31,7 @@ using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using System.Text;
 using Alis.Core.Aspect.Math.Matrix;
@@ -500,8 +501,8 @@ namespace Alis.Core.Graphic.OpenGL
         /// <typeparam name="T">Delegate type of the OpenGL command.</typeparam>
         private static class CommandSlot<T> where T : class
         {
-            /// <summary>Cached marshalling delegate.</summary>
-            internal static T Value;
+            /// <summary>Gets or sets the cached marshalling delegate.</summary>
+            internal static T Value { get; set; }
         }
 
         /// <summary>
@@ -931,6 +932,7 @@ namespace Alis.Core.Graphic.OpenGL
         /// <param name="data">The data to upload.</param>
         /// <param name="usage">The usage hint.</param>
         [EditorBrowsable(EditorBrowsableState.Advanced)]
+        [SuppressMessage("SonarAnalyzer.CSharp", "S6640", Justification = "Pinned span pointer is required for the native buffer upload")]
         public static unsafe void GlBufferDataSpan(BufferTarget target, Span<float> data, BufferUsageHint usage)
         {
             BufferData command = GlBufferData;

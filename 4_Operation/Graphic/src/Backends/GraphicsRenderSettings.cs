@@ -216,8 +216,6 @@ namespace Alis.Core.Graphic.Backends
                     PixelPerfect = false;
                     ResetColorGrading();
                     break;
-                case GraphicsQualityPreset.High:
-                case GraphicsQualityPreset.Custom:
                 default:
                     Quality = preset == GraphicsQualityPreset.Custom
                         ? GraphicsQualityPreset.Custom
@@ -283,6 +281,73 @@ namespace Alis.Core.Graphic.Backends
         /// <summary>Normalizes invalid/out-of-range values and returns true when anything changed.</summary>
         public bool Normalize()
         {
+            bool changed = NormalizeEnumSettings();
+            if (NormalizeFloatSetting(RenderScale, MinRenderScale, MaxRenderScale, 1f, out float renderScale))
+            {
+                RenderScale = renderScale;
+                changed = true;
+            }
+
+            if (NormalizeFloatSetting(Brightness, 0.25f, 2f, 1f, out float brightness))
+            {
+                Brightness = brightness;
+                changed = true;
+            }
+
+            if (NormalizeFloatSetting(Contrast, 0.25f, 2f, 1f, out float contrast))
+            {
+                Contrast = contrast;
+                changed = true;
+            }
+
+            if (NormalizeFloatSetting(Saturation, 0f, 2f, 1f, out float saturation))
+            {
+                Saturation = saturation;
+                changed = true;
+            }
+
+            if (NormalizeFloatSetting(Gamma, 0.25f, 2.5f, 1f, out float gamma))
+            {
+                Gamma = gamma;
+                changed = true;
+            }
+
+            if (NormalizeFloatSetting(Vignette, 0f, 1f, 0f, out float vignette))
+            {
+                Vignette = vignette;
+                changed = true;
+            }
+
+            if (NormalizeIntSetting(TargetFps, 0, 1000, out int targetFps))
+            {
+                TargetFps = targetFps;
+                changed = true;
+            }
+
+            if (NormalizeIntSetting(ResolutionWidth, MinResolutionWidth, MaxResolutionWidth, out int width))
+            {
+                ResolutionWidth = width;
+                changed = true;
+            }
+
+            if (NormalizeIntSetting(ResolutionHeight, MinResolutionHeight, MaxResolutionHeight, out int height))
+            {
+                ResolutionHeight = height;
+                changed = true;
+            }
+
+            if (NormalizeIntSetting(CullMarginPixels, 0, 512, out int margin))
+            {
+                CullMarginPixels = margin;
+                changed = true;
+            }
+
+            return changed;
+        }
+
+        /// <summary>Normalizes enum settings and returns whether any value changed.</summary>
+        private bool NormalizeEnumSettings()
+        {
             bool changed = false;
             if (!IsDefined(Quality))
             {
@@ -308,77 +373,21 @@ namespace Alis.Core.Graphic.Backends
                 changed = true;
             }
 
-            float renderScale = ClampFloatValue(RenderScale, MinRenderScale, MaxRenderScale, 1f);
-            if (float.IsNaN(RenderScale) || float.IsInfinity(RenderScale) || renderScale != RenderScale)
-            {
-                RenderScale = renderScale;
-                changed = true;
-            }
-
-            float brightness = ClampFloatValue(Brightness, 0.25f, 2f, 1f);
-            if (float.IsNaN(Brightness) || float.IsInfinity(Brightness) || brightness != Brightness)
-            {
-                Brightness = brightness;
-                changed = true;
-            }
-
-            float contrast = ClampFloatValue(Contrast, 0.25f, 2f, 1f);
-            if (float.IsNaN(Contrast) || float.IsInfinity(Contrast) || contrast != Contrast)
-            {
-                Contrast = contrast;
-                changed = true;
-            }
-
-            float saturation = ClampFloatValue(Saturation, 0f, 2f, 1f);
-            if (float.IsNaN(Saturation) || float.IsInfinity(Saturation) || saturation != Saturation)
-            {
-                Saturation = saturation;
-                changed = true;
-            }
-
-            float gamma = ClampFloatValue(Gamma, 0.25f, 2.5f, 1f);
-            if (float.IsNaN(Gamma) || float.IsInfinity(Gamma) || gamma != Gamma)
-            {
-                Gamma = gamma;
-                changed = true;
-            }
-
-            float vignette = ClampFloatValue(Vignette, 0f, 1f, 0f);
-            if (float.IsNaN(Vignette) || float.IsInfinity(Vignette) || vignette != Vignette)
-            {
-                Vignette = vignette;
-                changed = true;
-            }
-
-            int targetFps = ClampIntValue(TargetFps, 0, 1000);
-            if (targetFps != TargetFps)
-            {
-                TargetFps = targetFps;
-                changed = true;
-            }
-
-            int width = ClampIntValue(ResolutionWidth, MinResolutionWidth, MaxResolutionWidth);
-            if (width != ResolutionWidth)
-            {
-                ResolutionWidth = width;
-                changed = true;
-            }
-
-            int height = ClampIntValue(ResolutionHeight, MinResolutionHeight, MaxResolutionHeight);
-            if (height != ResolutionHeight)
-            {
-                ResolutionHeight = height;
-                changed = true;
-            }
-
-            int margin = ClampIntValue(CullMarginPixels, 0, 512);
-            if (margin != CullMarginPixels)
-            {
-                CullMarginPixels = margin;
-                changed = true;
-            }
-
             return changed;
+        }
+
+        /// <summary>Normalizes a float setting and reports whether assignment is required.</summary>
+        private static bool NormalizeFloatSetting(float value, float min, float max, float fallback, out float normalized)
+        {
+            normalized = ClampFloatValue(value, min, max, fallback);
+            return float.IsNaN(value) || float.IsInfinity(value) || normalized != value;
+        }
+
+        /// <summary>Normalizes an integer setting and reports whether assignment is required.</summary>
+        private static bool NormalizeIntSetting(int value, int min, int max, out int normalized)
+        {
+            normalized = ClampIntValue(value, min, max);
+            return normalized != value;
         }
 
         /// <summary>
@@ -428,7 +437,17 @@ namespace Alis.Core.Graphic.Backends
                 value = fallback;
             }
 
-            return value < min ? min : value > max ? max : value;
+            if (value < min)
+            {
+                return min;
+            }
+
+            if (value > max)
+            {
+                return max;
+            }
+
+            return value;
         }
 
         /// <summary>
@@ -438,8 +457,15 @@ namespace Alis.Core.Graphic.Backends
         /// <param name="min">The min</param>
         /// <param name="max">The max</param>
         /// <returns>The int</returns>
-        private static int ClampIntValue(int value, int min, int max) =>
-            value < min ? min : value > max ? max : value;
+        private static int ClampIntValue(int value, int min, int max)
+        {
+            if (value < min)
+            {
+                return min;
+            }
+
+            return value > max ? max : value;
+        }
 
         /// <summary>
         /// Ises the defined using the specified value

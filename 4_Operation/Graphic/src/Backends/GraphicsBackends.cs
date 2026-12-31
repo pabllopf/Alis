@@ -195,7 +195,7 @@ namespace Alis.Core.Graphic.Backends
 
     /// <summary>Color/depth clear mask.</summary>
     [Flags]
-    public enum GraphicsClearMask
+    public enum GraphicsClearMasks
     {
         /// <summary>
         /// The color graphics clear mask
@@ -532,7 +532,7 @@ namespace Alis.Core.Graphic.Backends
         /// Clears the mask
         /// </summary>
         /// <param name="mask">The mask</param>
-        void Clear(GraphicsClearMask mask);
+        void Clear(GraphicsClearMasks mask);
         /// <summary>
         /// Uses the program using the specified program
         /// </summary>

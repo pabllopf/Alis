@@ -156,9 +156,13 @@ namespace Alis.Extension.Ai.Agent
         /// </summary>
         private AgentTaskState _state = AgentTaskState.Idle;
         /// <summary>
+        /// The default ready status message.
+        /// </summary>
+        private const string StatusReady = "Ready";
+        /// <summary>
         /// The status message
         /// </summary>
-        private string _statusMessage = "Ready";
+        private string _statusMessage = StatusReady;
         /// <summary>
         /// The empty
         /// </summary>
@@ -546,7 +550,7 @@ namespace Alis.Extension.Ai.Agent
 
                 _messages.Clear();
                 _state = AgentTaskState.Idle;
-                _statusMessage = "Ready";
+                _statusMessage = StatusReady;
                 _lastError = string.Empty;
                 _activePrompt = string.Empty;
                 return true;
@@ -584,7 +588,7 @@ namespace Alis.Extension.Ai.Agent
                 }
 
                 _state = AgentTaskState.Idle;
-                _statusMessage = messages.Count == 0 ? "Ready" : "Transcript loaded.";
+                _statusMessage = messages.Count == 0 ? StatusReady : "Transcript loaded.";
                 _lastError = string.Empty;
                 _activePrompt = string.Empty;
             }
@@ -622,7 +626,7 @@ namespace Alis.Extension.Ai.Agent
                 }
 
                 _state = AgentTaskState.Idle;
-                _statusMessage = messages.Count == 0 ? "Ready" : "Transcript loaded.";
+                _statusMessage = messages.Count == 0 ? StatusReady : "Transcript loaded.";
                 _lastError = string.Empty;
                 _activePrompt = string.Empty;
             }

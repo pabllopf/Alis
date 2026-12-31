@@ -316,30 +316,13 @@ namespace Alis.Core.Graphic.Effects
                 return false;
             }
 
-            int requested;
-            if (density <= 0f)
-            {
-                requested = 0;
-            }
-            else if (density == 1f)
-            {
-                requested = sourceCount;
-            }
-            else
-            {
-                requested = (int) (sourceCount * density + NextFloat());
-            }
-
+            int requested = ResolveRequestedCount(sourceCount);
             if (requested <= 0)
             {
                 return false;
             }
 
-            int limit = Capacity;
-            if (ActiveLimit >= 0 && ActiveLimit < limit)
-            {
-                limit = ActiveLimit;
-            }
+            int limit = ResolveActiveLimit();
 
             bool emitted = false;
             bool fullSpread = emitter.SpreadDegrees >= 359.999f;
@@ -367,7 +350,7 @@ namespace Alis.Core.Graphic.Effects
             ParticleShape shape = emitter.Shape;
             int depth = emitter.Depth;
 
-            int emitCount = requested;
+            int emitCount;
 #if NET8_0_OR_GREATER
             int startCount = particles.Count;
             emitCount = Math.Min(requested, Math.Max(0, limit - startCount));
@@ -384,6 +367,8 @@ namespace Alis.Core.Graphic.Effects
             {
                 DroppedCount += requested - emitCount;
             }
+#else
+            emitCount = requested;
 #endif
 
             for (int i = 0; i < emitCount; i++)
@@ -447,6 +432,34 @@ namespace Alis.Core.Graphic.Effects
             }
 
             return emitted;
+        }
+
+        /// <summary>Applies the configured density to a source burst count.</summary>
+        private int ResolveRequestedCount(int sourceCount)
+        {
+            if (density <= 0f)
+            {
+                return 0;
+            }
+
+            if (density == 1f)
+            {
+                return sourceCount;
+            }
+
+            return (int) (sourceCount * density + NextFloat());
+        }
+
+        /// <summary>Resolves the active particle capacity limit.</summary>
+        private int ResolveActiveLimit()
+        {
+            int limit = Capacity;
+            if (ActiveLimit >= 0 && ActiveLimit < limit)
+            {
+                limit = ActiveLimit;
+            }
+
+            return limit;
         }
 
         /// <summary>Advances every live particle and removes expired ones.</summary>

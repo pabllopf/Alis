@@ -437,7 +437,7 @@ namespace Alis.App.Engine
 #if browserwasm
             if (platform is WebAssemblyPlatform webPlatform)
             {
-                _webContextRestoreSerial = webPlatform.WebGLContextRestoreSerial;
+                _webContextRestoreSerial = WebAssemblyPlatform.WebGLContextRestoreSerial;
             }
 #endif
 
@@ -857,7 +857,7 @@ namespace Alis.App.Engine
 
             if (platform is WebAssemblyPlatform browserPlatform)
             {
-                if (browserPlatform.IsWebGLContextLost)
+                if (WebAssemblyPlatform.IsWebGLContextLost)
                 {
                     return;
                 }
@@ -909,7 +909,7 @@ namespace Alis.App.Engine
         /// </summary>
         private void RefreshWebGLContext(WebAssemblyPlatform webPlatform)
         {
-            int serial = webPlatform.WebGLContextRestoreSerial;
+            int serial = WebAssemblyPlatform.WebGLContextRestoreSerial;
             if (serial == _webContextRestoreSerial)
             {
                 return;

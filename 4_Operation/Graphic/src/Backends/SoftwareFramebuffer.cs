@@ -65,7 +65,16 @@ namespace Alis.Core.Graphic.Backends
         /// <returns>The byte</returns>
         private static byte ToByte(float value)
         {
-            float clamped = value < 0f ? 0f : value > 1f ? 1f : value;
+            float clamped = value;
+            if (clamped < 0f)
+            {
+                clamped = 0f;
+            }
+            else if (clamped > 1f)
+            {
+                clamped = 1f;
+            }
+
             return (byte)Math.Round(clamped * 255f);
         }
     }
@@ -471,66 +480,116 @@ namespace Alis.Core.Graphic.Backends
                 return;
             }
 
-            float tintR = Clamp01(tint.X);
-            float tintG = Clamp01(tint.Y);
-            float tintB = Clamp01(tint.Z);
-            float tintA = Clamp01(tint.W);
+            SpriteDrawState state = new SpriteDrawState
+            {
+                Center = center,
+                Size = size,
+                Cos = cos,
+                Sin = sin,
+                FlipX = flipX,
+                FlipY = flipY,
+                Filter = filter,
+                TintR = Clamp01(tint.X),
+                TintG = Clamp01(tint.Y),
+                TintB = Clamp01(tint.Z),
+                TintA = Clamp01(tint.W)
+            };
             DrawCalls++;
             for (int py = minY; py <= maxY; py++)
             {
-                float dy = py + 0.5f - center.Y;
                 for (int px = minX; px <= maxX; px++)
                 {
-                    float dx = px + 0.5f - center.X;
-                    float localX = dx * cos + dy * sin;
-                    float localY = -dx * sin + dy * cos;
-                    if (Math.Abs(localX) > halfW || Math.Abs(localY) > halfH)
-                    {
-                        continue;
-                    }
-
-                    float u = (localX / size.X) + 0.5f;
-                    float v = (localY / size.Y) + 0.5f;
-                    if (flipX)
-                    {
-                        u = 1f - u;
-                    }
-
-                    if (flipY)
-                    {
-                        v = 1f - v;
-                    }
-
-                    Rgba32 texel;
-                    if (filter == GraphicsTextureFilter.Nearest)
-                    {
-                        int tx = (int)(Clamp01(u) * texture.Width);
-                        int ty = (int)(Clamp01(v) * texture.Height);
-                        if (tx >= texture.Width)
-                        {
-                            tx = texture.Width - 1;
-                        }
-
-                        if (ty >= texture.Height)
-                        {
-                            ty = texture.Height - 1;
-                        }
-
-                        texel = texture.GetPixel(tx, ty);
-                    }
-                    else
-                    {
-                        texel = SampleBilinear(texture, Clamp01(u), Clamp01(v));
-                    }
-
-                    Rgba32 source = new Rgba32(
-                        (byte)Math.Round(texel.R * tintR),
-                        (byte)Math.Round(texel.G * tintG),
-                        (byte)Math.Round(texel.B * tintB),
-                        (byte)Math.Round(texel.A * tintA));
-                    BlendPixel(px, py, source);
+                    DrawSpritePixel(texture, px, py, ref state);
                 }
             }
+        }
+
+        /// <summary>Draws one clipped, tinted sprite sample at a pixel coordinate.</summary>
+        private void DrawSpritePixel(SoftwareTexture texture, int px, int py, ref SpriteDrawState state)
+        {
+            float halfW = state.Size.X * 0.5f;
+            float halfH = state.Size.Y * 0.5f;
+            float dx = px + 0.5f - state.Center.X;
+            float dy = py + 0.5f - state.Center.Y;
+            float localX = dx * state.Cos + dy * state.Sin;
+            float localY = (-dx * state.Sin) + (dy * state.Cos);
+            if (Math.Abs(localX) > halfW || Math.Abs(localY) > halfH)
+            {
+                return;
+            }
+
+            float u = (localX / state.Size.X) + 0.5f;
+            float v = (localY / state.Size.Y) + 0.5f;
+            if (state.FlipX)
+            {
+                u = 1f - u;
+            }
+
+            if (state.FlipY)
+            {
+                v = 1f - v;
+            }
+
+            Rgba32 texel = SampleSpriteTexel(texture, u, v, state.Filter);
+            Rgba32 source = new Rgba32(
+                (byte)Math.Round(texel.R * state.TintR),
+                (byte)Math.Round(texel.G * state.TintG),
+                (byte)Math.Round(texel.B * state.TintB),
+                (byte)Math.Round(texel.A * state.TintA));
+            BlendPixel(px, py, source);
+        }
+
+        /// <summary>Per-sprite values reused by pixel sampling and blending.</summary>
+        private struct SpriteDrawState
+        {
+            /// <summary>Gets or sets the sprite center.</summary>
+            public Vector2F Center;
+
+            /// <summary>Gets or sets the sprite size.</summary>
+            public Vector2F Size;
+
+            /// <summary>Gets or sets the rotation cosine.</summary>
+            public float Cos;
+
+            /// <summary>Gets or sets the rotation sine.</summary>
+            public float Sin;
+
+            /// <summary>Gets or sets whether horizontal flipping is enabled.</summary>
+            public bool FlipX;
+
+            /// <summary>Gets or sets whether vertical flipping is enabled.</summary>
+            public bool FlipY;
+
+            /// <summary>Gets or sets the texture filter.</summary>
+            public GraphicsTextureFilter Filter;
+
+            /// <summary>Gets or sets the red tint multiplier.</summary>
+            public float TintR;
+
+            /// <summary>Gets or sets the green tint multiplier.</summary>
+            public float TintG;
+
+            /// <summary>Gets or sets the blue tint multiplier.</summary>
+            public float TintB;
+
+            /// <summary>Gets or sets the alpha tint multiplier.</summary>
+            public float TintA;
+        }
+
+        /// <summary>Samples a sprite texture with nearest or bilinear filtering.</summary>
+        private static Rgba32 SampleSpriteTexel(SoftwareTexture texture, float u, float v,
+            GraphicsTextureFilter filter)
+        {
+            if (filter == GraphicsTextureFilter.Nearest)
+            {
+                int tx = (int)(Clamp01(u) * texture.Width);
+                int ty = (int)(Clamp01(v) * texture.Height);
+                tx = Math.Min(tx, texture.Width - 1);
+                ty = Math.Min(ty, texture.Height - 1);
+                return texture.GetPixel(tx, ty);
+            }
+
+            return SampleBilinear(texture, Clamp01(u), Clamp01(v));
         }
 
         /// <summary>Draws a line as a rotated filled quad between two screen points.</summary>
@@ -623,7 +682,15 @@ namespace Alis.Core.Graphic.Backends
         /// </summary>
         /// <param name="value">The value</param>
         /// <returns>The float</returns>
-        private static float Clamp01(float value) => value < 0f ? 0f : value > 1f ? 1f : value;
+        private static float Clamp01(float value)
+        {
+            if (value < 0f)
+            {
+                return 0f;
+            }
+
+            return value > 1f ? 1f : value;
+        }
 
         /// <summary>
         /// Validates the dimensions using the specified width

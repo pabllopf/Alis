@@ -164,16 +164,6 @@ namespace Alis.Core.Graphic
         }
 
         /// <summary>
-        /// Decodes the png using the specified path
-        /// </summary>
-        /// <param name="path">The path</param>
-        /// <returns>The image</returns>
-        private static Image DecodePng(string path)
-        {
-            return DecodePng(File.ReadAllBytes(path));
-        }
-
-        /// <summary>
         /// Decodes the png using the specified stream
         /// </summary>
         /// <param name="stream">The stream</param>
@@ -206,15 +196,22 @@ namespace Alis.Core.Graphic
                 throw new InvalidDataException("Not a valid PNG image.");
             }
 
-            int width = 0;
-            int height = 0;
-            int bitDepth = 0;
-            int colorType = 0;
-            int interlace = 0;
-            byte[] palette = null;
-            byte[] transparency = null;
             using MemoryStream idat = new MemoryStream();
+            PngState state = new PngState(idat);
+            ReadPngChunks(bytes, state);
+            ValidatePngHeader(state);
+            int channels = GetPngChannels(state.ColorType);
+            ValidatePngPixelFormat(state.BitDepth, state.ColorType);
+            int stride = (state.Width * channels * state.BitDepth + 7) / 8;
+            byte[] raw = InflatePngData(idat, state.Height * (stride + 1));
+            byte[] rgba = new byte[state.Width * state.Height * 4];
+            DecodePngRows(raw, state, channels, stride, rgba);
+            return Image.FromRgba(state.Width, state.Height, rgba);
+        }
 
+        /// <summary>Parses PNG chunks into the decode state.</summary>
+        private static void ReadPngChunks(byte[] bytes, PngState state)
+        {
             int offset = 8;
             while (offset + 8 <= bytes.Length)
             {
@@ -226,79 +223,100 @@ namespace Alis.Core.Graphic
                     throw new InvalidDataException("Invalid PNG chunk length.");
                 }
 
-                if (type == "IHDR")
-                {
-                    width = ReadInt32BigEndian(bytes, offset);
-                    height = ReadInt32BigEndian(bytes, offset + 4);
-                    bitDepth = bytes[offset + 8];
-                    colorType = bytes[offset + 9];
-                    int compression = bytes[offset + 10];
-                    int filter = bytes[offset + 11];
-                    interlace = bytes[offset + 12];
-                    if (compression != 0 || filter != 0)
-                    {
-                        throw new NotSupportedException("Unsupported PNG compression or filter method.");
-                    }
-                }
-                else if (type == "PLTE")
-                {
-                    palette = new byte[length];
-                    Buffer.BlockCopy(bytes, offset, palette, 0, length);
-                }
-                else if (type == "tRNS")
-                {
-                    transparency = new byte[length];
-                    Buffer.BlockCopy(bytes, offset, transparency, 0, length);
-                }
-                else if (type == "IDAT")
-                {
-                    idat.Write(bytes, offset, length);
-                }
-                else if (type == "IEND")
+                if (type == "IEND")
                 {
                     break;
                 }
 
+                ReadPngChunk(bytes, state, type, offset, length);
                 offset += length + 4;
             }
+        }
 
-            if (width <= 0 || height <= 0 || interlace != 0)
+        /// <summary>Processes one PNG chunk payload.</summary>
+        private static void ReadPngChunk(byte[] bytes, PngState state, string type, int offset, int length)
+        {
+            if (type == "IHDR")
+            {
+                ReadPngHeader(bytes, state, offset);
+            }
+            else if (type == "PLTE")
+            {
+                state.Palette = new byte[length];
+                Buffer.BlockCopy(bytes, offset, state.Palette, 0, length);
+            }
+            else if (type == "tRNS")
+            {
+                state.Transparency = new byte[length];
+                Buffer.BlockCopy(bytes, offset, state.Transparency, 0, length);
+            }
+            else if (type == "IDAT")
+            {
+                state.Idat.Write(bytes, offset, length);
+            }
+        }
+
+        /// <summary>Reads PNG header fields and validates compression and filtering.</summary>
+        private static void ReadPngHeader(byte[] bytes, PngState state, int offset)
+        {
+            state.Width = ReadInt32BigEndian(bytes, offset);
+            state.Height = ReadInt32BigEndian(bytes, offset + 4);
+            state.BitDepth = bytes[offset + 8];
+            state.ColorType = bytes[offset + 9];
+            int compression = bytes[offset + 10];
+            int filter = bytes[offset + 11];
+            state.Interlace = bytes[offset + 12];
+            if (compression != 0 || filter != 0)
+            {
+                throw new NotSupportedException("Unsupported PNG compression or filter method.");
+            }
+        }
+
+        /// <summary>Validates decoded PNG dimensions and interlace mode.</summary>
+        private static void ValidatePngHeader(PngState state)
+        {
+            if (state.Width <= 0 || state.Height <= 0 || state.Interlace != 0)
             {
                 throw new NotSupportedException("Only non-interlaced PNG images are supported.");
             }
 
-            if (bitDepth != 1 && bitDepth != 2 && bitDepth != 4 && bitDepth != 8)
+            if (state.BitDepth != 1 && state.BitDepth != 2 && state.BitDepth != 4 && state.BitDepth != 8)
             {
                 throw new NotSupportedException("Only 1, 2, 4 and 8-bit PNG images are supported.");
             }
+        }
 
-            int channels;
+        /// <summary>Resolves the channel count for a PNG color type.</summary>
+        private static int GetPngChannels(int colorType)
+        {
             switch (colorType)
             {
                 case 0:
                 case 3:
-                    channels = 1;
-                    break;
+                    return 1;
                 case 2:
-                    channels = 3;
-                    break;
+                    return 3;
                 case 4:
-                    channels = 2;
-                    break;
+                    return 2;
                 case 6:
-                    channels = 4;
-                    break;
+                    return 4;
                 default:
                     throw new NotSupportedException("Unsupported PNG color type.");
             }
+        }
 
+        /// <summary>Validates sub-byte sample support for the PNG color type.</summary>
+        private static void ValidatePngPixelFormat(int bitDepth, int colorType)
+        {
             if (bitDepth != 8 && colorType != 0 && colorType != 3)
             {
                 throw new NotSupportedException("Sub-byte PNG samples are only supported for grayscale and palette images.");
             }
+        }
 
-            int stride = (width * channels * bitDepth + 7) / 8;
-            int expected = height * (stride + 1);
+        /// <summary>Inflates and validates the expected PNG image data length.</summary>
+        private static byte[] InflatePngData(MemoryStream idat, int expected)
+        {
             byte[] raw = new byte[expected];
             using (Stream zLib = OpenZlibStream(idat.ToArray()))
             {
@@ -320,11 +338,16 @@ namespace Alis.Core.Graphic
                 }
             }
 
+            return raw;
+        }
+
+        /// <summary>Unfilters PNG scanlines and converts them to RGBA pixels.</summary>
+        private static void DecodePngRows(byte[] raw, PngState state, int channels, int stride, byte[] rgba)
+        {
             byte[] previous = new byte[stride];
             byte[] current = new byte[stride];
-            byte[] rgba = new byte[width * height * 4];
-            int bytesPerPixel = Math.Max(1, (channels * bitDepth + 7) / 8);
-            for (int y = 0; y < height; y++)
+            int bytesPerPixel = Math.Max(1, (channels * state.BitDepth + 7) / 8);
+            for (int y = 0; y < state.Height; y++)
             {
                 int rowStart = y * (stride + 1);
                 int filterType = raw[rowStart];
@@ -334,36 +357,69 @@ namespace Alis.Core.Graphic
                     int left = x >= bytesPerPixel ? current[x - bytesPerPixel] : 0;
                     int up = previous[x];
                     int upLeft = x >= bytesPerPixel ? previous[x - bytesPerPixel] : 0;
-                    switch (filterType)
-                    {
-                        case 0:
-                            break;
-                        case 1:
-                            value += left;
-                            break;
-                        case 2:
-                            value += up;
-                            break;
-                        case 3:
-                            value += (left + up) >> 1;
-                            break;
-                        case 4:
-                            value += PaethPredictor(left, up, upLeft);
-                            break;
-                        default:
-                            throw new InvalidDataException("Invalid PNG filter type.");
-                    }
-
-                    current[x] = (byte) value;
+                    current[x] = (byte) UnfilterPngByte(filterType, value, left, up, upLeft);
                 }
 
-                WriteDecodedRow(current, rgba, y, width, colorType, bitDepth, channels, palette, transparency);
+                WriteDecodedRow(current, rgba, y, state.Width, state.ColorType, state.BitDepth,
+                    state.Palette, state.Transparency);
                 byte[] swap = previous;
                 previous = current;
                 current = swap;
             }
+        }
 
-            return Image.FromRgba(width, height, rgba);
+        /// <summary>Applies one PNG scanline filter to a byte value.</summary>
+        private static int UnfilterPngByte(int filterType, int value, int left, int up, int upLeft)
+        {
+            switch (filterType)
+            {
+                case 0:
+                    return value;
+                case 1:
+                    return value + left;
+                case 2:
+                    return value + up;
+                case 3:
+                    return value + ((left + up) >> 1);
+                case 4:
+                    return value + PaethPredictor(left, up, upLeft);
+                default:
+                    throw new InvalidDataException("Invalid PNG filter type.");
+            }
+        }
+
+        /// <summary>Decode state accumulated while reading PNG chunks.</summary>
+        private sealed class PngState
+        {
+            /// <summary>Initializes a state that writes image data to the supplied stream.</summary>
+            public PngState(MemoryStream idat)
+            {
+                Idat = idat;
+            }
+
+            /// <summary>Gets the image width.</summary>
+            public int Width;
+
+            /// <summary>Gets the image height.</summary>
+            public int Height;
+
+            /// <summary>Gets the sample bit depth.</summary>
+            public int BitDepth;
+
+            /// <summary>Gets the PNG color type.</summary>
+            public int ColorType;
+
+            /// <summary>Gets the interlace method.</summary>
+            public int Interlace;
+
+            /// <summary>Gets the decoded palette bytes.</summary>
+            public byte[] Palette;
+
+            /// <summary>Gets the decoded transparency bytes.</summary>
+            public byte[] Transparency;
+
+            /// <summary>Gets the concatenated IDAT stream.</summary>
+            public MemoryStream Idat;
         }
 
         /// <summary>
@@ -409,10 +465,9 @@ namespace Alis.Core.Graphic
         /// <param name="width">The width</param>
         /// <param name="colorType">The color type</param>
         /// <param name="bitDepth">The bit depth</param>
-        /// <param name="channels">The channels</param>
         /// <param name="palette">The palette</param>
         /// <param name="transparency">The transparency</param>
-        private static void WriteDecodedRow(byte[] row, byte[] rgba, int y, int width, int colorType, int bitDepth, int channels, byte[] palette, byte[] transparency)
+        private static void WriteDecodedRow(byte[] row, byte[] rgba, int y, int width, int colorType, int bitDepth, byte[] palette, byte[] transparency)
         {
             int output = y * width * 4;
             for (int x = 0; x < width; x++)

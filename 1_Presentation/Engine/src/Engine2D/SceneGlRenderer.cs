@@ -504,7 +504,7 @@ namespace Alis.App.Engine.Engine2D
                 device.SetBlendEquation(GraphicsBlendEquation.Add);
                 device.SetBlendFunction(GraphicsBlendFactor.SourceAlpha, GraphicsBlendFactor.OneMinusSourceAlpha);
                 device.SetClearColor(0.055f, 0.06f, 0.07f, 1f);
-                device.Clear(GraphicsClearMask.Color);
+                device.Clear(GraphicsClearMasks.Color);
 
                 device.UseProgram(_program);
                 device.SetUniform2(_program, _viewportLocation, width, height);

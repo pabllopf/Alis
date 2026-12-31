@@ -50,6 +50,7 @@
 
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using Alis.Core.Aspect.Math.Matrix;
 
@@ -58,6 +59,7 @@ namespace Alis.Extension.Graphic.Ui
     /// <summary>
     ///     The range ptr accessor
     /// </summary>
+    [SuppressMessage("SonarAnalyzer.CSharp", "S3928", Justification = "Indexers report the backing Data pointer name in ArgumentNullException")]
     public readonly struct RangePtrAccessor<T> where T : unmanaged
     {
         /// <summary>

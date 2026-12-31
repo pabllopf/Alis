@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -165,25 +166,9 @@ namespace Alis.Core.Graphic.Platforms
                     continue;
                 }
 
-                if (token.Equals("Cmd", StringComparison.OrdinalIgnoreCase) ||
-                    token.Equals("Command", StringComparison.OrdinalIgnoreCase))
+                if (TryParseModifierToken(token, out ulong modifier))
                 {
-                    modifiers |= CommandModifier;
-                }
-                else if (token.Equals("Shift", StringComparison.OrdinalIgnoreCase))
-                {
-                    modifiers |= ShiftModifier;
-                }
-                else if (token.Equals("Ctrl", StringComparison.OrdinalIgnoreCase) ||
-                         token.Equals("Control", StringComparison.OrdinalIgnoreCase))
-                {
-                    modifiers |= ControlModifier;
-                }
-                else if (token.Equals("Alt", StringComparison.OrdinalIgnoreCase) ||
-                         token.Equals("Option", StringComparison.OrdinalIgnoreCase) ||
-                         token.Equals("Opt", StringComparison.OrdinalIgnoreCase))
-                {
-                    modifiers |= OptionModifier;
+                    modifiers |= modifier;
                 }
                 else
                 {
@@ -196,30 +181,7 @@ namespace Alis.Core.Graphic.Platforms
                 return false;
             }
 
-            if (key.Equals("Backspace", StringComparison.OrdinalIgnoreCase))
-            {
-                key = "\b";
-            }
-            else if (key.Equals("Delete", StringComparison.OrdinalIgnoreCase) ||
-                     key.Equals("Del", StringComparison.OrdinalIgnoreCase))
-            {
-                key = "\u007f";
-            }
-            else if (key.Equals("Enter", StringComparison.OrdinalIgnoreCase) ||
-                     key.Equals("Return", StringComparison.OrdinalIgnoreCase))
-            {
-                key = "\r";
-            }
-            else if (key.Equals("Escape", StringComparison.OrdinalIgnoreCase) ||
-                     key.Equals("Esc", StringComparison.OrdinalIgnoreCase))
-            {
-                key = "\u001b";
-            }
-            else if (key.Length == 1)
-            {
-                key = key.ToLowerInvariant();
-            }
-
+            key = NormalizeShortcutKey(key);
             if (modifiers == 0)
             {
                 modifiers = CommandModifier;
@@ -228,14 +190,80 @@ namespace Alis.Core.Graphic.Platforms
             return true;
         }
 
+        /// <summary>Parses a shortcut modifier token into its macOS NSEvent mask.</summary>
+        private static bool TryParseModifierToken(string token, out ulong modifier)
+        {
+            if (token.Equals("Cmd", StringComparison.OrdinalIgnoreCase) ||
+                token.Equals("Command", StringComparison.OrdinalIgnoreCase))
+            {
+                modifier = CommandModifier;
+                return true;
+            }
+
+            if (token.Equals("Shift", StringComparison.OrdinalIgnoreCase))
+            {
+                modifier = ShiftModifier;
+                return true;
+            }
+
+            if (token.Equals("Ctrl", StringComparison.OrdinalIgnoreCase) ||
+                token.Equals("Control", StringComparison.OrdinalIgnoreCase))
+            {
+                modifier = ControlModifier;
+                return true;
+            }
+
+            if (token.Equals("Alt", StringComparison.OrdinalIgnoreCase) ||
+                token.Equals("Option", StringComparison.OrdinalIgnoreCase) ||
+                token.Equals("Opt", StringComparison.OrdinalIgnoreCase))
+            {
+                modifier = OptionModifier;
+                return true;
+            }
+
+            modifier = 0;
+            return false;
+        }
+
+        /// <summary>Normalizes a shortcut key token to its macOS key-equivalent value.</summary>
+        private static string NormalizeShortcutKey(string key)
+        {
+            if (key.Equals("Backspace", StringComparison.OrdinalIgnoreCase))
+            {
+                return "\b";
+            }
+
+            if (key.Equals("Delete", StringComparison.OrdinalIgnoreCase) ||
+                key.Equals("Del", StringComparison.OrdinalIgnoreCase))
+            {
+                return "\u007f";
+            }
+
+            if (key.Equals("Enter", StringComparison.OrdinalIgnoreCase) ||
+                key.Equals("Return", StringComparison.OrdinalIgnoreCase))
+            {
+                return "\r";
+            }
+
+            if (key.Equals("Escape", StringComparison.OrdinalIgnoreCase) ||
+                key.Equals("Esc", StringComparison.OrdinalIgnoreCase))
+            {
+                return "\u001b";
+            }
+
+            return key.Length == 1 ? key.ToLowerInvariant() : key;
+        }
+
 #if (osxarm64 || osxarm || osxx64 || osx) && NET7_0_OR_GREATER
         private const string ObjectiveCLibrary = "/usr/lib/libobjc.A.dylib";
+        private const string AllocSelector = "alloc";
+        private const string AddItemSelector = "addItem:";
 
         private static IntPtr _target;
         private static IntPtr _menuClass;
         private static IntPtr _customSelector;
 
-        private static unsafe void InstallMac(IReadOnlyList<AppMenuGroup> groups, Action<string> onAction)
+        private static void InstallMac(IReadOnlyList<AppMenuGroup> groups, Action<string> onAction)
         {
             if (groups == null)
             {
@@ -252,14 +280,14 @@ namespace Alis.Core.Graphic.Platforms
                 }
 
                 EnsureTargetClass();
-                IntPtr allocatedTarget = MsgSend(_menuClass, GetSelector("alloc"));
+                IntPtr allocatedTarget = MsgSend(_menuClass, GetSelector(AllocSelector));
                 _target = MsgSend(allocatedTarget, GetSelector("init"));
                 _handler = onAction;
                 _actions = new List<string>();
 
                 IntPtr nsMenuClass = GetClass("NSMenu");
                 IntPtr nsMenuItemClass = GetClass("NSMenuItem");
-                IntPtr mainMenuAlloc = MsgSend(nsMenuClass, GetSelector("alloc"));
+                IntPtr mainMenuAlloc = MsgSend(nsMenuClass, GetSelector(AllocSelector));
                 IntPtr mainMenu = MsgSend1(mainMenuAlloc, GetSelector("initWithTitle:"), NsString("MainMenu"));
 
                 for (int g = 0; g < groups.Count; g++)
@@ -270,7 +298,7 @@ namespace Alis.Core.Graphic.Platforms
                         continue;
                     }
 
-                    IntPtr submenuAlloc = MsgSend(nsMenuClass, GetSelector("alloc"));
+                    IntPtr submenuAlloc = MsgSend(nsMenuClass, GetSelector(AllocSelector));
                     IntPtr submenu = MsgSend1(submenuAlloc, GetSelector("initWithTitle:"), NsString(group.Title ?? string.Empty));
 
                     AddMenuItems(submenu, nsMenuItemClass, nsMenuClass, group.Items);
@@ -278,19 +306,19 @@ namespace Alis.Core.Graphic.Platforms
                     if (g == 0)
                     {
                         IntPtr hideSeparator = MsgSend(nsMenuItemClass, GetSelector("separatorItem"));
-                        MsgSendVoid1(submenu, GetSelector("addItem:"), hideSeparator);
-                        MsgSendVoid1(submenu, GetSelector("addItem:"),
+                        MsgSendVoid1(submenu, GetSelector(AddItemSelector), hideSeparator);
+                        MsgSendVoid1(submenu, GetSelector(AddItemSelector),
                             CreateNativeMenuItem(nsMenuItemClass, "Hide Alis", "hide:", "Cmd+H"));
-                        MsgSendVoid1(submenu, GetSelector("addItem:"),
+                        MsgSendVoid1(submenu, GetSelector(AddItemSelector),
                             CreateNativeMenuItem(nsMenuItemClass, "Hide Others", "hideOtherApplications:", "Cmd+Alt+H"));
-                        MsgSendVoid1(submenu, GetSelector("addItem:"),
+                        MsgSendVoid1(submenu, GetSelector(AddItemSelector),
                             CreateNativeMenuItem(nsMenuItemClass, "Show All", "unhideAllApplications:", string.Empty));
                     }
 
                     IntPtr topItem = CreateMenuItem(nsMenuItemClass, group.Title ?? string.Empty, IntPtr.Zero, string.Empty,
                         IntPtr.Zero, -1);
                     MsgSendVoid1(topItem, GetSelector("setSubmenu:"), submenu);
-                    MsgSendVoid1(mainMenu, GetSelector("addItem:"), topItem);
+                    MsgSendVoid1(mainMenu, GetSelector(AddItemSelector), topItem);
                 }
 
                 MsgSendVoid1(nsApp, GetSelector("setMainMenu:"), mainMenu);
@@ -302,7 +330,7 @@ namespace Alis.Core.Graphic.Platforms
             }
         }
 
-        private static unsafe void AddMenuItems(IntPtr menu, IntPtr nsMenuItemClass, IntPtr nsMenuClass,
+        private static void AddMenuItems(IntPtr menu, IntPtr nsMenuItemClass, IntPtr nsMenuClass,
             IReadOnlyList<AppMenuItem> items)
         {
             if (items == null)
@@ -321,20 +349,20 @@ namespace Alis.Core.Graphic.Platforms
                 if (item.Separator)
                 {
                     IntPtr separator = MsgSend(nsMenuItemClass, GetSelector("separatorItem"));
-                    MsgSendVoid1(menu, GetSelector("addItem:"), separator);
+                    MsgSendVoid1(menu, GetSelector(AddItemSelector), separator);
                     continue;
                 }
 
                 if (item.HasChildren)
                 {
-                    IntPtr childAlloc = MsgSend(nsMenuClass, GetSelector("alloc"));
+                    IntPtr childAlloc = MsgSend(nsMenuClass, GetSelector(AllocSelector));
                     IntPtr childMenu = MsgSend1(childAlloc, GetSelector("initWithTitle:"),
                         NsString(item.Label ?? string.Empty));
                     AddMenuItems(childMenu, nsMenuItemClass, nsMenuClass, item.Children);
                     IntPtr parentItem = CreateMenuItem(nsMenuItemClass, item.Label ?? string.Empty, IntPtr.Zero,
                         string.Empty, IntPtr.Zero, -1);
                     MsgSendVoid1(parentItem, GetSelector("setSubmenu:"), childMenu);
-                    MsgSendVoid1(menu, GetSelector("addItem:"), parentItem);
+                    MsgSendVoid1(menu, GetSelector(AddItemSelector), parentItem);
                     continue;
                 }
 
@@ -355,10 +383,11 @@ namespace Alis.Core.Graphic.Platforms
 
                 IntPtr menuItem = CreateMenuItem(nsMenuItemClass, item.Label, actionSelector, item.Shortcut,
                     target, tag);
-                MsgSendVoid1(menu, GetSelector("addItem:"), menuItem);
+                MsgSendVoid1(menu, GetSelector(AddItemSelector), menuItem);
             }
         }
 
+        [SuppressMessage("SonarAnalyzer.CSharp", "S6640", Justification = "Unmanaged function pointer is required for the Objective-C callback")]
         private static unsafe void EnsureTargetClass()
         {
             if (_menuClass != IntPtr.Zero)
@@ -395,7 +424,7 @@ namespace Alis.Core.Graphic.Platforms
             string key = string.Empty;
             bool hasShortcut = TryParseShortcut(shortcut, out modifiers, out key);
 
-            IntPtr allocated = MsgSend(nsMenuItemClass, GetSelector("alloc"));
+            IntPtr allocated = MsgSend(nsMenuItemClass, GetSelector(AllocSelector));
             IntPtr item = MsgSend3(allocated, GetSelector("initWithTitle:action:keyEquivalent:"),
                 NsString(title ?? string.Empty), actionSelector, NsString(key));
             if (target != IntPtr.Zero)

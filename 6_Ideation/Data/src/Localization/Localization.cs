@@ -142,44 +142,58 @@ namespace Alis.Core.Aspect.Data.Localization
 
             lock (Sync)
             {
-                if (!LanguageMap.TryGetValue(normalized, out LanguageInfo info))
-                {
-                    info = new LanguageInfo
-                    {
-                        Code = normalized,
-                        NativeName = string.IsNullOrWhiteSpace(nativeName) ? normalized : nativeName,
-                        EnglishName = string.IsNullOrWhiteSpace(englishName) ? normalized : englishName
-                    };
-                    LanguageMap[normalized] = info;
-                    LanguageList.Add(info);
-                }
-                else
-                {
-                    if (!string.IsNullOrWhiteSpace(nativeName))
-                    {
-                        info.NativeName = nativeName;
-                    }
-
-                    if (!string.IsNullOrWhiteSpace(englishName))
-                    {
-                        info.EnglishName = englishName;
-                    }
-                }
-
-                Dictionary<string, string> catalog = new Dictionary<string, string>(StringComparer.Ordinal);
-                if (entries != null)
-                {
-                    foreach (KeyValuePair<string, string> pair in entries)
-                    {
-                        if (pair.Key != null)
-                        {
-                            catalog[pair.Key] = pair.Value ?? string.Empty;
-                        }
-                    }
-                }
-
-                Catalogs[normalized] = catalog;
+                GetOrCreateLanguageLocked(normalized, nativeName, englishName);
+                Catalogs[normalized] = CreateCatalog(entries);
             }
+        }
+
+        /// <summary>Gets or registers language metadata while holding the sync lock.</summary>
+        private static LanguageInfo GetOrCreateLanguageLocked(string normalized, string nativeName, string englishName)
+        {
+            if (!LanguageMap.TryGetValue(normalized, out LanguageInfo info))
+            {
+                info = new LanguageInfo
+                {
+                    Code = normalized,
+                    NativeName = string.IsNullOrWhiteSpace(nativeName) ? normalized : nativeName,
+                    EnglishName = string.IsNullOrWhiteSpace(englishName) ? normalized : englishName
+                };
+                LanguageMap[normalized] = info;
+                LanguageList.Add(info);
+                return info;
+            }
+
+            if (!string.IsNullOrWhiteSpace(nativeName))
+            {
+                info.NativeName = nativeName;
+            }
+
+            if (!string.IsNullOrWhiteSpace(englishName))
+            {
+                info.EnglishName = englishName;
+            }
+
+            return info;
+        }
+
+        /// <summary>Copies non-null translation entries into an ordinal-keyed catalog.</summary>
+        private static Dictionary<string, string> CreateCatalog(IReadOnlyDictionary<string, string> entries)
+        {
+            Dictionary<string, string> catalog = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (entries == null)
+            {
+                return catalog;
+            }
+
+            foreach (KeyValuePair<string, string> pair in entries)
+            {
+                if (pair.Key != null)
+                {
+                    catalog[pair.Key] = pair.Value ?? string.Empty;
+                }
+            }
+
+            return catalog;
         }
 
         /// <summary>Merges additional/updated entries into an existing language catalog.</summary>

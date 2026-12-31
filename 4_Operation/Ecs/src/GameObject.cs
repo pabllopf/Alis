@@ -2430,7 +2430,7 @@ namespace Alis.Core.Ecs
         /// <param name="isGenericEvent">The is generic event</param>
         public void InitalizeEventRecord(object d, GameObjectFlags flag, bool isGenericEvent = false)
         {
-            if (d is null || !InternalIsAlive(out Scene world, out GameObjectLocation entityLocation))
+            if (d is null || !InternalIsAlive(out Scene world, out _))
             {
                 return;
             }

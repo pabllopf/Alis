@@ -163,7 +163,7 @@ namespace Alis.Extension.Graphic.Ui.Test
             try
             {
                 ImFontAtlasPtr atlas = GetFontAtlas(context);
-                string fontPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../sample/Assets/Fonts/Jetbrains/JetBrainsMonoNL-Regular.ttf"));
+                string fontPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../sample/Assets/Fonts/Jetbrains/JetBrainsMonoNL-Regular.ttf"));
                 string filename = fontPath + "\0";
                 ImFontPtr plain = atlas.AddFontFromFileTtf(filename, 13.0f);
                 Assert.NotEqual(IntPtr.Zero, plain.NativePtr);

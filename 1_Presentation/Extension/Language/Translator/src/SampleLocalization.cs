@@ -85,7 +85,6 @@ namespace Alis.Extension.Language.Translator
         {
             get
             {
-                EnsureLoaded();
                 return _manager;
             }
         }
@@ -212,7 +211,6 @@ namespace Alis.Extension.Language.Translator
         /// <param name="code">Language code such as en, es, fr, es-ES or fr-FR.</param>
         public static void SetLanguage(string code)
         {
-            EnsureLoaded();
             string normalized = NormalizeCode(code);
             if (string.Equals(_language, normalized, StringComparison.Ordinal))
             {
@@ -247,7 +245,6 @@ namespace Alis.Extension.Language.Translator
                 return text;
             }
 
-            EnsureLoaded();
             if (_provider == null)
             {
                 return text;
@@ -282,7 +279,6 @@ namespace Alis.Extension.Language.Translator
                 return text;
             }
 
-            EnsureLoaded();
             if (_provider == null)
             {
                 return text;
@@ -296,7 +292,6 @@ namespace Alis.Extension.Language.Translator
         /// <param name="key">Exact key to check.</param>
         public static bool HasTranslation(string languageCode, string key)
         {
-            EnsureLoaded();
             if (_provider == null)
             {
                 return false;
@@ -310,7 +305,6 @@ namespace Alis.Extension.Language.Translator
         /// <param name="languageCode">Language code.</param>
         public static IReadOnlyDictionary<string, string> Table(string languageCode)
         {
-            EnsureLoaded();
             if (_provider == null)
             {
                 return new Dictionary<string, string>(StringComparer.Ordinal);
@@ -320,13 +314,6 @@ namespace Alis.Extension.Language.Translator
             return _provider.translations.TryGetValue(code, out Dictionary<string, string> table)
                 ? new Dictionary<string, string>(table, StringComparer.Ordinal)
                 : new Dictionary<string, string>(StringComparer.Ordinal);
-        }
-
-        /// <summary>
-        /// Ensures the loaded
-        /// </summary>
-        private static void EnsureLoaded()
-        {
         }
 
         /// <summary>

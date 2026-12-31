@@ -8,7 +8,8 @@ quality rules used by the test-quality analysis.
 - Unit tests use xUnit (`[Fact]`, `[Theory]`) with Moq for interaction tests.
 - Test projects multi-target `net8.0;net10.0`. Run the default quality gate on
   `net10.0` (`dotnet test -f net10.0`); `net8.0` remains supported for
-  compatibility.
+  compatibility. Test output paths include the target framework
+  (`bin/<Configuration>/<RuntimeIdentifier>/lib/<TargetFramework>/`).
 - Platform/native-dependent tests must use the existing conditional attributes
   (`Require*Fact`, `UnixOnly`, `WindowsOnly`, `MacOsOnly`, `RequiresDisplay`,
   `NativeImGuiFact`) so missing native libraries skip instead of failing.

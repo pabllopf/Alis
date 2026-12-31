@@ -370,74 +370,113 @@ namespace Alis.Extension.Ai.Agent
             for (int round = 1; round <= MaxToolRounds; round++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                AgentChatCompletionRequest request = new AgentChatCompletionRequest
-                {
-                    Model = string.IsNullOrWhiteSpace(_settings.Model) ? "qwen3:8b" : _settings.Model,
-                    Messages = messages,
-                    Tools = tools,
-                    ToolChoice = "auto"
-                };
-                AgentChatResponse response = _chatClient.Chat(request, cancellationToken);
+                AgentChatResponse response = _chatClient.Chat(CreateCompletionRequest(messages, tools),
+                    cancellationToken);
                 if (!response.Success)
                 {
                     return AgentRunResult.Fail(response.Error, toolCalls);
                 }
 
                 List<AgentToolCallRequest> requestedTools = response.ToolCalls;
-                if (requestedTools != null && requestedTools.Count > 0)
+                if (requestedTools == null || requestedTools.Count == 0)
                 {
-                    string assistantContent = string.IsNullOrEmpty(response.Content) ? null : response.Content;
-                    messages.Add(new AgentChatCompletionMessage
-                    {
-                        Role = "assistant",
-                        Content = assistantContent,
-                        ToolCalls = new List<AgentToolCallRequest>(requestedTools)
-                    });
-                    for (int i = 0; i < requestedTools.Count; i++)
-                    {
-                        AgentToolCallRequest call = requestedTools[i];
-                        if (call == null)
-                        {
-                            continue;
-                        }
-
-                        string callId = string.IsNullOrWhiteSpace(call.Id)
-                            ? "call_" + round.ToString() + "_" + i.ToString()
-                            : call.Id;
-                        string argumentsJson = string.IsNullOrWhiteSpace(call.ArgumentsJson) ? "{}" : call.ArgumentsJson;
-                        Dictionary<string, object> arguments = ParseArguments(argumentsJson);
-                        string normalizedTool = NormalizeToolName(call.Name);
-                        cancellationToken.ThrowIfCancellationRequested();
-                        AgentToolPolicy policy = ToolPolicy;
-                        McpToolResult toolResult = policy != null && !policy.IsAllowed(normalizedTool)
-                            ? McpToolResult.Error("Tool '" + normalizedTool +
-                                                  "' is not allowed by the active agent policy.")
-                            : registry.Call(normalizedTool, arguments);
-                        toolCalls++;
-                        string resultText = toolResult.Text ?? string.Empty;
-                        onToolCall?.Invoke(new AgentToolInvocation
-                        {
-                            ToolName = normalizedTool,
-                            ArgumentsJson = argumentsJson,
-                            ResultText = resultText,
-                            IsError = toolResult.IsError,
-                            Round = round
-                        });
-                        messages.Add(new AgentChatCompletionMessage
-                        {
-                            Role = "tool",
-                            ToolCallId = callId,
-                            Content = resultText
-                        });
-                    }
-
-                    continue;
+                    return AgentRunResult.Ok(response.Content, toolCalls);
                 }
 
-                return AgentRunResult.Ok(response.Content, toolCalls);
+                AddAssistantToolCallMessage(messages, response.Content, requestedTools);
+                ExecuteToolCalls(messages, requestedTools, registry, onToolCall, cancellationToken, round,
+                    ref toolCalls);
             }
 
             return AgentRunResult.Fail("The model exceeded the maximum number of tool rounds (" + MaxToolRounds + ").", toolCalls);
+        }
+
+        /// <summary>Creates the chat completion request for the current model, messages and tools.</summary>
+        private AgentChatCompletionRequest CreateCompletionRequest(List<AgentChatCompletionMessage> messages,
+            List<object> tools)
+        {
+            return new AgentChatCompletionRequest
+            {
+                Model = string.IsNullOrWhiteSpace(_settings.Model) ? "qwen3:8b" : _settings.Model,
+                Messages = messages,
+                Tools = tools,
+                ToolChoice = "auto"
+            };
+        }
+
+        /// <summary>Adds the assistant message carrying requested tool calls to the transcript.</summary>
+        private static void AddAssistantToolCallMessage(List<AgentChatCompletionMessage> messages, string content,
+            List<AgentToolCallRequest> requestedTools)
+        {
+            string assistantContent = string.IsNullOrEmpty(content) ? null : content;
+            messages.Add(new AgentChatCompletionMessage
+            {
+                Role = "assistant",
+                Content = assistantContent,
+                ToolCalls = new List<AgentToolCallRequest>(requestedTools)
+            });
+        }
+
+        /// <summary>Executes all requested tool calls and appends their results to the transcript.</summary>
+        private void ExecuteToolCalls(List<AgentChatCompletionMessage> messages,
+            List<AgentToolCallRequest> requestedTools, McpToolRegistry registry,
+            Action<AgentToolInvocation> onToolCall, CancellationToken cancellationToken, int round,
+            ref int toolCalls)
+        {
+            for (int i = 0; i < requestedTools.Count; i++)
+            {
+                AgentToolCallRequest call = requestedTools[i];
+                if (call != null)
+                {
+                    ExecuteToolCall(messages, call, registry, onToolCall, cancellationToken, round, i,
+                        ref toolCalls);
+                }
+            }
+        }
+
+        /// <summary>Executes one requested tool call and records its transcript entry.</summary>
+        private void ExecuteToolCall(List<AgentChatCompletionMessage> messages, AgentToolCallRequest call,
+            McpToolRegistry registry, Action<AgentToolInvocation> onToolCall, CancellationToken cancellationToken,
+            int round, int index, ref int toolCalls)
+        {
+            string callId = string.IsNullOrWhiteSpace(call.Id)
+                ? "call_" + round.ToString() + "_" + index.ToString()
+                : call.Id;
+            string argumentsJson = string.IsNullOrWhiteSpace(call.ArgumentsJson) ? "{}" : call.ArgumentsJson;
+            Dictionary<string, object> arguments = ParseArguments(argumentsJson);
+            string normalizedTool = NormalizeToolName(call.Name);
+            cancellationToken.ThrowIfCancellationRequested();
+            McpToolResult toolResult = ResolveToolResult(normalizedTool, arguments, registry);
+            toolCalls++;
+            string resultText = toolResult.Text ?? string.Empty;
+            onToolCall?.Invoke(new AgentToolInvocation
+            {
+                ToolName = normalizedTool,
+                ArgumentsJson = argumentsJson,
+                ResultText = resultText,
+                IsError = toolResult.IsError,
+                Round = round
+            });
+            messages.Add(new AgentChatCompletionMessage
+            {
+                Role = "tool",
+                ToolCallId = callId,
+                Content = resultText
+            });
+        }
+
+        /// <summary>Applies the active tool policy and invokes the registry when allowed.</summary>
+        private McpToolResult ResolveToolResult(string normalizedTool, Dictionary<string, object> arguments,
+            McpToolRegistry registry)
+        {
+            AgentToolPolicy policy = ToolPolicy;
+            if (policy != null && !policy.IsAllowed(normalizedTool))
+            {
+                return McpToolResult.Error("Tool '" + normalizedTool +
+                                           "' is not allowed by the active agent policy.");
+            }
+
+            return registry.Call(normalizedTool, arguments);
         }
 
         /// <summary>Builds the OpenAI-compatible message array from transcript entries.</summary>

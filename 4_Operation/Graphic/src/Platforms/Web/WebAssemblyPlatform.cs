@@ -314,6 +314,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         ///     Registers keyboard event listeners via JavaScript interop
         /// </summary>
         [ExcludeFromCodeCoverage]
+        [SuppressMessage("SonarAnalyzer.CSharp", "S6640", Justification = "Unmanaged function pointers are required for browser callback interop")]
 #if NET5_0_OR_GREATER
         internal unsafe void RegisterKeyboardEvents()
         {
@@ -346,6 +347,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         ///     Registers mouse event listeners via JavaScript interop
         /// </summary>
         [ExcludeFromCodeCoverage]
+        [SuppressMessage("SonarAnalyzer.CSharp", "S6640", Justification = "Unmanaged function pointers are required for browser callback interop")]
 #if NET5_0_OR_GREATER
         internal unsafe void RegisterMouseEvents()
         {
@@ -383,6 +385,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         ///     Registers gamepad event listeners via JavaScript interop
         /// </summary>
         [ExcludeFromCodeCoverage]
+        [SuppressMessage("SonarAnalyzer.CSharp", "S6640", Justification = "Unmanaged function pointers are required for browser callback interop")]
 #if NET5_0_OR_GREATER
         internal unsafe void RegisterGamepadEvents()
         {
@@ -410,6 +413,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         ///     Registers window event listeners via JavaScript interop
         /// </summary>
         [ExcludeFromCodeCoverage]
+        [SuppressMessage("SonarAnalyzer.CSharp", "S6640", Justification = "Unmanaged function pointers are required for browser callback interop")]
 #if NET5_0_OR_GREATER
         internal unsafe void RegisterWindowEvents()
         {
@@ -934,10 +938,10 @@ namespace Alis.Core.Graphic.Platforms.Web
         }
 
         /// <summary>Gets whether the browser WebGL context is currently lost.</summary>
-        public bool IsWebGLContextLost => IsBrowserRuntime() && EmscriptenWeb.IsWebGLContextLost();
+        public static bool IsWebGLContextLost => IsBrowserRuntime() && EmscriptenWeb.IsWebGLContextLost();
 
         /// <summary>Gets a monotonic counter incremented after each browser WebGL context restoration.</summary>
-        public int WebGLContextRestoreSerial => IsBrowserRuntime() ? EmscriptenWeb.GetWebGLContextRestoreCount() : 0;
+        public static int WebGLContextRestoreSerial => IsBrowserRuntime() ? EmscriptenWeb.GetWebGLContextRestoreCount() : 0;
 
         /// <summary>
         /// Cleanups this instance

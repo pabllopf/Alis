@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 
 namespace Alis.Core.Graphic.Backends
@@ -178,6 +179,7 @@ namespace Alis.Core.Graphic.Backends
         }
 
         /// <summary>Creates a capability snapshot from explicitly verified host/backend facts.</summary>
+        [SuppressMessage("SonarAnalyzer.CSharp", "S107", Justification = "The factory mirrors the complete verified host and backend fact set")]
         public static PlatformCapabilities Create(
             string rid,
             string targetFramework,

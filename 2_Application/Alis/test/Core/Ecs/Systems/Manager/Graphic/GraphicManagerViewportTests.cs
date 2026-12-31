@@ -154,7 +154,7 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
             /// </summary>
             /// <param name="width">The width</param>
             /// <param name="height">The height</param>
-            public void ResizeWindow(int width, int height) => base.ResizeWindow(width, height);
+            public new void ResizeWindow(int width, int height) => base.ResizeWindow(width, height);
         }
 
         /// <summary>

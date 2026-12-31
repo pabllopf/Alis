@@ -153,13 +153,10 @@ namespace Alis.Extension.Ai.Agent
                     builder.Append(c);
                     lastDash = c == '-';
                 }
-                else if (c == ' ' || c == '.')
+                else if ((c == ' ' || c == '.') && !lastDash && builder.Length > 0)
                 {
-                    if (!lastDash && builder.Length > 0)
-                    {
-                        builder.Append('-');
-                        lastDash = true;
-                    }
+                    builder.Append('-');
+                    lastDash = true;
                 }
             }
 

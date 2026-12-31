@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 
 namespace Alis.Extension.Ai.Agent
@@ -8,10 +9,14 @@ namespace Alis.Extension.Ai.Agent
     ///     Project-scoped configuration for the embedded agent integration: MCP transport,
     ///     edit permissions and the OpenCode local-model provider profile.
     /// </summary>
+    [SuppressMessage("SonarAnalyzer.CSharp", "S1075", Justification = "Local loopback provider defaults are intentional for offline model runtimes")]
     public sealed class AgentSettings
     {
         /// <summary>Default localhost port used by the in-engine MCP HTTP server.</summary>
         public const int DefaultPort = 43710;
+
+        /// <summary>Provider preset identifier for OpenAI-compatible endpoints.</summary>
+        private const string OpenAiCompatibleProvider = "openai-compatible";
 
         /// <summary>Gets or sets the settings schema version.</summary>
         public int SchemaVersion { get; set; } = 1;
@@ -141,7 +146,7 @@ namespace Alis.Extension.Ai.Agent
 
         /// <summary>Gets the OpenCode provider id used for the configured local runtime.</summary>
         public string GetOpenCodeProviderId() =>
-            string.Equals(Provider, "openai-compatible", StringComparison.OrdinalIgnoreCase) ? "local" : Provider;
+            string.Equals(Provider, OpenAiCompatibleProvider, StringComparison.OrdinalIgnoreCase) ? "local" : Provider;
 
         /// <summary>Gets the OpenCode model reference for the configured provider and model.</summary>
         public string GetModelReference()
@@ -159,7 +164,7 @@ namespace Alis.Extension.Ai.Agent
                     return new Uri("http://127.0.0.1:1234/v1");
                 case "vllm":
                     return new Uri("http://127.0.0.1:8000/v1");
-                case "openai-compatible":
+                case OpenAiCompatibleProvider:
                     return new Uri("http://127.0.0.1:8080/v1");
                 default:
                     return new Uri("http://127.0.0.1:11434/v1");
@@ -204,7 +209,7 @@ namespace Alis.Extension.Ai.Agent
         public static string NormalizeProvider(string provider)
         {
             string value = (provider ?? string.Empty).Trim().ToLowerInvariant();
-            if (value == "ollama" || value == "lmstudio" || value == "vllm" || value == "openai-compatible")
+            if (value == "ollama" || value == "lmstudio" || value == "vllm" || value == OpenAiCompatibleProvider)
             {
                 return value;
             }
@@ -216,7 +221,7 @@ namespace Alis.Extension.Ai.Agent
 
             if (value == "custom" || value == "openai" || value == "local" || value == "openai_compatible")
             {
-                return "openai-compatible";
+                return OpenAiCompatibleProvider;
             }
 
             return "ollama";

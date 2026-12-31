@@ -196,10 +196,6 @@ namespace Alis.Core.Graphic.Platforms.Mobile
         /// </summary>
         private bool _running = true;
         /// <summary>
-        /// The initialized
-        /// </summary>
-        private bool _initialized;
-        /// <summary>
         /// The fullscreen
         /// </summary>
         private bool _fullscreen = true;
@@ -312,7 +308,6 @@ namespace Alis.Core.Graphic.Platforms.Mobile
         public virtual bool Initialize(int width, int height, string title)
         {
             InitializeSize(width, height);
-            _initialized = true;
             _visible = true;
             Gl.WebGLMode = true;
             return true;
@@ -364,7 +359,6 @@ namespace Alis.Core.Graphic.Platforms.Mobile
         /// <summary>Cleans up platform state.</summary>
         public virtual void Cleanup()
         {
-            _initialized = false;
             _visible = false;
             lock (_gate)
             {
@@ -558,28 +552,7 @@ namespace Alis.Core.Graphic.Platforms.Mobile
         {
             if (touch.Action == 0)
             {
-                MobileTouchButtonId? hit = HitTestButtonLocked(touch.X, touch.Y);
-                if (hit.HasValue)
-                {
-                    _touches[touch.Id] = new TouchAssignment { IsPointer = false, Button = hit.Value };
-                    _activeButtons.Add(hit.Value);
-                    RefreshTouchKeysLocked();
-                    return;
-                }
-
-                if (_directPointerId < 0)
-                {
-                    _directPointerId = touch.Id;
-                    _touches[touch.Id] = new TouchAssignment { IsPointer = true };
-                    _mouseX = (int) touch.X;
-                    _mouseY = (int) touch.Y;
-                    if (!_mouseButtons[0])
-                    {
-                        _mouseButtons[0] = true;
-                        EnqueueMouseButtonTransitionLocked(0, true);
-                    }
-                }
-
+                ProcessTouchDownLocked(touch);
                 return;
             }
 
@@ -590,34 +563,73 @@ namespace Alis.Core.Graphic.Platforms.Mobile
 
             if (touch.Action == 1)
             {
-                if (assignment.IsPointer)
-                {
-                    _mouseX = (int) touch.X;
-                    _mouseY = (int) touch.Y;
-                }
-
+                UpdatePointerPositionLocked(touch, assignment);
                 return;
             }
 
-            // up or cancel
-            _touches.Remove(touch.Id);
-            if (assignment.IsPointer)
-            {
-                if (_directPointerId == touch.Id)
-                {
-                    _directPointerId = -1;
-                }
+            ProcessTouchReleaseLocked(touch, assignment);
+        }
 
-                if (_mouseButtons[0] && _directPointerId < 0)
-                {
-                    _mouseButtons[0] = false;
-                    EnqueueMouseButtonTransitionLocked(0, false);
-                }
+        /// <summary>Processes a touch-down event against virtual buttons or the pointer.</summary>
+        private void ProcessTouchDownLocked(TouchEvent touch)
+        {
+            MobileTouchButtonId? hit = HitTestButtonLocked(touch.X, touch.Y);
+            if (hit.HasValue)
+            {
+                _touches[touch.Id] = new TouchAssignment { IsPointer = false, Button = hit.Value };
+                _activeButtons.Add(hit.Value);
+                RefreshTouchKeysLocked();
+                return;
             }
-            else
+
+            if (_directPointerId >= 0)
+            {
+                return;
+            }
+
+            _directPointerId = touch.Id;
+            _touches[touch.Id] = new TouchAssignment { IsPointer = true };
+            _mouseX = (int) touch.X;
+            _mouseY = (int) touch.Y;
+            if (!_mouseButtons[0])
+            {
+                _mouseButtons[0] = true;
+                EnqueueMouseButtonTransitionLocked(0, true);
+            }
+        }
+
+        /// <summary>Updates the virtual pointer position for a move event.</summary>
+        private void UpdatePointerPositionLocked(TouchEvent touch, TouchAssignment assignment)
+        {
+            if (!assignment.IsPointer)
+            {
+                return;
+            }
+
+            _mouseX = (int) touch.X;
+            _mouseY = (int) touch.Y;
+        }
+
+        /// <summary>Releases a virtual button or pointer assignment on touch up or cancel.</summary>
+        private void ProcessTouchReleaseLocked(TouchEvent touch, TouchAssignment assignment)
+        {
+            _touches.Remove(touch.Id);
+            if (!assignment.IsPointer)
             {
                 _activeButtons.Remove(assignment.Button);
                 RefreshTouchKeysLocked();
+                return;
+            }
+
+            if (_directPointerId == touch.Id)
+            {
+                _directPointerId = -1;
+            }
+
+            if (_mouseButtons[0] && _directPointerId < 0)
+            {
+                _mouseButtons[0] = false;
+                EnqueueMouseButtonTransitionLocked(0, false);
             }
         }
 

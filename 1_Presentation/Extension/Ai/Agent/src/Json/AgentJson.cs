@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 
@@ -129,7 +130,17 @@ namespace Alis.Extension.Ai.Agent
 
             if (value is long longValue)
             {
-                return longValue > int.MaxValue ? int.MaxValue : longValue < int.MinValue ? int.MinValue : (int) longValue;
+                if (longValue > int.MaxValue)
+                {
+                    return int.MaxValue;
+                }
+
+                if (longValue < int.MinValue)
+                {
+                    return int.MinValue;
+                }
+
+                return (int) longValue;
             }
 
             if (value is int intValue)
@@ -150,7 +161,8 @@ namespace Alis.Extension.Ai.Agent
             return fallback;
         }
 
-        /// <summary>Reads a nested object value or returns an empty object.</summary>
+        /// <summary>Reads a nested object value or returns null when absent or mistyped.</summary>
+        [SuppressMessage("SonarAnalyzer.CSharp", "S1168", Justification = "Null indicates a missing or mistyped property and is part of the public contract")]
         public static Dictionary<string, object> GetObject(Dictionary<string, object> data, string key)
         {
             if (data != null && data.TryGetValue(key, out object value))
@@ -161,7 +173,8 @@ namespace Alis.Extension.Ai.Agent
             return null;
         }
 
-        /// <summary>Reads an array value or returns null.</summary>
+        /// <summary>Reads an array value or returns null when absent or mistyped.</summary>
+        [SuppressMessage("SonarAnalyzer.CSharp", "S1168", Justification = "Null indicates a missing or mistyped property and is part of the public contract")]
         public static List<object> GetArray(Dictionary<string, object> data, string key)
         {
             if (data != null && data.TryGetValue(key, out object value))
@@ -468,38 +481,48 @@ namespace Alis.Extension.Ai.Agent
                 index++;
             }
 
-            while (index < json.Length && char.IsDigit(json[index]))
-            {
-                index++;
-            }
-
+            SkipDigits(json, ref index);
             bool floating = false;
             if (index < json.Length && json[index] == '.')
             {
                 floating = true;
                 index++;
-                while (index < json.Length && char.IsDigit(json[index]))
-                {
-                    index++;
-                }
+                SkipDigits(json, ref index);
             }
 
             if (index < json.Length && (json[index] == 'e' || json[index] == 'E'))
             {
                 floating = true;
-                index++;
-                if (index < json.Length && (json[index] == '+' || json[index] == '-'))
-                {
-                    index++;
-                }
-
-                while (index < json.Length && char.IsDigit(json[index]))
-                {
-                    index++;
-                }
+                ReadExponent(json, ref index);
             }
 
-            string raw = json.Substring(start, index - start);
+            return ConvertNumber(json.Substring(start, index - start), floating);
+        }
+
+        /// <summary>Advances the index over consecutive decimal digits.</summary>
+        private static void SkipDigits(string json, ref int index)
+        {
+            while (index < json.Length && char.IsDigit(json[index]))
+            {
+                index++;
+            }
+        }
+
+        /// <summary>Reads a numeric exponent suffix including its optional sign.</summary>
+        private static void ReadExponent(string json, ref int index)
+        {
+            index++;
+            if (index < json.Length && (json[index] == '+' || json[index] == '-'))
+            {
+                index++;
+            }
+
+            SkipDigits(json, ref index);
+        }
+
+        /// <summary>Converts a validated numeric token into its long or double representation.</summary>
+        private static object ConvertNumber(string raw, bool floating)
+        {
             if (raw.Length == 0 || raw == "-")
             {
                 throw new FormatException("Invalid JSON number.");
@@ -570,31 +593,48 @@ namespace Alis.Extension.Ai.Agent
                     continue;
                 }
 
-                if (c == '/' && index + 1 < json.Length && json[index + 1] == '/')
+                if (TrySkipLineComment(json, ref index) || TrySkipBlockComment(json, ref index))
                 {
-                    index += 2;
-                    while (index < json.Length && json[index] != '\n' && json[index] != '\r')
-                    {
-                        index++;
-                    }
-
-                    continue;
-                }
-
-                if (c == '/' && index + 1 < json.Length && json[index + 1] == '*')
-                {
-                    index += 2;
-                    while (index + 1 < json.Length && !(json[index] == '*' && json[index + 1] == '/'))
-                    {
-                        index++;
-                    }
-
-                    index += 2;
                     continue;
                 }
 
                 break;
             }
+        }
+
+        /// <summary>Skips a line comment when one starts at the current index.</summary>
+        private static bool TrySkipLineComment(string json, ref int index)
+        {
+            if (json[index] != '/' || index + 1 >= json.Length || json[index + 1] != '/')
+            {
+                return false;
+            }
+
+            index += 2;
+            while (index < json.Length && json[index] != '\n' && json[index] != '\r')
+            {
+                index++;
+            }
+
+            return true;
+        }
+
+        /// <summary>Skips a block comment when one starts at the current index.</summary>
+        private static bool TrySkipBlockComment(string json, ref int index)
+        {
+            if (json[index] != '/' || index + 1 >= json.Length || json[index + 1] != '*')
+            {
+                return false;
+            }
+
+            index += 2;
+            while (index + 1 < json.Length && !(json[index] == '*' && json[index + 1] == '/'))
+            {
+                index++;
+            }
+
+            index += 2;
+            return true;
         }
 
         /// <summary>

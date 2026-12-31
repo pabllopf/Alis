@@ -165,16 +165,67 @@ namespace Alis.Core.Graphic.Ui
             }
 
             float scale = Math.Max(0.65f, textScale);
-            Color fill = !enabled ? theme.ButtonDisabled : selected ? theme.ButtonSelected :
-                hovered ? theme.ButtonHover : theme.ButtonFill;
-            fill = Opaque(fill);
-            Color border = selected ? theme.BorderBright : hovered ? theme.AccentSoft : theme.Border;
+            Color fill = ResolveButtonFill(theme, enabled, selected, hovered);
+            Color border = ResolveButtonBorder(theme, selected, hovered);
 
             ui.Rect(x + 2f, y + 3f, width, height, new Color(0, 0, 0, selected ? 105 : 70));
             ui.Rect(x, y, width, height, fill);
             ui.Rect(x + 1f, y + 1f, width - 2f, Math.Max(2f, height * 0.28f), Lighten(fill, 0.12f));
             ui.Rect(x + 1f, y + height - 3f, width - 2f, 2f, Darken(fill, 0.20f));
 
+            DrawButtonFrame(ui, x, y, width, height, theme, border, selected, hovered);
+
+            if (!string.IsNullOrEmpty(label))
+            {
+                Color textColor = ResolveButtonTextColor(theme, enabled, selected);
+                float textHeight = BitmapFont.LineHeight * scale;
+                ui.Text(label, x + width * 0.5f, y + (height - textHeight) * 0.5f,
+                    textColor, scale, UiTextAlign.Center);
+            }
+        }
+
+        /// <summary>Resolves the button fill color for its current interaction state.</summary>
+        private static Color ResolveButtonFill(UiWidgetTheme theme, bool enabled, bool selected, bool hovered)
+        {
+            if (!enabled)
+            {
+                return theme.ButtonDisabled;
+            }
+
+            if (selected)
+            {
+                return theme.ButtonSelected;
+            }
+
+            return hovered ? theme.ButtonHover : theme.ButtonFill;
+        }
+
+        /// <summary>Resolves the button border color for its current interaction state.</summary>
+        private static Color ResolveButtonBorder(UiWidgetTheme theme, bool selected, bool hovered)
+        {
+            if (selected)
+            {
+                return theme.BorderBright;
+            }
+
+            return hovered ? theme.AccentSoft : theme.Border;
+        }
+
+        /// <summary>Resolves the button label color for its enabled and selection state.</summary>
+        private static Color ResolveButtonTextColor(UiWidgetTheme theme, bool enabled, bool selected)
+        {
+            if (!enabled)
+            {
+                return theme.MutedText;
+            }
+
+            return selected ? theme.SelectedText : theme.Text;
+        }
+
+        /// <summary>Draws the shape-specific frame of a themed button.</summary>
+        private static void DrawButtonFrame(UiBatch ui, float x, float y, float width, float height,
+            UiWidgetTheme theme, Color border, bool selected, bool hovered)
+        {
             switch (theme.Shape)
             {
                 case UiWidgetShape.CutCorner:
@@ -202,14 +253,6 @@ namespace Alis.Core.Graphic.Ui
                     }
 
                     break;
-            }
-
-            if (!string.IsNullOrEmpty(label))
-            {
-                Color textColor = enabled ? (selected ? theme.SelectedText : theme.Text) : theme.MutedText;
-                float textHeight = BitmapFont.LineHeight * scale;
-                ui.Text(label, x + width * 0.5f, y + (height - textHeight) * 0.5f,
-                    textColor, scale, UiTextAlign.Center);
             }
         }
 

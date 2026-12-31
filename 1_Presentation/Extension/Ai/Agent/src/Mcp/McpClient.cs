@@ -529,6 +529,9 @@ namespace Alis.Extension.Ai.Agent
     /// </summary>
     public sealed class McpClient : IDisposable
     {
+        /// <summary>JSON property name for human-readable descriptions.</summary>
+        private const string DescriptionField = "description";
+
         /// <summary>
         /// The transport
         /// </summary>
@@ -702,7 +705,7 @@ namespace Alis.Extension.Ai.Agent
                 }
 
                 tools.Add(new McpToolDefinition(capturedName,
-                    AgentJson.GetString(item, "description", string.Empty),
+                    AgentJson.GetString(item, DescriptionField, string.Empty),
                     schema,
                     arguments => CallTool(capturedName, arguments)));
             }
@@ -718,7 +721,7 @@ namespace Alis.Extension.Ai.Agent
                 throw new ArgumentNullException(nameof(registry));
             }
 
-            if (!ListTools(out List<McpToolDefinition> tools, out string error))
+            if (!ListTools(out List<McpToolDefinition> tools, out _))
             {
                 return false;
             }
@@ -742,16 +745,29 @@ namespace Alis.Extension.Ai.Agent
                 return McpToolResult.Error(initError);
             }
 
-            Dictionary<string, object> parameters = new Dictionary<string, object>(StringComparer.Ordinal)
-            {
-                ["name"] = name ?? string.Empty,
-                ["arguments"] = arguments ?? new Dictionary<string, object>(StringComparer.Ordinal)
-            };
+            Dictionary<string, object> parameters = CreateToolCallParameters(name, arguments);
             if (!SendRequest("tools/call", parameters, out object result, out string error))
             {
                 return McpToolResult.Error(error);
             }
 
+            return ConvertToolCallResult(result);
+        }
+
+        /// <summary>Creates the tools/call request parameter object.</summary>
+        private static Dictionary<string, object> CreateToolCallParameters(string name,
+            Dictionary<string, object> arguments)
+        {
+            return new Dictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["name"] = name ?? string.Empty,
+                ["arguments"] = arguments ?? new Dictionary<string, object>(StringComparer.Ordinal)
+            };
+        }
+
+        /// <summary>Converts a JSON-RPC tools/call result object into a tool result.</summary>
+        private static McpToolResult ConvertToolCallResult(object result)
+        {
             Dictionary<string, object> resultObject = AgentJson.AsObject(result);
             if (resultObject == null)
             {
@@ -759,44 +775,51 @@ namespace Alis.Extension.Ai.Agent
             }
 
             bool isError = AgentJson.GetBool(resultObject, "isError", false);
-            StringBuilder text = new StringBuilder();
-            List<object> content = AgentJson.GetArray(resultObject, "content");
-            if (content != null)
-            {
-                for (int i = 0; i < content.Count; i++)
-                {
-                    Dictionary<string, object> item = AgentJson.AsObject(content[i]);
-                    if (item == null)
-                    {
-                        continue;
-                    }
-
-                    string type = AgentJson.GetString(item, "type", string.Empty);
-                    if (string.Equals(type, "text", StringComparison.OrdinalIgnoreCase))
-                    {
-                        if (text.Length > 0)
-                        {
-                            text.Append('\n');
-                        }
-
-                        text.Append(AgentJson.GetString(item, "text", string.Empty));
-                    }
-                }
-            }
-
-            string resultText = text.ToString();
+            string resultText = ReadToolTextContent(resultObject);
             if (isError)
             {
                 return McpToolResult.Error(string.IsNullOrEmpty(resultText) ? "Remote tool failed." : resultText);
             }
 
-            object structured = null;
-            if (resultObject.TryGetValue("structuredContent", out object structuredValue))
+            object structured = resultObject.TryGetValue("structuredContent", out object structuredValue)
+                ? structuredValue
+                : null;
+            return McpToolResult.Success(resultText, structured);
+        }
+
+        /// <summary>Concatenates text content items from a tool result object.</summary>
+        private static string ReadToolTextContent(Dictionary<string, object> resultObject)
+        {
+            StringBuilder text = new StringBuilder();
+            List<object> content = AgentJson.GetArray(resultObject, "content");
+            if (content == null)
             {
-                structured = structuredValue;
+                return text.ToString();
             }
 
-            return McpToolResult.Success(resultText, structured);
+            for (int i = 0; i < content.Count; i++)
+            {
+                Dictionary<string, object> item = AgentJson.AsObject(content[i]);
+                if (item == null)
+                {
+                    continue;
+                }
+
+                string type = AgentJson.GetString(item, "type", string.Empty);
+                if (!string.Equals(type, "text", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                if (text.Length > 0)
+                {
+                    text.Append('\n');
+                }
+
+                text.Append(AgentJson.GetString(item, "text", string.Empty));
+            }
+
+            return text.ToString();
         }
 
         /// <summary>Lists resources exposed by the remote server.</summary>
@@ -834,7 +857,7 @@ namespace Alis.Extension.Ai.Agent
                 {
                     Uri = McpUri.TryParse(AgentJson.GetString(item, "uri", string.Empty)),
                     Name = AgentJson.GetString(item, "name", string.Empty),
-                    Description = AgentJson.GetString(item, "description", string.Empty),
+                    Description = AgentJson.GetString(item, DescriptionField, string.Empty),
                     MimeType = AgentJson.GetString(item, "mimeType", string.Empty)
                 });
             }
@@ -924,7 +947,7 @@ namespace Alis.Extension.Ai.Agent
                 McpPromptInfo info = new McpPromptInfo
                 {
                     Name = AgentJson.GetString(item, "name", string.Empty),
-                    Description = AgentJson.GetString(item, "description", string.Empty)
+                    Description = AgentJson.GetString(item, DescriptionField, string.Empty)
                 };
                 List<object> arguments = AgentJson.GetArray(item, "arguments");
                 if (arguments != null)
@@ -939,7 +962,7 @@ namespace Alis.Extension.Ai.Agent
 
                         info.Arguments.Add(new McpPromptArgument(
                             AgentJson.GetString(argument, "name", string.Empty),
-                            AgentJson.GetString(argument, "description", string.Empty),
+                            AgentJson.GetString(argument, DescriptionField, string.Empty),
                             AgentJson.GetBool(argument, "required", false)));
                     }
                 }
@@ -986,7 +1009,7 @@ namespace Alis.Extension.Ai.Agent
                 return false;
             }
 
-            result.Description = AgentJson.GetString(resultObject, "description", string.Empty);
+            result.Description = AgentJson.GetString(resultObject, DescriptionField, string.Empty);
             List<object> messages = AgentJson.GetArray(resultObject, "messages");
             if (messages != null)
             {

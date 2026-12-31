@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Net;
@@ -297,6 +298,9 @@ namespace Alis.Extension.Ai.Agent
     /// </summary>
     public sealed class McpServer
     {
+        /// <summary>JSON property name for human-readable descriptions.</summary>
+        private const string DescriptionField = "description";
+
         /// <summary>
         /// The supported versions
         /// </summary>
@@ -541,7 +545,7 @@ namespace Alis.Extension.Ai.Agent
                 tools.Add(new Dictionary<string, object>(StringComparer.Ordinal)
                 {
                     ["name"] = definition.Name,
-                    ["description"] = definition.Description,
+                    [DescriptionField] = definition.Description,
                     ["inputSchema"] = definition.InputSchema
                 });
             }
@@ -591,7 +595,7 @@ namespace Alis.Extension.Ai.Agent
                 {
                     ["uri"] = McpUri.ToText(resource.Uri),
                     ["name"] = resource.Name,
-                    ["description"] = resource.Description
+                    [DescriptionField] = resource.Description
                 };
                 if (!string.IsNullOrEmpty(resource.MimeType))
                 {
@@ -666,7 +670,7 @@ namespace Alis.Extension.Ai.Agent
                     arguments.Add(new Dictionary<string, object>(StringComparer.Ordinal)
                     {
                         ["name"] = argument.Name,
-                        ["description"] = argument.Description,
+                        [DescriptionField] = argument.Description,
                         ["required"] = argument.Required
                     });
                 }
@@ -674,7 +678,7 @@ namespace Alis.Extension.Ai.Agent
                 Dictionary<string, object> item = new Dictionary<string, object>(StringComparer.Ordinal)
                 {
                     ["name"] = prompt.Name,
-                    ["description"] = prompt.Description,
+                    [DescriptionField] = prompt.Description,
                     ["arguments"] = arguments
                 };
                 prompts.Add(item);
@@ -727,7 +731,7 @@ namespace Alis.Extension.Ai.Agent
 
                 Dictionary<string, object> result = new Dictionary<string, object>(StringComparer.Ordinal)
                 {
-                    ["description"] = string.IsNullOrEmpty(expanded.Description) ? prompt.Description : expanded.Description,
+                    [DescriptionField] = string.IsNullOrEmpty(expanded.Description) ? prompt.Description : expanded.Description,
                     ["messages"] = messages
                 };
                 return BuildResult(id, result);
@@ -839,6 +843,9 @@ namespace Alis.Extension.Ai.Agent
     /// </summary>
     public sealed class McpHttpServer : IDisposable
     {
+        /// <summary>Content type used by MCP HTTP JSON responses.</summary>
+        private const string JsonContentType = "application/json";
+
         private readonly McpServer _server;
         private readonly string _host;
         private readonly int _port;
@@ -877,6 +884,7 @@ namespace Alis.Extension.Ai.Agent
         public int RequestsHandled => Volatile.Read(ref _requestsHandled);
 
         /// <summary>Starts the HTTP listener and background accept loop.</summary>
+        [SuppressMessage("SonarAnalyzer.CSharp", "S1075", Justification = "HttpListener prefixes require a trailing root path delimiter")]
         public bool Start(out string error)
         {
             error = string.Empty;
@@ -959,6 +967,7 @@ namespace Alis.Extension.Ai.Agent
             Stop();
         }
 
+        [SuppressMessage("SonarAnalyzer.CSharp", "S2589", Justification = "The volatile running flag can change from another thread during shutdown")]
         private void AcceptLoop()
         {
             while (_running && _listener != null)
@@ -1013,14 +1022,14 @@ namespace Alis.Extension.Ai.Agent
 
                 if (string.Equals(request.HttpMethod, "DELETE", StringComparison.OrdinalIgnoreCase))
                 {
-                    WriteText(response, 200, "application/json", "{\"ok\":true}");
+                    WriteText(response, 200, JsonContentType, "{\"ok\":true}");
                     return;
                 }
 
                 if (!string.Equals(request.HttpMethod, "POST", StringComparison.OrdinalIgnoreCase))
                 {
                     response.Headers["Allow"] = "POST, DELETE, OPTIONS";
-                    WriteText(response, 405, "application/json",
+                    WriteText(response, 405, JsonContentType,
                         "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32600,\"message\":\"Use POST /mcp for Streamable HTTP MCP.\"}}");
                     return;
                 }
@@ -1031,7 +1040,7 @@ namespace Alis.Extension.Ai.Agent
                     if (!string.Equals(header, "Bearer " + _authToken, StringComparison.Ordinal))
                     {
                         response.Headers["WWW-Authenticate"] = "Bearer";
-                        WriteText(response, 401, "application/json",
+                        WriteText(response, 401, JsonContentType,
                             "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32001,\"message\":\"Unauthorized.\"}}");
                         return;
                     }
@@ -1039,7 +1048,7 @@ namespace Alis.Extension.Ai.Agent
 
                 if (request.ContentLength64 > 8 * 1024 * 1024)
                 {
-                    WriteText(response, 413, "application/json",
+                    WriteText(response, 413, JsonContentType,
                         "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32600,\"message\":\"Request too large.\"}}");
                     return;
                 }
@@ -1052,7 +1061,7 @@ namespace Alis.Extension.Ai.Agent
 
                 if (_server.HandleMessage(body, out string responseJson))
                 {
-                    WriteText(response, 200, "application/json", responseJson ?? string.Empty);
+                    WriteText(response, 200, JsonContentType, responseJson ?? string.Empty);
                 }
                 else
                 {
@@ -1066,7 +1075,7 @@ namespace Alis.Extension.Ai.Agent
                 LastError = exception.Message;
                 try
                 {
-                    WriteText(response, 500, "application/json",
+                    WriteText(response, 500, JsonContentType,
                         AgentJson.Serialize(new Dictionary<string, object>(StringComparer.Ordinal)
                         {
                             ["jsonrpc"] = "2.0",

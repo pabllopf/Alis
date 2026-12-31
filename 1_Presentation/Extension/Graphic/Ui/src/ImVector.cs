@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 
 namespace Alis.Extension.Graphic.Ui
@@ -35,6 +36,7 @@ namespace Alis.Extension.Graphic.Ui
     /// <summary>
     ///     The im vector
     /// </summary>
+    [SuppressMessage("SonarAnalyzer.CSharp", "S3928", Justification = "Indexers report the backing Data pointer name in ArgumentNullException")]
     public struct ImVector
     {
         /// <summary>

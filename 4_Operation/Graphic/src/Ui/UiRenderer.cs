@@ -853,25 +853,5 @@ namespace Alis.Core.Graphic.Ui
             _solidVertices[_solidCount++] = a;
         }
 
-        /// <summary>Writes one textured vertex into the staging buffer.</summary>
-        /// <param name="x">Pixel X coordinate.</param>
-        /// <param name="y">Pixel Y coordinate.</param>
-        /// <param name="r">Red component in [0, 1].</param>
-        /// <param name="g">Green component in [0, 1].</param>
-        /// <param name="b">Blue component in [0, 1].</param>
-        /// <param name="a">Alpha component in [0, 1].</param>
-        /// <param name="u">Horizontal texture coordinate.</param>
-        /// <param name="v">Vertical texture coordinate.</param>
-        private static void AddTextVertex(float x, float y, float r, float g, float b, float a, float u, float v)
-        {
-            _textVertices[_textCount++] = x;
-            _textVertices[_textCount++] = y;
-            _textVertices[_textCount++] = r;
-            _textVertices[_textCount++] = g;
-            _textVertices[_textCount++] = b;
-            _textVertices[_textCount++] = a;
-            _textVertices[_textCount++] = u;
-            _textVertices[_textCount++] = v;
-        }
     }
 }

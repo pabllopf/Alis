@@ -269,7 +269,7 @@ namespace Alis.App.Engine.Test.Engine2D
             /// Clears the mask
             /// </summary>
             /// <param name="mask">The mask</param>
-            public void Clear(GraphicsClearMask mask) { }
+            public void Clear(GraphicsClearMasks mask) { }
             /// <summary>
             /// Uses the program using the specified program
             /// </summary>

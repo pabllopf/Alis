@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using Alis.Core.Graphic.Backends;
 using Alis.Core.Graphic.OpenGL;
@@ -163,6 +164,7 @@ namespace Alis.Extension.Graphic.OpenGL
         }
 
         /// <inheritdoc />
+        [SuppressMessage("SonarAnalyzer.CSharp", "S6640", Justification = "Pinned span pointer is required for the native buffer upload")]
         public unsafe void UploadBuffer(GraphicsBufferTarget target, ReadOnlySpan<byte> data, GraphicsBufferUsage usage)
         {
             fixed (byte* pointer = data)
@@ -295,9 +297,20 @@ namespace Alis.Extension.Graphic.OpenGL
         /// <inheritdoc />
         public void SetBlendEquation(GraphicsBlendEquation equation)
         {
-            Gl.GlBlendEquation(equation == GraphicsBlendEquation.Add
-                ? BlendEquationMode.FuncAdd
-                : equation == GraphicsBlendEquation.Subtract ? BlendEquationMode.FuncSubtract : BlendEquationMode.FuncReverseSubtract);
+            Gl.GlBlendEquation(MapBlendEquation(equation));
+        }
+
+        /// <summary>Maps a neutral blend equation to its OpenGL enum value.</summary>
+        private static BlendEquationMode MapBlendEquation(GraphicsBlendEquation equation)
+        {
+            if (equation == GraphicsBlendEquation.Add)
+            {
+                return BlendEquationMode.FuncAdd;
+            }
+
+            return equation == GraphicsBlendEquation.Subtract
+                ? BlendEquationMode.FuncSubtract
+                : BlendEquationMode.FuncReverseSubtract;
         }
 
         /// <inheritdoc />
@@ -313,20 +326,20 @@ namespace Alis.Extension.Graphic.OpenGL
         }
 
         /// <inheritdoc />
-        public void Clear(GraphicsClearMask mask)
+        public void Clear(GraphicsClearMasks mask)
         {
             ClearBufferMasks glMask = 0;
-            if ((mask & GraphicsClearMask.Color) != 0)
+            if ((mask & GraphicsClearMasks.Color) != 0)
             {
                 glMask |= ClearBufferMasks.ColorBufferBit;
             }
 
-            if ((mask & GraphicsClearMask.Depth) != 0)
+            if ((mask & GraphicsClearMasks.Depth) != 0)
             {
                 glMask |= ClearBufferMasks.DepthBufferBit;
             }
 
-            if ((mask & GraphicsClearMask.Stencil) != 0)
+            if ((mask & GraphicsClearMasks.Stencil) != 0)
             {
                 glMask |= ClearBufferMasks.StencilBufferBit;
             }

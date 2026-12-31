@@ -421,7 +421,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             Gl.Initialize(platform.GetProcAddress);
             if (platform is WebAssemblyPlatform browserPlatform)
             {
-                _lastWebGLRestoreSerial = browserPlatform.WebGLContextRestoreSerial;
+                _lastWebGLRestoreSerial = WebAssemblyPlatform.WebGLContextRestoreSerial;
             }
 
             if (platform is ISwapIntervalPlatform swapIntervalPlatform)
@@ -484,12 +484,12 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
 
             if (platform is WebAssemblyPlatform browserPlatform)
             {
-                if (browserPlatform.IsWebGLContextLost)
+                if (WebAssemblyPlatform.IsWebGLContextLost)
                 {
                     return;
                 }
 
-                int restoreSerial = browserPlatform.WebGLContextRestoreSerial;
+                int restoreSerial = WebAssemblyPlatform.WebGLContextRestoreSerial;
                 if (restoreSerial != _lastWebGLRestoreSerial)
                 {
                     _lastWebGLRestoreSerial = restoreSerial;

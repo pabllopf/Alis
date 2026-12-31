@@ -107,7 +107,15 @@ namespace Alis.Core.Audio
                 changed = true;
             }
 
-            int maxVoices = MaxVoicesCount < MinVoices ? MinVoices : MaxVoicesCount > MaxVoices ? MaxVoices : MaxVoicesCount;
+            int maxVoices = MaxVoicesCount;
+            if (maxVoices < MinVoices)
+            {
+                maxVoices = MinVoices;
+            }
+            else if (maxVoices > MaxVoices)
+            {
+                maxVoices = MaxVoices;
+            }
             if (maxVoices != MaxVoicesCount)
             {
                 MaxVoicesCount = maxVoices;
@@ -184,7 +192,17 @@ namespace Alis.Core.Audio
                 return fallback;
             }
 
-            return value < 0f ? 0f : value > 1f ? 1f : value;
+            if (value < 0f)
+            {
+                return 0f;
+            }
+
+            if (value > 1f)
+            {
+                return 1f;
+            }
+
+            return value;
         }
     }
 

@@ -602,8 +602,8 @@ namespace Alis.Core.Graphic.Test.Platforms.Web
         {
             WebAssemblyPlatform platform = new WebAssemblyPlatform();
 
-            Assert.False(platform.IsWebGLContextLost);
-            Assert.Equal(0, platform.WebGLContextRestoreSerial);
+            Assert.False(WebAssemblyPlatform.IsWebGLContextLost);
+            Assert.Equal(0, WebAssemblyPlatform.WebGLContextRestoreSerial);
         }
 
         /// <summary>

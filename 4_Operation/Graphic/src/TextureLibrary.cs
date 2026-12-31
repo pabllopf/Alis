@@ -22,10 +22,6 @@ namespace Alis.Core.Graphic
             /// </summary>
             public IntPtr Texture;
             /// <summary>
-            /// The failed
-            /// </summary>
-            public bool Failed;
-            /// <summary>
             /// The width
             /// </summary>
             public int Width;
@@ -129,20 +125,14 @@ namespace Alis.Core.Graphic
                     if (image != null)
                     {
                         entry.Texture = UploadImage(image);
-                        entry.Failed = entry.Texture == IntPtr.Zero;
                         entry.Width = image.Width;
                         entry.Height = image.Height;
                         entry.HasImage = true;
-                    }
-                    else
-                    {
-                        entry.Failed = true;
                     }
                 }
                 catch
                 {
                     entry.Texture = IntPtr.Zero;
-                    entry.Failed = true;
                 }
 
                 Entries[key] = entry;
@@ -277,43 +267,72 @@ namespace Alis.Core.Graphic
                 return null;
             }
 
-            if (BrowserFileReader != null)
+            Image browserImage = TryLoadFromBrowser(safePath, projectRoot);
+            if (browserImage != null)
+            {
+                return browserImage;
+            }
+
+            Image projectImage = TryLoadFromProject(safePath, projectRoot);
+            if (projectImage != null)
+            {
+                return projectImage;
+            }
+
+            return TryLoadEmbedded(safePath);
+        }
+
+        /// <summary>Attempts to load image bytes through the optional browser file callback.</summary>
+        private static Image TryLoadFromBrowser(string safePath, string projectRoot)
+        {
+            if (BrowserFileReader == null)
+            {
+                return null;
+            }
+
+            try
+            {
+                byte[] bytes = BrowserFileReader(safePath, projectRoot);
+                return bytes != null && bytes.Length > 0 ? TextureImageLoader.LoadBytes(bytes) : null;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        /// <summary>Attempts to resolve and load a project-relative texture file.</summary>
+        private static Image TryLoadFromProject(string safePath, string projectRoot)
+        {
+            if (IsBrowser() || string.IsNullOrWhiteSpace(projectRoot) ||
+                projectRoot.StartsWith("/alis/", StringComparison.Ordinal))
+            {
+                return null;
+            }
+
+            string[] relativeCandidates = {"Assets/" + safePath, safePath};
+            for (int i = 0; i < relativeCandidates.Length; i++)
             {
                 try
                 {
-                    byte[] bytes = BrowserFileReader(safePath, projectRoot);
-                    if (bytes != null && bytes.Length > 0)
+                    if (AssetPathSafety.TryResolveUnderRoot(projectRoot, relativeCandidates[i],
+                            out string fullPath) && File.Exists(fullPath))
                     {
-                        return TextureImageLoader.LoadBytes(bytes);
+                        return TextureImageLoader.LoadFile(fullPath);
                     }
                 }
                 catch
                 {
-                    // Fall back to the embedded asset pack.
+                    // Try the next candidate or the embedded copy.
                 }
             }
 
-            if (!IsBrowser() && !string.IsNullOrWhiteSpace(projectRoot) &&
-                !projectRoot.StartsWith("/alis/", StringComparison.Ordinal))
-            {
-                string[] relativeCandidates = {"Assets/" + safePath, safePath};
-                for (int i = 0; i < relativeCandidates.Length; i++)
-                {
-                    try
-                    {
-                        if (AssetPathSafety.TryResolveUnderRoot(projectRoot, relativeCandidates[i],
-                                out string fullPath) && File.Exists(fullPath))
-                        {
-                            return TextureImageLoader.LoadFile(fullPath);
-                        }
-                    }
-                    catch
-                    {
-                        // Try the next candidate or the embedded copy.
-                    }
-                }
-            }
+            return null;
+        }
 
+        /// <summary>Attempts to load a texture from the embedded pack, then its bare file name fallback.</summary>
+        private static Image TryLoadEmbedded(string safePath)
+        {
             try
             {
                 return TextureImageLoader.LoadEmbedded(safePath);

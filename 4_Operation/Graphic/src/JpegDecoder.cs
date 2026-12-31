@@ -342,42 +342,25 @@ namespace Alis.Core.Graphic
                 throw new InvalidDataException("Not a valid JPEG image.");
             }
 
-            byte[][] quantTables = new byte[4][];
-            HuffmanTable[] dcTables = new HuffmanTable[4];
-            HuffmanTable[] acTables = new HuffmanTable[4];
-            List<Component> components = new List<Component>(3);
-            int width = 0;
-            int height = 0;
-            int restartInterval = 0;
-            HuffmanTable[] scanDc = null;
-            HuffmanTable[] scanAc = null;
-            Component[] scanComponents = null;
-            int scanStart = -1;
+            DecodeState state = ReadSegments(data);
+            ValidateDecodedImage(state);
+            InitializeComponentPlanes(state);
+            DecodeScanBlocks(data, state);
+            return RenderRgba(state);
+        }
 
+        /// <summary>Reads JPEG marker segments into the decode state.</summary>
+        private static DecodeState ReadSegments(byte[] data)
+        {
+            DecodeState state = new DecodeState();
             int position = 2;
             while (position + 1 < data.Length)
             {
-                while (position < data.Length && data[position] != 0xFF)
-                {
-                    position++;
-                }
-
-                if (position >= data.Length)
+                if (!TryReadMarker(data, ref position, out byte marker))
                 {
                     break;
                 }
 
-                while (position < data.Length && data[position] == 0xFF)
-                {
-                    position++;
-                }
-
-                if (position >= data.Length)
-                {
-                    break;
-                }
-
-                byte marker = data[position++];
                 if (marker == 0xD9 || marker == 0xD8)
                 {
                     continue;
@@ -401,163 +384,324 @@ namespace Alis.Core.Graphic
 
                 int segment = position + 2;
                 int segmentEnd = position + length;
-
-                switch (marker)
-                {
-                    case 0xDB:
-                        ReadQuantizationTables(data, segment, segmentEnd, quantTables);
-                        break;
-                    case 0xC4:
-                        ReadHuffmanTables(data, segment, segmentEnd, dcTables, acTables);
-                        break;
-                    case 0xC0:
-                    case 0xC1:
-                        ReadFrame(data, segment, segmentEnd, components, out width, out height);
-                        break;
-                    case 0xC2:
-                    case 0xC3:
-                    case 0xC5:
-                    case 0xC6:
-                    case 0xC7:
-                    case 0xC9:
-                    case 0xCA:
-                    case 0xCB:
-                    case 0xCD:
-                    case 0xCE:
-                    case 0xCF:
-                        throw new NotSupportedException("Progressive or lossless JPEG images are not supported. Re-save the photo as baseline JPEG.");
-                    case 0xDD:
-                        if (segment + 2 <= segmentEnd)
-                        {
-                            restartInterval = ReadUInt16(data, segment);
-                        }
-
-                        break;
-                    case 0xDA:
-                        ReadScan(data, segment, segmentEnd, components, dcTables, acTables, out scanComponents, out scanDc, out scanAc);
-                        scanStart = segmentEnd;
-                        break;
-                    default:
-                        break;
-                }
-
+                ReadSegment(marker, data, segment, segmentEnd, state);
                 position = segmentEnd;
-                if (scanStart >= 0)
+                if (state.ScanStart >= 0)
                 {
                     break;
                 }
             }
 
-            if (width <= 0 || height <= 0 || components.Count == 0 || scanStart < 0 || scanComponents == null)
+            return state;
+        }
+
+        /// <summary>Skips to the next JPEG marker and consumes the marker bytes.</summary>
+        private static bool TryReadMarker(byte[] data, ref int position, out byte marker)
+        {
+            while (position < data.Length && data[position] != 0xFF)
+            {
+                position++;
+            }
+
+            if (position >= data.Length)
+            {
+                marker = 0;
+                return false;
+            }
+
+            while (position < data.Length && data[position] == 0xFF)
+            {
+                position++;
+            }
+
+            if (position >= data.Length)
+            {
+                marker = 0;
+                return false;
+            }
+
+            marker = data[position++];
+            return true;
+        }
+
+        /// <summary>Dispatches one JPEG segment to its table, frame or scan reader.</summary>
+        private static void ReadSegment(byte marker, byte[] data, int segment, int segmentEnd, DecodeState state)
+        {
+            if (marker == 0xDB)
+            {
+                ReadQuantizationTables(data, segment, segmentEnd, state.QuantTables);
+                return;
+            }
+
+            if (marker == 0xC4)
+            {
+                ReadHuffmanTables(data, segment, segmentEnd, state.DcTables, state.AcTables);
+                return;
+            }
+
+            if (marker == 0xC0 || marker == 0xC1)
+            {
+                ReadFrame(data, segment, segmentEnd, state.Components, out state.Width, out state.Height);
+                return;
+            }
+
+            if (IsProgressiveMarker(marker))
+            {
+                throw new NotSupportedException("Progressive or lossless JPEG images are not supported. Re-save the photo as baseline JPEG.");
+            }
+
+            if (marker == 0xDD)
+            {
+                if (segment + 2 <= segmentEnd)
+                {
+                    state.RestartInterval = ReadUInt16(data, segment);
+                }
+
+                return;
+            }
+
+            if (marker == 0xDA)
+            {
+                ReadScan(data, segment, segmentEnd, state.Components, state.DcTables, state.AcTables,
+                    out state.ScanComponents, out state.ScanDc, out state.ScanAc);
+                state.ScanStart = segmentEnd;
+            }
+        }
+
+        /// <summary>Returns whether the marker identifies a progressive or lossless JPEG frame or scan.</summary>
+        private static bool IsProgressiveMarker(byte marker)
+        {
+            switch (marker)
+            {
+                case 0xC2:
+                case 0xC3:
+                case 0xC5:
+                case 0xC6:
+                case 0xC7:
+                case 0xC9:
+                case 0xCA:
+                case 0xCB:
+                case 0xCD:
+                case 0xCE:
+                case 0xCF:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>Validates that frame and scan data were present in the JPEG stream.</summary>
+        private static void ValidateDecodedImage(DecodeState state)
+        {
+            if (state.Width <= 0 || state.Height <= 0 || state.Components.Count == 0 ||
+                state.ScanStart < 0 || state.ScanComponents == null)
             {
                 throw new InvalidDataException("JPEG image is missing frame or scan data.");
             }
+        }
 
+        /// <summary>Computes sampling factors and allocates component planes.</summary>
+        private static void InitializeComponentPlanes(DecodeState state)
+        {
             int maxH = 1;
             int maxV = 1;
-            for (int i = 0; i < components.Count; i++)
+            for (int i = 0; i < state.Components.Count; i++)
             {
-                maxH = Math.Max(maxH, components[i].Horizontal);
-                maxV = Math.Max(maxV, components[i].Vertical);
+                maxH = Math.Max(maxH, state.Components[i].Horizontal);
+                maxV = Math.Max(maxV, state.Components[i].Vertical);
             }
 
+            state.MaxH = maxH;
+            state.MaxV = maxV;
             int mcuWidth = 8 * maxH;
             int mcuHeight = 8 * maxV;
-            int mcusX = (width + mcuWidth - 1) / mcuWidth;
-            int mcusY = (height + mcuHeight - 1) / mcuHeight;
-
-            for (int i = 0; i < components.Count; i++)
+            state.McusX = (state.Width + mcuWidth - 1) / mcuWidth;
+            state.McusY = (state.Height + mcuHeight - 1) / mcuHeight;
+            for (int i = 0; i < state.Components.Count; i++)
             {
-                Component component = components[i];
-                component.PlaneWidth = mcusX * component.Horizontal * 8;
-                component.PlaneHeight = mcusY * component.Vertical * 8;
+                Component component = state.Components[i];
+                component.PlaneWidth = state.McusX * component.Horizontal * 8;
+                component.PlaneHeight = state.McusY * component.Vertical * 8;
                 component.Plane = new byte[component.PlaneWidth * component.PlaneHeight];
                 component.DcPrediction = 0;
             }
+        }
 
-            BitReader reader = new BitReader(data, scanStart);
+        /// <summary>Decodes all MCU blocks and restart intervals for the scan.</summary>
+        private static void DecodeScanBlocks(byte[] data, DecodeState state)
+        {
+            BitReader reader = new BitReader(data, state.ScanStart);
             int[] block = new int[64];
             byte[] blockPixels = new byte[64];
             int mcuCount = 0;
-            for (int mcuY = 0; mcuY < mcusY; mcuY++)
+            for (int mcuY = 0; mcuY < state.McusY; mcuY++)
             {
-                for (int mcuX = 0; mcuX < mcusX; mcuX++)
+                for (int mcuX = 0; mcuX < state.McusX; mcuX++)
                 {
-                    for (int s = 0; s < scanComponents.Length; s++)
-                    {
-                        Component component = scanComponents[s];
-                        HuffmanTable dc = scanDc[s];
-                        HuffmanTable ac = scanAc[s];
-                        byte[] quant = quantTables[component.QuantTable] ?? throw new InvalidDataException("Missing JPEG quantization table.");
-                        for (int blockY = 0; blockY < component.Vertical; blockY++)
-                        {
-                            for (int blockX = 0; blockX < component.Horizontal; blockX++)
-                            {
-                                DecodeBlock(reader, dc, ac, quant, component, block);
-                                InverseDct(block, blockPixels);
-                                int destX = ((mcuX * component.Horizontal) + blockX) * 8;
-                                int destY = ((mcuY * component.Vertical) + blockY) * 8;
-                                WriteBlock(component, blockPixels, destX, destY);
-                            }
-                        }
-                    }
-
+                    DecodeMcu(reader, state, block, blockPixels, mcuX, mcuY);
                     mcuCount++;
-                    if (restartInterval > 0 && (mcuCount % restartInterval) == 0 && (mcuY < mcusY - 1 || mcuX < mcusX - 1))
+                    if (state.RestartInterval > 0 && (mcuCount % state.RestartInterval) == 0 &&
+                        (mcuY < state.McusY - 1 || mcuX < state.McusX - 1))
                     {
                         reader.ConsumeRestartMarker();
-                        for (int i = 0; i < scanComponents.Length; i++)
-                        {
-                            scanComponents[i].DcPrediction = 0;
-                        }
+                        ResetPredictions(state);
                     }
                 }
             }
+        }
 
-            byte[] rgba = new byte[width * height * 4];
-            Component yComp = components[0];
-            Component cbComp = components.Count >= 3 ? components[1] : null;
-            Component crComp = components.Count >= 3 ? components[2] : null;
-            int yH = Math.Max(1, yComp.Horizontal);
-            int yV = Math.Max(1, yComp.Vertical);
-            int cbH = cbComp != null ? Math.Max(1, cbComp.Horizontal) : 1;
-            int cbV = cbComp != null ? Math.Max(1, cbComp.Vertical) : 1;
-            int crH = crComp != null ? Math.Max(1, crComp.Horizontal) : 1;
-            int crV = crComp != null ? Math.Max(1, crComp.Vertical) : 1;
-
-            for (int y = 0; y < height; y++)
+        /// <summary>Decodes all scan components in one MCU.</summary>
+        private static void DecodeMcu(BitReader reader, DecodeState state, int[] block, byte[] blockPixels,
+            int mcuX, int mcuY)
+        {
+            for (int s = 0; s < state.ScanComponents.Length; s++)
             {
-                for (int x = 0; x < width; x++)
+                Component component = state.ScanComponents[s];
+                HuffmanTable dc = state.ScanDc[s];
+                HuffmanTable ac = state.ScanAc[s];
+                byte[] quant = state.QuantTables[component.QuantTable] ??
+                    throw new InvalidDataException("Missing JPEG quantization table.");
+                for (int blockY = 0; blockY < component.Vertical; blockY++)
                 {
-                    int yIndex = (y * yV / maxV) * yComp.PlaneWidth + (x * yH / maxH);
-                    float yValue = yComp.Plane[yIndex];
-                    int output = ((y * width) + x) * 4;
-                    if (components.Count >= 3)
+                    for (int blockX = 0; blockX < component.Horizontal; blockX++)
                     {
-                        int cbIndex = (y * cbV / maxV) * cbComp.PlaneWidth + (x * cbH / maxH);
-                        int crIndex = (y * crV / maxV) * crComp.PlaneWidth + (x * crH / maxH);
-                        float cb = cbComp.Plane[cbIndex] - 128f;
-                        float cr = crComp.Plane[crIndex] - 128f;
-                        int r = ClampToByte(yValue + 1.402f * cr);
-                        int g = ClampToByte(yValue - 0.344136f * cb - 0.714136f * cr);
-                        int b = ClampToByte(yValue + 1.772f * cb);
-                        rgba[output] = (byte) r;
-                        rgba[output + 1] = (byte) g;
-                        rgba[output + 2] = (byte) b;
-                        rgba[output + 3] = 255;
-                    }
-                    else
-                    {
-                        byte gray = (byte) ClampToByte(yValue);
-                        rgba[output] = gray;
-                        rgba[output + 1] = gray;
-                        rgba[output + 2] = gray;
-                        rgba[output + 3] = 255;
+                        DecodeBlock(reader, dc, ac, quant, component, block);
+                        InverseDct(block, blockPixels);
+                        int destX = ((mcuX * component.Horizontal) + blockX) * 8;
+                        int destY = ((mcuY * component.Vertical) + blockY) * 8;
+                        WriteBlock(component, blockPixels, destX, destY);
                     }
                 }
             }
+        }
 
-            return Image.FromRgba(width, height, rgba);
+        /// <summary>Resets DC predictions after a restart marker.</summary>
+        private static void ResetPredictions(DecodeState state)
+        {
+            for (int i = 0; i < state.ScanComponents.Length; i++)
+            {
+                state.ScanComponents[i].DcPrediction = 0;
+            }
+        }
+
+        /// <summary>Converts decoded component planes into an RGBA image.</summary>
+        private static Image RenderRgba(DecodeState state)
+        {
+            byte[] rgba = new byte[state.Width * state.Height * 4];
+            Component yComp = state.Components[0];
+            Component cbComp = state.Components.Count >= 3 ? state.Components[1] : null;
+            Component crComp = state.Components.Count >= 3 ? state.Components[2] : null;
+            state.YH = Math.Max(1, yComp.Horizontal);
+            state.YV = Math.Max(1, yComp.Vertical);
+            state.CbH = cbComp != null ? Math.Max(1, cbComp.Horizontal) : 1;
+            state.CbV = cbComp != null ? Math.Max(1, cbComp.Vertical) : 1;
+            state.CrH = crComp != null ? Math.Max(1, crComp.Horizontal) : 1;
+            state.CrV = crComp != null ? Math.Max(1, crComp.Vertical) : 1;
+            for (int y = 0; y < state.Height; y++)
+            {
+                for (int x = 0; x < state.Width; x++)
+                {
+                    WriteRgbaPixel(state, x, y, rgba);
+                }
+            }
+
+            return Image.FromRgba(state.Width, state.Height, rgba);
+        }
+
+        /// <summary>Converts one luma/chroma sample coordinate into an RGBA pixel.</summary>
+        private static void WriteRgbaPixel(DecodeState state, int x, int y, byte[] rgba)
+        {
+            Component yComp = state.Components[0];
+            int yIndex = (y * state.YV / state.MaxV) * yComp.PlaneWidth + (x * state.YH / state.MaxH);
+            float yValue = yComp.Plane[yIndex];
+            int output = ((y * state.Width) + x) * 4;
+            if (state.Components.Count < 3)
+            {
+                byte gray = (byte) ClampToByte(yValue);
+                rgba[output] = gray;
+                rgba[output + 1] = gray;
+                rgba[output + 2] = gray;
+                rgba[output + 3] = 255;
+                return;
+            }
+
+            Component cbComp = state.Components[1];
+            Component crComp = state.Components[2];
+            int cbIndex = (y * state.CbV / state.MaxV) * cbComp.PlaneWidth + (x * state.CbH / state.MaxH);
+            int crIndex = (y * state.CrV / state.MaxV) * crComp.PlaneWidth + (x * state.CrH / state.MaxH);
+            float cb = cbComp.Plane[cbIndex] - 128f;
+            float cr = crComp.Plane[crIndex] - 128f;
+            rgba[output] = (byte) ClampToByte(yValue + 1.402f * cr);
+            rgba[output + 1] = (byte) ClampToByte(yValue - 0.344136f * cb - 0.714136f * cr);
+            rgba[output + 2] = (byte) ClampToByte(yValue + 1.772f * cb);
+            rgba[output + 3] = 255;
+        }
+
+        /// <summary>Mutable state accumulated while decoding a JPEG stream.</summary>
+        private sealed class DecodeState
+        {
+            /// <summary>Quantization tables indexed by table id.</summary>
+            public readonly byte[][] QuantTables = new byte[4][];
+
+            /// <summary>DC Huffman tables indexed by table id.</summary>
+            public readonly HuffmanTable[] DcTables = new HuffmanTable[4];
+
+            /// <summary>AC Huffman tables indexed by table id.</summary>
+            public readonly HuffmanTable[] AcTables = new HuffmanTable[4];
+
+            /// <summary>Frame components.</summary>
+            public readonly List<Component> Components = new List<Component>(3);
+
+            /// <summary>Image width.</summary>
+            public int Width;
+
+            /// <summary>Image height.</summary>
+            public int Height;
+
+            /// <summary>Restart interval in MCUs.</summary>
+            public int RestartInterval;
+
+            /// <summary>Scan components.</summary>
+            public Component[] ScanComponents;
+
+            /// <summary>Scan DC tables.</summary>
+            public HuffmanTable[] ScanDc;
+
+            /// <summary>Scan AC tables.</summary>
+            public HuffmanTable[] ScanAc;
+
+            /// <summary>Start offset of the entropy-coded scan data.</summary>
+            public int ScanStart = -1;
+
+            /// <summary>Maximum horizontal sampling factor.</summary>
+            public int MaxH = 1;
+
+            /// <summary>Maximum vertical sampling factor.</summary>
+            public int MaxV = 1;
+
+            /// <summary>MCU column count.</summary>
+            public int McusX;
+
+            /// <summary>MCU row count.</summary>
+            public int McusY;
+
+            /// <summary>Luma horizontal sampling factor.</summary>
+            public int YH;
+
+            /// <summary>Luma vertical sampling factor.</summary>
+            public int YV;
+
+            /// <summary>Cb horizontal sampling factor.</summary>
+            public int CbH;
+
+            /// <summary>Cb vertical sampling factor.</summary>
+            public int CbV;
+
+            /// <summary>Cr horizontal sampling factor.</summary>
+            public int CrH;
+
+            /// <summary>Cr vertical sampling factor.</summary>
+            public int CrV;
         }
 
         /// <summary>
@@ -584,38 +728,43 @@ namespace Alis.Core.Graphic
                     throw new InvalidDataException("Invalid JPEG quantization table id.");
                 }
 
-                byte[] table = new byte[64];
-                if (precision == 0)
-                {
-                    if (position + 64 > end)
-                    {
-                        throw new InvalidDataException("Truncated JPEG quantization table.");
-                    }
-
-                    Buffer.BlockCopy(data, position, table, 0, 64);
-                    position += 64;
-                }
-                else if (precision == 1)
-                {
-                    if (position + 128 > end)
-                    {
-                        throw new InvalidDataException("Truncated JPEG quantization table.");
-                    }
-
-                    for (int i = 0; i < 64; i++)
-                    {
-                        table[i] = (byte) Math.Min(255, Math.Max(1, ReadUInt16(data, position + (i * 2))));
-                    }
-
-                    position += 128;
-                }
-                else
-                {
-                    throw new InvalidDataException("Invalid JPEG quantization precision.");
-                }
-
-                tables[tableId] = table;
+                tables[tableId] = ReadQuantizationTable(data, ref position, end, precision);
             }
+        }
+
+        /// <summary>Reads one quantization table of the requested precision.</summary>
+        private static byte[] ReadQuantizationTable(byte[] data, ref int position, int end, int precision)
+        {
+            byte[] table = new byte[64];
+            if (precision == 0)
+            {
+                if (position + 64 > end)
+                {
+                    throw new InvalidDataException("Truncated JPEG quantization table.");
+                }
+
+                Buffer.BlockCopy(data, position, table, 0, 64);
+                position += 64;
+                return table;
+            }
+
+            if (precision != 1)
+            {
+                throw new InvalidDataException("Invalid JPEG quantization precision.");
+            }
+
+            if (position + 128 > end)
+            {
+                throw new InvalidDataException("Truncated JPEG quantization table.");
+            }
+
+            for (int i = 0; i < 64; i++)
+            {
+                table[i] = (byte) Math.Min(255, Math.Max(1, ReadUInt16(data, position + (i * 2))));
+            }
+
+            position += 128;
+            return table;
         }
 
         /// <summary>
@@ -742,6 +891,20 @@ namespace Alis.Core.Graphic
         /// <exception cref="InvalidDataException">JPEG scan references an unknown component.</exception>
         /// <exception cref="NotSupportedException">Only baseline sequential JPEG scans are supported.</exception>
         /// <exception cref="InvalidDataException">Truncated JPEG scan header.</exception>
+        /// <summary>Finds a frame component by its JPEG identifier.</summary>
+        private static Component FindComponent(List<Component> components, int id)
+        {
+            for (int c = 0; c < components.Count; c++)
+            {
+                if (components[c].Id == id)
+                {
+                    return components[c];
+                }
+            }
+
+            return null;
+        }
+
         private static void ReadScan(byte[] data, int start, int end, List<Component> components, HuffmanTable[] dcTables,
             HuffmanTable[] acTables, out Component[] scanComponents, out HuffmanTable[] scanDc, out HuffmanTable[] scanAc)
         {
@@ -764,16 +927,7 @@ namespace Alis.Core.Graphic
             {
                 int id = data[position++];
                 int tables = data[position++];
-                Component component = null;
-                for (int c = 0; c < components.Count; c++)
-                {
-                    if (components[c].Id == id)
-                    {
-                        component = components[c];
-                        break;
-                    }
-                }
-
+                Component component = FindComponent(components, id);
                 if (component == null)
                 {
                     throw new InvalidDataException("JPEG scan references an unknown component.");

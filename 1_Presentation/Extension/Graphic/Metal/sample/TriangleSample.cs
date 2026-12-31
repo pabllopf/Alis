@@ -146,7 +146,7 @@ void main()
                 {
                     device.SetViewport(0, 0, platform.GetWindowWidth(), platform.GetWindowHeight());
                     device.SetClearColor(0.07f, 0.09f, 0.13f, 1.0f);
-                    device.Clear(GraphicsClearMask.Color);
+                    device.Clear(GraphicsClearMasks.Color);
                     device.UseProgram(program);
                     device.DrawArrays(GraphicsPrimitiveType.Triangles, 0, 3);
                     session.SwapBuffers();
