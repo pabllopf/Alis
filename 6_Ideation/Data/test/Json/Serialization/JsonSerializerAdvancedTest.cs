@@ -156,6 +156,97 @@ namespace Alis.Core.Aspect.Data.Test.Json.Serialization
         }
 
         /// <summary>
+        ///     Tests that serialize escapes backslash characters in string values
+        /// </summary>
+        [Fact]
+        public void Serialize_WhenValueContainsBackslash_EscapesBackslash()
+        {
+            TestStringObject obj = new TestStringObject {Text = "\\"};
+
+            string json = _serializer.Serialize(obj);
+
+            Assert.Equal("{\"Text\":\"\\\\\"}", json);
+        }
+
+        /// <summary>
+        ///     Tests that serialize escapes backspace characters in string values
+        /// </summary>
+        [Fact]
+        public void Serialize_WhenValueContainsBackspace_EscapesBackspace()
+        {
+            TestStringObject obj = new TestStringObject {Text = "\b"};
+
+            string json = _serializer.Serialize(obj);
+
+            Assert.Equal("{\"Text\":\"\\b\"}", json);
+        }
+
+        /// <summary>
+        ///     Tests that serialize escapes form feed characters in string values
+        /// </summary>
+        [Fact]
+        public void Serialize_WhenValueContainsFormFeed_EscapesFormFeed()
+        {
+            TestStringObject obj = new TestStringObject {Text = "\f"};
+
+            string json = _serializer.Serialize(obj);
+
+            Assert.Equal("{\"Text\":\"\\f\"}", json);
+        }
+
+        /// <summary>
+        ///     Tests that serialize escapes carriage return characters in string values
+        /// </summary>
+        [Fact]
+        public void Serialize_WhenValueContainsCarriageReturn_EscapesCarriageReturn()
+        {
+            TestStringObject obj = new TestStringObject {Text = "\r"};
+
+            string json = _serializer.Serialize(obj);
+
+            Assert.Equal("{\"Text\":\"\\r\"}", json);
+        }
+
+        /// <summary>
+        ///     Tests that serialize escapes tab characters in string values
+        /// </summary>
+        [Fact]
+        public void Serialize_WhenValueContainsTab_EscapesTab()
+        {
+            TestStringObject obj = new TestStringObject {Text = "\t"};
+
+            string json = _serializer.Serialize(obj);
+
+            Assert.Equal("{\"Text\":\"\\t\"}", json);
+        }
+
+        /// <summary>
+        ///     Tests that serialize escapes non-printable control characters as unicode sequences
+        /// </summary>
+        [Fact]
+        public void Serialize_WhenValueContainsNonPrintableControlCharacter_EscapesAsUnicode()
+        {
+            TestStringObject obj = new TestStringObject {Text = "\u0001"};
+
+            string json = _serializer.Serialize(obj);
+
+            Assert.Equal("{\"Text\":\"\\u0001\"}", json);
+        }
+
+        /// <summary>
+        ///     Tests that serialize escapes special characters in property names
+        /// </summary>
+        [Fact]
+        public void Serialize_WhenPropertyNameContainsSpecialCharacters_EscapesPropertyName()
+        {
+            TestSpecialPropertyNameObject obj = new TestSpecialPropertyNameObject();
+
+            string json = _serializer.Serialize(obj);
+
+            Assert.Equal("{\"na\\\"me\\\\\":\"value\"}", json);
+        }
+
+        /// <summary>
         ///     Tests that serialize date time property serializes correctly
         /// </summary>
         [Fact]
@@ -584,6 +675,22 @@ namespace Alis.Core.Aspect.Data.Test.Json.Serialization
             Assert.Contains("\"Name\":\"John\"", json);
             Assert.Contains("\"Tags\":[\"tag1\",\"tag2\"]", json);
             Assert.Contains("\"Metadata\":{\"key\":\"value\"}", json);
+        }
+
+        /// <summary>
+        ///     The test object class with a property name that requires escaping
+        /// </summary>
+        /// <seealso cref="IJsonSerializable" />
+        internal class TestSpecialPropertyNameObject : IJsonSerializable
+        {
+            /// <summary>
+            ///     Gets the serializable properties
+            /// </summary>
+            /// <returns>An enumerable of string property name and string value</returns>
+            public IEnumerable<(string PropertyName, string Value)> GetSerializableProperties()
+            {
+                yield return ("na\"me\\", "value");
+            }
         }
     }
 }
