@@ -13,3 +13,11 @@
 - TestsAdded: 4
 - Commit: test: OpenGlGraphicsDevice.cs
 - Status: COMPLETED
+
+## SampleLocalization.cs
+- File: 1_Presentation/Extension/Language/Translator/src/SampleLocalization.cs
+- CoverageBefore: 0.0%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 7
+- Commit: test: SampleLocalization.cs
+- Status: COMPLETED
