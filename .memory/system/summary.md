@@ -445,3 +445,11 @@
 - TestsAdded: 4
 - Commit: test: PlatformCapabilities.cs
 - Status: COMPLETED
+
+## AudioWriter.cs
+- File: 1_Presentation/Extension/Media/FFmpeg/src/Audio/AudioWriter.cs
+- CoverageBefore: 74.1%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 4
+- Commit: test: AudioWriter.cs
+- Status: COMPLETED
