@@ -254,6 +254,21 @@ namespace Alis.Extension.Graphic.Glfw.Test
         internal static bool X11SelectionThrows;
 
         /// <summary>
+        ///     Indicates whether the initial X11 selection query returned null when no selection was set.
+        /// </summary>
+        internal static bool X11SelectionInitialNull;
+
+        /// <summary>
+        ///     Indicates whether the X11 selection round trip completed successfully.
+        /// </summary>
+        internal static bool X11SelectionCompleted;
+
+        /// <summary>
+        ///     The value read back from the X11 selection after setting it.
+        /// </summary>
+        internal static string X11SelectionValueResult;
+
+        /// <summary>
         ///     Indicates whether the Win32 query methods threw the missing entry point exception on macOS.
         /// </summary>
         internal static bool Win32QueriesThrows;
@@ -297,6 +312,21 @@ namespace Alis.Extension.Graphic.Glfw.Test
         ///     The video mode height read while the window is fullscreen.
         /// </summary>
         internal static int VideoModeFullscreenHeightResult;
+
+        /// <summary>
+        ///     The monitor reported while the window is fullscreen.
+        /// </summary>
+        internal static Monitor VideoModeFullscreenMonitorResult;
+
+        /// <summary>
+        ///     Indicates whether centering was executed while the window was fullscreen on a monitor.
+        /// </summary>
+        internal static bool CenterOnScreenFullscreenCompleted;
+
+        /// <summary>
+        ///     The monitor reported after centering the fullscreen window.
+        /// </summary>
+        internal static Monitor CenterOnScreenFullscreenMonitorResult;
 
         /// <summary>
         ///     Indicates whether the disposed event was raised when a window was disposed.
@@ -487,18 +517,17 @@ namespace Alis.Extension.Graphic.Glfw.Test
             });
             Execute("X11Selection", () =>
             {
-                try
+                if (!RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
                 {
-                    NativeWindow.GetX11SelectionString();
-                }
-                catch (EntryPointNotFoundException)
-                {
-                    X11SelectionThrows = true;
+                    return;
                 }
 
                 try
                 {
-                    NativeWindow.SetX11SelectionString("alis");
+                    X11SelectionInitialNull = NativeWindow.GetX11SelectionString() == null;
+                    NativeWindow.SetX11SelectionString("alis-x11-ñ");
+                    X11SelectionValueResult = NativeWindow.GetX11SelectionString();
+                    X11SelectionCompleted = true;
                 }
                 catch (EntryPointNotFoundException)
                 {
@@ -678,16 +707,25 @@ namespace Alis.Extension.Graphic.Glfw.Test
                     return;
                 }
 
-                window.Fullscreen(GlfwNative.PrimaryMonitor);
+                Monitor primaryMonitor = GlfwNative.PrimaryMonitor;
+                VideoMode fullscreenMode = GlfwNative.GetVideoMode(primaryMonitor);
+                window.Visible = true;
+                GlfwNative.SetWindowMonitor(testable.UnderlyingWindow, primaryMonitor, 0, 0,
+                    fullscreenMode.Width, fullscreenMode.Height, fullscreenMode.RefreshRate);
                 try
                 {
+                    VideoModeFullscreenMonitorResult = window.Monitor;
                     VideoMode mode = window.VideoMode;
                     VideoModeFullscreenWidthResult = mode.Width;
                     VideoModeFullscreenHeightResult = mode.Height;
+                    window.CenterOnScreen();
+                    CenterOnScreenFullscreenMonitorResult = window.Monitor;
+                    CenterOnScreenFullscreenCompleted = true;
                 }
                 finally
                 {
-                    window.Fullscreen(Monitor.None);
+                    GlfwNative.SetWindowMonitor(testable.UnderlyingWindow, Monitor.None, 64, 64, 320, 200, 0);
+                    window.Visible = false;
                 }
             });
             Execute("DisposedEvent", () =>

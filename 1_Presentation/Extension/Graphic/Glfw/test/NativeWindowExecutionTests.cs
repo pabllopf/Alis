@@ -666,7 +666,7 @@ namespace Alis.Extension.Graphic.Glfw.Test
         }
 
         /// <summary>
-        ///     Tests that the X11 and Win32 entry points are unavailable on macOS and throw the missing entry point error.
+        ///     Tests that the Win32 entry points are unavailable on macOS and the X11 selection shim is available.
         /// </summary>
         [RequireGlfwFact]
         public void PlatformSpecificMethods_ThrowMissingEntryPoint()
@@ -681,8 +681,78 @@ namespace Alis.Extension.Graphic.Glfw.Test
                 return;
             }
 
-            Assert.True(MainThreadNativeWorker.X11SelectionThrows);
             Assert.True(MainThreadNativeWorker.Win32QueriesThrows);
+            Assert.False(MainThreadNativeWorker.X11SelectionThrows);
+        }
+
+        /// <summary>
+        ///     Tests that querying an unset X11 selection returns null.
+        /// </summary>
+        [RequireGlfwFact]
+        public void GetX11SelectionString_WhenUnset_ReturnsNull()
+        {
+            if (!GlfwTestBootstrap.Ready)
+            {
+                return;
+            }
+
+            if (!RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+            {
+                return;
+            }
+
+            Assert.True(MainThreadNativeWorker.X11SelectionInitialNull);
+        }
+
+        /// <summary>
+        ///     Tests that setting and reading the X11 selection preserves UTF-8 text.
+        /// </summary>
+        [RequireGlfwFact]
+        public void SetX11SelectionString_WhenSet_RoundTripsUtf8Text()
+        {
+            if (!GlfwTestBootstrap.Ready)
+            {
+                return;
+            }
+
+            if (!RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+            {
+                return;
+            }
+
+            Assert.True(MainThreadNativeWorker.X11SelectionCompleted);
+            Assert.Equal("alis-x11-ñ", MainThreadNativeWorker.X11SelectionValueResult);
+        }
+
+        /// <summary>
+        ///     Tests that reading the video mode while fullscreen on a monitor uses that monitor.
+        /// </summary>
+        [RequireGlfwFact]
+        public void VideoMode_WhenFullscreenOnMonitor_UsesWindowMonitor()
+        {
+            if (!GlfwTestBootstrap.Ready || !GlfwTestBootstrap.HasMonitor)
+            {
+                return;
+            }
+
+            Assert.NotEqual(Monitor.None, MainThreadNativeWorker.VideoModeFullscreenMonitorResult);
+            Assert.True(MainThreadNativeWorker.VideoModeFullscreenWidthResult > 0);
+            Assert.True(MainThreadNativeWorker.VideoModeFullscreenHeightResult > 0);
+        }
+
+        /// <summary>
+        ///     Tests that centering a fullscreen window on a monitor completes with that monitor.
+        /// </summary>
+        [RequireGlfwFact]
+        public void CenterOnScreen_WhenFullscreenOnMonitor_CompletesWithWindowMonitor()
+        {
+            if (!GlfwTestBootstrap.Ready || !GlfwTestBootstrap.HasMonitor)
+            {
+                return;
+            }
+
+            Assert.True(MainThreadNativeWorker.CenterOnScreenFullscreenCompleted);
+            Assert.NotEqual(Monitor.None, MainThreadNativeWorker.CenterOnScreenFullscreenMonitorResult);
         }
 
         /// <summary>

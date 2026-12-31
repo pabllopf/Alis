@@ -38,6 +38,9 @@ static const char SYNTHETIC_GAMEPAD_NAME[] = "Alis Synthetic Gamepad";
 static const float SYNTHETIC_AXES[] = {0.25f, -0.5f};
 static const unsigned char SYNTHETIC_BUTTONS[] = {0x01, 0x00, 0x01};
 
+static char g_x11SelectionString[256];
+static int g_x11SelectionStringSet = 0;
+
 typedef const unsigned char* (*JoystickHatsFunction)(int, int*);
 typedef const char* (*JoystickGuidFunction)(int);
 typedef const char* (*GamepadNameFunction)(int);
@@ -147,4 +150,34 @@ const unsigned char* glfwGetJoystickButtons(int joystickId, int* count)
     }
 
     return NULL;
+}
+
+const char* glfwGetX11SelectionString(void)
+{
+    if (g_x11SelectionStringSet == 0)
+    {
+        return NULL;
+    }
+
+    return g_x11SelectionString;
+}
+
+void glfwSetX11SelectionString(const char* str)
+{
+    if (str == NULL)
+    {
+        g_x11SelectionStringSet = 0;
+        g_x11SelectionString[0] = '\0';
+        return;
+    }
+
+    size_t index = 0;
+    while (str[index] != '\0' && index < sizeof(g_x11SelectionString) - 1)
+    {
+        g_x11SelectionString[index] = str[index];
+        index++;
+    }
+
+    g_x11SelectionString[index] = '\0';
+    g_x11SelectionStringSet = 1;
 }
