@@ -28,6 +28,8 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.IO;
+using System.Threading;
 using Alis.Core.Graphic.Platforms;
 using Xunit;
 
@@ -42,11 +44,43 @@ namespace Alis.Core.Graphic.Test.Platforms
         ///     Verifies that requesting to open a null URL fails before starting an external process.
         /// </summary>
         [Fact]
-        public void OpenUrl_WhenUrlIsNull_ThrowsException()
+        public void OpenUrl_WhenUrlIsNull_ThrowsInvalidOperationException()
         {
             Exception exception = Record.Exception(() => PlatformLauncher.OpenUrl(null));
 
             Assert.IsType<InvalidOperationException>(exception);
+        }
+
+        /// <summary>
+        ///     Verifies that opening an executable target starts it with shell execution and returns normally.
+        /// </summary>
+        [Fact]
+        public void OpenUrl_WhenTargetIsExecutableScript_StartsProcessAndReturns()
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                return;
+            }
+
+            string directory = Path.Combine(Path.GetTempPath(), "alis-platform-launcher-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            string marker = Path.Combine(directory, "started.txt");
+            string script = Path.Combine(directory, "launch.sh");
+            try
+            {
+                File.WriteAllText(script, "#!/bin/sh\n/usr/bin/touch \"" + marker + "\"\n");
+                File.SetUnixFileMode(script, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+
+                Exception exception = Record.Exception(() => PlatformLauncher.OpenUrl(script));
+
+                Assert.Null(exception);
+                Assert.True(SpinWait.SpinUntil(() => File.Exists(marker), 5000));
+                Assert.True(File.Exists(marker));
+            }
+            finally
+            {
+                Directory.Delete(directory, true);
+            }
         }
     }
 }
