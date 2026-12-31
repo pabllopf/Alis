@@ -661,3 +661,11 @@
 - TestsAdded: 1
 - Commit: test: RangePtrAccessor.cs
 - Status: COMPLETED
+
+## GenericPriorityQueueNode.cs
+- File: 1_Presentation/Extension/Math/HighSpeedPriorityQueue/src/GenericPriorityQueueNode.cs
+- CoverageBefore: 85.7%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: GenericPriorityQueueNode.cs
+- Status: COMPLETED
