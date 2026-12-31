@@ -597,3 +597,11 @@
 - TestsAdded: 4
 - Commit: test: UiMenu.cs
 - Status: COMPLETED
+
+## UiRenderer.cs
+- File: 4_Operation/Graphic/src/Ui/UiRenderer.cs
+- CoverageBefore: 82.7%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 4
+- Commit: test: UiRenderer.cs
+- Status: COMPLETED
