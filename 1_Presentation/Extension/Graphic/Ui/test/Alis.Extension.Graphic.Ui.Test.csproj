@@ -305,5 +305,19 @@
        </ItemGroup>
 
 
+    <PropertyGroup>
+        <ImGuiP5ShimSource>$(MSBuildThisFileDirectory)Native/imgui_p5_shim.c</ImGuiP5ShimSource>
+    </PropertyGroup>
+
+    <Target Name="BuildImGuiP5Shim"
+            BeforeTargets="BeforeBuild"
+            Condition="Exists('$(ImGuiP5ShimSource)')">
+        <MakeDir Directories="$(OutDir)" />
+        <Exec Condition="$([MSBuild]::IsOSPlatform('osx')) AND Exists('/usr/bin/clang')"
+              Command="/usr/bin/clang -dynamiclib -o &quot;$(OutDir)libalis_imgui_p5_shim.dylib&quot; &quot;$(ImGuiP5ShimSource)&quot;" />
+        <Exec Condition="$([MSBuild]::IsOSPlatform('linux')) AND Exists('/usr/bin/cc')"
+              Command="/usr/bin/cc -shared -fPIC -o &quot;$(OutDir)libalis_imgui_p5_shim.so&quot; &quot;$(ImGuiP5ShimSource)&quot;" />
+    </Target>
+
     <Import Project="$(SolutionDir).config/Config.targets" />
 </Project>
