@@ -749,3 +749,11 @@
 - TestsAdded: 4
 - Commit: test: McpServer.cs
 - Status: COMPLETED
+
+## VideoReader.cs
+- File: 1_Presentation/Extension/Media/FFmpeg/src/Video/VideoReader.cs
+- CoverageBefore: 88.8%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 4
+- Commit: test: VideoReader.cs
+- Status: COMPLETED

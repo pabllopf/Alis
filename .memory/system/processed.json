@@ -93,6 +93,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/ImGuiP5.cs",
     "pabllopf-official_alis:4_Operation/Audio/src/AudioEngine.cs",
     "pabllopf-official_alis:6_Ideation/Logging/src/Outputs/ConsoleLogOutput.cs",
-    "pabllopf-official_alis:1_Presentation/Extension/Ai/Agent/src/Mcp/McpServer.cs"
+    "pabllopf-official_alis:1_Presentation/Extension/Ai/Agent/src/Mcp/McpServer.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Media/FFmpeg/src/Video/VideoReader.cs"
   ]
 }
