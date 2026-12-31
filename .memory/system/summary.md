@@ -421,3 +421,11 @@
 - TestsAdded: 6
 - Commit: test: JpegDecoder.cs
 - Status: COMPLETED
+
+## WebAssemblyPlatform.cs
+- File: 4_Operation/Graphic/src/Platforms/Web/WebAssemblyPlatform.cs
+- CoverageBefore: 73.3%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 5
+- Commit: test: WebAssemblyPlatform.cs
+- Status: COMPLETED
