@@ -189,3 +189,11 @@
 - TestsAdded: 6
 - Commit: test: Window.cs
 - Status: COMPLETED
+
+## Monitor.cs
+- File: 1_Presentation/Extension/Graphic/Glfw/src/Structs/Monitor.cs
+- CoverageBefore: 60.0%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: Monitor.cs
+- Status: COMPLETED
