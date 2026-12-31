@@ -73,6 +73,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Ai/Agent/src/Json/AgentJson.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Thread/src/Scheduling/BatchPartitioner.cs",
     "pabllopf-official_alis:6_Ideation/Data/src/Json/Serialization/JsonSerializer.cs",
-    "pabllopf-official_alis:4_Operation/Graphic/src/Platforms/Osx/Native/ObjectiveCInterop.cs"
+    "pabllopf-official_alis:4_Operation/Graphic/src/Platforms/Osx/Native/ObjectiveCInterop.cs",
+    "pabllopf-official_alis:4_Operation/Graphic/src/Ui/UiMenu.cs"
   ]
 }
