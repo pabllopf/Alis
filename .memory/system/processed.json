@@ -14,6 +14,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP1.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/ImageLoader.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/Platforms/NativeAppMenu.cs",
-    "pabllopf-official_alis:6_Ideation/Logging/src/Formatters/ExceptionTypeNames.cs"
+    "pabllopf-official_alis:6_Ideation/Logging/src/Formatters/ExceptionTypeNames.cs",
+    "pabllopf-official_alis:4_Operation/Graphic/src/Backends/GraphicsBackendSelector.cs"
   ]
 }

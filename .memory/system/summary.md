@@ -117,3 +117,11 @@
 - TestsAdded: 3
 - Commit: test: ExceptionTypeNames.cs
 - Status: COMPLETED
+
+## GraphicsBackendSelector.cs
+- File: 4_Operation/Graphic/src/Backends/GraphicsBackendSelector.cs
+- CoverageBefore: 39.7%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 4
+- Commit: test: GraphicsBackendSelector.cs
+- Status: COMPLETED
