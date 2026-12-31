@@ -733,3 +733,11 @@
 - TestsAdded: 4
 - Commit: test: AudioEngine.cs
 - Status: COMPLETED
+
+## ConsoleLogOutput.cs
+- File: 6_Ideation/Logging/src/Outputs/ConsoleLogOutput.cs
+- CoverageBefore: 88.5%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: ConsoleLogOutput.cs
+- Status: COMPLETED
