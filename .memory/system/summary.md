@@ -93,3 +93,11 @@
 - TestsAdded: 3
 - Commit: test: ImPlotP1.cs
 - Status: COMPLETED
+
+## ImageLoader.cs
+- File: 4_Operation/Graphic/src/ImageLoader.cs
+- CoverageBefore: 27.8%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 3
+- Commit: test: ImageLoader.cs
+- Status: COMPLETED
