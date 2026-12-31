@@ -901,3 +901,11 @@
 - TestsAdded: 2
 - Commit: test: Shader.cs
 - Status: COMPLETED
+
+## SceneBuilder.cs
+- File: 2_Application/Alis/src/Builder/Core/Ecs/Entity/SceneBuilder.cs
+- CoverageBefore: 93.3%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: SceneBuilder.cs
+- Status: COMPLETED
