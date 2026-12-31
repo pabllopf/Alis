@@ -373,3 +373,11 @@
 - TestsAdded: 2
 - Commit: test: Mouse.cs
 - Status: COMPLETED
+
+## Localization.cs
+- File: 6_Ideation/Data/src/Localization/Localization.cs
+- CoverageBefore: 71.2%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 6
+- Commit: test: Localization.cs
+- Status: COMPLETED
