@@ -525,3 +525,11 @@
 - TestsAdded: 1
 - Commit: test: SoundBufferRecorder.cs
 - Status: COMPLETED
+
+## FixedBitArray3.cs
+- File: 4_Operation/Physic/src/Common/Decomposition/CDT/Util/FixedBitArray3.cs
+- CoverageBefore: 79.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 3
+- Commit: test: FixedBitArray3.cs
+- Status: COMPLETED
