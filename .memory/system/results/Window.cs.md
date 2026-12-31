@@ -1,11 +1,11 @@
 # Window.cs Coverage Result
 
-File: 1_Presentation/Extension/Graphic/Sfml/src/Windows/Window.cs
-CoverageBefore: 59.4%
+File: 1_Presentation/Extension/Graphic/Glfw/src/Structs/Window.cs
+CoverageBefore: 90.0%
 CoverageAfter: pending SonarCloud refresh
-TestsAdded: 6
+TestsAdded: 1
 Commit: test: Window.cs
 Status: COMPLETED
 
 ## Summary
-Added native-independent coverage for handler invocation helpers and all window, keyboard, mouse, joystick, touch and sensor event dispatch paths, including unknown event types and missing handlers.
+Extended the test-only GLFW shim with deterministic window opacity getters/setters and added coverage for opacity round-tripping and 0..1 clamping without a live bootstrap window.

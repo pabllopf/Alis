@@ -40,6 +40,19 @@ static const unsigned char SYNTHETIC_BUTTONS[] = {0x01, 0x00, 0x01};
 
 static char g_x11SelectionString[256];
 static int g_x11SelectionStringSet = 0;
+static float g_windowOpacity = 0.5f;
+
+float glfwGetWindowOpacity(void* window)
+{
+    (void) window;
+    return g_windowOpacity;
+}
+
+void glfwSetWindowOpacity(void* window, float opacity)
+{
+    (void) window;
+    g_windowOpacity = opacity;
+}
 
 typedef const unsigned char* (*JoystickHatsFunction)(int, int*);
 typedef const char* (*JoystickGuidFunction)(int);
