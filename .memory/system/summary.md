@@ -501,3 +501,11 @@
 - TestsAdded: 1
 - Commit: test: Sound.cs
 - Status: COMPLETED
+
+## UiViewport.cs
+- File: 4_Operation/Graphic/src/Ui/UiViewport.cs
+- CoverageBefore: 77.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 3
+- Commit: test: UiViewport.cs
+- Status: COMPLETED
