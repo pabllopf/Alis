@@ -114,6 +114,7 @@
     "pabllopf-official_alis:6_Ideation/Data/src/Json/Parsing/JsonParser.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sfml/src/Render/Shader.cs",
     "pabllopf-official_alis:2_Application/Alis/src/Builder/Core/Ecs/Entity/SceneBuilder.cs",
-    "pabllopf-official_alis:4_Operation/Graphic/src/Backends/SoftwareFramebuffer.cs"
+    "pabllopf-official_alis:4_Operation/Graphic/src/Backends/SoftwareFramebuffer.cs",
+    "pabllopf-official_alis:4_Operation/Audio/src/AudioSettings.cs"
   ]
 }

@@ -917,3 +917,11 @@
 - TestsAdded: 7
 - Commit: test: SoftwareFramebuffer.cs
 - Status: COMPLETED
+
+## AudioSettings.cs
+- File: 4_Operation/Audio/src/AudioSettings.cs
+- CoverageBefore: 93.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: AudioSettings.cs
+- Status: COMPLETED
