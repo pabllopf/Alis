@@ -845,3 +845,11 @@
 - TestsAdded: 2
 - Commit: test: ImGuiP7.cs
 - Status: COMPLETED
+
+## WebAssemblyDisplayManager.cs
+- File: 4_Operation/Graphic/src/Platforms/Web/WebAssemblyDisplayManager.cs
+- CoverageBefore: 91.7%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 3
+- Commit: test: WebAssemblyDisplayManager.cs
+- Status: COMPLETED

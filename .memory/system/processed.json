@@ -105,6 +105,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/ImGuiP8.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/Backends/GraphicsBackends.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Ai/Agent/src/Chat/AgentTranscriptCodec.cs",
-    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/ImGuiP7.cs"
+    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/ImGuiP7.cs",
+    "pabllopf-official_alis:4_Operation/Graphic/src/Platforms/Web/WebAssemblyDisplayManager.cs"
   ]
 }
