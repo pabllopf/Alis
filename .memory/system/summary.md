@@ -757,3 +757,11 @@
 - TestsAdded: 4
 - Commit: test: VideoReader.cs
 - Status: COMPLETED
+
+## McpUri.cs
+- File: 1_Presentation/Extension/Ai/Agent/src/Mcp/McpUri.cs
+- CoverageBefore: 88.9%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: McpUri.cs
+- Status: COMPLETED
