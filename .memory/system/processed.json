@@ -87,6 +87,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Ai/Agent/src/Chat/AgentChat.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sfml/src/Render/VertexBuffer.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sfml/src/Windows/Context.cs",
-    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Vulkan/src/VulkanGraphicsBackend.cs"
+    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Vulkan/src/VulkanGraphicsBackend.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Metal/src/MetalGraphicsBackend.cs"
   ]
 }

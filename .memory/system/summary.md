@@ -701,3 +701,11 @@
 - TestsAdded: 1
 - Commit: test: VulkanGraphicsBackend.cs
 - Status: COMPLETED
+
+## MetalGraphicsBackend.cs
+- File: 1_Presentation/Extension/Graphic/Metal/src/MetalGraphicsBackend.cs
+- CoverageBefore: 87.5%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: MetalGraphicsBackend.cs
+- Status: COMPLETED
