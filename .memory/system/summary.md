@@ -565,3 +565,11 @@
 - TestsAdded: 6
 - Commit: test: AgentJson.cs
 - Status: COMPLETED
+
+## BatchPartitioner.cs
+- File: 1_Presentation/Extension/Thread/src/Scheduling/BatchPartitioner.cs
+- CoverageBefore: 81.3%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 3
+- Commit: test: BatchPartitioner.cs
+- Status: COMPLETED
