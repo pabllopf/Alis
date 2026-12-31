@@ -533,3 +533,11 @@
 - TestsAdded: 3
 - Commit: test: FixedBitArray3.cs
 - Status: COMPLETED
+
+## FixedArray3.cs
+- File: 4_Operation/Physic/src/Common/Decomposition/CDT/Util/FixedArray3.cs
+- CoverageBefore: 79.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 3
+- Commit: test: FixedArray3.cs
+- Status: COMPLETED
