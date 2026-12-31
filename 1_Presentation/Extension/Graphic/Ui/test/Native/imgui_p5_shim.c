@@ -85,3 +85,58 @@ unsigned char igCollapsingHeader_BoolPtr(const void* label, int visible, int fla
     (void) flags;
     return 0;
 }
+
+static int g_p7_plot_histogram_calls;
+static int g_p7_plot_lines_calls;
+static int g_p7_selectable_calls;
+static int g_p7_drag_payload_calls;
+static int g_p7_allocator_calls;
+
+void igPlotHistogram_FloatPtr(void)
+{
+    g_p7_plot_histogram_calls++;
+}
+
+void igPlotLines_FloatPtr(void)
+{
+    g_p7_plot_lines_calls++;
+}
+
+unsigned char igSelectable_BoolPtr(void)
+{
+    g_p7_selectable_calls++;
+    return 0;
+}
+
+unsigned char igSetDragDropPayload(void)
+{
+    g_p7_drag_payload_calls++;
+    return 0;
+}
+
+void igSetAllocatorFunctions(void)
+{
+    g_p7_allocator_calls++;
+}
+
+void alis_imgui_p7_shim_reset_counts(void)
+{
+    g_p7_plot_histogram_calls = 0;
+    g_p7_plot_lines_calls = 0;
+    g_p7_selectable_calls = 0;
+    g_p7_drag_payload_calls = 0;
+    g_p7_allocator_calls = 0;
+}
+
+int alis_imgui_p7_shim_get_count(int which)
+{
+    switch (which)
+    {
+        case 0: return g_p7_plot_histogram_calls;
+        case 1: return g_p7_plot_lines_calls;
+        case 2: return g_p7_selectable_calls;
+        case 3: return g_p7_drag_payload_calls;
+        case 4: return g_p7_allocator_calls;
+        default: return -1;
+    }
+}

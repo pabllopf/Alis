@@ -47,6 +47,7 @@ namespace Alis.Extension.Graphic.Ui.Test
                 }
 
                 NativeLibrary.SetDllImportResolver(typeof(ImGui).Assembly, Resolve);
+                NativeLibrary.SetDllImportResolver(typeof(ImGuiTestNativeShim).Assembly, Resolve);
                 _registered = true;
             }
         }
