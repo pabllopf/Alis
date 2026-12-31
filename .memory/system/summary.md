@@ -893,3 +893,11 @@
 - TestsAdded: 5
 - Commit: test: JsonParser.cs
 - Status: COMPLETED
+
+## Shader.cs
+- File: 1_Presentation/Extension/Graphic/Sfml/src/Render/Shader.cs
+- CoverageBefore: 93.0%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: Shader.cs
+- Status: COMPLETED
