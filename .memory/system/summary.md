@@ -941,3 +941,11 @@
 - TestsAdded: 2
 - Commit: test: AudioLibrary.cs
 - Status: COMPLETED
+
+## AudioReader.cs
+- File: 1_Presentation/Extension/Media/FFmpeg/src/Audio/AudioReader.cs
+- CoverageBefore: 94.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: AudioReader.cs
+- Status: COMPLETED
