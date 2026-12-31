@@ -413,3 +413,11 @@
 - TestsAdded: 1
 - Commit: test: MacOpenGLContext.cs
 - Status: COMPLETED
+
+## JpegDecoder.cs
+- File: 4_Operation/Graphic/src/JpegDecoder.cs
+- CoverageBefore: 72.9%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 6
+- Commit: test: JpegDecoder.cs
+- Status: COMPLETED
