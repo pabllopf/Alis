@@ -341,3 +341,11 @@
 - TestsAdded: 1
 - Commit: test: ImPlotP11.cs
 - Status: COMPLETED
+
+## ImPlotP9.cs
+- File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP9.cs
+- CoverageBefore: 69.3%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: ImPlotP9.cs
+- Status: COMPLETED
