@@ -205,3 +205,11 @@
 - TestsAdded: 2
 - Commit: test: Direct3DGraphicsBackend.cs
 - Status: COMPLETED
+
+## TextureImageLoader.cs
+- File: 4_Operation/Graphic/src/TextureImageLoader.cs
+- CoverageBefore: 63.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 6
+- Commit: test: TextureImageLoader.cs
+- Status: COMPLETED
