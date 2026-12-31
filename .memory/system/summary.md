@@ -709,3 +709,11 @@
 - TestsAdded: 1
 - Commit: test: MetalGraphicsBackend.cs
 - Status: COMPLETED
+
+## VertexArray.cs
+- File: 1_Presentation/Extension/Graphic/Sfml/src/Render/VertexArray.cs
+- CoverageBefore: 88.0%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: VertexArray.cs
+- Status: COMPLETED

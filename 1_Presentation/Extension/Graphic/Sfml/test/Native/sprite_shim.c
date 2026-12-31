@@ -56,3 +56,17 @@ void sfRenderTexture_drawVertexBuffer(void* target, void* vertexBuffer, void* st
     (void) vertexBuffer;
     (void) states;
 }
+
+void sfRenderWindow_drawVertexArray(void* window, void* vertexArray, void* states)
+{
+    (void) window;
+    (void) vertexArray;
+    (void) states;
+}
+
+void sfRenderTexture_drawVertexArray(void* target, void* vertexArray, void* states)
+{
+    (void) target;
+    (void) vertexArray;
+    (void) states;
+}
