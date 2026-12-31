@@ -885,3 +885,11 @@
 - TestsAdded: 5
 - Commit: test: AgentSettings.cs
 - Status: COMPLETED
+
+## JsonParser.cs
+- File: 6_Ideation/Data/src/Json/Parsing/JsonParser.cs
+- CoverageBefore: 92.8%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 5
+- Commit: test: JsonParser.cs
+- Status: COMPLETED
