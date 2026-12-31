@@ -477,3 +477,11 @@
 - TestsAdded: 3
 - Commit: test: TextureUploader.cs
 - Status: COMPLETED
+
+## MobileNativePlatformBase.cs
+- File: 4_Operation/Graphic/src/Platforms/Mobile/MobileNativePlatformBase.cs
+- CoverageBefore: 75.3%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 4
+- Commit: test: MobileNativePlatformBase.cs
+- Status: COMPLETED
