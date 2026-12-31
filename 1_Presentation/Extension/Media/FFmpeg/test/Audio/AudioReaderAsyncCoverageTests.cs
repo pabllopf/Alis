@@ -16,7 +16,7 @@ namespace Alis.Extension.Media.FFmpeg.Test.Audio
         /// <summary>
         /// The assets dir
         /// </summary>
-        private const string AssetsDir = "../../../Assets";
+        private static readonly string AssetsDir = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "Assets"));
 
         /// <summary>
         /// Gets the asset path using the specified file

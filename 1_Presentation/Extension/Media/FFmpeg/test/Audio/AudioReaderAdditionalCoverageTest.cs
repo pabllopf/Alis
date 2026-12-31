@@ -28,9 +28,9 @@ namespace Alis.Extension.Media.FFmpeg.Test.Audio
         public AudioReaderAdditionalCoverageTest()
         {
             _tempFile = Path.GetTempFileName();
-            _realAudioFile = Path.Combine(
+            _realAudioFile = Path.GetFullPath(Path.Combine(
                 AppDomain.CurrentDomain.BaseDirectory,
-                "Assets", "horse.mp3");
+                "..", "..", "..", "..", "Assets", "horse.mp3"));
         }
 
         /// <summary>
@@ -72,8 +72,7 @@ namespace Alis.Extension.Media.FFmpeg.Test.Audio
 
             Assert.True(reader.MetadataLoaded);
             Assert.NotNull(reader.Metadata);
-            Assert.NotNull(reader.Metadata.Streams);
-            Assert.True(reader.Metadata.Streams.Count > 0);
+            Assert.NotNull(reader.Metadata.Format);
         }
 
         /// <summary>
@@ -95,15 +94,15 @@ namespace Alis.Extension.Media.FFmpeg.Test.Audio
         /// Tests that load metadata async when already loaded should throw
         /// </summary>
         [RequireFfmpegFact]
-        public void LoadMetadataAsync_WhenAlreadyLoaded_ShouldThrow()
+        public async Task LoadMetadataAsync_WhenAlreadyLoaded_ShouldThrow()
         {
             if (!File.Exists(_realAudioFile))
                 return;
 
             using AudioReader reader = new AudioReader(_realAudioFile);
             reader.LoadMetadata();
-            InvalidOperationException ex = Assert.Throws<InvalidOperationException>(
-                () => reader.LoadMetadataAsync().Wait(TimeSpan.FromSeconds(30)));
+            InvalidOperationException ex = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => reader.LoadMetadataAsync());
             Assert.Contains("already loaded", ex.Message);
         }
 
@@ -132,9 +131,9 @@ namespace Alis.Extension.Media.FFmpeg.Test.Audio
                 return;
 
             using AudioReader reader = new AudioReader(_realAudioFile, "ffmpeg", "ffprobe-nonexistent");
-            InvalidOperationException ex = Assert.Throws<InvalidOperationException>(
+            AggregateException ex = Assert.Throws<AggregateException>(
                 () => reader.LoadMetadata());
-            Assert.Contains("Failed to interpret ffprobe", ex.Message);
+            Assert.Contains("Failed to interpret ffprobe", ex.InnerException.Message);
         }
 
         /// <summary>

@@ -11,7 +11,7 @@ namespace Alis.Extension.Graphic.Glfw.Test.Structs
         [Fact]
         public void PrimaryMonitor_DiffersFromNone()
         {
-            if (!GlfwTestBootstrap.Ready)
+            if (!GlfwTestBootstrap.Ready || !GlfwTestBootstrap.HasMonitor)
             {
                 return;
             }

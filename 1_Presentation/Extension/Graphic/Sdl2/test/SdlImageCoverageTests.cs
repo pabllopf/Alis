@@ -44,7 +44,7 @@ namespace Alis.Extension.Graphic.Sdl2.Test
         /// <summary>
         ///     Gets the value of the assets dir
         /// </summary>
-        private static string AssetsDir => Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "Assets"));
+        private static string AssetsDir => Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "Assets"));
 
         /// <summary>
         ///     Invokes the linked-version readback; the underlying marshaling targets a reference

@@ -167,7 +167,17 @@ namespace Alis.Extension.Media.FFmpeg.Audio
                 throw new InvalidOperationException("Video metadata is already loaded!");
             }
 
-            StreamReader r = new StreamReader(FfMpegWrapper.OpenOutput(ffprobe, $"-i \"{Filename}\" -v quiet -print_format json=c=1 -show_format -show_streams"));
+            Stream output;
+            try
+            {
+                output = FfMpegWrapper.OpenOutput(ffprobe, $"-i \"{Filename}\" -v quiet -print_format json=c=1 -show_format -show_streams");
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Failed to interpret ffprobe audio metadata output! " + ex.Message, ex);
+            }
+
+            using StreamReader r = new StreamReader(output);
             string json = await r.ReadToEndAsync();
             ApplyAudioMetadataJson(json, ignoreStreamErrors);
         }
