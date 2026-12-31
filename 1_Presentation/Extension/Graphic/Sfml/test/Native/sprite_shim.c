@@ -70,3 +70,17 @@ void sfRenderTexture_drawVertexArray(void* target, void* vertexArray, void* stat
     (void) vertexArray;
     (void) states;
 }
+
+void sfRenderWindow_drawText(void* window, void* text, void* states)
+{
+    (void) window;
+    (void) text;
+    (void) states;
+}
+
+void sfRenderTexture_drawText(void* target, void* text, void* states)
+{
+    (void) target;
+    (void) text;
+    (void) states;
+}

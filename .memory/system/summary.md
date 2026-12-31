@@ -853,3 +853,11 @@
 - TestsAdded: 3
 - Commit: test: WebAssemblyDisplayManager.cs
 - Status: COMPLETED
+
+## SfmlText.cs
+- File: 1_Presentation/Extension/Graphic/Sfml/src/Render/SfmlText.cs
+- CoverageBefore: 91.8%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: SfmlText.cs
+- Status: COMPLETED
