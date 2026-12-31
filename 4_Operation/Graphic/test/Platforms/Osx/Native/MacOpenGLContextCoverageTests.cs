@@ -32,6 +32,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Alis.Core.Graphic.Platforms.Osx.Native;
 using Xunit;
 
@@ -136,6 +137,42 @@ namespace Alis.Core.Graphic.Test.Platforms.Osx.Native
             context.SwapBuffers();
 
             Assert.Contains(_api.Calls, call => call.Contains("sel:flushBuffer"));
+        }
+
+        /// <summary>
+        ///     SetSwapInterval forwards the interval value through a native int pointer and
+        ///     releases the temporary unmanaged buffer.
+        /// </summary>
+        [Fact]
+        public void SetSwapInterval_SendsIntervalValueAndSwapParameter()
+        {
+            Action<IntPtr, IntPtr, IntPtr, long> original = MacOpenGLContext.SendMessageWithPointerAndLong;
+            IntPtr capturedContext = IntPtr.Zero;
+            IntPtr capturedSelector = IntPtr.Zero;
+            int capturedInterval = -1;
+            long capturedParameter = -1;
+            try
+            {
+                MacOpenGLContext.SendMessageWithPointerAndLong = (contextHandle, selector, valuePointer, parameter) =>
+                {
+                    capturedContext = contextHandle;
+                    capturedSelector = selector;
+                    capturedInterval = Marshal.ReadInt32(valuePointer);
+                    capturedParameter = parameter;
+                };
+
+                MacOpenGLContext context = new MacOpenGLContext(_window);
+                context.SetSwapInterval(1);
+
+                Assert.NotEqual(IntPtr.Zero, capturedContext);
+                Assert.NotEqual(IntPtr.Zero, capturedSelector);
+                Assert.Equal(1, capturedInterval);
+                Assert.Equal(MacConstants.NsOpenGlContextParameterSwapInterval, capturedParameter);
+            }
+            finally
+            {
+                MacOpenGLContext.SendMessageWithPointerAndLong = original;
+            }
         }
 
         /// <summary>

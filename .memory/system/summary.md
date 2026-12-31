@@ -405,3 +405,11 @@
 - TestsAdded: 3
 - Commit: test: FFMpegWrapper.cs
 - Status: COMPLETED
+
+## MacOpenGLContext.cs
+- File: 4_Operation/Graphic/src/Platforms/Osx/Native/MacOpenGLContext.cs
+- CoverageBefore: 72.6%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: MacOpenGLContext.cs
+- Status: COMPLETED
