@@ -133,3 +133,11 @@
 - TestsAdded: 2
 - Commit: test: ImPlotP2.cs
 - Status: COMPLETED
+
+## ImmediateModeGame.cs
+- File: 2_Application/Alis/src/Core/Ecs/Components/Ui/ImmediateModeGame.cs
+- CoverageBefore: 45.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 5
+- Commit: test: ImmediateModeGame.cs
+- Status: COMPLETED
