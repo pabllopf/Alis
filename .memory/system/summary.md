@@ -109,3 +109,11 @@
 - TestsAdded: 6
 - Commit: test: NativeAppMenu.cs
 - Status: COMPLETED
+
+## ExceptionTypeNames.cs
+- File: 6_Ideation/Logging/src/Formatters/ExceptionTypeNames.cs
+- CoverageBefore: 38.7%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 3
+- Commit: test: ExceptionTypeNames.cs
+- Status: COMPLETED
