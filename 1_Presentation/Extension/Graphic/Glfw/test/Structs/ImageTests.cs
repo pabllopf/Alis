@@ -42,7 +42,28 @@ namespace Alis.Extension.Graphic.Glfw.Test.Structs
         /// <summary>
         /// The base directory
         /// </summary>
-        internal readonly string _testAssetsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..", "Assets");
+        internal readonly string _testAssetsPath = FindAssetsDirectory();
+
+        /// <summary>
+        ///     Locates the test Assets directory by walking up from the test output directory.
+        /// </summary>
+        /// <returns>The absolute path to the test Assets directory.</returns>
+        private static string FindAssetsDirectory()
+        {
+            string directory = AppDomain.CurrentDomain.BaseDirectory;
+            while (!string.IsNullOrEmpty(directory))
+            {
+                string candidate = Path.Combine(directory, "Assets");
+                if (File.Exists(Path.Combine(candidate, "tile000.bmp")))
+                {
+                    return candidate;
+                }
+
+                directory = Path.GetDirectoryName(directory);
+            }
+
+            return Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..", "Assets"));
+        }
 
         /// <summary>
         ///     Tests that loading a valid BMP file returns a non-null image with correct properties
