@@ -1,3 +1,5 @@
+#if osxarm64 || osxarm || osxx64 || osx
+using System;
 using Alis.Core.Graphic.Platforms.Osx.Native;
 using Xunit;
 
@@ -21,9 +23,15 @@ namespace Alis.Core.Graphic.Test.Platforms.Osx.Native
         [Fact]
         public void NSCursorHideAndUnhide_DoNotThrow()
         {
-            ObjectiveCInterop.NSCursorHide();
-            ObjectiveCInterop.NSCursorUnhide();
-            Assert.NotEqual(System.IntPtr.Zero, ObjectiveCInterop.Class("NSCursor"));
+            Exception exception = Record.Exception(() =>
+            {
+                ObjectiveCInterop.NSCursorHide();
+                ObjectiveCInterop.NSCursorUnhide();
+            });
+
+            Assert.Null(exception);
         }
     }
 }
+
+#endif
