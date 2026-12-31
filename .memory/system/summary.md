@@ -605,3 +605,11 @@
 - TestsAdded: 4
 - Commit: test: UiRenderer.cs
 - Status: COMPLETED
+
+## ImVector.cs
+- File: 1_Presentation/Extension/Graphic/Ui/src/ImVector.cs
+- CoverageBefore: 83.3%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: ImVector.cs
+- Status: COMPLETED
