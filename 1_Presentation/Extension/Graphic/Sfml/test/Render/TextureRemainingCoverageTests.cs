@@ -52,7 +52,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         static TextureRemainingCoverageTests()
         {
             string assemblyDir = Path.GetDirectoryName(typeof(TextureRemainingCoverageTests).Assembly.Location);
-            AssetsDir = Path.GetFullPath(Path.Combine(assemblyDir, "..", "..", "..", "Assets"));
+            AssetsDir = Path.GetFullPath(Path.Combine(assemblyDir, "..", "..", "..", "..", "Assets"));
         }
 
         /// <summary>

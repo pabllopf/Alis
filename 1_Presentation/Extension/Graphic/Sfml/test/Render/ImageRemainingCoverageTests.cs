@@ -53,7 +53,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         static ImageRemainingCoverageTests()
         {
             string assemblyDir = Path.GetDirectoryName(typeof(ImageRemainingCoverageTests).Assembly.Location);
-            AssetsDir = Path.GetFullPath(Path.Combine(assemblyDir, "..", "..", "..", "Assets"));
+            AssetsDir = Path.GetFullPath(Path.Combine(assemblyDir, "..", "..", "..", "..", "Assets"));
         }
 
         /// <summary>

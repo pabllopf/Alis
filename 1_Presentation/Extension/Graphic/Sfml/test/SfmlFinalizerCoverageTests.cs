@@ -46,7 +46,7 @@ namespace Alis.Extension.Graphic.Sfml.Test
         [RequireCSfmlSystemFact]
         public void Texture_Finalizer_RunsNonDisposingDestroy()
         {
-            string path = Path.Combine(Path.GetDirectoryName(typeof(SfmlFinalizerCoverageTests).Assembly.Location), "..", "..", "..", "Assets", "tile000.bmp");
+            string path = Path.Combine(Path.GetDirectoryName(typeof(SfmlFinalizerCoverageTests).Assembly.Location), "..", "..", "..", "..", "Assets", "tile000.bmp");
             CreateTexture(path);
             GC.Collect();
             GC.WaitForPendingFinalizers();

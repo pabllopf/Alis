@@ -185,7 +185,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         public void SetUniform_Textures_DoNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
-            using Texture texture = new Texture(Path.Combine(Path.GetDirectoryName(typeof(ShaderRemainingCoverageTests).Assembly.Location), "..", "..", "..", "Assets", "tile000.bmp"));
+            using Texture texture = new Texture(Path.Combine(Path.GetDirectoryName(typeof(ShaderRemainingCoverageTests).Assembly.Location), "..", "..", "..", "..", "Assets", "tile000.bmp"));
             shader.SetUniform("tex", texture);
             shader.SetUniform("tex", Shader.CurrentTexture);
         }

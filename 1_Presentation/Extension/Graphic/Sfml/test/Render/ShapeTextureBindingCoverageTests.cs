@@ -50,7 +50,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         static ShapeTextureBindingCoverageTests()
         {
             string assemblyDir = Path.GetDirectoryName(typeof(ShapeTextureBindingCoverageTests).Assembly.Location);
-            AssetsDir = Path.GetFullPath(Path.Combine(assemblyDir, "..", "..", "..", "Assets"));
+            AssetsDir = Path.GetFullPath(Path.Combine(assemblyDir, "..", "..", "..", "..", "Assets"));
         }
 
         /// <summary>

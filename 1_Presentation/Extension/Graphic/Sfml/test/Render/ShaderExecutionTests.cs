@@ -318,7 +318,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         public void SetUniform_Texture_DoesNotThrow()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
-            using Texture texture = new Texture(Path.Combine(Path.GetDirectoryName(typeof(ShaderExecutionTests).Assembly.Location), "..", "..", "..", "Assets", "tile000.bmp"));
+            using Texture texture = new Texture(Path.Combine(Path.GetDirectoryName(typeof(ShaderExecutionTests).Assembly.Location), "..", "..", "..", "..", "Assets", "tile000.bmp"));
             shader.SetUniform("tex", texture);
         }
 
@@ -470,7 +470,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         public void SetParameter_Texture_ThrowsEntryPointNotFound()
         {
             using Shader shader = Shader.FromString(null, null, FragmentSource);
-            using Texture texture = new Texture(Path.Combine(Path.GetDirectoryName(typeof(ShaderExecutionTests).Assembly.Location), "..", "..", "..", "Assets", "tile000.bmp"));
+            using Texture texture = new Texture(Path.Combine(Path.GetDirectoryName(typeof(ShaderExecutionTests).Assembly.Location), "..", "..", "..", "..", "Assets", "tile000.bmp"));
             Assert.Throws<EntryPointNotFoundException>(() => shader.SetParameter("tex", texture));
         }
 

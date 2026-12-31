@@ -135,7 +135,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         private static string ResolveBitmapPath()
         {
             string assemblyDirectory = Path.GetDirectoryName(typeof(TextureMainThreadWorker).Assembly.Location);
-            return Path.GetFullPath(Path.Combine(assemblyDirectory, "..", "..", "..", "Assets", "tile000.bmp"));
+            return Path.GetFullPath(Path.Combine(assemblyDirectory, "..", "..", "..", "..", "Assets", "tile000.bmp"));
         }
 
         /// <summary>

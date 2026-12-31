@@ -52,7 +52,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Audios
         static SoundBufferRemainingCoverageTests()
         {
             string assemblyDir = Path.GetDirectoryName(typeof(SoundBufferRemainingCoverageTests).Assembly.Location);
-            AssetsDir = Path.GetFullPath(Path.Combine(assemblyDir, "..", "..", "..", "Assets"));
+            AssetsDir = Path.GetFullPath(Path.Combine(assemblyDir, "..", "..", "..", "..", "Assets"));
         }
 
         /// <summary>

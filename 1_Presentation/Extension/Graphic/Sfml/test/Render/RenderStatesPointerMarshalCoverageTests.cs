@@ -56,7 +56,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         static RenderStatesPointerMarshalCoverageTests()
         {
             string assemblyDir = Path.GetDirectoryName(typeof(RenderStatesPointerMarshalCoverageTests).Assembly.Location);
-            AssetsDir = Path.GetFullPath(Path.Combine(assemblyDir, "..", "..", "..", "Assets"));
+            AssetsDir = Path.GetFullPath(Path.Combine(assemblyDir, "..", "..", "..", "..", "Assets"));
         }
 
         /// <summary>

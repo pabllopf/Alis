@@ -76,7 +76,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         private static string AssetPath(string name)
         {
             string assemblyDir = Path.GetDirectoryName(typeof(SpriteNativeAbiCoverageTests).Assembly.Location);
-            return Path.Combine(assemblyDir, "..", "..", "..", "Assets", name);
+            return Path.Combine(assemblyDir, "..", "..", "..", "..", "Assets", name);
         }
 
         /// <summary>

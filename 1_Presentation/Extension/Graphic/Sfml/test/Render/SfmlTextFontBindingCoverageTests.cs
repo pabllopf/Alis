@@ -50,7 +50,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Render
         static SfmlTextFontBindingCoverageTests()
         {
             string assemblyDir = Path.GetDirectoryName(typeof(SfmlTextFontBindingCoverageTests).Assembly.Location);
-            AssetsDir = Path.GetFullPath(Path.Combine(assemblyDir, "..", "..", "..", "Assets"));
+            AssetsDir = Path.GetFullPath(Path.Combine(assemblyDir, "..", "..", "..", "..", "Assets"));
         }
 
         /// <summary>

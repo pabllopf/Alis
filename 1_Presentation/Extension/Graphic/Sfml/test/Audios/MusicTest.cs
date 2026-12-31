@@ -52,7 +52,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Audios
         static MusicTest()
         {
             string assemblyDir = Path.GetDirectoryName(typeof(MusicTest).Assembly.Location);
-            AssetsDir = Path.GetFullPath(Path.Combine(assemblyDir, "..", "..", "..", "Assets"));
+            AssetsDir = Path.GetFullPath(Path.Combine(assemblyDir, "..", "..", "..", "..", "Assets"));
         }
 
         /// <summary>
