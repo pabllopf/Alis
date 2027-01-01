@@ -23,7 +23,6 @@
     <PropertyGroup>
         <VSTestLogger>trx%3bLogFileName=$(MSBuildProjectName).trx</VSTestLogger>
         <VSTestResultsDirectory>$(SolutionDir).test/$(TargetFramework)</VSTestResultsDirectory>
-        <VSTestResultsDirectory Condition="'$(AlisTestLibraryTargetFramework)' != ''">$(SolutionDir).test/$(TargetFramework)/$(AlisTestLibraryTargetFramework)</VSTestResultsDirectory>
     </PropertyGroup>
 
     <PropertyGroup>

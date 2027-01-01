@@ -501,6 +501,7 @@ namespace Alis.Core.Graphic.Ui
         {
             _imageCount = 0;
             Image currentImage = null;
+            bool currentSmooth = false;
             for (int i = 0; i < batch.Images.Count; i++)
             {
                 UiImage command = batch.Images[i];
@@ -509,19 +510,21 @@ namespace Alis.Core.Graphic.Ui
                     continue;
                 }
 
-                if (currentImage != null && !ReferenceEquals(currentImage, command.Image) && _imageCount > 0)
+                if (currentImage != null && _imageCount > 0 &&
+                    (!ReferenceEquals(currentImage, command.Image) || currentSmooth != command.Smooth))
                 {
-                    DrawImages(currentImage, viewportWidth, viewportHeight);
+                    DrawImages(currentImage, viewportWidth, viewportHeight, currentSmooth);
                     _imageCount = 0;
                 }
 
                 currentImage = command.Image;
+                currentSmooth = command.Smooth;
                 AppendImage(command);
             }
 
             if (currentImage != null && _imageCount > 0)
             {
-                DrawImages(currentImage, viewportWidth, viewportHeight);
+                DrawImages(currentImage, viewportWidth, viewportHeight, currentSmooth);
             }
 
             _imageCount = 0;
@@ -531,13 +534,19 @@ namespace Alis.Core.Graphic.Ui
         /// <param name="image">Image owning the texture.</param>
         /// <param name="viewportWidth">Logical viewport width.</param>
         /// <param name="viewportHeight">Logical viewport height.</param>
-        private static void DrawImages(Image image, int viewportWidth, int viewportHeight)
+        /// <param name="smooth">True to use linear texture filtering; false uses nearest filtering.</param>
+        private static void DrawImages(Image image, int viewportWidth, int viewportHeight, bool smooth = false)
         {
             if (!_imageTextures.TryGetValue(image, out uint texture))
             {
                 texture = TextureUploader.CreateTexture(image);
                 _imageTextures[image] = texture;
             }
+
+            TextureParameter filter = smooth ? TextureParameter.Linear : TextureParameter.Nearest;
+            Gl.GlBindTexture(TextureTarget.Texture2D, texture);
+            Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, filter);
+            Gl.GlTexParameteri(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, filter);
 
             Gl.GlUseProgram(_imageProgram);
             Gl.GlUniform2F(_imageViewportLocation, viewportWidth, viewportHeight);

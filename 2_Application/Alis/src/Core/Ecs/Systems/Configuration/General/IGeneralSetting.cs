@@ -85,5 +85,10 @@ namespace Alis.Core.Ecs.Systems.Configuration.General
         ///     Gets or sets the color of the Alis logo and wordmark in the launch splash.
         /// </summary>
         Color AlisBannerForegroundColor { get; set; }
+
+        /// <summary>
+        ///     Gets or sets how long the Alis launch splash remains visible in seconds.
+        /// </summary>
+        float AlisBannerDuration { get; set; }
     }
 }

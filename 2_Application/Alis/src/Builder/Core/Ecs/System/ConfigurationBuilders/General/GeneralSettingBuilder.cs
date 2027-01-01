@@ -49,7 +49,8 @@ namespace Alis.Builder.Core.Ecs.System.ConfigurationBuilders.General
         IIcon<GeneralSettingBuilder, string>,
         IShowAlisBanner<GeneralSettingBuilder, bool>,
         IAlisBannerBackgroundColor<GeneralSettingBuilder, Color>,
-        IAlisBannerForegroundColor<GeneralSettingBuilder, Color>
+        IAlisBannerForegroundColor<GeneralSettingBuilder, Color>,
+        IAlisBannerDuration<GeneralSettingBuilder, float>
     {
         /// <summary>
         ///     The general setting
@@ -158,6 +159,17 @@ namespace Alis.Builder.Core.Ecs.System.ConfigurationBuilders.General
         public GeneralSettingBuilder AlisBannerForegroundColor(Color color)
         {
             generalSetting.AlisBannerForegroundColor = color;
+            return this;
+        }
+
+        /// <summary>
+        ///     Sets how long the Alis launch splash remains visible in seconds.
+        /// </summary>
+        /// <param name="seconds">Splash duration in seconds.</param>
+        /// <returns>The general setting builder</returns>
+        public GeneralSettingBuilder AlisBannerDuration(float seconds)
+        {
+            generalSetting.AlisBannerDuration = seconds;
             return this;
         }
 

@@ -10,6 +10,25 @@ quality rules used by the test-quality analysis.
   `net10.0` (`dotnet test -f net10.0`); `net8.0` remains supported for
   compatibility. Test output paths include the target framework
   (`bin/<Configuration>/<RuntimeIdentifier>/lib/<TargetFramework>/`).
+- To exercise legacy library compilation while keeping the xUnit host runnable,
+  pass `-p:AlisTestLibraryTargetFramework=netstandard2.0`. The test host stays on
+  `net10.0`, but the referenced source library is restored and compiled for
+  `netstandard2.0` (including transitive framework libraries), and the test
+  compilation defines `NETSTANDARD2_0` so existing conditional guards match the
+  library build. Use it for realistic coverage of `#if NETSTANDARD2_0`,
+  `#if !NET5_0_OR_GREATER` and fallback implementation branches:
+
+```text
+dotnet test <test-project> -f net10.0 -p:AlisTestLibraryTargetFramework=netstandard2.0 --collect:"XPlat Code Coverage"
+```
+
+  Legacy runs isolate assets, outputs and TRX results under
+  `obj/<Configuration>-netstandard2.0/`,
+  `bin/<Configuration>/<RuntimeIdentifier>/lib/<TargetFramework>/netstandard2.0/`
+  and `.test/<TargetFramework>/netstandard2.0/`. Sample tests, Engine,
+  Installer, Benchmark and the net8-only Direct3D/Metal/OpenGL/Vulkan backend
+  extension tests remain on their modern target frameworks because their source
+  projects do not ship a `netstandard2.0` target.
 - Platform/native-dependent tests must use the existing conditional attributes
   (`Require*Fact`, `UnixOnly`, `WindowsOnly`, `MacOsOnly`, `RequiresDisplay`,
   `NativeImGuiFact`) so missing native libraries skip instead of failing.

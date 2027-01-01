@@ -34,23 +34,24 @@ using Alis.Core.Graphic.Ui;
 namespace Alis.Core.Ecs.Components.Ui
 {
     /// <summary>
-    ///     Draws the default Alis launch splash: a full-screen configurable background with the
-    ///     Alis logo and wordmark centered and tinted with a configurable foreground color.
-    ///     Visibility defaults to enabled and can be disabled through
-    ///     <see cref="Alis.Core.Ecs.Systems.Configuration.General.GeneralSetting.ShowAlisBanner" />.
+    ///     Draws the Alis startup splash: a full-screen configurable background with the
+    ///     anti-aliased Alis logo and wordmark centered and tinted with a configurable color.
+    ///     The splash is presented before the game runtime starts and defaults to 3 seconds;
+    ///     it can be disabled or configured through
+    ///     <see cref="Alis.Core.Ecs.Systems.Configuration.General.GeneralSetting" />.
     /// </summary>
     public static class AlisBanner
     {
         /// <summary>Wordmark displayed beside the Alis logo.</summary>
         public const string DisplayText = "Alis";
 
-        /// <summary>Total time in seconds the splash remains visible.</summary>
+        /// <summary>Default time in seconds the splash remains visible.</summary>
         public const float DefaultDuration = 3f;
 
-        /// <summary>Time in seconds the splash takes to fade in.</summary>
+        /// <summary>Maximum time in seconds the splash takes to fade in.</summary>
         public const float FadeInDuration = 0.35f;
 
-        /// <summary>Time in seconds the splash takes to fade out.</summary>
+        /// <summary>Maximum time in seconds the splash takes to fade out.</summary>
         public const float FadeOutDuration = 0.65f;
 
         /// <summary>Default full-screen background color of the splash (opaque black).</summary>
@@ -60,52 +61,85 @@ namespace Alis.Core.Ecs.Components.Ui
         public static Color DefaultForegroundColor => Color.White;
 
         /// <summary>
-        ///     Computes the splash opacity for the elapsed launch time.
+        ///     Computes the splash opacity for the elapsed startup time with the default duration.
         /// </summary>
-        /// <param name="elapsedSeconds">Seconds elapsed since the game started drawing.</param>
+        /// <param name="elapsedSeconds">Seconds elapsed since the splash started.</param>
         /// <returns>Opacity in the 0..1 range; zero outside the display window.</returns>
         public static float ResolveOpacity(float elapsedSeconds)
         {
-            if (elapsedSeconds <= 0f || elapsedSeconds >= DefaultDuration)
+            return ResolveOpacity(elapsedSeconds, DefaultDuration);
+        }
+
+        /// <summary>
+        ///     Computes the splash opacity for the elapsed startup time and configured duration.
+        /// </summary>
+        /// <param name="elapsedSeconds">Seconds elapsed since the splash started.</param>
+        /// <param name="durationSeconds">Total splash duration in seconds.</param>
+        /// <returns>Opacity in the 0..1 range; zero outside the display window.</returns>
+        public static float ResolveOpacity(float elapsedSeconds, float durationSeconds)
+        {
+            if (durationSeconds <= 0f || elapsedSeconds <= 0f || elapsedSeconds >= durationSeconds)
             {
                 return 0f;
             }
 
-            float fadeIn = Math.Min(1f, elapsedSeconds / FadeInDuration);
-            float fadeOut = Math.Min(1f, (DefaultDuration - elapsedSeconds) / FadeOutDuration);
+            float fadeInDuration = Math.Min(FadeInDuration, durationSeconds * 0.35f);
+            float fadeOutDuration = Math.Min(FadeOutDuration, durationSeconds * 0.35f);
+            float fadeIn = fadeInDuration <= 0f ? 1f : Math.Min(1f, elapsedSeconds / fadeInDuration);
+            float fadeOut = fadeOutDuration <= 0f ? 1f : Math.Min(1f, (durationSeconds - elapsedSeconds) / fadeOutDuration);
             return Math.Min(fadeIn, fadeOut);
         }
 
         /// <summary>
-        ///     Queues the splash background, centered Alis logo and wordmark with the default colors.
+        ///     Queues the splash background, centered Alis logo and wordmark with the default
+        ///     colors and duration.
         /// </summary>
         /// <param name="ui">Target immediate-mode UI batch.</param>
         /// <param name="viewportWidth">Logical viewport width in pixels.</param>
         /// <param name="viewportHeight">Logical viewport height in pixels.</param>
-        /// <param name="elapsedSeconds">Seconds elapsed since the game started drawing.</param>
+        /// <param name="elapsedSeconds">Seconds elapsed since the splash started.</param>
         public static void Render(UiBatch ui, int viewportWidth, int viewportHeight, float elapsedSeconds)
         {
-            Render(ui, viewportWidth, viewportHeight, elapsedSeconds, DefaultBackgroundColor, DefaultForegroundColor);
+            Render(ui, viewportWidth, viewportHeight, elapsedSeconds, DefaultDuration,
+                DefaultBackgroundColor, DefaultForegroundColor);
         }
 
         /// <summary>
-        ///     Queues the splash background, centered Alis logo and wordmark with explicit colors.
+        ///     Queues the splash background, centered Alis logo and wordmark with explicit colors
+        ///     and the default duration.
         /// </summary>
         /// <param name="ui">Target immediate-mode UI batch.</param>
         /// <param name="viewportWidth">Logical viewport width in pixels.</param>
         /// <param name="viewportHeight">Logical viewport height in pixels.</param>
-        /// <param name="elapsedSeconds">Seconds elapsed since the game started drawing.</param>
+        /// <param name="elapsedSeconds">Seconds elapsed since the splash started.</param>
         /// <param name="backgroundColor">Full-screen splash background color.</param>
         /// <param name="foregroundColor">Color applied to both the Alis logo and wordmark.</param>
         public static void Render(UiBatch ui, int viewportWidth, int viewportHeight, float elapsedSeconds,
             Color backgroundColor, Color foregroundColor)
+        {
+            Render(ui, viewportWidth, viewportHeight, elapsedSeconds, DefaultDuration, backgroundColor, foregroundColor);
+        }
+
+        /// <summary>
+        ///     Queues the splash background, centered Alis logo and wordmark with explicit
+        ///     duration and colors.
+        /// </summary>
+        /// <param name="ui">Target immediate-mode UI batch.</param>
+        /// <param name="viewportWidth">Logical viewport width in pixels.</param>
+        /// <param name="viewportHeight">Logical viewport height in pixels.</param>
+        /// <param name="elapsedSeconds">Seconds elapsed since the splash started.</param>
+        /// <param name="durationSeconds">Total splash duration in seconds.</param>
+        /// <param name="backgroundColor">Full-screen splash background color.</param>
+        /// <param name="foregroundColor">Color applied to both the Alis logo and wordmark.</param>
+        public static void Render(UiBatch ui, int viewportWidth, int viewportHeight, float elapsedSeconds,
+            float durationSeconds, Color backgroundColor, Color foregroundColor)
         {
             if (ui == null || viewportWidth <= 0 || viewportHeight <= 0)
             {
                 return;
             }
 
-            float opacity = ResolveOpacity(elapsedSeconds);
+            float opacity = ResolveOpacity(elapsedSeconds, durationSeconds);
             if (opacity <= 0f)
             {
                 return;
@@ -123,11 +157,11 @@ namespace Alis.Core.Ecs.Components.Ui
                 return;
             }
 
-            float logoSize = Clamp(viewportHeight * 0.24f, 64f, 240f);
-            float textScale = logoSize / (BitmapFont.LineHeight * 1.15f);
+            float logoSize = Clamp(viewportHeight * 0.24f, 64f, 360f);
+            float textHeight = logoSize * 0.82f;
+            float wordmarkWidth = textHeight * (AlisBannerWordmark.Width / (float) AlisBannerWordmark.Height);
             float gap = logoSize * 0.22f;
-            float textWidth = BitmapFont.MeasureWidth(DisplayText, textScale);
-            float totalWidth = logoSize + gap + textWidth;
+            float totalWidth = logoSize + gap + wordmarkWidth;
             float fit = 1f;
             float maxWidth = viewportWidth * 0.82f;
             float maxHeight = viewportHeight * 0.8f;
@@ -144,17 +178,18 @@ namespace Alis.Core.Ecs.Components.Ui
             if (fit < 1f)
             {
                 logoSize *= fit;
+                textHeight *= fit;
+                wordmarkWidth *= fit;
                 gap *= fit;
-                textScale *= fit;
-                textWidth = BitmapFont.MeasureWidth(DisplayText, textScale);
-                totalWidth = logoSize + gap + textWidth;
+                totalWidth = logoSize + gap + wordmarkWidth;
             }
 
             float startX = (viewportWidth - totalWidth) * 0.5f;
             float logoY = (viewportHeight - logoSize) * 0.5f;
-            float textY = (viewportHeight - BitmapFont.LineHeight * textScale) * 0.5f;
-            ui.Image(AlisBannerLogo.Logo, startX, logoY, logoSize, logoSize, foreground);
-            ui.Text(DisplayText, startX + logoSize + gap, textY, foreground, textScale, UiTextAlign.Left, false);
+            float wordmarkY = (viewportHeight - textHeight) * 0.5f;
+            ui.Image(AlisBannerLogo.Texture, startX, logoY, logoSize, logoSize, foreground, 0f, true);
+            ui.Image(AlisBannerWordmark.Texture, startX + logoSize + gap, wordmarkY, wordmarkWidth, textHeight,
+                foreground, 0f, true);
         }
 
         /// <summary>

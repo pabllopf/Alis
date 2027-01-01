@@ -32,6 +32,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using Alis.Core.Aspect.Data.Json;
 using Alis.Core.Aspect.Math.Definition;
+using Alis.Core.Ecs.Components.Ui;
 
 namespace Alis.Core.Ecs.Systems.Configuration.General
 {
@@ -50,7 +51,8 @@ namespace Alis.Core.Ecs.Systems.Configuration.General
         string icon,
         bool showAlisBanner = true,
         Color? alisBannerBackgroundColor = null,
-        Color? alisBannerForegroundColor = null) : IGeneralSetting, IJsonSerializable, IJsonDesSerializable<GeneralSetting>
+        Color? alisBannerForegroundColor = null,
+        float? alisBannerDuration = null) : IGeneralSetting, IJsonSerializable, IJsonDesSerializable<GeneralSetting>
     {
         /// <summary>
         ///     Initializes a new instance of the <see cref="GeneralSetting" /> class with default values.
@@ -114,6 +116,12 @@ namespace Alis.Core.Ecs.Systems.Configuration.General
         public Color AlisBannerForegroundColor { get; set; } = alisBannerForegroundColor ?? Color.White;
 
         /// <summary>
+        ///     Gets or sets how long the Alis launch splash remains visible in seconds.
+        ///     Three seconds by default.
+        /// </summary>
+        public float AlisBannerDuration { get; set; } = alisBannerDuration ?? AlisBanner.DefaultDuration;
+
+        /// <summary>
         ///     Ons the save
         /// </summary>
         internal void OnSave() => JsonNativeAot.SerializeToFile(this, nameof(GeneralSetting), "Data");
@@ -140,6 +148,7 @@ namespace Alis.Core.Ecs.Systems.Configuration.General
             yield return (nameof(ShowAlisBanner), ShowAlisBanner.ToString());
             yield return (nameof(AlisBannerBackgroundColor), FormatColor(AlisBannerBackgroundColor));
             yield return (nameof(AlisBannerForegroundColor), FormatColor(AlisBannerForegroundColor));
+            yield return (nameof(AlisBannerDuration), AlisBannerDuration.ToString("R", CultureInfo.InvariantCulture));
         }
 
         /// <summary>
@@ -157,7 +166,8 @@ namespace Alis.Core.Ecs.Systems.Configuration.General
             properties.TryGetValue(nameof(Icon), out string iconValue) ? iconValue : "app.jpeg",
             ParseShowAlisBanner(properties),
             ParseColor(properties, nameof(AlisBannerBackgroundColor), Color.Black),
-            ParseColor(properties, nameof(AlisBannerForegroundColor), Color.White)
+            ParseColor(properties, nameof(AlisBannerForegroundColor), Color.White),
+            ParseDuration(properties, nameof(AlisBannerDuration), AlisBanner.DefaultDuration)
         );
 
         /// <summary>
@@ -217,6 +227,25 @@ namespace Alis.Core.Ecs.Systems.Configuration.General
             }
 
             return new Color(r, g, b, a);
+        }
+
+        /// <summary>
+        ///     Parses a persisted non-negative splash duration, falling back when absent or invalid.
+        /// </summary>
+        /// <param name="properties">Deserialized property table.</param>
+        /// <param name="key">Property name holding the duration.</param>
+        /// <param name="fallback">Duration used when the value is missing or malformed.</param>
+        /// <returns>The parsed duration in seconds or the fallback.</returns>
+        private static float ParseDuration(Dictionary<string, string> properties, string key, float fallback)
+        {
+            if (!properties.TryGetValue(key, out string value) ||
+                !float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float duration) ||
+                float.IsNaN(duration) || float.IsInfinity(duration) || duration < 0f)
+            {
+                return fallback;
+            }
+
+            return duration;
         }
     }
 }

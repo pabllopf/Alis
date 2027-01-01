@@ -59,6 +59,9 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration
             Assert.Equal("GPL-3.0 license", setting.License);
             Assert.Equal("app.ico", setting.Icon);
             Assert.True(setting.ShowAlisBanner);
+            Assert.Equal(Alis.Core.Aspect.Math.Definition.Color.Black, setting.AlisBannerBackgroundColor);
+            Assert.Equal(Alis.Core.Aspect.Math.Definition.Color.White, setting.AlisBannerForegroundColor);
+            Assert.Equal(3f, setting.AlisBannerDuration);
         }
 
         /// <summary>
@@ -88,6 +91,9 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration
             Assert.Equal("MIT", properties[nameof(GeneralSetting.License)]);
             Assert.Equal("icon.png", properties[nameof(GeneralSetting.Icon)]);
             Assert.Equal("True", properties[nameof(GeneralSetting.ShowAlisBanner)]);
+            Assert.Equal("0,0,0,255", properties[nameof(GeneralSetting.AlisBannerBackgroundColor)]);
+            Assert.Equal("255,255,255,255", properties[nameof(GeneralSetting.AlisBannerForegroundColor)]);
+            Assert.Equal("3", properties[nameof(GeneralSetting.AlisBannerDuration)]);
         }
 
         /// <summary>
@@ -105,7 +111,8 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration
                 {nameof(GeneralSetting.Author), "Alice"},
                 {nameof(GeneralSetting.License), "Apache-2.0"},
                 {nameof(GeneralSetting.Icon), "demo.ico"},
-                {nameof(GeneralSetting.ShowAlisBanner), "false"}
+                {nameof(GeneralSetting.ShowAlisBanner), "false"},
+                {nameof(GeneralSetting.AlisBannerDuration), "1.5"}
             };
 
             GeneralSetting setting = ((IJsonDesSerializable<GeneralSetting>) new GeneralSetting())
@@ -119,6 +126,7 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration
             Assert.Equal("Apache-2.0", setting.License);
             Assert.Equal("demo.ico", setting.Icon);
             Assert.False(setting.ShowAlisBanner);
+            Assert.Equal(1.5f, setting.AlisBannerDuration);
         }
 
         /// <summary>

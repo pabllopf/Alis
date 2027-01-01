@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using Alis.Builder.Core.Ecs.System.ConfigurationBuilders.General;
+using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Ecs.Systems.Configuration.General;
 using Xunit;
 
@@ -151,6 +152,53 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration.General
         }
 
         /// <summary>
+        /// Tests that AlisBannerBackgroundColor sets the background color and returns the builder
+        /// </summary>
+        [Fact]
+        public void AlisBannerBackgroundColor_SetsColor_ReturnsBuilder()
+        {
+            GeneralSettingBuilder builder = new GeneralSettingBuilder();
+            Color color = new Color(12, 34, 56, 255);
+
+            GeneralSettingBuilder result = builder.AlisBannerBackgroundColor(color);
+            GeneralSetting setting = builder.Build();
+
+            Assert.Same(builder, result);
+            Assert.Equal(color, setting.AlisBannerBackgroundColor);
+        }
+
+        /// <summary>
+        /// Tests that AlisBannerForegroundColor sets the logo and text color and returns the builder
+        /// </summary>
+        [Fact]
+        public void AlisBannerForegroundColor_SetsColor_ReturnsBuilder()
+        {
+            GeneralSettingBuilder builder = new GeneralSettingBuilder();
+            Color color = new Color(200, 150, 100, 255);
+
+            GeneralSettingBuilder result = builder.AlisBannerForegroundColor(color);
+            GeneralSetting setting = builder.Build();
+
+            Assert.Same(builder, result);
+            Assert.Equal(color, setting.AlisBannerForegroundColor);
+        }
+
+        /// <summary>
+        /// Tests that AlisBannerDuration sets the duration and returns the builder
+        /// </summary>
+        [Fact]
+        public void AlisBannerDuration_SetsDuration_ReturnsBuilder()
+        {
+            GeneralSettingBuilder builder = new GeneralSettingBuilder();
+
+            GeneralSettingBuilder result = builder.AlisBannerDuration(2.25f);
+            GeneralSetting setting = builder.Build();
+
+            Assert.Same(builder, result);
+            Assert.Equal(2.25f, setting.AlisBannerDuration);
+        }
+
+        /// <summary>
         /// Tests that chaining all properties creates general setting
         /// </summary>
         [Fact]
@@ -166,8 +214,14 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration.General
                 .Icon("icon.png")
                 .Debug(true)
                 .ShowAlisBanner(false)
+                .AlisBannerBackgroundColor(Color.Red)
+                .AlisBannerForegroundColor(Color.White)
+                .AlisBannerDuration(4.5f)
                 .Build();
             Assert.False(result.ShowAlisBanner);
+            Assert.Equal(Color.Red, result.AlisBannerBackgroundColor);
+            Assert.Equal(Color.White, result.AlisBannerForegroundColor);
+            Assert.Equal(4.5f, result.AlisBannerDuration);
         }
     }
 }

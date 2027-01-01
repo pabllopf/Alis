@@ -183,14 +183,14 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         private int _lastWebGLRestoreSerial;
 
         /// <summary>
-        /// Elapsed seconds tracked for the "Made with Alis" launch banner.
-        /// </summary>
-        private float _alisBannerElapsed;
-
-        /// <summary>
-        /// Dedicated command batch used to draw the "Made with Alis" banner above game UI.
+        /// Dedicated command batch used to draw the Alis startup splash before the game starts.
         /// </summary>
         private readonly UiBatch _alisBannerBatch = new UiBatch();
+
+        /// <summary>
+        /// Indicates whether native graphics initialization has already been performed.
+        /// </summary>
+        private bool _initialized;
 
         /// <summary>
         /// Fallbacks the window width
@@ -410,6 +410,12 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         /// </summary>
         public override void OnInit()
         {
+            if (_initialized)
+            {
+                return;
+            }
+
+            _initialized = true;
             if (Context.Setting.Graphic.PreviewMode)
             {
                 Console.WriteLine("Preview mode enabled, skipping graphics initialization.");
@@ -471,7 +477,6 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         /// </summary>
         public override void OnStart()
         {
-            _alisBannerElapsed = 0f;
             _alisBannerBatch.Clear();
         }
 
@@ -604,49 +609,98 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
                 }
             }
 
-            if (Context.Ui.Count > 0)
+            if (Context.Ui.Count == 0)
             {
-                UiRenderer.Render(Context.Ui, width, height);
+                return;
             }
 
-            UpdateAlisBanner(width, height);
-            if (_alisBannerBatch.Count > 0)
-            {
-                UiRenderer.Render(_alisBannerBatch, width, height);
-            }
+            UiRenderer.Render(Context.Ui, width, height);
         }
 
         /// <summary>
-        ///     Advances the Alis launch banner timer and queues its overlay commands when enabled.
+        ///     Gets whether the graphic manager owns a native window able to present the startup splash.
+        /// </summary>
+        internal virtual bool CanPresentSplash => platform != null && Context != null && !Context.Setting.Graphic.PreviewMode;
+
+        /// <summary>
+        ///     Builds the startup splash commands for one frame using the configured colors and duration.
         /// </summary>
         /// <param name="width">Logical viewport width in pixels.</param>
         /// <param name="height">Logical viewport height in pixels.</param>
-        internal void UpdateAlisBanner(int width, int height)
+        /// <param name="elapsedSeconds">Seconds elapsed since the splash started.</param>
+        /// <param name="durationSeconds">Configured splash duration in seconds.</param>
+        internal void QueueSplashFrame(int width, int height, float elapsedSeconds, float durationSeconds)
         {
             _alisBannerBatch.Clear();
-            if (Context == null || Context.Setting == null || !Context.Setting.General.ShowAlisBanner)
+            if (Context == null || Context.Setting == null || !Context.Setting.General.ShowAlisBanner ||
+                durationSeconds <= 0f)
             {
                 return;
             }
 
-            float delta = Context.TimeManager != null ? Context.TimeManager.UnscaledDeltaTime : 0f;
-            if (delta > 0f)
-            {
-                _alisBannerElapsed += delta;
-            }
-
-            if (_alisBannerElapsed >= AlisBanner.DefaultDuration)
-            {
-                return;
-            }
-
-            AlisBanner.Render(_alisBannerBatch, width, height, _alisBannerElapsed,
+            AlisBanner.Render(_alisBannerBatch, width, height, elapsedSeconds, durationSeconds,
                 Context.Setting.General.AlisBannerBackgroundColor,
                 Context.Setting.General.AlisBannerForegroundColor);
         }
 
         /// <summary>
-        ///     Gets the command batch currently queued for the "Made with Alis" launch banner.
+        ///     Presents one splash frame in the native window before the game runtime starts.
+        /// </summary>
+        /// <param name="elapsedSeconds">Seconds elapsed since the splash started.</param>
+        /// <param name="durationSeconds">Configured splash duration in seconds.</param>
+        /// <returns>
+        ///     True while the window remains open and the frame was presented; false when the window
+        ///     closed or no native presentation surface is available.
+        /// </returns>
+        internal virtual bool PresentSplashFrame(float elapsedSeconds, float durationSeconds)
+        {
+            if (!CanPresentSplash)
+            {
+                return false;
+            }
+
+            bool running;
+            try
+            {
+                running = platform.PollEvents();
+            }
+            catch (Exception)
+            {
+                running = true;
+            }
+
+            if (!running)
+            {
+                Context.Exit();
+                return false;
+            }
+
+            RefreshViewportMetrics();
+            int width = WindowWidth;
+            int height = WindowHeight;
+            Color background = Context.Setting.General.AlisBannerBackgroundColor;
+            try
+            {
+                Gl.GlClearColor(background.R / 255.0f, background.G / 255.0f, background.B / 255.0f, 1f);
+                Gl.GlClear(ClearBufferMasks.ColorBufferBit);
+                QueueSplashFrame(width, height, elapsedSeconds, durationSeconds);
+                if (_alisBannerBatch.Count > 0)
+                {
+                    UiRenderer.Render(_alisBannerBatch, width, height);
+                }
+
+                platform.SwapBuffers();
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        ///     Gets the command batch currently queued for the Alis startup splash.
         /// </summary>
         internal UiBatch AlisBannerBatch => _alisBannerBatch;
 

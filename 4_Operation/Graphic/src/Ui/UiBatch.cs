@@ -188,8 +188,8 @@ namespace Alis.Core.Graphic.Ui
         /// <param name="height">Height in pixels.</param>
         /// <param name="tint">Multiplicative tint color.</param>
         /// <param name="background">True to render before solid geometry.</param>
-        public UiImage(GameImage image, float x, float y, float width, float height, Color tint, bool background)
-            : this(image, x, y, width, height, tint, background, 0f, 0f, image != null ? image.Width : 0f, image != null ? image.Height : 0f, 0f)
+        public UiImage(GameImage image, float x, float y, float width, float height, Color tint, bool background, bool smooth = false)
+            : this(image, x, y, width, height, tint, background, 0f, 0f, image != null ? image.Width : 0f, image != null ? image.Height : 0f, 0f, smooth)
         {
         }
 
@@ -206,8 +206,10 @@ namespace Alis.Core.Graphic.Ui
         /// <param name="sourceWidth">Source rectangle width in image pixels.</param>
         /// <param name="sourceHeight">Source rectangle height in image pixels.</param>
         /// <param name="rotationDegrees">Clockwise rotation around the destination center in degrees.</param>
+        /// <param name="smooth">True to sample the texture with linear filtering; false uses nearest filtering.</param>
         public UiImage(GameImage image, float x, float y, float width, float height, Color tint, bool background,
-            float sourceX, float sourceY, float sourceWidth, float sourceHeight, float rotationDegrees = 0f)
+            float sourceX, float sourceY, float sourceWidth, float sourceHeight, float rotationDegrees = 0f,
+            bool smooth = false)
         {
             Image = image;
             X = x;
@@ -221,6 +223,7 @@ namespace Alis.Core.Graphic.Ui
             SourceWidth = sourceWidth;
             SourceHeight = sourceHeight;
             RotationDegrees = rotationDegrees;
+            Smooth = smooth;
         }
 
         /// <summary>Gets the image to draw.</summary>
@@ -258,6 +261,9 @@ namespace Alis.Core.Graphic.Ui
 
         /// <summary>Gets the clockwise rotation around the destination center in degrees.</summary>
         public float RotationDegrees { get; }
+
+        /// <summary>Gets whether the image texture uses linear filtering instead of nearest filtering.</summary>
+        public bool Smooth { get; }
     }
 
     /// <summary>
@@ -416,9 +422,11 @@ namespace Alis.Core.Graphic.Ui
         /// <param name="height">Height in pixels.</param>
         /// <param name="tint">Optional multiplicative tint; white when omitted.</param>
         /// <param name="rotationDegrees">Clockwise rotation around the destination center in degrees.</param>
-        public void Image(GameImage image, float x, float y, float width, float height, Color? tint = null, float rotationDegrees = 0f)
+        /// <param name="smooth">True to sample the texture with linear filtering; false uses nearest filtering.</param>
+        public void Image(GameImage image, float x, float y, float width, float height, Color? tint = null,
+            float rotationDegrees = 0f, bool smooth = false)
         {
-            QueueImage(image, x, y, width, height, tint ?? new Color(255, 255, 255, 255), false, 0f, 0f, image != null ? image.Width : 0f, image != null ? image.Height : 0f, rotationDegrees);
+            QueueImage(image, x, y, width, height, tint ?? new Color(255, 255, 255, 255), false, 0f, 0f, image != null ? image.Width : 0f, image != null ? image.Height : 0f, rotationDegrees, smooth);
         }
 
         /// <summary>Queues a source-rectangle image command drawn after lines and before text.</summary>
@@ -455,8 +463,9 @@ namespace Alis.Core.Graphic.Ui
         /// <param name="sourceWidth">The source width</param>
         /// <param name="sourceHeight">The source height</param>
         /// <param name="rotationDegrees">The rotation degrees</param>
+        /// <param name="smooth">Whether to use linear texture filtering instead of nearest filtering.</param>
         private void QueueImage(GameImage image, float x, float y, float width, float height, Color tint, bool background,
-            float sourceX, float sourceY, float sourceWidth, float sourceHeight, float rotationDegrees)
+            float sourceX, float sourceY, float sourceWidth, float sourceHeight, float rotationDegrees, bool smooth = false)
         {
             if (image == null || width <= 0f || height <= 0f || tint.A == 0 || image.Data == null || image.Width <= 0 || image.Height <= 0)
             {
@@ -495,7 +504,7 @@ namespace Alis.Core.Graphic.Ui
             }
 
             _images.Add(new UiImage(image, x, y, width, height, tint, background,
-                safeSourceX, safeSourceY, safeSourceWidth, safeSourceHeight, rotationDegrees));
+                safeSourceX, safeSourceY, safeSourceWidth, safeSourceHeight, rotationDegrees, smooth));
         }
 
         /// <summary>
@@ -560,7 +569,7 @@ namespace Alis.Core.Graphic.Ui
                 UiImage im = images[i];
                 images[i] = new UiImage(im.Image, im.X * factor + offsetX, im.Y * factor + offsetY,
                     im.Width * factor, im.Height * factor, im.Tint, im.Background,
-                    im.SourceX, im.SourceY, im.SourceWidth, im.SourceHeight, im.RotationDegrees);
+                    im.SourceX, im.SourceY, im.SourceWidth, im.SourceHeight, im.RotationDegrees, im.Smooth);
             }
 #else
             for (int i = 0; i < _rects.Count; i++)
@@ -587,7 +596,7 @@ namespace Alis.Core.Graphic.Ui
                 UiImage im = _images[i];
                 _images[i] = new UiImage(im.Image, im.X * factor + offsetX, im.Y * factor + offsetY,
                     im.Width * factor, im.Height * factor, im.Tint, im.Background,
-                    im.SourceX, im.SourceY, im.SourceWidth, im.SourceHeight, im.RotationDegrees);
+                    im.SourceX, im.SourceY, im.SourceWidth, im.SourceHeight, im.RotationDegrees, im.Smooth);
             }
 #endif
         }

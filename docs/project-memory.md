@@ -160,6 +160,21 @@ Recommended focused test gate: `dotnet test <test-project> -f net10.0`
 `.test/<TargetFramework>/`. Test projects target `net8.0;net10.0` by default
 (platform tests may skip via attributes).
 
+Legacy `netstandard2.0` library test mode is opt-in with
+`-p:AlisTestLibraryTargetFramework=netstandard2.0`. The xUnit host remains on
+`net10.0`, the module source library (and transitive framework libraries) is
+restored/built for `netstandard2.0`, and the test compilation defines
+`NETSTANDARD2_0` so conditional branches and test guards match the legacy
+build. Assets, outputs and TRX files are isolated under
+`obj/<Configuration>-netstandard2.0/`,
+`bin/<Configuration>/<RuntimeIdentifier>/lib/<TargetFramework>/netstandard2.0/`
+and `.test/<TargetFramework>/netstandard2.0/`. All 33 non-sample module test
+projects pass in this mode; sample tests, Engine, Installer, Benchmark and the
+net8-only Direct3D/Metal/OpenGL/Vulkan backend tests stay on modern TFMs.
+The ECS generator emits a file-local `ModuleInitializerAttribute` polyfill in
+its generated registry so `netstandard2.0` libraries and modern test hosts
+never collide on `System.Runtime.CompilerServices.ModuleInitializerAttribute`.
+
 Platform/sample commands:
 
 ```bash
@@ -291,17 +306,29 @@ Catalog: `docs/implementation/generator-catalog.md`.
 
 ## 8. Current State and Recent Work
 
-- **Default "Made with Alis" launch banner (Jan 2027)**: every game using the
-  `Alis` runtime now shows a fade-in/hold/fade-out banner with the text
-  `Made with Alis` during the first 3 seconds (`AlisBanner` in
-  `2_Application/Alis/src/Core/Ecs/Components/Ui/AlisBanner.cs`, rendered by
-  `GraphicManager` in a dedicated overlay batch above game UI and scene).
-  `GeneralSetting.ShowAlisBanner` defaults to `true`, persists through
-  `GeneralSetting` JSON, and can be disabled with
-  `.Settings(settings => settings.General(general => general.ShowAlisBanner(false)))`
-  or by setting `ShowAlisBanner = false`; the builder implements the new
-  `IShowAlisBanner` fluent word. `Alis.Test` covers banner rendering, timing,
-  opt-out, serialization and defaults.
+- **Default Alis launch splash (Jan 2027)**: every game using the `Alis` runtime
+  presents a pre-game full-screen splash before any scene, audio or gameplay
+  component starts (`GraphicManager.OnInit` creates the window, then
+  `ContextHandler` drives `PresentSplashFrame` until the configured duration
+  elapses before running `internalRuntime.OnInit/OnAwake/OnStart`). The splash
+  fills the screen with a configurable background color (default opaque black)
+  and centers the embedded white Alis logo silhouette plus an anti-aliased
+  `Alis` wordmark tinted with a configurable foreground color (default opaque
+  white). The logo and wordmark masks are embedded as C# data in
+  `AlisBannerLogo.cs`/`AlisBannerWordmark.cs`; `UiBatch.Image(..., smooth: true)`
+  uses OpenGL linear filtering so the marks stay crisp instead of pixel-art.
+  `GeneralSetting.ShowAlisBanner` defaults to `true`,
+  `AlisBannerDuration` defaults to `3f` seconds, and all three options persist
+  through `GeneralSetting` JSON. Configure with
+  `.Settings(settings => settings.General(general => general
+  .ShowAlisBanner(true).AlisBannerDuration(3f)
+  .AlisBannerBackgroundColor(Color.Black)
+  .AlisBannerForegroundColor(Color.White)))` or the matching
+  `GeneralSetting` properties; the builder implements `IShowAlisBanner`,
+  `IAlisBannerDuration`, `IAlisBannerBackgroundColor` and
+  `IAlisBannerForegroundColor`. `Alis.Test` covers splash rendering, centering,
+  custom durations/colors, opt-out, pre-game ordering, serialization and
+  defaults.
 
 Recent commits (Dec 2026) focused on:
 
@@ -324,6 +351,12 @@ Recent commits (Dec 2026) focused on:
 
 ## 9. Known Caveats / Landmines
 
+- **Legacy netstandard tests are opt-in**: run module tests with
+  `-p:AlisTestLibraryTargetFramework=netstandard2.0`; do not add `netstandard2.0`
+  directly to test project `TargetFrameworks` because netstandard is not a
+  runnable test-host target. Some APIs used by tests only exist on modern TFMs
+  (for example `Vertices.AsSpan`, `McpHttpServer`, `Marshal.PtrToStringUTF8`)
+  and are guarded in tests or use compatibility fallbacks in source libraries.
 - **Unresolved merge markers in docs**: `docs/implementation/alis2d-progress.md`
   lines ~192–214 contain `<<<<<<< HEAD` / `=======` / `>>>>>>>` conflict markers
   around the GameObject context menu vs. app icon redesign sections. Do not

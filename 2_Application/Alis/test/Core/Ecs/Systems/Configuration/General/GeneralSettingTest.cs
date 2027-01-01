@@ -30,6 +30,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Alis.Core.Aspect.Data.Json;
+using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Ecs.Systems.Configuration.General;
 using Xunit;
 
@@ -55,6 +56,9 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration.General
             Assert.Equal("GPL-3.0 license", setting.License);
             Assert.Equal("app.ico", setting.Icon);
             Assert.True(setting.ShowAlisBanner);
+            Assert.Equal(Color.Black, setting.AlisBannerBackgroundColor);
+            Assert.Equal(Color.White, setting.AlisBannerForegroundColor);
+            Assert.Equal(3f, setting.AlisBannerDuration);
         }
 
         /// <summary>
@@ -72,17 +76,26 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration.General
             Assert.Equal("MIT", setting.License);
             Assert.Equal("icon.png", setting.Icon);
             Assert.True(setting.ShowAlisBanner);
+            Assert.Equal(Color.Black, setting.AlisBannerBackgroundColor);
+            Assert.Equal(Color.White, setting.AlisBannerForegroundColor);
+            Assert.Equal(3f, setting.AlisBannerDuration);
         }
 
         /// <summary>
-        ///     Tests that the custom constructor stores an explicit banner visibility flag.
+        ///     Tests that the custom constructor stores explicit banner options.
         /// </summary>
         [Fact]
-        public void CustomConstructor_WithBannerFlag_ShouldStoreValue()
+        public void CustomConstructor_WithBannerOptions_ShouldStoreValues()
         {
-            GeneralSetting setting = new GeneralSetting(false, "Test", "Desc", "1.0", "Author", "MIT", "icon.png", false);
+            Color background = new Color(10, 20, 30, 255);
+            Color foreground = new Color(200, 210, 220, 128);
+            GeneralSetting setting = new GeneralSetting(false, "Test", "Desc", "1.0", "Author", "MIT", "icon.png",
+                false, background, foreground, 2.5f);
 
             Assert.False(setting.ShowAlisBanner);
+            Assert.Equal(background, setting.AlisBannerBackgroundColor);
+            Assert.Equal(foreground, setting.AlisBannerForegroundColor);
+            Assert.Equal(2.5f, setting.AlisBannerDuration);
         }
 
         /// <summary>
@@ -96,12 +109,13 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration.General
         }
 
         /// <summary>
-        ///     Tests that GetSerializableProperties returns all 8 properties.
+        ///     Tests that GetSerializableProperties returns all 11 properties.
         /// </summary>
         [Fact]
         public void GetSerializableProperties_ShouldReturnAllProperties()
         {
-            GeneralSetting setting = new GeneralSetting(true, "TestName", "TestDesc", "2.0", "TestAuthor", "MIT", "test.ico", false);
+            GeneralSetting setting = new GeneralSetting(true, "TestName", "TestDesc", "2.0", "TestAuthor", "MIT",
+                "test.ico", false, new Color(10, 20, 30, 255), new Color(200, 210, 220, 128), 1.5f);
             IJsonSerializable serializable = setting;
 
             List<(string PropertyName, string Value)> properties = serializable.GetSerializableProperties().ToList();
@@ -114,7 +128,10 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration.General
             Assert.Contains(properties, p => p.PropertyName == "License" && p.Value == "MIT");
             Assert.Contains(properties, p => p.PropertyName == "Icon" && p.Value == "test.ico");
             Assert.Contains(properties, p => p.PropertyName == "ShowAlisBanner" && p.Value == "False");
-            Assert.Equal(8, properties.Count);
+            Assert.Contains(properties, p => p.PropertyName == "AlisBannerBackgroundColor" && p.Value == "10,20,30,255");
+            Assert.Contains(properties, p => p.PropertyName == "AlisBannerForegroundColor" && p.Value == "200,210,220,128");
+            Assert.Contains(properties, p => p.PropertyName == "AlisBannerDuration" && p.Value == "1.5");
+            Assert.Equal(11, properties.Count);
         }
 
         /// <summary>
@@ -136,7 +153,10 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration.General
             Assert.Contains(properties, p => p.PropertyName == "License" && p.Value == "GPL-3.0 license");
             Assert.Contains(properties, p => p.PropertyName == "Icon" && p.Value == "app.ico");
             Assert.Contains(properties, p => p.PropertyName == "ShowAlisBanner" && p.Value == "True");
-            Assert.Equal(8, properties.Count);
+            Assert.Contains(properties, p => p.PropertyName == "AlisBannerBackgroundColor" && p.Value == "0,0,0,255");
+            Assert.Contains(properties, p => p.PropertyName == "AlisBannerForegroundColor" && p.Value == "255,255,255,255");
+            Assert.Contains(properties, p => p.PropertyName == "AlisBannerDuration" && p.Value == "3");
+            Assert.Equal(11, properties.Count);
         }
 
         /// <summary>
@@ -154,7 +174,10 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration.General
                 { "Author", "CustomAuthor" },
                 { "License", "Apache-2.0" },
                 { "Icon", "custom.ico" },
-                { "ShowAlisBanner", "false" }
+                { "ShowAlisBanner", "false" },
+                { "AlisBannerBackgroundColor", "10,20,30,255" },
+                { "AlisBannerForegroundColor", "200,210,220,128" },
+                { "AlisBannerDuration", "2.5" }
             };
 
             IJsonDesSerializable<GeneralSetting> deserializable = new GeneralSetting();
@@ -168,6 +191,9 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration.General
             Assert.Equal("Apache-2.0", result.License);
             Assert.Equal("custom.ico", result.Icon);
             Assert.False(result.ShowAlisBanner);
+            Assert.Equal(new Color(10, 20, 30, 255), result.AlisBannerBackgroundColor);
+            Assert.Equal(new Color(200, 210, 220, 128), result.AlisBannerForegroundColor);
+            Assert.Equal(2.5f, result.AlisBannerDuration);
         }
 
         /// <summary>
@@ -189,6 +215,9 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration.General
             Assert.Equal("GPL-3.0 license", result.License);
             Assert.Equal("app.jpeg", result.Icon);
             Assert.True(result.ShowAlisBanner);
+            Assert.Equal(Color.Black, result.AlisBannerBackgroundColor);
+            Assert.Equal(Color.White, result.AlisBannerForegroundColor);
+            Assert.Equal(3f, result.AlisBannerDuration);
         }
 
         /// <summary>
@@ -231,6 +260,9 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration.General
             Assert.Equal("GPL-3.0 license", result.License);
             Assert.Equal("app.jpeg", result.Icon);
             Assert.True(result.ShowAlisBanner);
+            Assert.Equal(Color.Black, result.AlisBannerBackgroundColor);
+            Assert.Equal(Color.White, result.AlisBannerForegroundColor);
+            Assert.Equal(3f, result.AlisBannerDuration);
         }
 
         /// <summary>
@@ -248,6 +280,42 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration.General
                 .CreateFromProperties(properties);
 
             Assert.True(result.ShowAlisBanner);
+        }
+
+        /// <summary>
+        ///     Tests that CreateFromProperties falls back to default banner colors when values are invalid.
+        /// </summary>
+        [Fact]
+        public void CreateFromProperties_WithInvalidBannerColors_ShouldUseDefaults()
+        {
+            Dictionary<string, string> properties = new Dictionary<string, string>
+            {
+                { "AlisBannerBackgroundColor", "not-a-color" },
+                { "AlisBannerForegroundColor", "1,2,3" },
+                { "AlisBannerDuration", "not-a-number" }
+            };
+
+            GeneralSetting result = ((IJsonDesSerializable<GeneralSetting>) new GeneralSetting())
+                .CreateFromProperties(properties);
+
+            Assert.Equal(Color.Black, result.AlisBannerBackgroundColor);
+            Assert.Equal(Color.White, result.AlisBannerForegroundColor);
+            Assert.Equal(3f, result.AlisBannerDuration);
+        }
+
+        /// <summary>
+        ///     Tests that CreateFromProperties rejects negative and non-finite splash durations.
+        /// </summary>
+        [Fact]
+        public void CreateFromProperties_WithInvalidBannerDurationRange_ShouldUseDefault()
+        {
+            GeneralSetting negative = ((IJsonDesSerializable<GeneralSetting>) new GeneralSetting())
+                .CreateFromProperties(new Dictionary<string, string> { { "AlisBannerDuration", "-1" } });
+            GeneralSetting notANumber = ((IJsonDesSerializable<GeneralSetting>) new GeneralSetting())
+                .CreateFromProperties(new Dictionary<string, string> { { "AlisBannerDuration", "NaN" } });
+
+            Assert.Equal(3f, negative.AlisBannerDuration);
+            Assert.Equal(3f, notANumber.AlisBannerDuration);
         }
     }
 }

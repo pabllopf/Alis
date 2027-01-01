@@ -77,14 +77,8 @@ namespace Alis.Core.Ecs.Generator
 
             IncrementalValueProvider<ImmutableArray<ComponentUpdateItemModel>> allModels = models.Where(m => !m.IsDefault).Collect();
 
-            IncrementalValueProvider<bool> needsModuleInitializerPolyfill = context.CompilationProvider.Select(
-                static (compilation, _) => compilation.GetTypeByMetadataName("System.Runtime.CompilerServices.ModuleInitializerAttribute") is null);
-
-            IncrementalValueProvider<SourceOutput> mainRegistrationFile = allModels.Combine(needsModuleInitializerPolyfill).Select((pair, ct) =>
-                GenerateMonolithicRegistrationFile(
-                    pair.Left.Where(c => !c.HasFlag(UpdateModelFlags.IsSelfInit)).ToImmutableArray(),
-                    pair.Right,
-                    ct)
+            IncrementalValueProvider<SourceOutput> mainRegistrationFile = allModels.Select((im, ct) =>
+                GenerateMonolithicRegistrationFile(im.Where(c => !c.HasFlag(UpdateModelFlags.IsSelfInit)).ToImmutableArray(), ct)
             );
 
             context.RegisterImplementationSourceOutput(mainRegistrationFile, RegisterSource);
@@ -359,10 +353,9 @@ string @namespace = null;
         ///     Generates the monolithic registration file using the specified models
         /// </summary>
         /// <param name="models">The models</param>
-        /// <param name="includeModuleInitializerPolyfill">Whether the compilation lacks the framework module initializer attribute and needs a file-local polyfill</param>
         /// <param name="ct">The ct</param>
         /// <returns>The source output</returns>
-        private static SourceOutput GenerateMonolithicRegistrationFile(ImmutableArray<ComponentUpdateItemModel> models, bool includeModuleInitializerPolyfill, CancellationToken ct)
+        private static SourceOutput GenerateMonolithicRegistrationFile(ImmutableArray<ComponentUpdateItemModel> models, CancellationToken ct)
         {
             if (models.Length == 0)
             {
@@ -404,21 +397,18 @@ string @namespace = null;
                 .Unscope()
                 .Unscope();
 
-            if (includeModuleInitializerPolyfill)
-            {
-                cb
-                    .AppendLine()
-                    .AppendLine("namespace System.Runtime.CompilerServices")
-                    .AppendLine("{")
-                    .AppendLine("    /// <summary>")
-                    .AppendLine("    ///     File-local module initializer attribute used when the target framework does not provide one.")
-                    .AppendLine("    /// </summary>")
-                    .AppendLine("    [global::System.AttributeUsage(global::System.AttributeTargets.Method, Inherited = false)]")
-                    .AppendLine("    file sealed class ModuleInitializerAttribute : global::System.Attribute")
-                    .AppendLine("    {")
-                    .AppendLine("    }")
-                    .AppendLine("}");
-            }
+            cb
+                .AppendLine()
+                .AppendLine("namespace System.Runtime.CompilerServices")
+                .AppendLine("{")
+                .AppendLine("    /// <summary>")
+                .AppendLine("    ///     File-local module initializer attribute used so target frameworks without a built-in attribute still emit the module initializer.")
+                .AppendLine("    /// </summary>")
+                .AppendLine("    [global::System.AttributeUsage(global::System.AttributeTargets.Method, Inherited = false)]")
+                .AppendLine("    file sealed class ModuleInitializerAttribute : global::System.Attribute")
+                .AppendLine("    {")
+                .AppendLine("    }")
+                .AppendLine("}");
 
             string source = cb.ToString();
             cb.Clear();

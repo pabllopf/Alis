@@ -211,6 +211,7 @@ namespace Alis.Extension.Ai.Agent.Test
             }
         }
 
+#if !NETSTANDARD2_0
         /// <summary>
         ///     Verifies HTTP server constructor defaults, invalid ports and stop-before-start safety.
         /// </summary>
@@ -240,5 +241,6 @@ namespace Alis.Extension.Ai.Agent.Test
             Assert.Contains("between 1 and 65535", largeError);
             Assert.False(tooLarge.IsRunning);
         }
+#endif
     }
 }

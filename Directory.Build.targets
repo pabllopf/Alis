@@ -38,6 +38,7 @@
         !$(AlisProjectDirNormalized.Contains('/Graphic/Vulkan/'))
         ">
         <OutDir>bin/$(Configuration)/$(RuntimeIdentifier)/lib/$(TargetFramework)/$(AlisTestLibraryTargetFramework)/</OutDir>
+        <VSTestResultsDirectory>$(SolutionDir).test/$(TargetFramework)/$(AlisTestLibraryTargetFramework)/</VSTestResultsDirectory>
         <DefineConstants>$(DefineConstants);$(AlisTestLibraryTargetFramework.Replace('.','_').ToUpperInvariant())</DefineConstants>
     </PropertyGroup>
 

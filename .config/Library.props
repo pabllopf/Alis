@@ -61,14 +61,6 @@
             '$(TargetFrameworks)' != '' AND
             !$(TargetFrameworks.Contains('$(AlisTestLibraryTargetFramework)'))
             ">$(TargetFrameworks);$(AlisTestLibraryTargetFramework)</TargetFrameworks>
-
-        <!--
-            Legacy test libraries run inside a modern test host that already provides
-            the System.Runtime.CompilerServices compatibility types. Flag the library
-            build so internal polyfills that would be visible through InternalsVisibleTo
-            do not collide with the host framework types (for example ModuleInitializerAttribute).
-        -->
-        <DefineConstants Condition="'$(AlisTestLibraryTargetFramework)' != ''">$(DefineConstants);ALIS_LEGACY_TEST_LIBRARY</DefineConstants>
     </PropertyGroup>
 
 

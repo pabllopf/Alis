@@ -123,6 +123,7 @@ namespace Sample
             string registry = GetGeneratedText(result, "AlisComponentRegistry.g.cs");
             Assert.Contains("internal static class AlisComponentRegistry", registry);
             Assert.Contains("internal static void RegisterAll()", registry);
+            Assert.Contains("file sealed class ModuleInitializerAttribute", registry);
             Assert.Contains("GenerationServices.RegisterType(typeof(global::Sample.UpdateComponent), new UpdateRunnerFactory<global::Sample.UpdateComponent>());", registry);
             Assert.Contains("GenerationServices.RegisterType(typeof(global::Sample.InitComponent), new NoneUpdateRunnerFactory<global::Sample.InitComponent>());", registry);
             Assert.Contains("GenerationServices.RegisterInit<global::Sample.InitComponent>();", registry);

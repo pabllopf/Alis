@@ -622,6 +622,7 @@ namespace Alis.Extension.Ai.Agent.Test
             }
         }
 
+#if !NETSTANDARD2_0
         /// <summary>
         /// Tests that http server and client exchange authenticated mcp messages
         /// </summary>
@@ -675,6 +676,7 @@ namespace Alis.Extension.Ai.Agent.Test
                 listener?.Dispose();
             }
         }
+#endif
 
         /// <summary>
         /// Tests that stdio client transport reports startup errors and disposes

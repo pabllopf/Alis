@@ -31,6 +31,7 @@ using System;
 using System.Diagnostics;
 using System.Threading;
 using Alis.Core.Ecs.Systems.Configuration;
+using Alis.Core.Ecs.Systems.Configuration.General;
 using Alis.Core.Ecs.Systems.Execution;
 using Alis.Core.Ecs.Systems.Manager;
 using Alis.Core.Ecs.Systems.Manager.Time;
@@ -83,6 +84,26 @@ namespace Alis.Core.Ecs.Systems.Scope
         /// </summary>
         internal float smoothDeltaTimeSum;
 
+        /// <summary>
+        ///     Indicates whether the game runtime has completed OnInit, OnAwake and OnStart.
+        /// </summary>
+        private bool _runtimeInitialized;
+
+        /// <summary>
+        ///     Indicates whether the startup splash is currently being presented.
+        /// </summary>
+        private bool _startupSplashActive;
+
+        /// <summary>
+        ///     Indicates whether the startup splash phase has finished or was skipped.
+        /// </summary>
+        private bool _startupSplashCompleted;
+
+        /// <summary>
+        ///     High-resolution timestamp captured when the startup splash began.
+        /// </summary>
+        private long _startupSplashStartTimestamp;
+
 #if ANDROID || IOS
         /// <summary>Handler stepped by the native mobile GL view callback.</summary>
         private static ContextHandler _mobileHandler;
@@ -132,13 +153,10 @@ namespace Alis.Core.Ecs.Systems.Scope
             InternalRuntime<AManager> internalRuntime = _context.InternalRuntime;
             TimeManager timeManager = _context.TimeManager;
 
-            internalRuntime.OnInit();
-            internalRuntime.OnAwake();
-            internalRuntime.OnStart();
-
-            currentTime = timeManager.Clock.Elapsed.TotalSeconds;
-            accumulator = 0;
-            lastTime = timeManager.Clock.Elapsed.TotalSeconds;
+            _runtimeInitialized = false;
+            _startupSplashActive = false;
+            _startupSplashCompleted = false;
+            _context.GraphicManager.OnInit();
 
 #if browserwasm
             if (OperatingSystem.IsBrowser())
@@ -162,8 +180,75 @@ namespace Alis.Core.Ecs.Systems.Scope
                 RunFrame(internalRuntime, timeManager);
             }
 
-            internalRuntime.OnStop();
-            internalRuntime.OnExit();
+            if (_runtimeInitialized)
+            {
+                internalRuntime.OnStop();
+                internalRuntime.OnExit();
+            }
+        }
+
+        /// <summary>
+        ///     Initializes the runtime managers and resets frame timing after the startup splash.
+        /// </summary>
+        /// <param name="internalRuntime">The internal runtime.</param>
+        /// <param name="timeManager">The time manager.</param>
+        private void InitializeRuntime(InternalRuntime<AManager> internalRuntime, TimeManager timeManager)
+        {
+            internalRuntime.OnInit();
+            internalRuntime.OnAwake();
+            internalRuntime.OnStart();
+
+            currentTime = timeManager.Clock.Elapsed.TotalSeconds;
+            accumulator = 0;
+            lastTime = timeManager.Clock.Elapsed.TotalSeconds;
+            _runtimeInitialized = true;
+        }
+
+        /// <summary>
+        ///     Advances the startup splash phase before the game is initialized.
+        /// </summary>
+        /// <returns>
+        ///     True when the splash phase has completed and the game runtime can initialize; false
+        ///     while another splash frame must be presented or the window closed.
+        /// </returns>
+        private bool AdvanceStartupSplash()
+        {
+            if (_startupSplashCompleted)
+            {
+                return true;
+            }
+
+            GeneralSetting general = _context.Setting.General;
+            if (!general.ShowAlisBanner || general.AlisBannerDuration <= 0f ||
+                _context.Setting.Graphic.PreviewMode || !_context.GraphicManager.CanPresentSplash)
+            {
+                _startupSplashCompleted = true;
+                return true;
+            }
+
+            if (!_startupSplashActive)
+            {
+                _startupSplashActive = true;
+                _startupSplashStartTimestamp = Stopwatch.GetTimestamp();
+            }
+
+            double elapsedSeconds = (Stopwatch.GetTimestamp() - _startupSplashStartTimestamp) /
+                                    (double) Stopwatch.Frequency;
+            if (elapsedSeconds >= general.AlisBannerDuration)
+            {
+                _startupSplashActive = false;
+                _startupSplashCompleted = true;
+                return true;
+            }
+
+            if (_context.GraphicManager.PresentSplashFrame((float) elapsedSeconds, general.AlisBannerDuration))
+            {
+                return false;
+            }
+
+            _startupSplashActive = false;
+            _startupSplashCompleted = true;
+            return _context.IsRunning;
         }
 
 #if ANDROID || IOS
@@ -303,6 +388,20 @@ namespace Alis.Core.Ecs.Systems.Scope
         private void RunFrame(InternalRuntime<AManager> internalRuntime, TimeManager timeManager)
         {
                 long frameStartTimestamp = Stopwatch.GetTimestamp();
+                if (!_runtimeInitialized)
+                {
+                    if (!AdvanceStartupSplash())
+                    {
+#if !browserwasm && !ANDROID && !IOS
+                        WaitForFrameDeadline(frameStartTimestamp,
+                            ResolveTargetFrameDuration(_context.Setting.Graphic.TargetFrames));
+#endif
+                        return;
+                    }
+
+                    InitializeRuntime(internalRuntime, timeManager);
+                }
+
                 double frameStartTime = timeManager.Clock.Elapsed.TotalSeconds;
                 double newTime = frameStartTime;
 
@@ -476,14 +575,10 @@ namespace Alis.Core.Ecs.Systems.Scope
             TimeManager timeManager = _context.TimeManager;
 
             _context.Setting.Graphic = _context.Setting.Graphic with {PreviewMode = true};
+            _startupSplashActive = false;
+            _startupSplashCompleted = true;
 
-            internalRuntime.OnInit();
-            internalRuntime.OnAwake();
-            internalRuntime.OnStart();
-
-            currentTime = timeManager.Clock.Elapsed.TotalSeconds;
-            accumulator = 0;
-            lastTime = timeManager.Clock.Elapsed.TotalSeconds;
+            InitializeRuntime(internalRuntime, timeManager);
         }
 
         /// <summary>
