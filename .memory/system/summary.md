@@ -567,3 +567,11 @@
 - TestsAdded: 0
 - Commit: test: PlatformCapabilities.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+## Component.cs
+- File: 4_Operation/Ecs/src/Kernel/Component.cs
+- CoverageBefore: 96.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: Component.cs
+- Status: COMPLETED

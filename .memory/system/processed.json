@@ -70,6 +70,7 @@
     "pabllopf-official_alis:4_Operation/Graphic/src/AssetPathSafety.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/ImGuiIOPtr.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Updater/src/UpdateManager.cs",
-    "pabllopf-official_alis:4_Operation/Graphic/src/Backends/PlatformCapabilities.cs"
+    "pabllopf-official_alis:4_Operation/Graphic/src/Backends/PlatformCapabilities.cs",
+    "pabllopf-official_alis:4_Operation/Ecs/src/Kernel/Component.cs"
   ]
 }
