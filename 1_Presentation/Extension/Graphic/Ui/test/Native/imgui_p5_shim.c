@@ -153,3 +153,27 @@ void ImFontAtlas_GetTexDataAsAlpha8(void)
 void ImFontAtlas_GetTexDataAsRGBA32(void)
 {
 }
+
+const char* igTableGetColumnName_Int(int columnN)
+{
+    (void) columnN;
+    return "";
+}
+
+void igDockBuilderSetNodeFlags(unsigned int dockspaceId, int dockNodeFlags)
+{
+    (void) dockspaceId;
+    (void) dockNodeFlags;
+}
+
+void igEndDragDropSource(void)
+{
+}
+
+void igEndDragDropTarget(void)
+{
+}
+
+void igEndTabItem(void)
+{
+}

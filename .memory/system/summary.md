@@ -1208,3 +1208,12 @@
 - TestsAdded: 1
 - Commit: test: NetworkServerManager.cs
 - Status: COMPLETED
+
+
+## ImGuiP3.cs
+- File: 1_Presentation/Extension/Graphic/Ui/src/ImGuiP3.cs
+- CoverageBefore: 97.6%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: ImGuiP3.cs
+- Status: COMPLETED
