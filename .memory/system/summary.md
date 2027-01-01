@@ -695,3 +695,11 @@
 - TestsAdded: 1
 - Commit: test: UiWidgets.cs
 - Status: COMPLETED
+
+## NetworkClientManager.cs
+- File: 1_Presentation/Extension/Network/src/Client/NetworkClientManager.cs
+- CoverageBefore: 98.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: NetworkClientManager.cs
+- Status: COMPLETED
