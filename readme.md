@@ -19,7 +19,7 @@
 ![Commit activity](https://img.shields.io/github/commit-activity/m/pabllopf/Alis)
 
 
-> Develop the video games of your dreams 💯 free!! on Windows, MacOS, Linux, WEB, Android(soon), IOS(soon).
+> Develop the video games of your dreams 💯 free!! on Windows, MacOS, Linux, WEB, Android and iOS.
 
 ## 📚 Table of Contents
 
@@ -44,7 +44,7 @@ integrations, AI, and more.
 
 ### Features:
 
-- **Cross-Platform**: Compatible with Windows, macOS, Linux, WEB,  and planned support for Android and iOS.
+- **Cross-Platform**: Compatible with Windows, macOS, Linux, Web, Android and iOS.
 - **Modular**: Each feature is available as a separate NuGet package.
 - **Open Source**: Licensed under GNU GPL v3.0 (ALL FREE!).
 - **Powerful Extensions**: Integrate easily with Google Ads, Google Drive, FFmpeg, and more.
@@ -84,9 +84,14 @@ integrations, AI, and more.
 - **Web**
     - `browser-wasm`
 
-- **Mobile (Planned)**
-    - `Android (soon)`
-    - `iOS (soon)`
+- **Mobile**
+    - **Android** (`net10.0-android`)
+        - `android-arm64`
+        - `android-x64`
+    - **iOS** (`net10.0-ios`)
+        - `ios-arm64`
+        - `iossimulator-arm64`
+        - `iossimulator-x64`
 
 --- 
 
