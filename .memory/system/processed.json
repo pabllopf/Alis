@@ -61,6 +61,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Ai/Agent/src/Mcp/McpServer.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/TextureLibrary.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Vulkan/src/VulkanGraphicsBackend.cs",
-    "pabllopf-official_alis:1_Presentation/Extension/Media/FFmpeg/src/Audio/AudioReader.cs"
+    "pabllopf-official_alis:1_Presentation/Extension/Media/FFmpeg/src/Audio/AudioReader.cs",
+    "pabllopf-official_alis:6_Ideation/Data/src/Localization/Localization.cs"
   ]
 }

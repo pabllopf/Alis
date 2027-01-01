@@ -495,3 +495,11 @@
 - TestsAdded: 3
 - Commit: test: AudioReader.cs
 - Status: COMPLETED
+
+## Localization.cs
+- File: 6_Ideation/Data/src/Localization/Localization.cs
+- CoverageBefore: 94.7%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 3
+- Commit: test: Localization.cs
+- Status: COMPLETED
