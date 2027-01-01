@@ -350,3 +350,11 @@
 - Commit: test: ObjectiveCInterop.cs
 - Status: COMPLETED
 
+## MacNativePlatform.cs
+- File: 4_Operation/Graphic/src/Platforms/Osx/MacNativePlatform.cs
+- CoverageBefore: 82.6%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 4
+- Commit: test: MacNativePlatform.cs
+- Status: COMPLETED
+
