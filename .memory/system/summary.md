@@ -463,3 +463,11 @@
 - TestsAdded: 2
 - Commit: test: GraphicManager.cs
 - Status: COMPLETED
+
+## McpServer.cs
+- File: 1_Presentation/Extension/Ai/Agent/src/Mcp/McpServer.cs
+- CoverageBefore: 93.3%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: McpServer.cs
+- Status: COMPLETED
