@@ -223,3 +223,11 @@
 - TestsAdded: 8
 - Commit: test: ImPlotP4.cs
 - Status: COMPLETED
+
+## ImGuizMo.cs
+- File: 1_Presentation/Extension/Graphic/Ui/src/Extras/GuizMo/ImGuizMo.cs
+- CoverageBefore: 66.9%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: ImGuizMo.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
