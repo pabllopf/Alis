@@ -295,6 +295,43 @@ namespace Alis.Extension.Network.Test.Server
             await processTask.WaitAsync(TimeSpan.FromSeconds(5));
         }
 
+        /// <summary>Disconnect envelopes with no client mapping and no sender id are ignored.</summary>
+        [Fact]
+        public async Task ProcessMessages_ShouldIgnoreDisconnectWithUnknownClientAndNullSender()
+        {
+            using NetworkServerManager server = new NetworkServerManager();
+            TaskCompletionSource<bool> processed = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            TaskCompletionSource<bool> handlerCalled = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            server.RegisterMessageHandler("system.disconnect", (sender, payload) =>
+            {
+                handlerCalled.TrySetResult(true);
+                return Task.CompletedTask;
+            });
+            Mock<INetworkTransport> transport = new Mock<INetworkTransport>();
+            int calls = 0;
+            transport.Setup(t => t.ReceiveAsync(It.IsAny<CancellationToken>()))
+                .Returns((CancellationToken token) =>
+                {
+                    calls++;
+                    if (calls == 1)
+                    {
+                        return Task.FromResult(("c1", new NetworkMessageEnvelope { Channel = "system.disconnect", SenderId = null }));
+                    }
+
+                    processed.TrySetResult(true);
+                    return DelayForever(token);
+                });
+            SetField(server, "_transport", transport.Object);
+            using CancellationTokenSource cts = new CancellationTokenSource();
+            MethodInfo method = typeof(NetworkServerManager).GetMethod("ProcessMessagesAsync", BindingFlags.Instance | BindingFlags.NonPublic);
+            Task processTask = (Task) method.Invoke(server, new object[] { cts.Token });
+            Assert.True(await processed.Task.WaitAsync(TimeSpan.FromSeconds(5)));
+            cts.Cancel();
+            await processTask.WaitAsync(TimeSpan.FromSeconds(5));
+
+            Assert.False(handlerCalled.Task.IsCompletedSuccessfully);
+        }
+
         /// <summary>
         /// Delays the forever using the specified token
         /// </summary>
