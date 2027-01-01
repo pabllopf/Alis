@@ -415,3 +415,11 @@
 - TestsAdded: 1
 - Commit: test: JpegDecoder.cs
 - Status: COMPLETED
+
+## TextureImageLoader.cs
+- File: 4_Operation/Graphic/src/TextureImageLoader.cs
+- CoverageBefore: 89.9%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: TextureImageLoader.cs
+- Status: COMPLETED
