@@ -87,3 +87,11 @@
 - TestsAdded: 7
 - Commit: test: ImPlotP1.cs
 - Status: COMPLETED
+
+## Window.cs
+- File: 1_Presentation/Extension/Graphic/Sfml/src/Windows/Window.cs
+- CoverageBefore: 59.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: Window.cs
+- Status: COMPLETED
