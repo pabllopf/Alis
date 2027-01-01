@@ -532,5 +532,41 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
                 DestroyContexts(imgui);
             }
         }
+
+        /// <summary>
+        ///     Executes PlotShaded wrappers with unicode and empty labels, negative yref and boundary offset and stride values.
+        /// </summary>
+        [RequireImNodesSystemFact]
+        public void PlotShaded_UnicodeEmptyLabelsAndBoundaryValues_Execute()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                if (ImPlot.BeginPlot("P21 Boundary", new Vector2F(400, 300), ImPlotFlags.None))
+                {
+                    ImPlot.SetupAxes("x", "y");
+                    ImPlot.SetupFinish();
+                    sbyte sx = 1;
+                    sbyte sy = 2;
+                    ImPlot.PlotShaded(string.Empty, ref sx, ref sy, 1, -1.5, ImPlotShadedFlags.None, 0, sizeof(sbyte));
+                    byte bx = 1;
+                    byte by = 2;
+                    ImPlot.PlotShaded("shaded-ñ", ref bx, ref by, 1, -1.5, ImPlotShadedFlags.None, 0, sizeof(byte));
+                    float fx = 1;
+                    float fy1 = 2;
+                    float fy2 = 3;
+                    ImPlot.PlotShaded(string.Empty, ref fx, ref fy1, ref fy2, 1, ImPlotShadedFlags.None, 0, sizeof(float));
+                    double dx = 1;
+                    double dy1 = 2;
+                    double dy2 = 3;
+                    ImPlot.PlotShaded("shaded-ñ", ref dx, ref dy1, ref dy2, 1, ImPlotShadedFlags.None, 0, sizeof(double));
+                    ImPlot.EndPlot();
+                }
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
+        }
     }
 }
