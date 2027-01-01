@@ -1037,3 +1037,12 @@
 - TestsAdded: 5
 - Commit: test: AgentProfile.cs
 - Status: COMPLETED
+
+
+## UpdateManager.cs
+- File: 1_Presentation/Extension/Updater/src/UpdateManager.cs
+- CoverageBefore: 96.0%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 4
+- Commit: test: UpdateManager.cs
+- Status: COMPLETED
