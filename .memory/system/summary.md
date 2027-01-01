@@ -1244,3 +1244,12 @@
 - TestsAdded: 1
 - Commit: test: AudioMixer.cs
 - Status: COMPLETED
+
+
+## JsonTranslationProvider.cs
+- File: 1_Presentation/Extension/Language/Translator/src/Providers/JsonTranslationProvider.cs
+- CoverageBefore: 98.1%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: JsonTranslationProvider.cs
+- Status: COMPLETED
