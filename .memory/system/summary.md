@@ -358,3 +358,11 @@
 - Commit: test: MacNativePlatform.cs
 - Status: COMPLETED
 
+## GraphicsBackendSelector.cs
+- File: 4_Operation/Graphic/src/Backends/GraphicsBackendSelector.cs
+- CoverageBefore: 83.7%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: GraphicsBackendSelector.cs
+- Status: COMPLETED
+
