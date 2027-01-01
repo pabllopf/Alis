@@ -919,3 +919,11 @@
 - TestsAdded: 0
 - Commit: test: ImFontAtlasPtr.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+## ComponentRegistry.cs
+- File: 4_Operation/Ecs/src/Kernel/ComponentRegistry.cs
+- CoverageBefore: 99.5%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: ComponentRegistry.cs
+- Status: COMPLETED
