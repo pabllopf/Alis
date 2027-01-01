@@ -326,3 +326,11 @@
 - Commit: test: ImPlotP18.cs
 - Status: COMPLETED
 
+## WebAssemblyPlatform.cs
+- File: 4_Operation/Graphic/src/Platforms/Web/WebAssemblyPlatform.cs
+- CoverageBefore: 80.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: WebAssemblyPlatform.cs
+- Status: COMPLETED
+

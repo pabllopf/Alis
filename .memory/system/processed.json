@@ -40,6 +40,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Language/Translator/src/SampleLocalization.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sfml/src/Audios/Sound.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP2.cs",
-    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP18.cs"
+    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP18.cs",
+    "pabllopf-official_alis:4_Operation/Graphic/src/Platforms/Web/WebAssemblyPlatform.cs"
   ]
 }
