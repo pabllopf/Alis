@@ -375,3 +375,11 @@
 - TestsAdded: 0
 - Commit: test: MetalGraphicsBackend.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+## GraphicsBackendSelector.cs
+- File: 4_Operation/Graphic/src/Backends/GraphicsBackendSelector.cs
+- CoverageBefore: 87.9%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: GraphicsBackendSelector.cs
+- Status: COMPLETED
