@@ -765,5 +765,39 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
                 DestroyContexts(imgui);
             }
         }
+
+        /// <summary>
+        ///     Executes scatter and shaded wrappers with unicode and empty labels plus non-default numeric boundaries.
+        /// </summary>
+        [RequireImNodesSystemFact]
+        public void PlotScatterAndShaded_UnicodeEmptyLabelsAndBoundaryParameters_Execute()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                if (ImPlot.BeginPlot("P10 Boundary Plot", new Vector2F(400, 300), ImPlotFlags.None))
+                {
+                    ImPlot.SetupAxes("x", "y");
+                    ImPlot.SetupFinish();
+                    int ix = -2;
+                    int iy = 3;
+                    ImPlot.PlotScatter("scatter-ñ", ref ix, ref iy, 1, ImPlotScatterFlags.NoClip, 0, sizeof(int));
+                    ulong ux = ulong.MaxValue;
+                    ulong uy = ulong.MinValue;
+                    ImPlot.PlotScatter(string.Empty, ref ux, ref uy, 1, ImPlotScatterFlags.NoClip);
+                    ImPlot.PlotScatterG("scatter-g-ñ", IntPtr.Zero, IntPtr.Zero, 0, ImPlotScatterFlags.NoClip);
+
+                    float[] floats = {-1.5f, 0f, 1.5f, 2.5f};
+                    double[] doubles = {-2.5, 0.0, 2.5, 5.0};
+                    ImPlot.PlotShaded(string.Empty, floats, 4, -1.0, 2.0, -1.0, ImPlotShadedFlags.None, 0, sizeof(float));
+                    ImPlot.PlotShaded("shaded-ñ", doubles, 4, -1.0, 2.0, -1.0, ImPlotShadedFlags.None, 0, sizeof(double));
+                    ImPlot.EndPlot();
+                }
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
+        }
     }
 }
