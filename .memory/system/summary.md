@@ -687,3 +687,11 @@
 - TestsAdded: 0
 - Commit: test: SoundRecorder.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+## UiWidgets.cs
+- File: 4_Operation/Graphic/src/Ui/UiWidgets.cs
+- CoverageBefore: 98.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: UiWidgets.cs
+- Status: COMPLETED
