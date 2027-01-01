@@ -1082,3 +1082,12 @@
 - TestsAdded: 0
 - Commit: test: ImGuiP6.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+
+## VideoMetadata.cs
+- File: 1_Presentation/Extension/Media/FFmpeg/src/Video/Models/VideoMetadata.cs
+- CoverageBefore: 97.1%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: VideoMetadata.cs
+- Status: COMPLETED
