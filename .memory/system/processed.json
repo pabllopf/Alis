@@ -81,6 +81,7 @@
     "pabllopf-official_alis:4_Operation/Graphic/src/Platforms/Mobile/MobileNativePlatformBase.cs",
     "pabllopf-official_alis:4_Operation/Audio/src/Players/WindowsPlayer.cs",
     "pabllopf-official_alis:4_Operation/Audio/src/AudioClip.cs",
-    "pabllopf-official_alis:4_Operation/Graphic/src/Platforms/Web/WebAssemblyPlatformIntegration.cs"
+    "pabllopf-official_alis:4_Operation/Graphic/src/Platforms/Web/WebAssemblyPlatformIntegration.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Ai/Agent/src/Chat/AgentChat.cs"
   ]
 }
