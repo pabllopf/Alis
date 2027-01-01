@@ -1505,11 +1505,74 @@ namespace Alis.App.Engine.Test.Engine2D
                     context.Setting.Graphic = context.Setting.Graphic with { PreviewMode = false };
 
                     SpriteInitializeSharedResourcesMethod.Invoke(null, new object[] { context });
+                    SpriteInitializeSharedResourcesMethod.Invoke(null, new object[] { context });
 
                     Assert.True((bool)SpriteSharedInitializedField.GetValue(null));
                 });
             });
         }
+
+        /// <summary>
+        /// Tests that rendering a sprite after the GL resolver generation changes reloads its texture.
+        /// </summary>
+        [Fact]
+        public void Sprite_RenderAfterResolverGenerationChange_ReloadsTexture()
+        {
+            string path = Path.Combine(Path.GetTempPath(), "alis-sprite-generation-" + Guid.NewGuid().ToString("N") + ".bmp");
+            try
+            {
+                byte[] data = new byte[58];
+                data[0] = 0x42;
+                data[1] = 0x4D;
+                BitConverter.GetBytes(58).CopyTo(data, 2);
+                data[10] = 54;
+                BitConverter.GetBytes(40).CopyTo(data, 14);
+                BitConverter.GetBytes(1).CopyTo(data, 18);
+                BitConverter.GetBytes(1).CopyTo(data, 22);
+                BitConverter.GetBytes((short)1).CopyTo(data, 26);
+                BitConverter.GetBytes((short)32).CopyTo(data, 28);
+                BitConverter.GetBytes(0).CopyTo(data, 34);
+                BitConverter.GetBytes(4).CopyTo(data, 46);
+                File.WriteAllBytes(path, data);
+
+                WithSpriteGlobalState(() =>
+                {
+                    WithGl(FakeProcAddress, () =>
+                    {
+                        ResetFakeGlState();
+                        SpriteSharedInitializedField.SetValue(null, false);
+                        Component.RegisterComponent<Transform>();
+                        Scene scene = new Scene();
+                        GameObject gameObject = scene.CreateFromObjects(new object[] { new Transform(new Vector2F(0f, 0f), 0f) });
+                        Sprite sprite = new Sprite(new Context(), path, 0);
+                        SetSpriteInstanceField(ref sprite, SpriteSizeField, new Vector2F(16f, 16f));
+                        SpriteInRenderPassField.SetValue(null, false);
+                        SpritePassStateReadyField.SetValue(null, false);
+                        SpriteLastBoundTextureField.SetValue(null, 0u);
+
+                        sprite.Render(gameObject, new Vector2F(0f, 0f), new Vector2F(800f, 600f), 32f);
+                        Gl.Initialize(name => FakeProcAddress(name));
+                        sprite.Render(gameObject, new Vector2F(0f, 0f), new Vector2F(800f, 600f), 32f);
+
+                        Assert.NotEqual(0u, SpriteTextureField.GetValue(Boxed(sprite)));
+                    });
+                });
+            }
+            finally
+            {
+                if (File.Exists(path))
+                {
+                    File.Delete(path);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Boxes a sprite value for reflection field access.
+        /// </summary>
+        /// <param name="sprite">The sprite</param>
+        /// <returns>The boxed sprite</returns>
+        private static object Boxed(Sprite sprite) => sprite;
 
         // ------------------------------------------------------------------
         // Test doubles

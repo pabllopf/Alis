@@ -1136,3 +1136,12 @@
 - TestsAdded: 1
 - Commit: test: WebAssemblyInputManager.cs
 - Status: COMPLETED
+
+
+## Sprite.cs
+- File: 2_Application/Alis/src/Core/Ecs/Components/Render/Sprite.cs
+- CoverageBefore: 97.5%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: Sprite.cs
+- Status: COMPLETED
