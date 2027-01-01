@@ -1064,3 +1064,12 @@
 - TestsAdded: 0
 - Commit: test: BinaryReaderWriter.cs
 - Status: COMPLETED
+
+
+## Image.cs
+- File: 4_Operation/Graphic/src/Image.cs
+- CoverageBefore: 96.7%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 5
+- Commit: test: Image.cs
+- Status: COMPLETED
