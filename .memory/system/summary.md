@@ -1181,3 +1181,12 @@
 - TestsAdded: 1
 - Commit: test: Fixture.cs
 - Status: COMPLETED
+
+
+## WebAssemblyGameContext.cs
+- File: 4_Operation/Graphic/src/Platforms/Web/WebAssemblyGameContext.cs
+- CoverageBefore: 99.1%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: WebAssemblyGameContext.cs
+- Status: COMPLETED
