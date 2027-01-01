@@ -1226,3 +1226,12 @@
 - TestsAdded: 1
 - Commit: test: ImGui.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+
+## GameObject.cs
+- File: 4_Operation/Ecs/src/GameObject.cs
+- CoverageBefore: 96.7%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: GameObject.cs
+- Status: COMPLETED
