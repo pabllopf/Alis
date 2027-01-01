@@ -367,3 +367,11 @@
 - TestsAdded: 2
 - Commit: test: SampleLocalization.cs
 - Status: COMPLETED
+
+## MetalGraphicsBackend.cs
+- File: 1_Presentation/Extension/Graphic/Metal/src/MetalGraphicsBackend.cs
+- CoverageBefore: 87.5%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: MetalGraphicsBackend.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
