@@ -311,3 +311,11 @@
 - TestsAdded: 9
 - Commit: test: ImPlotP18.cs
 - Status: COMPLETED
+
+## ImageLoader.cs
+- File: 4_Operation/Graphic/src/ImageLoader.cs
+- CoverageBefore: 83.5%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: ImageLoader.cs
+- Status: COMPLETED
