@@ -304,6 +304,11 @@ namespace Alis.Extension.Graphic.Glfw.Test
         internal static bool NullTitleCtorValidHandle;
 
         /// <summary>
+        ///     Indicates whether a GameWindow constructed with a null title produced a valid handle, empty title and requested size.
+        /// </summary>
+        internal static bool GameWindowNullTitleValid;
+
+        /// <summary>
         ///     The video mode width read while the window is fullscreen.
         /// </summary>
         internal static int VideoModeFullscreenWidthResult;
@@ -698,6 +703,21 @@ namespace Alis.Extension.Graphic.Glfw.Test
                 finally
                 {
                     nativeWindow.Dispose();
+                }
+            });
+            Execute("GameWindowNullTitleCtor", () =>
+            {
+                GameWindow gameWindow = new GameWindow(64, 48, null);
+                try
+                {
+                    GameWindowNullTitleValid = gameWindow.Handle != IntPtr.Zero &&
+                        gameWindow.Title == string.Empty &&
+                        gameWindow.ClientWidth == 64 &&
+                        gameWindow.ClientHeight == 48;
+                }
+                finally
+                {
+                    gameWindow.Dispose();
                 }
             });
             Execute("VideoModeFullscreen", () =>
