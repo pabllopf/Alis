@@ -383,3 +383,11 @@
 - TestsAdded: 1
 - Commit: test: GraphicsBackendSelector.cs
 - Status: COMPLETED
+
+## ConsoleLogOutput.cs
+- File: 6_Ideation/Logging/src/Outputs/ConsoleLogOutput.cs
+- CoverageBefore: 88.5%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: ConsoleLogOutput.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
