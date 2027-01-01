@@ -767,3 +767,11 @@
 - TestsAdded: 1
 - Commit: test: AgentProfile.cs
 - Status: COMPLETED
+
+## AudioWriter.cs
+- File: 1_Presentation/Extension/Media/FFmpeg/src/Audio/AudioWriter.cs
+- CoverageBefore: 98.8%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: AudioWriter.cs
+- Status: COMPLETED
