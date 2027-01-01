@@ -398,3 +398,11 @@
 - Commit: test: MetalGraphicsBackend.cs
 - Status: COMPLETED
 
+## ImmediateModeGame.cs
+- File: 2_Application/Alis/src/Core/Ecs/Components/Ui/ImmediateModeGame.cs
+- CoverageBefore: 88.0%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: ImmediateModeGame.cs
+- Status: COMPLETED
+
