@@ -102,6 +102,7 @@
     "pabllopf-official_alis:4_Operation/Audio/src/AudioClip.cs",
     "pabllopf-official_alis:4_Operation/Audio/src/AudioEngine.cs",
     "pabllopf-official_alis:4_Operation/Audio/src/AudioLibrary.cs",
+    "pabllopf-official_alis:4_Operation/Audio/src/AudioMixer.cs",
     "pabllopf-official_alis:4_Operation/Audio/src/AudioSettings.cs",
     "pabllopf-official_alis:4_Operation/Audio/src/MusicDirector.cs",
     "pabllopf-official_alis:4_Operation/Audio/src/Players/BrowserPlayer.cs",
