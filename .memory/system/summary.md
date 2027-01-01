@@ -983,3 +983,12 @@
 - TestsAdded: 2
 - Commit: test: AudioClip.cs
 - Status: COMPLETED
+
+
+## ImGuiIOPtr.cs
+- File: 1_Presentation/Extension/Graphic/Ui/src/ImGuiIOPtr.cs
+- CoverageBefore: 94.8%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 15
+- Commit: test: ImGuiIOPtr.cs
+- Status: COMPLETED
