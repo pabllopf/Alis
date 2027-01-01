@@ -479,3 +479,11 @@
 - TestsAdded: 1
 - Commit: test: TextureLibrary.cs
 - Status: COMPLETED
+
+## VulkanGraphicsBackend.cs
+- File: 1_Presentation/Extension/Graphic/Vulkan/src/VulkanGraphicsBackend.cs
+- CoverageBefore: 94.2%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: VulkanGraphicsBackend.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
