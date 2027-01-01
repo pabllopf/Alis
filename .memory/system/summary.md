@@ -343,3 +343,11 @@
 - TestsAdded: 0
 - Commit: test: WebAssemblyPlatform.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+## ImPlotP9.cs
+- File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP9.cs
+- CoverageBefore: 85.2%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 8
+- Commit: test: ImPlotP9.cs
+- Status: COMPLETED
