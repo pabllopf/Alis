@@ -467,5 +467,43 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
             ImPlot.PlotErrorBars("err u64 p c", ref xs, ref ys, ref neg, ref pos, 0, ImPlotErrorBarsFlags.None, 0);
             ImPlot.PlotErrorBars("err u64 p d", ref xs, ref ys, ref neg, ref pos, 0, ImPlotErrorBarsFlags.None, 0, sizeof(ulong));
         }
+
+        /// <summary>
+        ///     Executes PlotHeatmap and PlotErrorBars wrappers with unicode and empty labels and boundary scale and bounds values.
+        /// </summary>
+        [RequireImNodesSystemFact]
+        public void PlotHeatmapAndErrorBars_UnicodeEmptyLabelsAndBoundaryValues_Execute()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                if (ImPlot.BeginPlot("P5 Boundary", new Vector2F(400, 300), ImPlotFlags.None))
+                {
+                    ImPlot.SetupAxes("x", "y");
+                    ImPlot.SetupFinish();
+                    float[] floats = {-1.5f, 0.0f, 2.5f, 5.0f};
+                    double[] doubles = {-2.5, 0.0, 3.5, 7.0};
+                    ImPlot.PlotHeatmap(string.Empty, floats, 2, 2, -2.0, 6.0, "%.2f",
+                        new ImPlotPoint {X = -1, Y = -1}, new ImPlotPoint {X = 2, Y = 2}, ImPlotHeatmapFlags.None);
+                    ImPlot.PlotHeatmap("heatmap-ñ", doubles, 2, 2, -2.0, 6.0, "%.2f",
+                        new ImPlotPoint {X = -1, Y = -1}, new ImPlotPoint {X = 2, Y = 2}, ImPlotHeatmapFlags.ColMajor);
+                    sbyte sx = default;
+                    sbyte sy = default;
+                    sbyte sneg = default;
+                    sbyte spos = default;
+                    ImPlot.PlotErrorBars(string.Empty, ref sx, ref sy, ref sneg, ref spos, 0, ImPlotErrorBarsFlags.None, 0, sizeof(sbyte));
+                    int ix = default;
+                    int iy = default;
+                    int ineg = default;
+                    int ipos = default;
+                    ImPlot.PlotErrorBars("error-ñ", ref ix, ref iy, ref ineg, ref ipos, 0, ImPlotErrorBarsFlags.None);
+                    ImPlot.EndPlot();
+                }
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
+        }
     }
 }
