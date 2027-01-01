@@ -105,6 +105,7 @@
     "pabllopf-official_alis:4_Operation/Audio/src/Players/BrowserPlayer.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/Ui/UiRenderer.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Network/src/Core/WebSocketNetworkTransport.cs",
-    "pabllopf-official_alis:4_Operation/Graphic/src/OpenGL/TextureUploader.cs"
+    "pabllopf-official_alis:4_Operation/Graphic/src/OpenGL/TextureUploader.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Network/src/Server/NetworkServerManager.cs"
   ]
 }

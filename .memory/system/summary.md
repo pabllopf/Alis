@@ -847,3 +847,11 @@
 - TestsAdded: 1
 - Commit: test: TextureUploader.cs
 - Status: COMPLETED
+
+## NetworkServerManager.cs
+- File: 1_Presentation/Extension/Network/src/Server/NetworkServerManager.cs
+- CoverageBefore: 99.2%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: NetworkServerManager.cs
+- Status: COMPLETED
