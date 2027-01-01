@@ -54,3 +54,11 @@
 - Commit: test: ImageLoader.cs
 - Status: COMPLETED
 
+## OpenGlGraphicsSession.cs
+- File: 1_Presentation/Extension/Graphic/OpenGL/src/OpenGlGraphicsSession.cs
+- CoverageBefore: 38.1%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: OpenGlGraphicsSession.cs
+- Status: COMPLETED
+
