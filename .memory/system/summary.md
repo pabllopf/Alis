@@ -39,3 +39,11 @@
 - TestsAdded: 2
 - Commit: test: SdlInputConst.cs
 - Status: COMPLETED
+
+## ImNodes.cs
+- File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Node/ImNodes.cs
+- CoverageBefore: 19.7%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: ImNodes.cs
+- Status: COMPLETED
