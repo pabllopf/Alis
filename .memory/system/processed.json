@@ -117,6 +117,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/ImFontAtlasPtr.cs",
     "pabllopf-official_alis:4_Operation/Ecs/src/Kernel/ComponentRegistry.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Ai/Agent/src/OpenCodeConfigBuilder.cs",
-    "pabllopf-official_alis:6_Ideation/Memory/src/AssetRegistry.cs"
+    "pabllopf-official_alis:6_Ideation/Memory/src/AssetRegistry.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Ai/Agent/src/Json/AgentJson.cs"
   ]
 }

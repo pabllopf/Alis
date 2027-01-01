@@ -943,3 +943,11 @@
 - TestsAdded: 2
 - Commit: test: AssetRegistry.cs
 - Status: COMPLETED
+
+## AgentJson.cs
+- File: 1_Presentation/Extension/Ai/Agent/src/Json/AgentJson.cs
+- CoverageBefore: 99.6%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: AgentJson.cs
+- Status: COMPLETED
