@@ -342,3 +342,11 @@
 - Commit: test: FFMpegWrapper.cs
 - Status: COMPLETED
 
+## ObjectiveCInterop.cs
+- File: 4_Operation/Graphic/src/Platforms/Osx/Native/ObjectiveCInterop.cs
+- CoverageBefore: 82.2%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: ObjectiveCInterop.cs
+- Status: COMPLETED
+
