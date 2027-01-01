@@ -1253,3 +1253,12 @@
 - TestsAdded: 1
 - Commit: test: JsonTranslationProvider.cs
 - Status: COMPLETED
+
+
+## WindowsPlayer.cs
+- File: 4_Operation/Audio/src/Players/WindowsPlayer.cs
+- CoverageBefore: 97.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: WindowsPlayer.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
