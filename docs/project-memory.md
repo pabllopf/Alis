@@ -259,6 +259,10 @@ Catalog: `docs/implementation/generator-catalog.md`.
   documented and diagnostics must fail early on invalid inputs.
 - Generators are attached as Roslyn analyzers via `OutputItemType="Analyzer"` and
   `TargetFramework=netstandard2.0`.
+- Generator test projects also reference their generator project directly with
+  `Microsoft.CodeAnalysis.CSharp` 4.3.0 so Roslyn driver tests and analyzer
+  diagnostics run in-process; `docs/implementation/generator-catalog.md` documents
+  the covered use cases.
 
 ## 7. Documentation Map
 

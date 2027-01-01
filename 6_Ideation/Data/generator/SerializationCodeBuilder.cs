@@ -118,6 +118,11 @@ namespace Alis.Core.Aspect.Data.Generator
         /// </summary>
         internal void AddNamespaceBegin()
         {
+            if (_typeSymbol.ContainingNamespace == null || _typeSymbol.ContainingNamespace.IsGlobalNamespace)
+            {
+                return;
+            }
+
             _stringBuilder.AppendLine($"namespace {_typeSymbol.ContainingNamespace}");
             _stringBuilder.AppendLine("{");
         }
@@ -255,6 +260,11 @@ namespace Alis.Core.Aspect.Data.Generator
         /// </summary>
         internal void AddNamespaceEnd()
         {
+            if (_typeSymbol.ContainingNamespace == null || _typeSymbol.ContainingNamespace.IsGlobalNamespace)
+            {
+                return;
+            }
+
             _stringBuilder.AppendLine("}");
         }
 
@@ -349,7 +359,7 @@ namespace Alis.Core.Aspect.Data.Generator
             }
             else if (TypeConversionHelper.IsComplexType(type))
             {
-                sb.AppendLine($"            yield return (\"{jsonName}\", this.{propertyName} != null && this.{propertyName} is IJsonSerializable s ? JsonNativeAot.Serialize(s) : null);");
+                sb.AppendLine($"            yield return (\"{jsonName}\", this.{propertyName} is IJsonSerializable ? JsonNativeAot.Serialize((IJsonSerializable)(object)this.{propertyName}) : null);");
             }
             else
             {

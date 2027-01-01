@@ -30,6 +30,7 @@
         </PackageReference>
 
         <PackageReference Include="Moq" Version="4.20.70"/>
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.3.0"/>
     </ItemGroup>
 
        <PropertyGroup>
@@ -210,6 +211,10 @@
                 TargetFramework=netstandard2.0
             </Properties>
         </ProjectReference>
+
+        <ProjectReference
+            Condition="Exists('$(ProjectDir)../generator/$(NameTest).Generator.csproj')"
+            Include="$(ProjectDir)../generator/$(NameTest).Generator.csproj"/>
     </ItemGroup>
 
            <!-- ========== PROPIEDADES DE ASSETS ========== -->

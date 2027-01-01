@@ -27,8 +27,11 @@
 // 
 //  --------------------------------------------------------------------------
 
+using System.Runtime.CompilerServices;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+[assembly: InternalsVisibleTo("Alis.Core.Aspect.Data.Test")]
 
 namespace Alis.Core.Aspect.Data.Generator
 {

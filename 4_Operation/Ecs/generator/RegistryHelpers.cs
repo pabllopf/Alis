@@ -142,7 +142,7 @@ namespace Alis.Core.Ecs.Generator
         /// </summary>
         /// <param name="symbol">The symbol</param>
         /// <returns>The bool</returns>
-        public static bool IsOrExtendsIComponentBase(this INamedTypeSymbol symbol) => symbol.IsIComponentBase() || symbol.Interfaces.Any(@interface => @interface.IsIComponentBase());
+        public static bool IsOrExtendsIComponentBase(this INamedTypeSymbol symbol) => symbol.IsIComponentBase() || symbol.AllInterfaces.Any(@interface => @interface.IsIComponentBase());
 
         /// <summary>
         ///     Ises the i component base using the specified symbol

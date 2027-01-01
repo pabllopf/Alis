@@ -27,7 +27,24 @@ Roslyn analyzers through `.config/Config.props` and the shared project templates
   `Alis.Core.Aspect.Time.Generator.TimeRuntimeCatalog`, `TimeUnit`, unit conversion helpers and
   `Clock.ElapsedIn(TimeUnit)` when `Clock` is available.
 
-The existing `Ecs`, `Data`, `Fluent` and `Memory` generators remain unchanged and functional.
+The existing `Ecs`, `Data`, `Fluent` and `Memory` generators remain active alongside the module
+catalogs:
+
+- `Alis.Core.Ecs.Generator` (`ComponentUpdateTypeRegistryGenerator` and `GeneratorAnalyzer`) emits
+  component update registrations, generic/custom init architecture files and compile-time diagnostics
+  (`FR0000`–`FR0003`). The shared generator helpers (`EquatableArray`, `CustomHashCode`,
+  `FastImmutableArray`, `RegistryHelpers`) now handle value equality, duplicate removals and indirect
+  component interface inheritance correctly.
+- `Alis.Core.Aspect.Data.Generator` (`SerializableSourceGenerator`) generates `IJsonSerializable`
+  and `IJsonDesSerializable<T>` partial implementations for `[Serializable]` types. Generated code
+  now supports global-namespace types, multiple complex-type properties and nullable-safe type
+  classification.
+- `Alis.Core.Aspect.Fluent.Generator` (`AotReflectionAnalyzer`) reports reflection, emit, dynamic and
+  reflection-serializer hazards while allowing metadata-free `Type` flags and source-generated JSON
+  metadata overloads.
+- `Alis.Core.Aspect.Memory.Generator` (`ResourceAccessorGenerator`) emits `ResourceAnchor` and
+  `AssemblyLoader` for executable projects and reports `ALIS0013` for non-executable libraries; mobile
+  library compilations are accepted when MSBuild output metadata marks them as applications.
 
 ## Properties
 
@@ -44,7 +61,11 @@ The existing `Ecs`, `Data`, `Fluent` and `Memory` generators remain unchanged an
 
 ## Tests
 
-Each module test project contains a `Generator/*GeneratorTest.cs` test verifying discovery and metadata
-generation, including `Alis.Test`, `Alis.Core.Test`, `Alis.Core.Audio.Test`, `Alis.Core.Graphic.Test`,
-`Alis.Core.Physic.Test`, `Alis.Core.Aspect.Logging.Test`, `Alis.Core.Aspect.Math.Test` and
-`Alis.Core.Aspect.Time.Test`.
+Each generator has compile-time catalog tests and Roslyn driver tests covering discovery, filtering,
+sorting, metadata diagnostics and deterministic output across all use cases, including
+`Alis.Test`, `Alis.Core.Test`, `Alis.Core.Audio.Test`, `Alis.Core.Graphic.Test`,
+`Alis.Core.Physic.Test`, `Alis.Core.Aspect.Logging.Test`, `Alis.Core.Aspect.Math.Test`,
+`Alis.Core.Aspect.Time.Test`, `Alis.Core.Aspect.Memory.Test`, `Alis.Core.Aspect.Data.Test`,
+`Alis.Core.Aspect.Fluent.Test` and `Alis.Core.Ecs.Test`. Analyzer diagnostics (`ALIS0014`–`ALIS0021`,
+`FR0000`–`FR0003` and AOT reflection rules) and helper types are exercised directly through the
+generator project references and Roslyn compilation drivers.

@@ -125,8 +125,7 @@ namespace Alis.Core.Ecs.Generator
                 return false;
             }
 
-            Items.AsSpan().SequenceEqual(other.Items);
-            return true;
+            return Items.AsSpan().SequenceEqual(other.Items);
         }
 
         /// <summary>
