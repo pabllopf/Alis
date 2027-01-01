@@ -1154,3 +1154,12 @@
 - TestsAdded: 1
 - Commit: test: SceneManager.cs
 - Status: COMPLETED
+
+
+## ComponentRegistry.cs
+- File: 4_Operation/Ecs/src/Kernel/ComponentRegistry.cs
+- CoverageBefore: 97.8%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: ComponentRegistry.cs
+- Status: COMPLETED
