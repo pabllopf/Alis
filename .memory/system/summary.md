@@ -1091,3 +1091,12 @@
 - TestsAdded: 1
 - Commit: test: VideoMetadata.cs
 - Status: COMPLETED
+
+
+## ConstrainedPointSet.cs
+- File: 4_Operation/Physic/src/Common/Decomposition/CDT/Sets/ConstrainedPointSet.cs
+- CoverageBefore: 97.2%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: ConstrainedPointSet.cs
+- Status: COMPLETED
