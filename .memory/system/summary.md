@@ -503,3 +503,11 @@
 - TestsAdded: 3
 - Commit: test: Localization.cs
 - Status: COMPLETED
+
+## GeneralSetting.cs
+- File: 2_Application/Alis/src/Core/Ecs/Systems/Configuration/General/GeneralSetting.cs
+- CoverageBefore: 95.0%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: GeneralSetting.cs
+- Status: COMPLETED
