@@ -3,6 +3,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Ai/Agent/src/AgentSession.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Ai/Agent/src/AgentSettings.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Ai/Agent/src/Chat/AgentChat.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Ai/Agent/src/Chat/AgentRunner.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Ai/Agent/src/Chat/AgentTranscriptCodec.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Ai/Agent/src/Json/AgentJson.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Ai/Agent/src/Mcp/McpClient.cs",
