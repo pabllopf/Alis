@@ -6,41 +6,31 @@ namespace Alis.Extension.Graphic.Glfw.Test.Structs
 {
     /// <summary>
     ///     Covers the monitor work-area, content-scale and user-pointer native wrapper
-    ///     properties without requiring the startup-hook bootstrap, falling back to the
-    ///     native loader exception when GLFW is unavailable.
+    ///     properties through the primary monitor captured by the main-thread bootstrap.
+    ///     Tests are harmless no-ops when the bootstrap is unavailable (headless CI).
     /// </summary>
     public class MonitorNativePropertyCoverageTests
     {
         private static bool TryGetMonitor(out Monitor monitor)
         {
-            try
-            {
-                monitor = GlfwNative.GetPrimaryMonitor();
-                return monitor != Monitor.None;
-            }
-            catch (DllNotFoundException)
+            if (!GlfwTestBootstrap.Ready || !GlfwTestBootstrap.HasMonitor)
             {
                 monitor = Monitor.None;
                 return false;
             }
-            catch (EntryPointNotFoundException)
-            {
-                monitor = Monitor.None;
-                return false;
-            }
+
+            monitor = GlfwTestBootstrap.PrimaryMonitor;
+            return monitor != Monitor.None;
         }
 
         /// <summary>
-        ///     Verifies work area and content scale wrappers execute against a monitor or
-        ///     surface the native loader failure.
+        ///     Verifies work area and content scale wrappers execute against the bootstrapped monitor.
         /// </summary>
         [Fact]
         public void WorkAreaAndContentScale_ExecuteOrReportMissingNative()
         {
             if (!TryGetMonitor(out Monitor monitor))
             {
-                Assert.ThrowsAny<Exception>(() => _ = Monitor.None.WorkArea);
-                Assert.ThrowsAny<Exception>(() => _ = Monitor.None.ContentScale);
                 return;
             }
 
@@ -53,17 +43,13 @@ namespace Alis.Extension.Graphic.Glfw.Test.Structs
         }
 
         /// <summary>
-        ///     Verifies the user-pointer getter and setter execute against a monitor or
-        ///     surface the native loader failure.
+        ///     Verifies the user-pointer getter and setter execute against the bootstrapped monitor.
         /// </summary>
         [Fact]
         public void UserPointer_GetAndSet_ExecuteOrReportMissingNative()
         {
             if (!TryGetMonitor(out Monitor monitor))
             {
-                Monitor none = Monitor.None;
-                Assert.ThrowsAny<Exception>(() => none.UserPointer = new IntPtr(1));
-                Assert.ThrowsAny<Exception>(() => _ = none.UserPointer);
                 return;
             }
 

@@ -16,7 +16,7 @@ namespace Alis.Extension.Graphic.Glfw.Test.Structs
         [Fact]
         public void Opacity_WithShim_GetSetAndClampValues()
         {
-            if (!OperatingSystem.IsMacOS())
+            if (!OperatingSystem.IsMacOS() || !GlfwTestBootstrap.Ready)
             {
                 return;
             }
