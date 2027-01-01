@@ -407,3 +407,11 @@
 - TestsAdded: 1
 - Commit: test: Events.cs
 - Status: COMPLETED
+
+## JpegDecoder.cs
+- File: 4_Operation/Graphic/src/JpegDecoder.cs
+- CoverageBefore: 89.6%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: JpegDecoder.cs
+- Status: COMPLETED
