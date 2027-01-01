@@ -458,5 +458,43 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
                 DestroyContexts(imgui);
             }
         }
+
+        /// <summary>
+        ///     Executes PlotShaded and PlotStairs wrappers with unicode and empty labels, combined flags and boundary values.
+        /// </summary>
+        [RequireImNodesSystemFact]
+        public void PlotShadedAndStairs_UnicodeEmptyLabelsAndBoundaryValues_Execute()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                if (ImPlot.BeginPlot("P8 Boundary", new Vector2F(400, 300), ImPlotFlags.None))
+                {
+                    ImPlot.SetupAxes("x", "y");
+                    ImPlot.SetupFinish();
+                    sbyte sx = 1;
+                    sbyte sy1 = 2;
+                    sbyte sy2 = 3;
+                    ImPlot.PlotShaded("shaded-ñ", ref sx, ref sy1, ref sy2, 1);
+                    ImPlot.PlotShaded(string.Empty, ref sx, ref sy1, ref sy2, 1, ImPlotShadedFlags.None, 0, sizeof(sbyte));
+                    int ix = 1;
+                    int iy1 = 2;
+                    int iy2 = 3;
+                    ImPlot.HideNextItem(true, ImPlotCond.Always);
+                    ImPlot.PlotShaded("shaded-int-ñ", ref ix, ref iy1, ref iy2, 0, ImPlotShadedFlags.None, 0, sizeof(int));
+
+                    ImPlotStairsFlags stairsFlags = ImPlotStairsFlags.PreStep | ImPlotStairsFlags.Shaded;
+                    float[] floats = {-1.5f, 0.0f, 2.5f};
+                    sbyte[] sbytes = {1, 2, 3};
+                    ImPlot.PlotStairs(string.Empty, floats, 3, 2.5, -1.5, stairsFlags, 0, sizeof(float));
+                    ImPlot.PlotStairs("stairs-ñ", sbytes, 3, 2.5, -1.5, stairsFlags, 0, sizeof(sbyte));
+                    ImPlot.EndPlot();
+                }
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
+        }
     }
 }
