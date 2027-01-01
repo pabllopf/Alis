@@ -1010,3 +1010,12 @@
 - TestsAdded: 1
 - Commit: test: GraphicManager.cs
 - Status: COMPLETED
+
+
+## ParticleSystem.cs
+- File: 4_Operation/Graphic/src/Effects/ParticleSystem.cs
+- CoverageBefore: 95.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 4
+- Commit: test: ParticleSystem.cs
+- Status: COMPLETED
