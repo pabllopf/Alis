@@ -517,5 +517,84 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
                 DestroyContexts(imgui);
             }
         }
+
+        /// <summary>
+        ///     Executes PlotStems, PlotText and tag wrappers with unicode and empty labels and boundary coordinates.
+        /// </summary>
+        [RequireImNodesSystemFact]
+        public void PlotStemsTextAndTags_UnicodeEmptyLabelsAndBoundaries_Execute()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                if (ImPlot.BeginPlot("PImPlot Boundary", new Vector2F(400, 300), ImPlotFlags.None))
+                {
+                    ImPlot.SetupAxes("x", "y");
+                    ImPlot.SetupFinish();
+                    Vector4F color = new Vector4F(1, 0, 0, 1);
+                    ImPlot.PlotText("texto-ñ", -0.5, 1.5);
+                    ImPlot.PlotText(string.Empty, 0.5, 0.5, new Vector2F(-2, 3));
+                    ImPlot.PlotText("texto-ñ", 0.5, 0.5, new Vector2F(2, -3), ImPlotTextFlags.None);
+                    ImPlot.TagX(-1.5, color);
+                    ImPlot.TagX(1.5, color, false);
+                    ImPlot.TagX(0.5, color, "%.1f");
+                    ImPlot.TagY(-1.5, color);
+                    ImPlot.TagY(1.5, color, false);
+                    ImPlot.TagY(0.5, color, "%.1f");
+                    ushort u16x = 1;
+                    ushort u16y = 2;
+                    ImPlot.PlotStems(string.Empty, ref u16x, ref u16y, 1, -1.0, ImPlotStemsFlags.Horizontal, 0, sizeof(ushort));
+                    long s64x = -1;
+                    long s64y = 2;
+                    ImPlot.PlotStems("stems-ñ", ref s64x, ref s64y, 1, -1.0, ImPlotStemsFlags.Horizontal, 0, sizeof(long));
+                    ulong u64x = 1;
+                    ulong u64y = 2;
+                    ImPlot.PlotStems("stems-u64-ñ", ref u64x, ref u64y, 1, -1.0, ImPlotStemsFlags.Horizontal, 0, sizeof(ulong));
+                    ImPlot.EndPlot();
+                }
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
+        }
+
+        /// <summary>
+        ///     Executes axis ticks, axis links and colormap sampling with unicode labels and boundary values.
+        /// </summary>
+        [RequireImNodesSystemFact]
+        public void AxisTicksLinksAndColormap_UnicodeBoundaries_Execute()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                Vector4F low = ImPlot.SampleColormap(0f);
+                Vector4F high = ImPlot.SampleColormap(1f);
+                Assert.True(float.IsFinite(low.W) && float.IsFinite(high.W));
+                _ = ImPlot.SampleColormap(0f, ImPlotColormap.Deep);
+                _ = ImPlot.SampleColormap(1f, ImPlotColormap.Deep);
+                double linkMin = 0.0;
+                double linkMax = 1.0;
+                ImPlot.SetNextAxisLinks(ImAxis.X1, ref linkMin, ref linkMax);
+
+                if (ImPlot.BeginPlot("PImPlot Ticks Boundary", new Vector2F(400, 300), ImPlotFlags.None))
+                {
+                    ImPlot.SetupAxes(string.Empty, "eje-ñ");
+                    double[] values = {-1.0, 0.0, 1.0};
+                    string[] labels = {"neg-ñ", "cero", "pos-ñ"};
+                    ImPlot.SetupAxisTicks(ImAxis.X1, values, 3, labels);
+                    ImPlot.SetupAxisTicks(ImAxis.X1, values, 3, labels, false);
+                    ImPlot.SetupAxisTicks(ImAxis.X1, -1.0, 1.0, 3, labels);
+                    ImPlot.SetupAxisTicks(ImAxis.X1, -1.0, 1.0, 3, labels, false);
+                    ImPlot.SetupAxisLinks(ImAxis.X1, ref linkMin, ref linkMax);
+                    ImPlot.SetupFinish();
+                    ImPlot.EndPlot();
+                }
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
+        }
     }
 }
