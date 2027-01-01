@@ -528,5 +528,35 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
                 DestroyContexts(imgui);
             }
         }
+
+        /// <summary>
+        ///     Executes PlotStairs wrappers with unicode and empty labels, combined flags and non-default scale and start values.
+        /// </summary>
+        [RequireImNodesSystemFact]
+        public void PlotStairs_UnicodeEmptyLabelsAndBoundaryValues_Execute()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                if (ImPlot.BeginPlot("P19 Boundary", new Vector2F(400, 300), ImPlotFlags.None))
+                {
+                    ImPlot.SetupAxes("x", "y");
+                    ImPlot.SetupFinish();
+                    ImPlotStairsFlags flags = ImPlotStairsFlags.PreStep | ImPlotStairsFlags.Shaded;
+                    byte[] bytes = {1, 2, 3};
+                    int[] ints = {1, 2, 3};
+                    ImPlot.PlotStairs(string.Empty, bytes, 3, 2.5, -1.5, flags, 0, sizeof(byte));
+                    ImPlot.PlotStairs("stairs-ñ", ints, 3, 2.5, -1.5, flags, 0, sizeof(int));
+                    double xs = -1.5;
+                    double ys = 2.5;
+                    ImPlot.PlotStairs("stairs-ref-ñ", ref xs, ref ys, 1, flags, 0, sizeof(double));
+                    ImPlot.EndPlot();
+                }
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
+        }
     }
 }
