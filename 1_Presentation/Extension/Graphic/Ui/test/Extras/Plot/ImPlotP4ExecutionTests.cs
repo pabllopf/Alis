@@ -346,5 +346,35 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
                 DestroyContexts(imgui);
             }
         }
+
+        /// <summary>
+        ///     Executes PlotHeatmap wrappers with unicode and empty labels, column-major flags and boundary scale and bounds values.
+        /// </summary>
+        [RequireImNodesSystemFact]
+        public void PlotHeatmap_UnicodeEmptyLabelsAndBoundaryValues_Execute()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                if (ImPlot.BeginPlot("P4 Boundary", new Vector2F(400, 300), ImPlotFlags.None))
+                {
+                    ImPlot.SetupAxes("x", "y");
+                    ImPlot.SetupFinish();
+                    double[] doubles = {-2.5, 0.0, 3.5, 7.0};
+                    byte[] bytes = {1, 2, 3, 4};
+                    int[] ints = {-2, 0, 3, 6};
+                    ImPlotPoint min = new ImPlotPoint {X = -1, Y = -1};
+                    ImPlotPoint max = new ImPlotPoint {X = 2, Y = 2};
+                    ImPlot.PlotHeatmap(string.Empty, doubles, 2, 2, -2.0, 6.0, "%.2f", min, max, ImPlotHeatmapFlags.ColMajor);
+                    ImPlot.PlotHeatmap("heatmap-ñ", bytes, 2, 2, -2.0, 6.0, "%.2f", min, max, ImPlotHeatmapFlags.ColMajor);
+                    ImPlot.PlotHeatmap(string.Empty, ints, 2, 2, -2.0, 6.0, "%.2f", min);
+                    ImPlot.EndPlot();
+                }
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
+        }
     }
 }
