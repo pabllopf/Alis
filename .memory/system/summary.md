@@ -607,3 +607,11 @@
 - TestsAdded: 0
 - Commit: test: ImGuiP6.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+## AgentRunner.cs
+- File: 1_Presentation/Extension/Ai/Agent/src/Chat/AgentRunner.cs
+- CoverageBefore: 96.8%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: AgentRunner.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
