@@ -60,6 +60,21 @@ namespace Alis.Core.Ecs.Components.Ui
         /// <summary>Default color of the centered logo and wordmark (opaque white).</summary>
         public static Color DefaultForegroundColor => Color.White;
 
+        /// <summary>Height of the wordmark relative to the logo mark.</summary>
+        private const float WordmarkHeightRatio = 0.54f;
+
+        /// <summary>Horizontal gap between the logo and wordmark relative to the logo size.</summary>
+        private const float WordmarkGapRatio = 0f;
+
+        /// <summary>Transparent left/right inset of the logo mask relative to its width.</summary>
+        private const float LogoHorizontalInsetRatio = 12f / 160f;
+
+        /// <summary>Visible vertical center of the logo mask relative to its height.</summary>
+        private const float LogoVerticalCenterRatio = 81.5f / 160f;
+
+        /// <summary>Transparent left/right inset of the wordmark mask relative to its width.</summary>
+        private const float WordmarkHorizontalInsetRatio = 3f / 320f;
+
         /// <summary>
         ///     Computes the splash opacity for the elapsed startup time with the default duration.
         /// </summary>
@@ -158,9 +173,9 @@ namespace Alis.Core.Ecs.Components.Ui
             }
 
             float logoSize = Clamp(viewportHeight * 0.24f, 64f, 360f);
-            float textHeight = logoSize * 0.82f;
+            float textHeight = logoSize * WordmarkHeightRatio;
             float wordmarkWidth = textHeight * (AlisBannerWordmark.Width / (float) AlisBannerWordmark.Height);
-            float gap = logoSize * 0.22f;
+            float gap = logoSize * WordmarkGapRatio;
             float totalWidth = logoSize + gap + wordmarkWidth;
             float fit = 1f;
             float maxWidth = viewportWidth * 0.82f;
@@ -184,8 +199,11 @@ namespace Alis.Core.Ecs.Components.Ui
                 totalWidth = logoSize + gap + wordmarkWidth;
             }
 
-            float startX = (viewportWidth - totalWidth) * 0.5f;
-            float logoY = (viewportHeight - logoSize) * 0.5f;
+            float logoInset = logoSize * LogoHorizontalInsetRatio;
+            float wordmarkInset = wordmarkWidth * WordmarkHorizontalInsetRatio;
+            float visualWidth = totalWidth - logoInset - wordmarkInset;
+            float startX = (viewportWidth - visualWidth) * 0.5f - logoInset;
+            float logoY = viewportHeight * 0.5f - logoSize * LogoVerticalCenterRatio;
             float wordmarkY = (viewportHeight - textHeight) * 0.5f;
             ui.Image(AlisBannerLogo.Texture, startX, logoY, logoSize, logoSize, foreground, 0f, true);
             ui.Image(AlisBannerWordmark.Texture, startX + logoSize + gap, wordmarkY, wordmarkWidth, textHeight,

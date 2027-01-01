@@ -106,12 +106,17 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
             Assert.True(logo.Smooth);
             Assert.True(wordmark.Smooth);
             Assert.Equal(logo.Width, logo.Height);
+            Assert.True(wordmark.Height < logo.Height);
             Assert.Equal(AlisBannerWordmark.Width / (float) AlisBannerWordmark.Height, wordmark.Width / wordmark.Height, 3);
+            float gap = wordmark.X - (logo.X + logo.Width);
+            Assert.InRange(gap, -0.01f, 0.01f);
 
-            float groupLeft = logo.X;
-            float groupRight = wordmark.X + wordmark.Width;
-            Assert.InRange(groupLeft, (1280f - groupRight) - 0.5f, (1280f - groupRight) + 0.5f);
-            Assert.InRange(logo.Y + logo.Height * 0.5f, 359.5f, 360.5f);
+            float logoInset = logo.Width * (12f / 160f);
+            float wordmarkInset = wordmark.Width * (3f / 320f);
+            float visualLeft = logo.X + logoInset;
+            float visualRight = wordmark.X + wordmark.Width - wordmarkInset;
+            Assert.InRange(visualLeft, (1280f - visualRight) - 0.5f, (1280f - visualRight) + 0.5f);
+            Assert.InRange(logo.Y + logo.Height * (81.5f / 160f), 359.5f, 360.5f);
             Assert.InRange(wordmark.Y + wordmark.Height * 0.5f, 359.5f, 360.5f);
             Assert.Equal(0, ui.Texts.Count);
         }
