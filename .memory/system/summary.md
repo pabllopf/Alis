@@ -783,3 +783,11 @@
 - TestsAdded: 2
 - Commit: test: GraphicsRenderSettings.cs
 - Status: COMPLETED
+
+## PathManager.cs
+- File: 4_Operation/Physic/src/Common/PathManager.cs
+- CoverageBefore: 98.9%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: PathManager.cs
+- Status: COMPLETED
