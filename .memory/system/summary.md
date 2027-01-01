@@ -551,3 +551,11 @@
 - TestsAdded: 0
 - Commit: test: ImGuiIOPtr.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+## UpdateManager.cs
+- File: 1_Presentation/Extension/Updater/src/UpdateManager.cs
+- CoverageBefore: 96.0%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: UpdateManager.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
