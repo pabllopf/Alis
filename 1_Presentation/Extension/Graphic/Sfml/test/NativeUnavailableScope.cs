@@ -49,6 +49,11 @@ namespace Alis.Extension.Graphic.Sfml.Test
         private static readonly AsyncLocal<string> BlockedLibrary = new AsyncLocal<string>();
 
         /// <summary>
+        ///     The library blocked for every thread, or null for default resolution.
+        /// </summary>
+        private static volatile string myGloballyBlockedLibrary;
+
+        /// <summary>
         ///     The library redirected in the current asynchronous flow, or null for default resolution.
         /// </summary>
         private static readonly AsyncLocal<string> RedirectedLibrary = new AsyncLocal<string>();
@@ -78,6 +83,18 @@ namespace Alis.Extension.Graphic.Sfml.Test
         {
             EnsureRegistered();
             return new Scope(libraryName);
+        }
+
+        /// <summary>
+        ///     Starts a process-wide scope in which resolving the named native library fails with
+        ///     <see cref="DllNotFoundException" />, including from finalizer threads.
+        /// </summary>
+        /// <param name="libraryName">The native library name to reject.</param>
+        /// <returns>A disposable scope restoring the previous resolution behavior.</returns>
+        internal static IDisposable BlockAllThreads(string libraryName)
+        {
+            EnsureRegistered();
+            return new GlobalScope(libraryName);
         }
 
         /// <summary>
@@ -132,7 +149,7 @@ namespace Alis.Extension.Graphic.Sfml.Test
         /// <returns>The redirected handle, or zero to let the runtime use the default loader.</returns>
         private static IntPtr Resolve(string libraryName, Assembly assembly, DllImportSearchPath? searchPath)
         {
-            string blocked = BlockedLibrary.Value;
+            string blocked = BlockedLibrary.Value ?? myGloballyBlockedLibrary;
             if (blocked != null && string.Equals(blocked, libraryName, StringComparison.Ordinal))
             {
                 throw new DllNotFoundException("Simulated unavailable native library '" + libraryName + "'.");
@@ -183,6 +200,46 @@ namespace Alis.Extension.Graphic.Sfml.Test
                 }
 
                 BlockedLibrary.Value = myPrevious;
+                myDisposed = true;
+            }
+        }
+
+        /// <summary>
+        ///     Restores the previous process-wide blocked library when disposed.
+        /// </summary>
+        private sealed class GlobalScope : IDisposable
+        {
+            /// <summary>
+            ///     The previously blocked library.
+            /// </summary>
+            private readonly string myPrevious;
+
+            /// <summary>
+            ///     Indicates whether the scope has been disposed.
+            /// </summary>
+            private bool myDisposed;
+
+            /// <summary>
+            ///     Initializes a new instance of the <see cref="GlobalScope" /> class.
+            /// </summary>
+            /// <param name="libraryName">The library to block on every thread.</param>
+            internal GlobalScope(string libraryName)
+            {
+                myPrevious = myGloballyBlockedLibrary;
+                myGloballyBlockedLibrary = libraryName;
+            }
+
+            /// <summary>
+            ///     Restores the previous process-wide blocked library.
+            /// </summary>
+            public void Dispose()
+            {
+                if (myDisposed)
+                {
+                    return;
+                }
+
+                myGloballyBlockedLibrary = myPrevious;
                 myDisposed = true;
             }
         }
