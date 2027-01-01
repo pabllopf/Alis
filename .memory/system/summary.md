@@ -1262,3 +1262,12 @@
 - TestsAdded: 0
 - Commit: test: WindowsPlayer.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+
+## View.cs
+- File: 1_Presentation/Extension/Graphic/Sfml/src/Render/View.cs
+- CoverageBefore: 98.0%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: View.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
