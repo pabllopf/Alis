@@ -73,6 +73,7 @@
     "pabllopf-official_alis:4_Operation/Graphic/src/Backends/PlatformCapabilities.cs",
     "pabllopf-official_alis:4_Operation/Ecs/src/Kernel/Component.cs",
     "pabllopf-official_alis:4_Operation/Audio/src/MusicDirector.cs",
-    "pabllopf-official_alis:2_Application/Alis/src/Core/Ecs/Systems/Scope/ContextHandler.cs"
+    "pabllopf-official_alis:2_Application/Alis/src/Core/Ecs/Systems/Scope/ContextHandler.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Network/src/Internal/BinaryReaderWriter.cs"
   ]
 }

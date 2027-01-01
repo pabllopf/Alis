@@ -591,3 +591,11 @@
 - TestsAdded: 2
 - Commit: test: ContextHandler.cs
 - Status: COMPLETED
+
+## BinaryReaderWriter.cs
+- File: 1_Presentation/Extension/Network/src/Internal/BinaryReaderWriter.cs
+- CoverageBefore: 96.6%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: BinaryReaderWriter.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
