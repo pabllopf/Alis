@@ -1190,3 +1190,12 @@
 - TestsAdded: 1
 - Commit: test: WebAssemblyGameContext.cs
 - Status: COMPLETED
+
+
+## Update.cs
+- File: 4_Operation/Ecs/src/Updating/Runners/Update.cs
+- CoverageBefore: 98.6%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: Update.cs
+- Status: COMPLETED
