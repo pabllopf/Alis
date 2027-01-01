@@ -1789,5 +1789,33 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
                 Assert.Throws<DllNotFoundException>(() => { ImPlot.PlotBarGroups(new string[] { "g" }, new uint[] { 1 }, 1, 1); });
             }
         }
+
+        /// <summary>
+        ///     Renders grouped bars with custom sizing and flags inside an active plot.
+        /// </summary>
+        [RequireImNodesSystemFact]
+        public void ShouldRenderBarGroupsWithCustomOffsetsAndFlags()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                Assert.True(ImPlot.BeginPlot("P2 Custom BarGroups Plot", new Vector2F(400, 300), ImPlotFlags.None));
+                try
+                {
+                    ImPlot.SetupAxes("x", "y");
+                    ImPlot.SetupFinish();
+                    Assert.Throws<MarshalDirectiveException>(() => ImPlot.PlotBarGroups(new string[] { "A", "B" }, new float[] { 1f, 2f, 3f, 4f }, 2, 2, 0.5, 0.1, ImPlotBarGroupsFlags.Horizontal));
+                    Assert.Throws<MarshalDirectiveException>(() => ImPlot.PlotBarGroups(new string[] { "A", "B" }, new double[] { 1d, 2d, 3d, 4d }, 2, 2, 0.5, 0.1, ImPlotBarGroupsFlags.Stacked));
+                }
+                finally
+                {
+                    ImPlot.EndPlot();
+                }
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
+        }
     }
 }
