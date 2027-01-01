@@ -46,3 +46,11 @@
 - Commit: test: ImNodes.cs
 - Status: COMPLETED
 
+## ImageLoader.cs
+- File: 4_Operation/Graphic/src/ImageLoader.cs
+- CoverageBefore: 34.7%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 5
+- Commit: test: ImageLoader.cs
+- Status: COMPLETED
+
