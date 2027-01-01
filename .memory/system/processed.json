@@ -78,6 +78,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/ImGuiP6.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Ai/Agent/src/Chat/AgentRunner.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Media/FFmpeg/src/Audio/AudioPlayer.cs",
-    "pabllopf-official_alis:4_Operation/Graphic/src/Platforms/Mobile/MobileNativePlatformBase.cs"
+    "pabllopf-official_alis:4_Operation/Graphic/src/Platforms/Mobile/MobileNativePlatformBase.cs",
+    "pabllopf-official_alis:4_Operation/Audio/src/Players/WindowsPlayer.cs"
   ]
 }

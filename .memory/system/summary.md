@@ -631,3 +631,11 @@
 - TestsAdded: 1
 - Commit: test: MobileNativePlatformBase.cs
 - Status: COMPLETED
+
+## WindowsPlayer.cs
+- File: 4_Operation/Audio/src/Players/WindowsPlayer.cs
+- CoverageBefore: 97.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: WindowsPlayer.cs
+- Status: COMPLETED
