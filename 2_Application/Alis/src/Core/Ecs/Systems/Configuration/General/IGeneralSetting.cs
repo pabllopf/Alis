@@ -27,6 +27,8 @@
 // 
 //  --------------------------------------------------------------------------
 
+using Alis.Core.Aspect.Math.Definition;
+
 namespace Alis.Core.Ecs.Systems.Configuration.General
 {
     /// <summary>
@@ -70,8 +72,18 @@ namespace Alis.Core.Ecs.Systems.Configuration.General
         string Icon { get; set; }
 
         /// <summary>
-        ///     Gets or sets whether the "Made with Alis" launch banner is displayed.
+        ///     Gets or sets whether the Alis launch splash is displayed.
         /// </summary>
         bool ShowAlisBanner { get; set; }
+
+        /// <summary>
+        ///     Gets or sets the full-screen background color of the Alis launch splash.
+        /// </summary>
+        Color AlisBannerBackgroundColor { get; set; }
+
+        /// <summary>
+        ///     Gets or sets the color of the Alis logo and wordmark in the launch splash.
+        /// </summary>
+        Color AlisBannerForegroundColor { get; set; }
     }
 }

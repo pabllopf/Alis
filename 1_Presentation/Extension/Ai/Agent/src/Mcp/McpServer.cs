@@ -1107,5 +1107,5 @@ namespace Alis.Extension.Ai.Agent
             response.Close();
         }
     }
-}
 #endif
+}

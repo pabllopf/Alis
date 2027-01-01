@@ -640,7 +640,9 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
                 return;
             }
 
-            AlisBanner.Render(_alisBannerBatch, width, height, _alisBannerElapsed);
+            AlisBanner.Render(_alisBannerBatch, width, height, _alisBannerElapsed,
+                Context.Setting.General.AlisBannerBackgroundColor,
+                Context.Setting.General.AlisBannerForegroundColor);
         }
 
         /// <summary>

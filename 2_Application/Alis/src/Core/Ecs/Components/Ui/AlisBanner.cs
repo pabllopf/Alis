@@ -34,38 +34,33 @@ using Alis.Core.Graphic.Ui;
 namespace Alis.Core.Ecs.Components.Ui
 {
     /// <summary>
-    ///     Draws the default "Made with Alis" launch banner over every game frame for a short
-    ///     fade-in, hold and fade-out window. The banner can be disabled through
+    ///     Draws the default Alis launch splash: a full-screen configurable background with the
+    ///     Alis logo and wordmark centered and tinted with a configurable foreground color.
+    ///     Visibility defaults to enabled and can be disabled through
     ///     <see cref="Alis.Core.Ecs.Systems.Configuration.General.GeneralSetting.ShowAlisBanner" />.
     /// </summary>
     public static class AlisBanner
     {
-        /// <summary>Text displayed by the default Alis launch banner.</summary>
-        public const string DefaultText = "Made with Alis";
+        /// <summary>Wordmark displayed beside the Alis logo.</summary>
+        public const string DisplayText = "Alis";
 
-        /// <summary>Total time in seconds the banner remains visible.</summary>
+        /// <summary>Total time in seconds the splash remains visible.</summary>
         public const float DefaultDuration = 3f;
 
-        /// <summary>Time in seconds the banner takes to fade in.</summary>
+        /// <summary>Time in seconds the splash takes to fade in.</summary>
         public const float FadeInDuration = 0.35f;
 
-        /// <summary>Time in seconds the banner takes to fade out.</summary>
+        /// <summary>Time in seconds the splash takes to fade out.</summary>
         public const float FadeOutDuration = 0.65f;
 
-        /// <summary>Minimum banner height in logical pixels.</summary>
-        private const float MinimumHeight = 40f;
+        /// <summary>Default full-screen background color of the splash (opaque black).</summary>
+        public static Color DefaultBackgroundColor => Color.Black;
 
-        /// <summary>Maximum banner height in logical pixels.</summary>
-        private const float MaximumHeight = 64f;
-
-        /// <summary>Minimum banner width in logical pixels.</summary>
-        private const float MinimumWidth = 240f;
-
-        /// <summary>Horizontal margin kept free around the banner in logical pixels.</summary>
-        private const float HorizontalMargin = 16f;
+        /// <summary>Default color of the centered logo and wordmark (opaque white).</summary>
+        public static Color DefaultForegroundColor => Color.White;
 
         /// <summary>
-        ///     Computes the banner opacity for the elapsed launch time.
+        ///     Computes the splash opacity for the elapsed launch time.
         /// </summary>
         /// <param name="elapsedSeconds">Seconds elapsed since the game started drawing.</param>
         /// <returns>Opacity in the 0..1 range; zero outside the display window.</returns>
@@ -82,13 +77,28 @@ namespace Alis.Core.Ecs.Components.Ui
         }
 
         /// <summary>
-        ///     Queues the banner geometry and text into the immediate-mode UI batch.
+        ///     Queues the splash background, centered Alis logo and wordmark with the default colors.
         /// </summary>
         /// <param name="ui">Target immediate-mode UI batch.</param>
         /// <param name="viewportWidth">Logical viewport width in pixels.</param>
         /// <param name="viewportHeight">Logical viewport height in pixels.</param>
         /// <param name="elapsedSeconds">Seconds elapsed since the game started drawing.</param>
         public static void Render(UiBatch ui, int viewportWidth, int viewportHeight, float elapsedSeconds)
+        {
+            Render(ui, viewportWidth, viewportHeight, elapsedSeconds, DefaultBackgroundColor, DefaultForegroundColor);
+        }
+
+        /// <summary>
+        ///     Queues the splash background, centered Alis logo and wordmark with explicit colors.
+        /// </summary>
+        /// <param name="ui">Target immediate-mode UI batch.</param>
+        /// <param name="viewportWidth">Logical viewport width in pixels.</param>
+        /// <param name="viewportHeight">Logical viewport height in pixels.</param>
+        /// <param name="elapsedSeconds">Seconds elapsed since the game started drawing.</param>
+        /// <param name="backgroundColor">Full-screen splash background color.</param>
+        /// <param name="foregroundColor">Color applied to both the Alis logo and wordmark.</param>
+        public static void Render(UiBatch ui, int viewportWidth, int viewportHeight, float elapsedSeconds,
+            Color backgroundColor, Color foregroundColor)
         {
             if (ui == null || viewportWidth <= 0 || viewportHeight <= 0)
             {
@@ -101,30 +111,62 @@ namespace Alis.Core.Ecs.Components.Ui
                 return;
             }
 
-            float bannerHeight = Clamp(viewportHeight * 0.075f, MinimumHeight, MaximumHeight);
-            float textScale = Clamp(bannerHeight / 42f, 1f, 1.5f);
-            float textWidth = BitmapFont.MeasureWidth(DefaultText, textScale);
-            float padding = bannerHeight * 0.9f;
-            float maxWidth = Math.Max(MinimumWidth, viewportWidth - HorizontalMargin * 2f);
-            float bannerWidth = Math.Min(Clamp(textWidth + padding * 2f, MinimumWidth, maxWidth), viewportWidth);
-            float margin = Math.Max(16f, viewportHeight * 0.04f);
-            float x = (viewportWidth - bannerWidth) * 0.5f;
-            float y = viewportHeight - margin - bannerHeight;
+            Color background = ScaleAlpha(backgroundColor, opacity);
+            if (background.A > 0)
+            {
+                ui.Rect(0f, 0f, viewportWidth, viewportHeight, background);
+            }
 
-            int surfaceAlpha = (int) Math.Round(212f * opacity);
-            int shadowAlpha = (int) Math.Round(110f * opacity);
-            int accentAlpha = (int) Math.Round(238f * opacity);
-            int textAlpha = (int) Math.Round(255f * opacity);
-            Color surface = new Color(17, 20, 27, surfaceAlpha);
-            Color shadow = new Color(0, 0, 0, shadowAlpha);
-            Color accent = new Color(255, 210, 102, accentAlpha);
-            Color text = new Color(255, 246, 224, textAlpha);
+            Color foreground = ScaleAlpha(foregroundColor, opacity);
+            if (foreground.A == 0)
+            {
+                return;
+            }
 
-            ui.Rect(x + 4f, y + 4f, bannerWidth, bannerHeight, shadow);
-            ui.Panel(x, y, bannerWidth, bannerHeight, surface, accent, 2f);
-            ui.Rect(x, y, 5f, bannerHeight, accent);
-            float textY = y + (bannerHeight - BitmapFont.LineHeight * textScale) * 0.5f;
-            ui.Text(DefaultText, x + bannerWidth * 0.5f, textY, text, textScale, UiTextAlign.Center, true);
+            float logoSize = Clamp(viewportHeight * 0.24f, 64f, 240f);
+            float textScale = logoSize / (BitmapFont.LineHeight * 1.15f);
+            float gap = logoSize * 0.22f;
+            float textWidth = BitmapFont.MeasureWidth(DisplayText, textScale);
+            float totalWidth = logoSize + gap + textWidth;
+            float fit = 1f;
+            float maxWidth = viewportWidth * 0.82f;
+            float maxHeight = viewportHeight * 0.8f;
+            if (totalWidth > maxWidth && totalWidth > 0f)
+            {
+                fit = Math.Min(fit, maxWidth / totalWidth);
+            }
+
+            if (logoSize > maxHeight && logoSize > 0f)
+            {
+                fit = Math.Min(fit, maxHeight / logoSize);
+            }
+
+            if (fit < 1f)
+            {
+                logoSize *= fit;
+                gap *= fit;
+                textScale *= fit;
+                textWidth = BitmapFont.MeasureWidth(DisplayText, textScale);
+                totalWidth = logoSize + gap + textWidth;
+            }
+
+            float startX = (viewportWidth - totalWidth) * 0.5f;
+            float logoY = (viewportHeight - logoSize) * 0.5f;
+            float textY = (viewportHeight - BitmapFont.LineHeight * textScale) * 0.5f;
+            ui.Image(AlisBannerLogo.Logo, startX, logoY, logoSize, logoSize, foreground);
+            ui.Text(DisplayText, startX + logoSize + gap, textY, foreground, textScale, UiTextAlign.Left, false);
+        }
+
+        /// <summary>
+        ///     Scales a color alpha channel by the splash opacity while preserving RGB channels.
+        /// </summary>
+        /// <param name="color">Source color.</param>
+        /// <param name="opacity">Opacity multiplier in the 0..1 range.</param>
+        /// <returns>The color with scaled alpha.</returns>
+        private static Color ScaleAlpha(Color color, float opacity)
+        {
+            int alpha = (int) Math.Round(color.A * opacity);
+            return new Color(color.R, color.G, color.B, alpha);
         }
 
         /// <summary>

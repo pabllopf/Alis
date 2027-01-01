@@ -731,7 +731,7 @@ namespace Alis.Extension.Graphic.Ui
         public static string SaveIniSettingsToMemory()
         {
             IntPtr data = ImGuiNative.igSaveIniSettingsToMemory(out UIntPtr size);
-            return data == IntPtr.Zero || size == UIntPtr.Zero ? string.Empty : Marshal.PtrToStringUTF8(data) ?? string.Empty;
+            return data == IntPtr.Zero || size == UIntPtr.Zero ? string.Empty : PtrToStringUtf8(data);
         }
 
         /// <summary>
@@ -743,7 +743,34 @@ namespace Alis.Extension.Graphic.Ui
         {
             IntPtr data = ImGuiNative.igSaveIniSettingsToMemory(out UIntPtr size);
             outIniSize = (uint) size;
-            return data == IntPtr.Zero || size == UIntPtr.Zero ? string.Empty : Marshal.PtrToStringUTF8(data) ?? string.Empty;
+            return data == IntPtr.Zero || size == UIntPtr.Zero ? string.Empty : PtrToStringUtf8(data);
+        }
+
+        /// <summary>
+        ///     Decodes a null-terminated UTF-8 native string using the framework helper when available.
+        /// </summary>
+        /// <param name="data">Pointer to the start of the null-terminated UTF-8 string.</param>
+        /// <returns>The decoded managed string.</returns>
+        private static string PtrToStringUtf8(IntPtr data)
+        {
+#if NET5_0_OR_GREATER
+            return Marshal.PtrToStringUTF8(data) ?? string.Empty;
+#else
+            if (data == IntPtr.Zero)
+            {
+                return string.Empty;
+            }
+
+            int length = 0;
+            while (Marshal.ReadByte(data, length) != 0)
+            {
+                length++;
+            }
+
+            byte[] buffer = new byte[length];
+            Marshal.Copy(data, buffer, 0, length);
+            return Encoding.UTF8.GetString(buffer);
+#endif
         }
 
         /// <summary>

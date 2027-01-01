@@ -29,6 +29,7 @@
 
 using Alis.Core.Aspect.Fluent;
 using Alis.Core.Aspect.Fluent.Words;
+using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Ecs.Systems.Configuration.General;
 
 namespace Alis.Builder.Core.Ecs.System.ConfigurationBuilders.General
@@ -46,7 +47,9 @@ namespace Alis.Builder.Core.Ecs.System.ConfigurationBuilders.General
         IAuthor<GeneralSettingBuilder, string>,
         IDescription<GeneralSettingBuilder, string>,
         IIcon<GeneralSettingBuilder, string>,
-        IShowAlisBanner<GeneralSettingBuilder, bool>
+        IShowAlisBanner<GeneralSettingBuilder, bool>,
+        IAlisBannerBackgroundColor<GeneralSettingBuilder, Color>,
+        IAlisBannerForegroundColor<GeneralSettingBuilder, Color>
     {
         /// <summary>
         ///     The general setting
@@ -126,13 +129,35 @@ namespace Alis.Builder.Core.Ecs.System.ConfigurationBuilders.General
         }
 
         /// <summary>
-        ///     Sets whether the "Made with Alis" launch banner is displayed.
+        ///     Sets whether the Alis launch splash is displayed.
         /// </summary>
-        /// <param name="value">True to show the banner; false to hide it.</param>
+        /// <param name="value">True to show the splash; false to hide it.</param>
         /// <returns>The general setting builder</returns>
         public GeneralSettingBuilder ShowAlisBanner(bool value)
         {
             generalSetting.ShowAlisBanner = value;
+            return this;
+        }
+
+        /// <summary>
+        ///     Sets the full-screen background color of the Alis launch splash.
+        /// </summary>
+        /// <param name="color">Full-screen splash background color.</param>
+        /// <returns>The general setting builder</returns>
+        public GeneralSettingBuilder AlisBannerBackgroundColor(Color color)
+        {
+            generalSetting.AlisBannerBackgroundColor = color;
+            return this;
+        }
+
+        /// <summary>
+        ///     Sets the color of the Alis logo and wordmark in the launch splash.
+        /// </summary>
+        /// <param name="color">Color applied to both the logo and wordmark.</param>
+        /// <returns>The general setting builder</returns>
+        public GeneralSettingBuilder AlisBannerForegroundColor(Color color)
+        {
+            generalSetting.AlisBannerForegroundColor = color;
             return this;
         }
 

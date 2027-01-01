@@ -28,8 +28,10 @@
 //  --------------------------------------------------------------------------
 
 using System.Collections.Generic;
+using System.Globalization;
 using System.Runtime.InteropServices;
 using Alis.Core.Aspect.Data.Json;
+using Alis.Core.Aspect.Math.Definition;
 
 namespace Alis.Core.Ecs.Systems.Configuration.General
 {
@@ -46,7 +48,9 @@ namespace Alis.Core.Ecs.Systems.Configuration.General
         string author,
         string license,
         string icon,
-        bool showAlisBanner = true) : IGeneralSetting, IJsonSerializable, IJsonDesSerializable<GeneralSetting>
+        bool showAlisBanner = true,
+        Color? alisBannerBackgroundColor = null,
+        Color? alisBannerForegroundColor = null) : IGeneralSetting, IJsonSerializable, IJsonDesSerializable<GeneralSetting>
     {
         /// <summary>
         ///     Initializes a new instance of the <see cref="GeneralSetting" /> class with default values.
@@ -92,10 +96,22 @@ namespace Alis.Core.Ecs.Systems.Configuration.General
         public string Icon { get; set; } = icon;
 
         /// <summary>
-        ///     Gets or sets whether the "Made with Alis" launch banner is displayed.
+        ///     Gets or sets whether the Alis launch splash is displayed.
         ///     Enabled by default.
         /// </summary>
         public bool ShowAlisBanner { get; set; } = showAlisBanner;
+
+        /// <summary>
+        ///     Gets or sets the full-screen background color of the Alis launch splash.
+        ///     Black by default.
+        /// </summary>
+        public Color AlisBannerBackgroundColor { get; set; } = alisBannerBackgroundColor ?? Color.Black;
+
+        /// <summary>
+        ///     Gets or sets the color of the Alis logo and wordmark in the launch splash.
+        ///     White by default.
+        /// </summary>
+        public Color AlisBannerForegroundColor { get; set; } = alisBannerForegroundColor ?? Color.White;
 
         /// <summary>
         ///     Ons the save
@@ -122,6 +138,8 @@ namespace Alis.Core.Ecs.Systems.Configuration.General
             yield return (nameof(License), License);
             yield return (nameof(Icon), Icon);
             yield return (nameof(ShowAlisBanner), ShowAlisBanner.ToString());
+            yield return (nameof(AlisBannerBackgroundColor), FormatColor(AlisBannerBackgroundColor));
+            yield return (nameof(AlisBannerForegroundColor), FormatColor(AlisBannerForegroundColor));
         }
 
         /// <summary>
@@ -137,7 +155,9 @@ namespace Alis.Core.Ecs.Systems.Configuration.General
             properties.TryGetValue(nameof(Author), out string authorValue) ? authorValue : "Pablo Perdomo Falcón",
             properties.TryGetValue(nameof(License), out string licenseValue) ? licenseValue : "GPL-3.0 license",
             properties.TryGetValue(nameof(Icon), out string iconValue) ? iconValue : "app.jpeg",
-            ParseShowAlisBanner(properties)
+            ParseShowAlisBanner(properties),
+            ParseColor(properties, nameof(AlisBannerBackgroundColor), Color.Black),
+            ParseColor(properties, nameof(AlisBannerForegroundColor), Color.White)
         );
 
         /// <summary>
@@ -153,6 +173,50 @@ namespace Alis.Core.Ecs.Systems.Configuration.General
             }
 
             return !bool.TryParse(value, out bool parsed) || parsed;
+        }
+
+        /// <summary>
+        ///     Serializes a color as comma-separated RGBA byte components.
+        /// </summary>
+        /// <param name="color">Color to serialize.</param>
+        /// <returns>The serialized color string.</returns>
+        private static string FormatColor(Color color)
+        {
+            return color.R.ToString(CultureInfo.InvariantCulture) + "," +
+                   color.G.ToString(CultureInfo.InvariantCulture) + "," +
+                   color.B.ToString(CultureInfo.InvariantCulture) + "," +
+                   color.A.ToString(CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>
+        ///     Parses a persisted comma-separated RGBA color, falling back when absent or invalid.
+        /// </summary>
+        /// <param name="properties">Deserialized property table.</param>
+        /// <param name="key">Property name holding the color.</param>
+        /// <param name="fallback">Color used when the value is missing or malformed.</param>
+        /// <returns>The parsed color or the fallback.</returns>
+        private static Color ParseColor(Dictionary<string, string> properties, string key, Color fallback)
+        {
+            if (!properties.TryGetValue(key, out string value) || string.IsNullOrWhiteSpace(value))
+            {
+                return fallback;
+            }
+
+            string[] parts = value.Split(',');
+            if (parts.Length != 4)
+            {
+                return fallback;
+            }
+
+            if (!byte.TryParse(parts[0].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out byte r) ||
+                !byte.TryParse(parts[1].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out byte g) ||
+                !byte.TryParse(parts[2].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out byte b) ||
+                !byte.TryParse(parts[3].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out byte a))
+            {
+                return fallback;
+            }
+
+            return new Color(r, g, b, a);
         }
     }
 }
