@@ -88,6 +88,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sfml/src/Audios/SoundRecorder.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/Ui/UiWidgets.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Network/src/Client/NetworkClientManager.cs",
-    "pabllopf-official_alis:4_Operation/Graphic/src/Effects/WorldEffectsRenderer.cs"
+    "pabllopf-official_alis:4_Operation/Graphic/src/Effects/WorldEffectsRenderer.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sfml/src/Render/Texture.cs"
   ]
 }
