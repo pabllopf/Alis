@@ -735,3 +735,11 @@
 - TestsAdded: 0
 - Commit: test: JsonTranslationProvider.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+## WebSocketImplementation.cs
+- File: 1_Presentation/Extension/Network/src/Internal/WebSocketImplementation.cs
+- CoverageBefore: 98.8%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: WebSocketImplementation.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
