@@ -967,3 +967,11 @@
 - TestsAdded: 1
 - Commit: test: Vector2F.cs
 - Status: COMPLETED
+
+## JsonParser.cs
+- File: 6_Ideation/Data/src/Json/Parsing/JsonParser.cs
+- CoverageBefore: 99.6%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: JsonParser.cs
+- Status: COMPLETED
