@@ -121,6 +121,7 @@
     "pabllopf-official_alis:4_Operation/Graphic/src/AssetPathSafety.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/Backends/GraphicsBackendSelector.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/Backends/GraphicsBackends.cs",
+    "pabllopf-official_alis:4_Operation/Graphic/src/Backends/GraphicsRenderSettings.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/Backends/PlatformCapabilities.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/Backends/SoftwareFramebuffer.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/Effects/ParticleSystem.cs",

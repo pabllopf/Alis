@@ -1325,3 +1325,12 @@
 - TestsAdded: 0
 - Commit: test: NetworkClientManager.cs
 - Status: COMPLETED
+
+
+## GraphicsRenderSettings.cs
+- File: 4_Operation/Graphic/src/Backends/GraphicsRenderSettings.cs
+- CoverageBefore: 98.8%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: GraphicsRenderSettings.cs
+- Status: COMPLETED
