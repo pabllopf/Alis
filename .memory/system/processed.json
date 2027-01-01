@@ -23,6 +23,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/OpenGL/src/OpenGlGraphicsSession.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sdl2/src/Mapping/KeyCodes.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sdl2/src/Mapping/SdlInputConst.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sdl2/src/Sdl2Ttf/SdlTtf.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sfml/src/Audios/Sound.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sfml/src/Audios/SoundBuffer.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sfml/src/Audios/SoundBufferRecorder.cs",
