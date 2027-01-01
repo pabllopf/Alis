@@ -63,6 +63,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Vulkan/src/VulkanGraphicsBackend.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Media/FFmpeg/src/Audio/AudioReader.cs",
     "pabllopf-official_alis:6_Ideation/Data/src/Localization/Localization.cs",
-    "pabllopf-official_alis:2_Application/Alis/src/Core/Ecs/Systems/Configuration/General/GeneralSetting.cs"
+    "pabllopf-official_alis:2_Application/Alis/src/Core/Ecs/Systems/Configuration/General/GeneralSetting.cs",
+    "pabllopf-official_alis:4_Operation/Graphic/src/Platforms/Osx/Native/MacOpenGLContext.cs"
   ]
 }
