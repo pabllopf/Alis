@@ -76,6 +76,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/ImGuiP6.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/ImGuiP7.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/ImGuiP8.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/ImGuiStyle.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/ImVector.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/RangePtrAccessor.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Vulkan/src/VulkanGraphicsBackend.cs",
