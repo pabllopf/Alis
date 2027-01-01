@@ -1217,3 +1217,12 @@
 - TestsAdded: 1
 - Commit: test: ImGuiP3.cs
 - Status: COMPLETED
+
+
+## ImGui.cs
+- File: 1_Presentation/Extension/Graphic/Ui/src/ImGui.cs
+- CoverageBefore: 97.5%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: ImGui.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
