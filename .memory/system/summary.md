@@ -535,3 +535,11 @@
 - TestsAdded: 0
 - Commit: test: ImmediateModeGame.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+## AssetPathSafety.cs
+- File: 4_Operation/Graphic/src/AssetPathSafety.cs
+- CoverageBefore: 95.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: AssetPathSafety.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
