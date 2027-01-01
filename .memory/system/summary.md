@@ -295,3 +295,11 @@
 - TestsAdded: 0
 - Commit: test: Sound.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+## ImPlotP2.cs
+- File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP2.cs
+- CoverageBefore: 79.1%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: ImPlotP2.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
