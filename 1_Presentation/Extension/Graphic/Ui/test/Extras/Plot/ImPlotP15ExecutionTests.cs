@@ -558,5 +558,35 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
                 DestroyContexts(imgui);
             }
         }
+
+        /// <summary>
+        ///     Executes PlotBarGroups and PlotBars wrappers with unicode and empty labels and boundary size and shift values.
+        /// </summary>
+        [RequireImNodesSystemFact]
+        public void PlotBarGroupsAndBars_UnicodeEmptyLabelsAndBoundaryValues_Execute()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                if (ImPlot.BeginPlot("P15 Boundary", new Vector2F(400, 300), ImPlotFlags.None))
+                {
+                    ImPlot.SetupAxes("x", "y");
+                    ImPlot.SetupFinish();
+                    string[] labels = {"grupo-ñ", string.Empty};
+                    uint[] uintValues = {1, 2, 3, 4};
+                    long[] longValues = {1, 2, 3, 4};
+                    ImPlot.PlotBarGroups(labels, uintValues, 2, 2, 2.5, 1.25, ImPlotBarGroupsFlags.None);
+                    ImPlot.PlotBarGroups(labels, longValues, 2, 2, 2.5, 1.25, ImPlotBarGroupsFlags.None);
+                    int[] intValues = {1, 2, 3};
+                    ImPlot.PlotBars(string.Empty, intValues, 3, 2.5, 1.5, ImPlotBarsFlags.None, 0, sizeof(int));
+                    ImPlot.PlotBars("bars-ñ", uintValues, 3, 2.5, 1.5, ImPlotBarsFlags.None, 0, sizeof(uint));
+                    ImPlot.EndPlot();
+                }
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
+        }
     }
 }
