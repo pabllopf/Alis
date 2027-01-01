@@ -63,3 +63,11 @@
 - TestsAdded: 0
 - Commit: test: NativeAppMenu.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+## Vulkan.cs
+- File: 1_Presentation/Extension/Graphic/Glfw/src/Vulkan.cs
+- CoverageBefore: 45.5%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: Vulkan.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
