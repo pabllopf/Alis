@@ -584,5 +584,51 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
             ImPlot.PlotDigitalG("digital g a", IntPtr.Zero, IntPtr.Zero, 0);
             ImPlot.PlotDigitalG("digital g b", IntPtr.Zero, IntPtr.Zero, 0, ImPlotDigitalFlags.None);
         }
+
+        /// <summary>
+        ///     Executes bars, digital, dummy and error bars wrappers with unicode and empty labels and alternate flags.
+        /// </summary>
+        [RequireImNodesSystemFact]
+        public void PlotBarsDigitalDummyAndErrorBars_UnicodeEmptyLabels_Execute()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                if (ImPlot.BeginPlot("P17 Boundary", new Vector2F(400, 300), ImPlotFlags.None))
+                {
+                    ImPlot.SetupAxes("x", "y");
+                    ImPlot.SetupFinish();
+                    ImPlot.PlotDummy("dummy-ñ");
+                    ImPlot.PlotDummy(string.Empty, ImPlotDummyFlags.None);
+                    float fx = 0;
+                    float fy = 1;
+                    float err = 0.1f;
+                    ImPlot.PlotErrorBars("error-ñ", ref fx, ref fy, ref err, 0);
+                    ulong ux = 1;
+                    ulong uy = 2;
+                    ImPlot.PlotBars("bars-ñ", ref ux, ref uy, 1, 0.5);
+                    ImPlot.PlotBarsG(string.Empty, IntPtr.Zero, IntPtr.Zero, 0, 0.5);
+                    float[] dxs = {0.0f, 1.0f, 2.0f};
+                    float[] dys = {1.0f, 0.0f};
+                    GCHandle xsPin = GCHandle.Alloc(dxs, GCHandleType.Pinned);
+                    GCHandle ysPin = GCHandle.Alloc(dys, GCHandleType.Pinned);
+                    try
+                    {
+                        ImPlot.PlotDigital("digital-ñ", ref dxs[0], ref dys[0], 1, ImPlotDigitalFlags.None, 0, sizeof(float));
+                        ImPlot.PlotDigitalG(string.Empty, IntPtr.Zero, IntPtr.Zero, 0, ImPlotDigitalFlags.None);
+                    }
+                    finally
+                    {
+                        xsPin.Free();
+                        ysPin.Free();
+                    }
+                    ImPlot.EndPlot();
+                }
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
+        }
     }
 }
