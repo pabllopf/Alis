@@ -39,6 +39,7 @@ using Alis.Core.Graphic.OpenGL;
 using Alis.Core.Graphic.OpenGL.Delegates;
 using Alis.Core.Graphic.OpenGL.Enums;
 using Alis.Core.Graphic.Platforms;
+using Alis.Core.Graphic.Platforms.Mobile;
 using Alis.Core.Graphic.Platforms.Web;
 using Xunit;
 using Color = Alis.Core.Aspect.Math.Definition.Color;
@@ -1559,8 +1560,18 @@ namespace Alis.App.Engine.Test.Engine2D
         /// <seealso cref="IWindowModePlatform"/>
         /// <seealso cref="IModifierKeySource"/>
         private sealed class FakeNativePlatform : INativePlatform, ICursorVisibilityPlatform, ISwapIntervalPlatform,
-            IWindowModePlatform, IModifierKeySource
+            IWindowModePlatform, IModifierKeySource, ITouchControlsPlatform
         {
+            /// <summary>
+            /// The touch buttons returned by the fake touch platform.
+            /// </summary>
+            public readonly List<MobileTouchButton> TouchButtons = new List<MobileTouchButton>();
+
+            /// <summary>
+            /// Gets the current touch buttons.
+            /// </summary>
+            public IReadOnlyList<MobileTouchButton> GetTouchButtons() => TouchButtons;
+
             /// <summary>
             /// The title
             /// </summary>
@@ -2078,6 +2089,48 @@ namespace Alis.App.Engine.Test.Engine2D
             {
                 SafeDelete(path);
             }
+        }
+
+        /// <summary>
+        /// Tests that the draw path renders touch controls onto the UI batch for both active
+        /// and inactive buttons.
+        /// </summary>
+        [Fact]
+        public void GraphicManager_OnDraw_WithTouchControls_QueuesTouchOverlay()
+        {
+            WithGl(FakeProcAddress, () =>
+            {
+                ResetFakeGlState();
+                FakeNativePlatform platform = new FakeNativePlatform
+                {
+                    PollResult = false,
+                    ProcAddressProvider = FakeProcAddress,
+                    MetricsWindowWidth = 800,
+                    MetricsWindowHeight = 600,
+                    MetricsFramebufferWidth = 800,
+                    MetricsFramebufferHeight = 600
+                };
+                platform.TouchButtons.Add(
+                    new MobileTouchButton(MobileTouchButtonId.Action, "A", 100f, 200f, 48f, 48f, true));
+                platform.TouchButtons.Add(
+                    new MobileTouchButton(MobileTouchButtonId.Pause, "II", 10f, 10f, 32f, 32f, false));
+
+                Setting setting = new Setting();
+                setting.Graphic = setting.Graphic with { PreviewMode = false };
+                Context context = new Context(setting);
+                Scene scene = new Scene();
+                context.SceneManager.AddScene(scene);
+                context.SceneManager.CurrentWorld = scene;
+                InjectedGraphicManager manager = new InjectedGraphicManager(context, platform);
+                manager.AttachPlatform();
+                manager.glErrorProvider = () => 0;
+
+                manager.OnDraw();
+
+                Assert.Equal(10, Alis.Core.Graphic.Ui.UiRenderer.LastRectCount);
+                Assert.Equal(2, Alis.Core.Graphic.Ui.UiRenderer.LastTextCount);
+                Assert.Equal(0, context.Ui.Count);
+            });
         }
 
         /// <summary>

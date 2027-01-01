@@ -85,6 +85,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Thread/src/Scheduling/BatchPartitioner.cs",
     "pabllopf-official_alis:2_Application/Alis/src/Builder/Core/Ecs/Entity/SceneBuilder.cs",
     "pabllopf-official_alis:2_Application/Alis/src/Core/Ecs/Components/Ui/ImmediateModeGame.cs",
+    "pabllopf-official_alis:2_Application/Alis/src/Core/Ecs/Systems/Manager/Graphic/GraphicManager.cs",
     "pabllopf-official_alis:4_Operation/Audio/src/AudioClip.cs",
     "pabllopf-official_alis:4_Operation/Audio/src/AudioEngine.cs",
     "pabllopf-official_alis:4_Operation/Audio/src/AudioLibrary.cs",

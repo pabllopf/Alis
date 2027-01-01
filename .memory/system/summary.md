@@ -1001,3 +1001,12 @@
 - TestsAdded: 5
 - Commit: test: Gl.cs
 - Status: COMPLETED
+
+
+## GraphicManager.cs
+- File: 2_Application/Alis/src/Core/Ecs/Systems/Manager/Graphic/GraphicManager.cs
+- CoverageBefore: 95.1%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: GraphicManager.cs
+- Status: COMPLETED
