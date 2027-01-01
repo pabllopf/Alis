@@ -294,3 +294,11 @@
 - Commit: test: ImGuiP4.cs
 - Status: COMPLETED
 
+## SampleLocalization.cs
+- File: 1_Presentation/Extension/Language/Translator/src/SampleLocalization.cs
+- CoverageBefore: 75.7%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 4
+- Commit: test: SampleLocalization.cs
+- Status: COMPLETED
+
