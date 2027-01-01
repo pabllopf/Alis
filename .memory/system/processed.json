@@ -103,6 +103,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/ImGui.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/Image.cs",
     "pabllopf-official_alis:4_Operation/Audio/src/Players/BrowserPlayer.cs",
-    "pabllopf-official_alis:4_Operation/Graphic/src/Ui/UiRenderer.cs"
+    "pabllopf-official_alis:4_Operation/Graphic/src/Ui/UiRenderer.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Network/src/Core/WebSocketNetworkTransport.cs"
   ]
 }
