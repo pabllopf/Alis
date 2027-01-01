@@ -983,3 +983,11 @@
 - TestsAdded: 0
 - Commit: test: Collision.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+## AgentSettings.cs
+- File: 1_Presentation/Extension/Ai/Agent/src/AgentSettings.cs
+- CoverageBefore: 99.7%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: AgentSettings.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
