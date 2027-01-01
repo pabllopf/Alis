@@ -1100,3 +1100,12 @@
 - TestsAdded: 1
 - Commit: test: ConstrainedPointSet.cs
 - Status: COMPLETED
+
+
+## PathManager.cs
+- File: 4_Operation/Physic/src/Common/PathManager.cs
+- CoverageBefore: 96.8%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: PathManager.cs
+- Status: COMPLETED

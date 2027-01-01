@@ -129,6 +129,7 @@
     "pabllopf-official_alis:4_Operation/Physic/src/Common/Decomposition/CDT/Sets/ConstrainedPointSet.cs",
     "pabllopf-official_alis:4_Operation/Physic/src/Common/Decomposition/CDT/Util/FixedArray3.cs",
     "pabllopf-official_alis:4_Operation/Physic/src/Common/Decomposition/CDT/Util/FixedBitArray3.cs",
+    "pabllopf-official_alis:4_Operation/Physic/src/Common/PathManager.cs",
     "pabllopf-official_alis:4_Operation/Physic/src/Dynamics/Joints/MotorJoint.cs",
     "pabllopf-official_alis:6_Ideation/Data/src/Json/Parsing/JsonParser.cs",
     "pabllopf-official_alis:6_Ideation/Data/src/Json/Serialization/JsonSerializer.cs",
