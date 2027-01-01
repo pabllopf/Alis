@@ -1307,3 +1307,12 @@
 - TestsAdded: 0
 - Commit: test: ImGuiStyle.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+
+## Collision.cs
+- File: 4_Operation/Physic/src/Collisions/Collision.cs
+- CoverageBefore: 99.7%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: Collision.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
