@@ -911,3 +911,11 @@
 - TestsAdded: 2
 - Commit: test: SceneManager.cs
 - Status: COMPLETED
+
+## ImFontAtlasPtr.cs
+- File: 1_Presentation/Extension/Graphic/Ui/src/ImFontAtlasPtr.cs
+- CoverageBefore: 99.5%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: ImFontAtlasPtr.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE

@@ -113,6 +113,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Math/HighSpeedPriorityQueue/src/SimplePriorityQueue.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/Ui/UiMenu.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sdl2/src/Sdl.cs",
-    "pabllopf-official_alis:2_Application/Alis/src/Core/Ecs/Systems/Manager/Scene/SceneManager.cs"
+    "pabllopf-official_alis:2_Application/Alis/src/Core/Ecs/Systems/Manager/Scene/SceneManager.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/ImFontAtlasPtr.cs"
   ]
 }
