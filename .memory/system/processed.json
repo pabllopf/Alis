@@ -165,6 +165,7 @@
     "pabllopf-official_alis:6_Ideation/Data/src/Localization/Localization.cs",
     "pabllopf-official_alis:6_Ideation/Logging/src/Formatters/ExceptionTypeNames.cs",
     "pabllopf-official_alis:6_Ideation/Logging/src/Outputs/ConsoleLogOutput.cs",
+    "pabllopf-official_alis:6_Ideation/Math/src/Vector/Vector2F.cs",
     "pabllopf-official_alis:6_Ideation/Memory/src/AssetRegistry.cs"
   ]
 }
