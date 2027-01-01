@@ -554,5 +554,35 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
                 DestroyContexts(imgui);
             }
         }
+
+        /// <summary>
+        ///     Executes PlotLine wrappers with unicode and empty labels, combined flags and non-default scale and start values.
+        /// </summary>
+        [RequireImNodesSystemFact]
+        public void PlotLine_UnicodeEmptyLabelsAndBoundaryValues_Execute()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                if (ImPlot.BeginPlot("P22 Boundary", new Vector2F(400, 300), ImPlotFlags.None))
+                {
+                    ImPlot.SetupAxes("x", "y");
+                    ImPlot.SetupFinish();
+                    ImPlotLineFlags flags = ImPlotLineFlags.SkipNaN | ImPlotLineFlags.NoClip;
+                    short[] shorts = {1, 2, 3};
+                    int[] ints = {1, 2, 3};
+                    ImPlot.PlotLine(string.Empty, shorts, 3, 2.5, -1.5, flags, 0, sizeof(short));
+                    ImPlot.PlotLine("line-ñ", ints, 3, 2.5, -1.5, flags, 0, sizeof(int));
+                    double xs = -1.5;
+                    double ys = 2.5;
+                    ImPlot.PlotLine("line-ref-ñ", ref xs, ref ys, 1, flags, 0, sizeof(double));
+                    ImPlot.EndPlot();
+                }
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
+        }
     }
 }
