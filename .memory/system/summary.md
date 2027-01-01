@@ -1280,3 +1280,12 @@
 - TestsAdded: 0
 - Commit: test: SoundRecorder.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+
+## Texture.cs
+- File: 1_Presentation/Extension/Graphic/Sfml/src/Render/Texture.cs
+- CoverageBefore: 98.6%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: Texture.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
