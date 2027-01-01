@@ -615,3 +615,11 @@
 - TestsAdded: 0
 - Commit: test: AgentRunner.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+## AudioPlayer.cs
+- File: 1_Presentation/Extension/Media/FFmpeg/src/Audio/AudioPlayer.cs
+- CoverageBefore: 96.9%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: AudioPlayer.cs
+- Status: COMPLETED
