@@ -406,3 +406,11 @@
 - Commit: test: ImmediateModeGame.cs
 - Status: COMPLETED
 
+## ConsoleLogOutput.cs
+- File: 6_Ideation/Logging/src/Outputs/ConsoleLogOutput.cs
+- CoverageBefore: 88.5%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: ConsoleLogOutput.cs
+- Status: COMPLETED
+
