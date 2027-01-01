@@ -41,6 +41,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP18.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/ImageLoader.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/Platforms/Osx/MacNativePlatform.cs",
-    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP11.cs"
+    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP11.cs",
+    "pabllopf-official_alis:4_Operation/Graphic/src/Platforms/Web/WebAssemblyPlatform.cs"
   ]
 }
