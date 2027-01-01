@@ -255,3 +255,11 @@
 - TestsAdded: 3
 - Commit: test: AudioVideoWriter.cs
 - Status: COMPLETED
+
+## RenderWindow.cs
+- File: 1_Presentation/Extension/Graphic/Sfml/src/Render/RenderWindow.cs
+- CoverageBefore: 71.5%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 3
+- Commit: test: RenderWindow.cs
+- Status: COMPLETED
