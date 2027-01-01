@@ -548,6 +548,23 @@ namespace Alis.Extension.Graphic.Ui.Test
         }
 
         /// <summary>
+        ///     Verifies the private UTF-8 pointer helper returns an empty string when the framework
+        ///     decoder returns null for a null pointer.
+        /// </summary>
+        [Fact]
+        public void PtrToStringUtf8_WithNullPointer_ReturnsEmptyString()
+        {
+            System.Reflection.MethodInfo method = typeof(ImGui).GetMethod(
+                "PtrToStringUtf8",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            Assert.NotNull(method);
+
+            object result = method.Invoke(null, new object[] { IntPtr.Zero });
+
+            Assert.Equal(string.Empty, result);
+        }
+
+        /// <summary>
         ///     Verifies SetStateStorage and SetCurrentContext execute against a live context.
         /// </summary>
         [RequireCImguiSystemFact]

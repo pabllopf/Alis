@@ -592,5 +592,32 @@ namespace Alis.Extension.Graphic.Ui.Test
             }
         }
 
+        /// <summary>
+        ///     Verifies the ref string callback overload and both null hint guards of InputTextWithHint.
+        /// </summary>
+        [RequireCImguiSystemFact]
+        public void InputTextWithHint_RefStringCallbackOverloadAndNullHints_Execute()
+        {
+            IntPtr ctx = CreateFramedContext();
+            try
+            {
+                ImGuiNative.igNewFrame();
+                ImGui.Begin("p4-inputtext-hint-callback-window");
+                string hinted = "p4-hinted-ref";
+                uint length = (uint) Encoding.UTF8.GetByteCount(hinted);
+                _ = ImGui.InputTextWithHint("p4-hinted-ref-full", "p4-hint", ref hinted, length,
+                    ImGuiInputTextFlags.None, null, IntPtr.Zero);
+                Assert.Throws<ArgumentNullException>(() =>
+                    ImGui.InputTextWithHint("p4-hinted-ref-null-hint", null, ref hinted, length));
+                Assert.Throws<ArgumentNullException>(() =>
+                    ImGui.InputTextWithHint("p4-hinted-null-hint", null, "p4-hinted-value", length));
+                ImGui.End();
+                ImGuiNative.igEndFrame();
+            }
+            finally
+            {
+                ImGuiNative.igDestroyContext(ctx);
+            }
+        }
     }
 }

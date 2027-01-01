@@ -9,6 +9,7 @@ namespace Alis.Extension.Language.Translator.Test
     ///     Covers the sample localization facade: loading tables, exact and phrase translation,
     ///     language cycling, normalization and per-language queries.
     /// </summary>
+    [Collection("SampleLocalizationState")]
     public class SampleLocalizationCoverageTests
     {
         private const string EnglishJson = "{\"Hello\":\"Hello\",\"SCORE \":\"SCORE \",\"SCORE\":\"SCORE\",\"Wave 10 \":\"Wave 10 \",\"Wave \":\"Wave \",\"Menu: \":\"Menu: \"}";

@@ -480,7 +480,11 @@ namespace Alis.Extension.Graphic.Ui.Test
                 _ = ImGui.MenuItem("p6-menu-item-1");
                 _ = ImGui.MenuItem("p6-menu-item-2", "Ctrl+A");
                 _ = ImGui.MenuItem("p6-menu-item-3", "Ctrl+A", false);
+                _ = ImGui.MenuItem("p6-menu-item-3-selected", "Ctrl+A", true);
                 _ = ImGui.MenuItem("p6-menu-item-4", "Ctrl+A", false, true);
+                _ = ImGui.MenuItem("p6-menu-item-4-selected-disabled", "Ctrl+A", true, false);
+                _ = ImGui.MenuItem("p6-menu-item-4-selected-enabled", "Ctrl+A", true, true);
+                _ = ImGui.MenuItem("p6-menu-item-4-unselected-disabled", "Ctrl+A", false, false);
                 bool pSelected = false;
                 _ = ImGui.MenuItem("p6-menu-item-5", "Ctrl+A", ref pSelected);
                 ImGui.End();
@@ -597,6 +601,7 @@ namespace Alis.Extension.Graphic.Ui.Test
                 _ = ImGui.IsKeyDown(ImGuiKey.A);
                 _ = ImGui.IsKeyPressed(ImGuiKey.A);
                 _ = ImGui.IsKeyPressed(ImGuiKey.A, false);
+                _ = ImGui.IsKeyPressed(ImGuiKey.A, true);
                 _ = ImGui.IsKeyReleased(ImGuiKey.A);
                 ImGui.End();
                 ImGuiNative.igEndFrame();
@@ -621,12 +626,14 @@ namespace Alis.Extension.Graphic.Ui.Test
                 ImGui.Begin("p6-is-mouse-window");
                 _ = ImGui.IsMouseClicked(ImGuiMouseButton.Left);
                 _ = ImGui.IsMouseClicked(ImGuiMouseButton.Left, false);
+                _ = ImGui.IsMouseClicked(ImGuiMouseButton.Left, true);
                 _ = ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left);
                 _ = ImGui.IsMouseDown(ImGuiMouseButton.Left);
                 _ = ImGui.IsMouseDragging(ImGuiMouseButton.Left);
                 _ = ImGui.IsMouseDragging(ImGuiMouseButton.Left, -1.0f);
                 _ = ImGui.IsMouseHoveringRect(new Vector2F(0, 0), new Vector2F(32, 32));
                 _ = ImGui.IsMouseHoveringRect(new Vector2F(0, 0), new Vector2F(32, 32), false);
+                _ = ImGui.IsMouseHoveringRect(new Vector2F(0, 0), new Vector2F(32, 32), true);
                 _ = ImGui.IsMousePosValid();
                 Vector2F mousePos = new Vector2F(10, 10);
                 _ = ImGui.IsMousePosValid(ref mousePos);

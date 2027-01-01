@@ -7,6 +7,7 @@ namespace Alis.Extension.Language.Translator.Test
     ///     Covers assembly fallback, phrase-rule filtering and cache branches of
     ///     <see cref="SampleLocalization" />.
     /// </summary>
+    [Collection("SampleLocalizationState")]
     public class SampleLocalizationBoundaryCoverageTests
     {
         private static string ReadSuffixRules(string fileName)

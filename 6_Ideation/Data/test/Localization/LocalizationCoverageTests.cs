@@ -10,6 +10,7 @@ namespace Alis.Core.Aspect.Data.Test.Localization
     ///     Covers localization language registration, preference initialization, translation
     ///     fallback, formatting and preference persistence behavior.
     /// </summary>
+    [Collection("LocalizationState")]
     public class LocalizationCoverageTests
     {
         private static void RunFresh(Action action)

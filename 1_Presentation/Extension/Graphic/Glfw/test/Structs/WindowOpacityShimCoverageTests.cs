@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using Alis.Extension.Graphic.Glfw.Structs;
 using Xunit;
 
@@ -16,7 +17,13 @@ namespace Alis.Extension.Graphic.Glfw.Test.Structs
         [Fact]
         public void Opacity_WithShim_GetSetAndClampValues()
         {
-            if (!OperatingSystem.IsMacOS() || !GlfwTestBootstrap.Ready)
+            if (!OperatingSystem.IsMacOS())
+            {
+                return;
+            }
+
+            string shimMarker = Path.Combine(AppContext.BaseDirectory, "glfw-joystick-shim.enabled");
+            if (!File.Exists(shimMarker))
             {
                 return;
             }

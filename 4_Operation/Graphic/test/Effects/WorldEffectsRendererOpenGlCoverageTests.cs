@@ -310,5 +310,33 @@ namespace Alis.Core.Graphic.Test.Effects
             WorldEffectsRenderer.RenderParticles(batch, default, new Vector2F(640f, 360f), float.PositiveInfinity);
             Assert.Empty(DrawCounts);
         }
+
+        /// <summary>
+        ///     Verifies repeated rendering after initialization reuses programs without recompiling.
+        /// </summary>
+        [Fact]
+        public void RenderTwice_AfterInitializationReusesProgramsWithoutReinitializing()
+        {
+            _compileStatus = 1;
+            _linkStatus = 1;
+            DrawCounts.Clear();
+            Gl.Initialize(FakeProcAddress);
+            try
+            {
+                WorldEffectsBatch batch = new WorldEffectsBatch();
+                batch.Shadow(new Vector2F(0f, 0f), 1f, 1f);
+                Vector2F resolution = new Vector2F(640f, 360f);
+
+                WorldEffectsRenderer.RenderShadows(batch, default, resolution, 32f);
+                WorldEffectsRenderer.RenderShadows(batch, default, resolution, 32f);
+                WorldEffectsRenderer.RenderShadows(batch, default, resolution, 32f);
+
+                Assert.Equal(new[] { 6, 6, 6 }, DrawCounts);
+            }
+            finally
+            {
+                Gl.Initialize(null);
+            }
+        }
     }
 }

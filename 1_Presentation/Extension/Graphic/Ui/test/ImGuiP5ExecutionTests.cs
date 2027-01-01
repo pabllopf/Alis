@@ -289,6 +289,10 @@ namespace Alis.Extension.Graphic.Ui.Test
                 ImGui.EndChild();
                 ImGui.BeginChild("p5-child-four", new Vector2F(64.0f, 64.0f), true, ImGuiWindowFlags.NoTitleBar);
                 ImGui.EndChild();
+                ImGui.BeginChild("p5-child-three-unbordered", new Vector2F(64.0f, 64.0f), false);
+                ImGui.EndChild();
+                ImGui.BeginChild("p5-child-four-unbordered", new Vector2F(64.0f, 64.0f), false, ImGuiWindowFlags.None);
+                ImGui.EndChild();
                 ImGui.BeginChild(1u);
                 ImGui.EndChild();
                 ImGui.BeginChild(2u, new Vector2F(64.0f, 64.0f));
@@ -296,6 +300,10 @@ namespace Alis.Extension.Graphic.Ui.Test
                 ImGui.BeginChild(3u, new Vector2F(64.0f, 64.0f), true);
                 ImGui.EndChild();
                 ImGui.BeginChild(4u, new Vector2F(64.0f, 64.0f), true, ImGuiWindowFlags.NoTitleBar);
+                ImGui.EndChild();
+                ImGui.BeginChild(5u, new Vector2F(64.0f, 64.0f), false);
+                ImGui.EndChild();
+                ImGui.BeginChild(6u, new Vector2F(64.0f, 64.0f), false, ImGuiWindowFlags.None);
                 ImGui.EndChild();
                 if (ImGui.BeginChildFrame(1u, new Vector2F(64.0f, 64.0f)))
                 {
@@ -310,6 +318,8 @@ namespace Alis.Extension.Graphic.Ui.Test
                 ImGui.BeginGroup();
                 ImGui.EndGroup();
                 ImGui.BeginDisabled();
+                ImGui.EndDisabled();
+                ImGui.BeginDisabled(true);
                 ImGui.EndDisabled();
                 ImGui.BeginDisabled(false);
                 ImGui.EndDisabled();
@@ -391,6 +401,7 @@ namespace Alis.Extension.Graphic.Ui.Test
                 ImGui.Columns(2);
                 ImGui.Columns(2, "p5-columns-id");
                 ImGui.Columns(2, "p5-columns-id", true);
+                ImGui.Columns(2, "p5-columns-id-unbordered", false);
                 _ = ImGui.Button("p5-button");
                 _ = ImGui.Button("p5-button-size", new Vector2F(64.0f, 32.0f));
                 bool check = true;
