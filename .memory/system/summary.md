@@ -775,3 +775,11 @@
 - TestsAdded: 1
 - Commit: test: AudioWriter.cs
 - Status: COMPLETED
+
+## GraphicsRenderSettings.cs
+- File: 4_Operation/Graphic/src/Backends/GraphicsRenderSettings.cs
+- CoverageBefore: 98.8%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: GraphicsRenderSettings.cs
+- Status: COMPLETED

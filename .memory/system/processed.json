@@ -96,6 +96,7 @@
     "pabllopf-official_alis:4_Operation/Graphic/src/Effects/ParticleSystem.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Ui/src/ImGuiStyle.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Ai/Agent/src/AgentProfile.cs",
-    "pabllopf-official_alis:1_Presentation/Extension/Media/FFmpeg/src/Audio/AudioWriter.cs"
+    "pabllopf-official_alis:1_Presentation/Extension/Media/FFmpeg/src/Audio/AudioWriter.cs",
+    "pabllopf-official_alis:4_Operation/Graphic/src/Backends/GraphicsRenderSettings.cs"
   ]
 }
