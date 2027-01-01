@@ -119,6 +119,7 @@
     "pabllopf-official_alis:4_Operation/Graphic/src/Platforms/Osx/Native/ObjectiveCInterop.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/Platforms/PlatformLauncher.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/Platforms/Web/WebAssemblyDisplayManager.cs",
+    "pabllopf-official_alis:4_Operation/Graphic/src/Platforms/Web/WebAssemblyInputManager.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/Platforms/Web/WebAssemblyPlatform.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/Platforms/Web/WebAssemblyPlatformIntegration.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/TextureImageLoader.cs",
