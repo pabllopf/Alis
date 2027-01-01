@@ -839,3 +839,11 @@
 - TestsAdded: 1
 - Commit: test: WebSocketNetworkTransport.cs
 - Status: COMPLETED
+
+## TextureUploader.cs
+- File: 4_Operation/Graphic/src/OpenGL/TextureUploader.cs
+- CoverageBefore: 99.2%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: TextureUploader.cs
+- Status: COMPLETED
