@@ -334,3 +334,11 @@
 - Commit: test: WebAssemblyPlatform.cs
 - Status: COMPLETED
 
+## FFMpegWrapper.cs
+- File: 1_Presentation/Extension/Media/FFmpeg/src/FFMpegWrapper.cs
+- CoverageBefore: 81.3%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: FFMpegWrapper.cs
+- Status: COMPLETED
+
