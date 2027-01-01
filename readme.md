@@ -48,7 +48,6 @@ integrations, AI, and more.
 - **Modular**: Each feature is available as a separate NuGet package.
 - **Open Source**: Licensed under GNU GPL v3.0 (ALL FREE!).
 - **Powerful Extensions**: Integrate easily with Google Ads, Google Drive, FFmpeg, and more.
-- **Made with Alis banner**: Games display a default "Made with Alis" launch banner; disable it with `.Settings(settings => settings.General(general => general.ShowAlisBanner(false)))`.
 
 ---
 
