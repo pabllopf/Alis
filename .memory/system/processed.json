@@ -48,6 +48,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Language/Translator/src/SampleLocalization.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Metal/src/MetalGraphicsBackend.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/Backends/GraphicsBackendSelector.cs",
-    "pabllopf-official_alis:6_Ideation/Logging/src/Outputs/ConsoleLogOutput.cs"
+    "pabllopf-official_alis:6_Ideation/Logging/src/Outputs/ConsoleLogOutput.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Graphic/Sfml/src/Audios/SoundBufferRecorder.cs"
   ]
 }
