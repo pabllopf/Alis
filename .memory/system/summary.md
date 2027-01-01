@@ -719,3 +719,11 @@
 - TestsAdded: 0
 - Commit: test: Texture.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+## SoftwareFramebuffer.cs
+- File: 4_Operation/Graphic/src/Backends/SoftwareFramebuffer.cs
+- CoverageBefore: 98.7%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: SoftwareFramebuffer.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
