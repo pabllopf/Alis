@@ -999,3 +999,11 @@
 - TestsAdded: 1
 - Commit: test: TranslationManager.cs
 - Status: COMPLETED
+
+## GameObject.cs
+- File: 4_Operation/Ecs/src/GameObject.cs
+- CoverageBefore: 99.8%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: GameObject.cs
+- Status: COMPLETED
