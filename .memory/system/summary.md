@@ -791,3 +791,11 @@
 - TestsAdded: 1
 - Commit: test: PathManager.cs
 - Status: COMPLETED
+
+## Sprite.cs
+- File: 2_Application/Alis/src/Core/Ecs/Components/Render/Sprite.cs
+- CoverageBefore: 99.0%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: Sprite.cs
+- Status: COMPLETED
