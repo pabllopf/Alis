@@ -175,6 +175,37 @@ namespace Alis.Core.Graphic.Ui
     }
 
     /// <summary>
+    ///     A source rectangle in an image's pixel coordinates used by <see cref="UiImage" /> commands.
+    /// </summary>
+    public readonly struct UiSourceRect
+    {
+        /// <summary>Initializes an image source rectangle.</summary>
+        /// <param name="x">Source rectangle left coordinate in image pixels.</param>
+        /// <param name="y">Source rectangle top coordinate in image pixels.</param>
+        /// <param name="width">Source rectangle width in image pixels.</param>
+        /// <param name="height">Source rectangle height in image pixels.</param>
+        public UiSourceRect(float x, float y, float width, float height)
+        {
+            X = x;
+            Y = y;
+            Width = width;
+            Height = height;
+        }
+
+        /// <summary>Gets the source rectangle left coordinate in image pixels.</summary>
+        public float X { get; }
+
+        /// <summary>Gets the source rectangle top coordinate in image pixels.</summary>
+        public float Y { get; }
+
+        /// <summary>Gets the source rectangle width in image pixels.</summary>
+        public float Width { get; }
+
+        /// <summary>Gets the source rectangle height in image pixels.</summary>
+        public float Height { get; }
+    }
+
+    /// <summary>
     ///     A textured image command positioned in viewport pixels. Background images are rendered
     ///     before solid geometry; foreground images are rendered after lines and before text.
     /// </summary>
@@ -188,8 +219,10 @@ namespace Alis.Core.Graphic.Ui
         /// <param name="height">Height in pixels.</param>
         /// <param name="tint">Multiplicative tint color.</param>
         /// <param name="background">True to render before solid geometry.</param>
+        /// <param name="smooth">True to sample the texture with linear filtering; false uses nearest filtering.</param>
         public UiImage(GameImage image, float x, float y, float width, float height, Color tint, bool background, bool smooth = false)
-            : this(image, x, y, width, height, tint, background, 0f, 0f, image != null ? image.Width : 0f, image != null ? image.Height : 0f, 0f, smooth)
+            : this(image, x, y, width, height, tint, background,
+                new UiSourceRect(0f, 0f, image != null ? image.Width : 0f, image != null ? image.Height : 0f), 0f, smooth)
         {
         }
 
@@ -201,15 +234,11 @@ namespace Alis.Core.Graphic.Ui
         /// <param name="height">Height in pixels.</param>
         /// <param name="tint">Multiplicative tint color.</param>
         /// <param name="background">True to render before solid geometry.</param>
-        /// <param name="sourceX">Source rectangle left coordinate in image pixels.</param>
-        /// <param name="sourceY">Source rectangle top coordinate in image pixels.</param>
-        /// <param name="sourceWidth">Source rectangle width in image pixels.</param>
-        /// <param name="sourceHeight">Source rectangle height in image pixels.</param>
+        /// <param name="source">Source rectangle in image pixels.</param>
         /// <param name="rotationDegrees">Clockwise rotation around the destination center in degrees.</param>
         /// <param name="smooth">True to sample the texture with linear filtering; false uses nearest filtering.</param>
         public UiImage(GameImage image, float x, float y, float width, float height, Color tint, bool background,
-            float sourceX, float sourceY, float sourceWidth, float sourceHeight, float rotationDegrees = 0f,
-            bool smooth = false)
+            UiSourceRect source, float rotationDegrees = 0f, bool smooth = false)
         {
             Image = image;
             X = x;
@@ -218,10 +247,10 @@ namespace Alis.Core.Graphic.Ui
             Height = height;
             Tint = tint;
             Background = background;
-            SourceX = sourceX;
-            SourceY = sourceY;
-            SourceWidth = sourceWidth;
-            SourceHeight = sourceHeight;
+            SourceX = source.X;
+            SourceY = source.Y;
+            SourceWidth = source.Width;
+            SourceHeight = source.Height;
             RotationDegrees = rotationDegrees;
             Smooth = smooth;
         }
@@ -411,7 +440,8 @@ namespace Alis.Core.Graphic.Ui
         /// <param name="tint">Optional multiplicative tint; white when omitted.</param>
         public void BackgroundImage(GameImage image, float x, float y, float width, float height, Color? tint = null)
         {
-            QueueImage(image, x, y, width, height, tint ?? new Color(255, 255, 255, 255), true, 0f, 0f, image != null ? image.Width : 0f, image != null ? image.Height : 0f, 0f);
+            QueueImage(image, x, y, width, height, tint ?? new Color(255, 255, 255, 255), true,
+                new UiSourceRect(0f, 0f, image != null ? image.Width : 0f, image != null ? image.Height : 0f), 0f);
         }
 
         /// <summary>Queues an image drawn after lines and before text (portraits, icons, illustrations).</summary>
@@ -426,7 +456,8 @@ namespace Alis.Core.Graphic.Ui
         public void Image(GameImage image, float x, float y, float width, float height, Color? tint = null,
             float rotationDegrees = 0f, bool smooth = false)
         {
-            QueueImage(image, x, y, width, height, tint ?? new Color(255, 255, 255, 255), false, 0f, 0f, image != null ? image.Width : 0f, image != null ? image.Height : 0f, rotationDegrees, smooth);
+            QueueImage(image, x, y, width, height, tint ?? new Color(255, 255, 255, 255), false,
+                new UiSourceRect(0f, 0f, image != null ? image.Width : 0f, image != null ? image.Height : 0f), rotationDegrees, smooth);
         }
 
         /// <summary>Queues a source-rectangle image command drawn after lines and before text.</summary>
@@ -445,7 +476,7 @@ namespace Alis.Core.Graphic.Ui
             float sourceX, float sourceY, float sourceWidth, float sourceHeight, Color? tint = null, float rotationDegrees = 0f)
         {
             QueueImage(image, x, y, width, height, tint ?? new Color(255, 255, 255, 255), false,
-                sourceX, sourceY, sourceWidth, sourceHeight, rotationDegrees);
+                new UiSourceRect(sourceX, sourceY, sourceWidth, sourceHeight), rotationDegrees);
         }
 
         /// <summary>
@@ -458,24 +489,21 @@ namespace Alis.Core.Graphic.Ui
         /// <param name="height">The height</param>
         /// <param name="tint">The tint</param>
         /// <param name="background">The background</param>
-        /// <param name="sourceX">The source</param>
-        /// <param name="sourceY">The source</param>
-        /// <param name="sourceWidth">The source width</param>
-        /// <param name="sourceHeight">The source height</param>
+        /// <param name="source">The source rectangle in image pixels</param>
         /// <param name="rotationDegrees">The rotation degrees</param>
         /// <param name="smooth">Whether to use linear texture filtering instead of nearest filtering.</param>
         private void QueueImage(GameImage image, float x, float y, float width, float height, Color tint, bool background,
-            float sourceX, float sourceY, float sourceWidth, float sourceHeight, float rotationDegrees, bool smooth = false)
+            UiSourceRect source, float rotationDegrees, bool smooth = false)
         {
             if (image == null || width <= 0f || height <= 0f || tint.A == 0 || image.Data == null || image.Width <= 0 || image.Height <= 0)
             {
                 return;
             }
 
-            float safeSourceX = sourceX;
-            float safeSourceY = sourceY;
-            float safeSourceWidth = sourceWidth <= 0f ? image.Width : sourceWidth;
-            float safeSourceHeight = sourceHeight <= 0f ? image.Height : sourceHeight;
+            float safeSourceX = source.X;
+            float safeSourceY = source.Y;
+            float safeSourceWidth = source.Width <= 0f ? image.Width : source.Width;
+            float safeSourceHeight = source.Height <= 0f ? image.Height : source.Height;
             if (safeSourceX < 0f)
             {
                 safeSourceWidth += safeSourceX;
@@ -504,7 +532,7 @@ namespace Alis.Core.Graphic.Ui
             }
 
             _images.Add(new UiImage(image, x, y, width, height, tint, background,
-                safeSourceX, safeSourceY, safeSourceWidth, safeSourceHeight, rotationDegrees, smooth));
+                new UiSourceRect(safeSourceX, safeSourceY, safeSourceWidth, safeSourceHeight), rotationDegrees, smooth));
         }
 
         /// <summary>
@@ -569,7 +597,7 @@ namespace Alis.Core.Graphic.Ui
                 UiImage im = images[i];
                 images[i] = new UiImage(im.Image, im.X * factor + offsetX, im.Y * factor + offsetY,
                     im.Width * factor, im.Height * factor, im.Tint, im.Background,
-                    im.SourceX, im.SourceY, im.SourceWidth, im.SourceHeight, im.RotationDegrees, im.Smooth);
+                    new UiSourceRect(im.SourceX, im.SourceY, im.SourceWidth, im.SourceHeight), im.RotationDegrees, im.Smooth);
             }
 #else
             for (int i = 0; i < _rects.Count; i++)
@@ -596,7 +624,7 @@ namespace Alis.Core.Graphic.Ui
                 UiImage im = _images[i];
                 _images[i] = new UiImage(im.Image, im.X * factor + offsetX, im.Y * factor + offsetY,
                     im.Width * factor, im.Height * factor, im.Tint, im.Background,
-                    im.SourceX, im.SourceY, im.SourceWidth, im.SourceHeight, im.RotationDegrees, im.Smooth);
+                    new UiSourceRect(im.SourceX, im.SourceY, im.SourceWidth, im.SourceHeight), im.RotationDegrees, im.Smooth);
             }
 #endif
         }

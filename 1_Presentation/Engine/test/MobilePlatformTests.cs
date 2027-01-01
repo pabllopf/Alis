@@ -75,7 +75,7 @@ namespace Alis.App.Engine.Test
             string directoryProps = File.ReadAllText(Path.Combine(root, "Directory.Build.props"));
             Assert.Contains("MSBuildProjectExtensionsPath", directoryProps);
             Assert.Contains("_AlisConfigurationForAssets", directoryProps);
-            Assert.Contains("obj\\$(_AlisConfigurationForAssets)\\", directoryProps);
+            Assert.Contains("obj\\$(_AlisConfigurationForAssets)$(_AlisTestLibraryTargetFrameworkSuffix)\\", directoryProps);
 
             string library = File.ReadAllText(Path.Combine(root, ".config", "Library.props"));
             Assert.Contains("net10.0-ios", library);

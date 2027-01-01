@@ -220,14 +220,15 @@ namespace Alis.Core.Aspect.Data.Generator
         /// <summary>
         ///     Adds the extension methods for JSON conversion.
         /// </summary>
-       internal void AddExtensionMethods()
+        internal void AddExtensionMethods()
         {
+            string hideModifier = HidesGeneratedSerializationMethods(_typeSymbol) ? "new " : string.Empty;
             _stringBuilder.AppendLine(XmlSummary);
             _stringBuilder.AppendLine("        ///     Converts this instance to its JSON string representation.");
             _stringBuilder.AppendLine(XmlSummaryEnd);
             _stringBuilder.AppendLine("        /// <returns>The JSON string representation of this instance.</returns>");
             _stringBuilder.AppendLine(ExcludeFromCodeCoverage);
-            _stringBuilder.AppendLine("        public string ToJson() => JsonNativeAot.Serialize(this);");
+            _stringBuilder.AppendLine($"        public {hideModifier}string ToJson() => JsonNativeAot.Serialize(this);");
             _stringBuilder.AppendLine("");
             _stringBuilder.AppendLine(XmlSummary);
             _stringBuilder.AppendLine($"        ///     Creates an instance of {_typeSymbol.Name} from a JSON string.");
@@ -235,8 +236,46 @@ namespace Alis.Core.Aspect.Data.Generator
             _stringBuilder.AppendLine("        /// <param name=\"json\">The JSON string to deserialize.</param>");
             _stringBuilder.AppendLine($"        /// <returns>A new instance of {_typeSymbol.Name} deserialized from the JSON string.</returns>");
             _stringBuilder.AppendLine(ExcludeFromCodeCoverage);
-            _stringBuilder.AppendLine($"        public static {_typeSymbol.Name} FromJson(string json) => JsonNativeAot.Deserialize<{_typeSymbol.Name}>(json);");
+            _stringBuilder.AppendLine($"        public {hideModifier}static {_typeSymbol.Name} FromJson(string json) => JsonNativeAot.Deserialize<{_typeSymbol.Name}>(json);");
             _stringBuilder.AppendLine("");
+        }
+
+        /// <summary>
+        ///     Determines whether the generated helper methods hide compatible methods inherited from a base type.
+        /// </summary>
+        /// <param name="typeSymbol">The type being generated.</param>
+        /// <returns>True when a base type already exposes or generates the helper methods.</returns>
+        private static bool HidesGeneratedSerializationMethods(INamedTypeSymbol typeSymbol)
+        {
+            for (INamedTypeSymbol current = typeSymbol.BaseType;
+                 current != null && current.SpecialType != SpecialType.System_Object;
+                 current = current.BaseType)
+            {
+                foreach (AttributeData attribute in current.GetAttributes())
+                {
+                    string attributeName = attribute.AttributeClass?.Name;
+                    if (attributeName is "Serializable" or "SerializableAttribute")
+                    {
+                        return true;
+                    }
+                }
+
+                foreach (ISymbol member in current.GetMembers())
+                {
+                    if (member is not IMethodSymbol method || method.DeclaredAccessibility != Accessibility.Public)
+                    {
+                        continue;
+                    }
+
+                    if ((method.Name == "ToJson" && !method.IsStatic && method.Parameters.Length == 0) ||
+                        (method.Name == "FromJson" && method.IsStatic && method.Parameters.Length == 1))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

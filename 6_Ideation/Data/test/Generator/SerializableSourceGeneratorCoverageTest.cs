@@ -165,13 +165,17 @@ namespace Models
             Assert.Contains("new Version", text);
             Assert.Contains("JsonNativeAot.Deserialize<", text);
             Assert.Contains("yield break", text);
-            Assert.Contains("ToJson()", text);
-            Assert.Contains("FromJson(string json)", text);
+            Assert.Contains("public new string ToJson()", text);
+            Assert.Contains("public new static SampleModel FromJson(string json)", text);
             Assert.DoesNotContain("result.ReadOnly", text);
+            string baseText = GetGeneratedText(result, "BaseModel_Serialization.g.cs");
+            Assert.Contains("public string ToJson()", baseText);
+            Assert.Contains("public static BaseModel FromJson(string json)", baseText);
             string structText = GetGeneratedText(result, "SampleStruct_Serialization.g.cs");
             Assert.Contains("public partial struct SampleStruct", structText);
             ImmutableArray<Diagnostic> errors = outputCompilation.GetDiagnostics().Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).ToImmutableArray();
             Assert.True(errors.IsEmpty, string.Join(Environment.NewLine, errors));
+            Assert.DoesNotContain(outputCompilation.GetDiagnostics(), diagnostic => diagnostic.Id == "CS0108");
             Assert.Empty(result.Diagnostics.Where(diagnostic => diagnostic.Severity >= DiagnosticSeverity.Warning));
         }
 
