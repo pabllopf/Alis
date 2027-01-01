@@ -457,5 +457,39 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
                 DestroyContexts(imgui);
             }
         }
+
+        /// <summary>
+        ///     Executes colormap scale and annotation branch variants inside an active plot.
+        /// </summary>
+        [RequireImNodesSystemFact]
+        public void ColormapScaleAndAnnotationBranches_Execute()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                bool opened = ImPlot.BeginPlot("P1 Colormap Overloads", new Vector2F(400, 300), ImPlotFlags.None);
+                Assert.True(opened);
+                if (opened)
+                {
+                    ImPlot.SetupAxes("x", "y");
+                    ImPlot.SetupFinish();
+                    Vector4F color = new Vector4F(1, 0, 0, 1);
+                    Vector2F offset = new Vector2F(4, 4);
+                    ImPlot.Annotation(0.5, 0.5, color, offset, true);
+                    ImPlot.Annotation(0.5, 0.5, color, offset, false, false);
+                    ImPlot.Annotation(0.5, 0.5, color, offset, true, "uni-ñ");
+
+                    ImPlot.ColormapScale("p1 scale 2", 0, 1, new Vector2F(80, 200), "%.2f");
+                    ImPlot.ColormapScale("p1 scale 3", 0, 1, new Vector2F(80, 200), "%.2f", ImPlotColormapScaleFlags.None);
+                    ImPlot.ColormapScale("p1 scale 4", 0, 1, new Vector2F(80, 200), "%.2f",
+                        ImPlotColormapScaleFlags.Opposite, ImPlotColormap.Deep);
+                    ImPlot.EndPlot();
+                }
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
+        }
     }
 }
