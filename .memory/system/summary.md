@@ -55,3 +55,11 @@
 - TestsAdded: 0
 - Commit: test: OpenGlGraphicsSession.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+## NativeAppMenu.cs
+- File: 4_Operation/Graphic/src/Platforms/NativeAppMenu.cs
+- CoverageBefore: 43.0%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: NativeAppMenu.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
