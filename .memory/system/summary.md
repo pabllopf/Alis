@@ -703,3 +703,11 @@
 - TestsAdded: 1
 - Commit: test: NetworkClientManager.cs
 - Status: COMPLETED
+
+## WorldEffectsRenderer.cs
+- File: 4_Operation/Graphic/src/Effects/WorldEffectsRenderer.cs
+- CoverageBefore: 98.6%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: WorldEffectsRenderer.cs
+- Status: COMPLETED
