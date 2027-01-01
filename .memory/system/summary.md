@@ -279,3 +279,11 @@
 - TestsAdded: 8
 - Commit: test: ImPlotP20.cs
 - Status: COMPLETED
+
+## AlisBanner.cs
+- File: 2_Application/Alis/src/Core/Ecs/Components/Ui/AlisBanner.cs
+- CoverageBefore: 77.3%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: AlisBanner.cs
+- Status: COMPLETED
