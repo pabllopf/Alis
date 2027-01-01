@@ -439,3 +439,11 @@
 - TestsAdded: 0
 - Commit: test: SoundBuffer.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+## ImGuiP4.cs
+- File: 1_Presentation/Extension/Graphic/Ui/src/ImGuiP4.cs
+- CoverageBefore: 90.3%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: ImGuiP4.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
