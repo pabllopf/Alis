@@ -1145,3 +1145,12 @@
 - TestsAdded: 2
 - Commit: test: Sprite.cs
 - Status: COMPLETED
+
+
+## SceneManager.cs
+- File: 2_Application/Alis/src/Core/Ecs/Systems/Manager/Scene/SceneManager.cs
+- CoverageBefore: 97.8%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: SceneManager.cs
+- Status: COMPLETED
