@@ -1055,3 +1055,12 @@
 - TestsAdded: 1
 - Commit: test: Component.cs
 - Status: COMPLETED
+
+
+## BinaryReaderWriter.cs
+- File: 1_Presentation/Extension/Network/src/Internal/BinaryReaderWriter.cs
+- CoverageBefore: 96.6%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: BinaryReaderWriter.cs
+- Status: COMPLETED
