@@ -1109,3 +1109,12 @@
 - TestsAdded: 1
 - Commit: test: PathManager.cs
 - Status: COMPLETED
+
+
+## Path.cs
+- File: 4_Operation/Physic/src/Common/Path.cs
+- CoverageBefore: 97.0%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: Path.cs
+- Status: COMPLETED
