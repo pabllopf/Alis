@@ -23,3 +23,11 @@
 - TestsAdded: 4
 - Commit: test: GlfwNative.cs
 - Status: COMPLETED
+
+## GameWindow.cs
+- File: 1_Presentation/Extension/Graphic/Glfw/src/GameWindow.cs
+- CoverageBefore: 0.0%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: GameWindow.cs
+- Status: COMPLETED
