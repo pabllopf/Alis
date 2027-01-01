@@ -555,5 +555,34 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
                 DestroyContexts(imgui);
             }
         }
+
+        /// <summary>
+        ///     Executes PlotBars wrappers with unicode and empty labels and non-default bar size and shift values.
+        /// </summary>
+        [RequireImNodesSystemFact]
+        public void PlotBars_UnicodeEmptyLabelsAndBoundaryValues_Execute()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                if (ImPlot.BeginPlot("P16 Boundary", new Vector2F(400, 300), ImPlotFlags.None))
+                {
+                    ImPlot.SetupAxes("x", "y");
+                    ImPlot.SetupFinish();
+                    uint[] uints = {1, 2, 3};
+                    long[] longs = {1, 2, 3};
+                    ImPlot.PlotBars("bars-ñ", uints, 3, 2.5, 1.5, ImPlotBarsFlags.None, 0, sizeof(uint));
+                    ImPlot.PlotBars(string.Empty, longs, 3, 2.5, 1.5, ImPlotBarsFlags.None, 0, sizeof(long));
+                    float xs = 1;
+                    float ys = 2;
+                    ImPlot.PlotBars("bars-ref-ñ", ref xs, ref ys, 1, 2.5, ImPlotBarsFlags.None, 0, sizeof(float));
+                    ImPlot.EndPlot();
+                }
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
+        }
     }
 }
