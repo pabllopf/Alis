@@ -547,5 +547,34 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
                 DestroyContexts(imgui);
             }
         }
+
+        /// <summary>
+        ///     Executes PlotInfLines and PlotLine wrappers with unicode and empty labels, horizontal flags and boundary scale and start values.
+        /// </summary>
+        [RequireImNodesSystemFact]
+        public void PlotInfLinesAndLine_UnicodeEmptyLabelsAndBoundaryValues_Execute()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                if (ImPlot.BeginPlot("P6 Boundary", new Vector2F(400, 300), ImPlotFlags.None))
+                {
+                    ImPlot.SetupAxes("x", "y");
+                    ImPlot.SetupFinish();
+                    byte[] bytes = {1, 2, 3};
+                    int[] ints = {1, 2, 3};
+                    double[] doubles = {-1.5, 0.0, 2.5};
+                    ImPlotLineFlags lineFlags = ImPlotLineFlags.SkipNaN | ImPlotLineFlags.NoClip;
+                    ImPlot.PlotInfLines(string.Empty, bytes, 3, ImPlotInfLinesFlags.Horizontal, 0, sizeof(byte));
+                    ImPlot.PlotInfLines("inf-ñ", ints, 3, ImPlotInfLinesFlags.Horizontal, 0, sizeof(int));
+                    ImPlot.PlotLine("line-ñ", doubles, 3, 2.5, -1.5, lineFlags, 0, sizeof(double));
+                    ImPlot.EndPlot();
+                }
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
+        }
     }
 }
