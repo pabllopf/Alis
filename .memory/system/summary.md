@@ -639,3 +639,11 @@
 - TestsAdded: 1
 - Commit: test: WindowsPlayer.cs
 - Status: COMPLETED
+
+## AudioClip.cs
+- File: 4_Operation/Audio/src/AudioClip.cs
+- CoverageBefore: 97.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: AudioClip.cs
+- Status: COMPLETED
