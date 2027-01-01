@@ -478,5 +478,38 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
                 DestroyContexts(imgui);
             }
         }
+
+        /// <summary>
+        ///     Executes PlotStairs, PlotStairsG and PlotStems wrappers with unicode and empty labels, combined flags and boundary values.
+        /// </summary>
+        [RequireImNodesSystemFact]
+        public void PlotStairsAndStems_UnicodeEmptyLabelsAndBoundaryValues_Execute()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                bool opened = ImPlot.BeginPlot("P13 Boundary", new Alis.Core.Aspect.Math.Vector.Vector2F(400, 300), ImPlotFlags.None);
+                Assert.True(opened);
+                if (opened)
+                {
+                    ImPlot.SetupAxes("x", "y");
+                    ImPlot.SetupFinish();
+                    ImPlotStairsFlags stairsFlags = ImPlotStairsFlags.PreStep | ImPlotStairsFlags.Shaded;
+                    byte xs = 1;
+                    byte ys = 2;
+                    ImPlot.PlotStairs(string.Empty, ref xs, ref ys, 1, stairsFlags, 0, sizeof(byte));
+                    ImPlot.PlotStairsG("stairs-g-ñ", IntPtr.Zero, IntPtr.Zero, 0, stairsFlags);
+                    float[] floats = {-1.5f, 0f, 2.5f};
+                    byte[] bytes = {1, 2, 3};
+                    ImPlot.PlotStems("stems-ñ", floats, 3, -1.0, 2.5, -2.0, ImPlotStemsFlags.Horizontal, 0, sizeof(float));
+                    ImPlot.PlotStems(string.Empty, bytes, 3, -1.0, 2.5, -2.0, ImPlotStemsFlags.Horizontal);
+                    ImPlot.EndPlot();
+                }
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
+        }
     }
 }
