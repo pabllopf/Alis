@@ -647,3 +647,11 @@
 - TestsAdded: 2
 - Commit: test: AudioClip.cs
 - Status: COMPLETED
+
+## WebAssemblyPlatformIntegration.cs
+- File: 4_Operation/Graphic/src/Platforms/Web/WebAssemblyPlatformIntegration.cs
+- CoverageBefore: 97.7%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: WebAssemblyPlatformIntegration.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
