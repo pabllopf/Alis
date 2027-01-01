@@ -319,3 +319,11 @@
 - TestsAdded: 2
 - Commit: test: ImageLoader.cs
 - Status: COMPLETED
+
+## MacNativePlatform.cs
+- File: 4_Operation/Graphic/src/Platforms/Osx/MacNativePlatform.cs
+- CoverageBefore: 83.8%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: MacNativePlatform.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
