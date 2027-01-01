@@ -487,3 +487,11 @@
 - TestsAdded: 0
 - Commit: test: VulkanGraphicsBackend.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+## AudioReader.cs
+- File: 1_Presentation/Extension/Media/FFmpeg/src/Audio/AudioReader.cs
+- CoverageBefore: 94.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 3
+- Commit: test: AudioReader.cs
+- Status: COMPLETED
