@@ -455,3 +455,11 @@
 - TestsAdded: 1
 - Commit: test: McpClient.cs
 - Status: COMPLETED
+
+## GraphicManager.cs
+- File: 2_Application/Alis/src/Core/Ecs/Systems/Manager/Graphic/GraphicManager.cs
+- CoverageBefore: 93.1%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: GraphicManager.cs
+- Status: COMPLETED
