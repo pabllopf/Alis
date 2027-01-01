@@ -136,6 +136,21 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration.General
         }
 
         /// <summary>
+        /// Tests that ShowAlisBanner sets the option and returns the builder
+        /// </summary>
+        [Fact]
+        public void ShowAlisBanner_SetsOption_ReturnsBuilder()
+        {
+            GeneralSettingBuilder builder = new GeneralSettingBuilder();
+
+            GeneralSettingBuilder result = builder.ShowAlisBanner(false);
+            GeneralSetting setting = builder.Build();
+
+            Assert.Same(builder, result);
+            Assert.False(setting.ShowAlisBanner);
+        }
+
+        /// <summary>
         /// Tests that chaining all properties creates general setting
         /// </summary>
         [Fact]
@@ -150,7 +165,9 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration.General
                 .License("MIT")
                 .Icon("icon.png")
                 .Debug(true)
+                .ShowAlisBanner(false)
                 .Build();
+            Assert.False(result.ShowAlisBanner);
         }
     }
 }

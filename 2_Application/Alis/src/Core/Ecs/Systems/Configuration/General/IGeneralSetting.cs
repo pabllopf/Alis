@@ -68,5 +68,10 @@ namespace Alis.Core.Ecs.Systems.Configuration.General
         ///     Gets or sets the value of the icon
         /// </summary>
         string Icon { get; set; }
+
+        /// <summary>
+        ///     Gets or sets whether the "Made with Alis" launch banner is displayed.
+        /// </summary>
+        bool ShowAlisBanner { get; set; }
     }
 }

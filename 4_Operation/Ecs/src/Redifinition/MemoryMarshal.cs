@@ -37,7 +37,7 @@ namespace System.Runtime.InteropServices
     ///     Provides methods for accessing and manipulating memory in a low-level manner.
     /// </summary>
     
-    public static class MemoryMarshal
+    internal static class MemoryMarshal
     {
         /// <summary>
         ///     Gets a reference to the first element of a <see cref="Span{T}" />.

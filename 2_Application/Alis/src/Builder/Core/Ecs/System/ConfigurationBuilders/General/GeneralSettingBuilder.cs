@@ -45,7 +45,8 @@ namespace Alis.Builder.Core.Ecs.System.ConfigurationBuilders.General
         ILicense<GeneralSettingBuilder, string>,
         IAuthor<GeneralSettingBuilder, string>,
         IDescription<GeneralSettingBuilder, string>,
-        IIcon<GeneralSettingBuilder, string>
+        IIcon<GeneralSettingBuilder, string>,
+        IShowAlisBanner<GeneralSettingBuilder, bool>
     {
         /// <summary>
         ///     The general setting
@@ -121,6 +122,17 @@ namespace Alis.Builder.Core.Ecs.System.ConfigurationBuilders.General
         public GeneralSettingBuilder Name(string value)
         {
             generalSetting.Name = value;
+            return this;
+        }
+
+        /// <summary>
+        ///     Sets whether the "Made with Alis" launch banner is displayed.
+        /// </summary>
+        /// <param name="value">True to show the banner; false to hide it.</param>
+        /// <returns>The general setting builder</returns>
+        public GeneralSettingBuilder ShowAlisBanner(bool value)
+        {
+            generalSetting.ShowAlisBanner = value;
             return this;
         }
 

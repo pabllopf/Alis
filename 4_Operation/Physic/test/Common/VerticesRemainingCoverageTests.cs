@@ -38,6 +38,7 @@ namespace Alis.Core.Physic.Test.Common
     /// </summary>
     public class VerticesRemainingCoverageTests
     {
+#if !NETSTANDARD2_0
         /// <summary>
         ///     Tests that as span returns vertex data
         /// </summary>
@@ -71,5 +72,6 @@ namespace Alis.Core.Physic.Test.Common
             Assert.Equal(1, span[0].X);
             Assert.Equal(3, span[1].X);
         }
+#endif
     }
 }

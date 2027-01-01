@@ -27,7 +27,7 @@
 // 
 //  --------------------------------------------------------------------------
 
-#if (NETSTANDARD || NETFRAMEWORK || NETCOREAPP) && !NET5_0_OR_GREATER
+#if (NETSTANDARD || NETFRAMEWORK || NETCOREAPP) && !NET5_0_OR_GREATER && !ALIS_LEGACY_TEST_LIBRARY
 // ReSharper disable once CheckNamespace
 namespace System.Runtime.CompilerServices
 {
@@ -51,7 +51,7 @@ namespace System.Runtime.CompilerServices
     ///     https://github.com/dotnet/runtime/blob/main/docs/design/specs/Ecma-335-Augments.md#module-initializer
     /// </remarks>
     [AttributeUsage(AttributeTargets.Method, Inherited = false)]
-    public sealed class ModuleInitializerAttribute : Attribute
+    internal sealed class ModuleInitializerAttribute : Attribute
     {
         /// <summary>
         /// </summary>

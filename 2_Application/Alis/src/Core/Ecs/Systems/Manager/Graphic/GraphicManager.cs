@@ -39,6 +39,7 @@ using Alis.Core.Aspect.Memory;
 using Alis.Core.Ecs.Components;
 using Alis.Core.Ecs.Components.Collider;
 using Alis.Core.Ecs.Components.Render;
+using Alis.Core.Ecs.Components.Ui;
 using Alis.Core.Ecs.Kernel;
 using Alis.Core.Ecs.Systems.Configuration;
 using Alis.Core.Ecs.Systems.Configuration.Graphic;
@@ -180,6 +181,16 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         /// The last web gl restore serial
         /// </summary>
         private int _lastWebGLRestoreSerial;
+
+        /// <summary>
+        /// Elapsed seconds tracked for the "Made with Alis" launch banner.
+        /// </summary>
+        private float _alisBannerElapsed;
+
+        /// <summary>
+        /// Dedicated command batch used to draw the "Made with Alis" banner above game UI.
+        /// </summary>
+        private readonly UiBatch _alisBannerBatch = new UiBatch();
 
         /// <summary>
         /// Fallbacks the window width
@@ -460,7 +471,8 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         /// </summary>
         public override void OnStart()
         {
-            // Method intentionally left empty.
+            _alisBannerElapsed = 0f;
+            _alisBannerBatch.Clear();
         }
 
         /// <summary>
@@ -592,13 +604,49 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
                 }
             }
 
-            if (Context.Ui.Count == 0)
+            if (Context.Ui.Count > 0)
+            {
+                UiRenderer.Render(Context.Ui, width, height);
+            }
+
+            UpdateAlisBanner(width, height);
+            if (_alisBannerBatch.Count > 0)
+            {
+                UiRenderer.Render(_alisBannerBatch, width, height);
+            }
+        }
+
+        /// <summary>
+        ///     Advances the Alis launch banner timer and queues its overlay commands when enabled.
+        /// </summary>
+        /// <param name="width">Logical viewport width in pixels.</param>
+        /// <param name="height">Logical viewport height in pixels.</param>
+        internal void UpdateAlisBanner(int width, int height)
+        {
+            _alisBannerBatch.Clear();
+            if (Context == null || Context.Setting == null || !Context.Setting.General.ShowAlisBanner)
             {
                 return;
             }
 
-            UiRenderer.Render(Context.Ui, width, height);
+            float delta = Context.TimeManager != null ? Context.TimeManager.UnscaledDeltaTime : 0f;
+            if (delta > 0f)
+            {
+                _alisBannerElapsed += delta;
+            }
+
+            if (_alisBannerElapsed >= AlisBanner.DefaultDuration)
+            {
+                return;
+            }
+
+            AlisBanner.Render(_alisBannerBatch, width, height, _alisBannerElapsed);
         }
+
+        /// <summary>
+        ///     Gets the command batch currently queued for the "Made with Alis" launch banner.
+        /// </summary>
+        internal UiBatch AlisBannerBatch => _alisBannerBatch;
 
         /// <summary>
         ///     Path of a BMP file that receives the next rendered frame (back buffer, captured before

@@ -37,7 +37,7 @@ namespace System.Runtime.CompilerServices
     ///     The runtime helpers class
     /// </summary>
     
-    public static class RuntimeHelpers
+    internal static class RuntimeHelpers
     {
         /// <summary>
         /// </summary>

@@ -16,4 +16,46 @@
         <Compile Remove="@(Compile)" />
         <ProjectReference Remove="@(ProjectReference)" />
     </ItemGroup>
+
+    <!--
+        Legacy library test mode: tests keep running on the executable test TFM
+        (net10.0 by default) while the referenced source library is restored and
+        compiled for the requested legacy TFM so conditional compilation branches
+        (NETSTANDARD2_0, fallback implementations, etc.) are exercised and measured.
+        Sample, Engine, Installer and Benchmark sources are excluded because they do
+        not ship a netstandard target.
+    -->
+    <PropertyGroup Condition="
+        '$(AlisTestMode)' == 'true' AND
+        '$(AlisTestLibraryTargetFramework)' != '' AND
+        !$(AlisProjectDirNormalized.Contains('/samples/')) AND
+        !$(AlisProjectDirNormalized.Contains('/1_Presentation/Engine/')) AND
+        !$(AlisProjectDirNormalized.Contains('/1_Presentation/Installer/')) AND
+        !$(AlisProjectDirNormalized.Contains('/1_Presentation/Benchmark/')) AND
+        !$(AlisProjectDirNormalized.Contains('/Graphic/Direct3D/')) AND
+        !$(AlisProjectDirNormalized.Contains('/Graphic/Metal/')) AND
+        !$(AlisProjectDirNormalized.Contains('/Graphic/OpenGL/')) AND
+        !$(AlisProjectDirNormalized.Contains('/Graphic/Vulkan/'))
+        ">
+        <OutDir>bin/$(Configuration)/$(RuntimeIdentifier)/lib/$(TargetFramework)/$(AlisTestLibraryTargetFramework)/</OutDir>
+        <DefineConstants>$(DefineConstants);$(AlisTestLibraryTargetFramework.Replace('.','_').ToUpperInvariant())</DefineConstants>
+    </PropertyGroup>
+
+    <ItemGroup Condition="
+        '$(AlisTestMode)' == 'true' AND
+        '$(AlisTestLibraryTargetFramework)' != '' AND
+        !$(AlisProjectDirNormalized.Contains('/samples/')) AND
+        !$(AlisProjectDirNormalized.Contains('/1_Presentation/Engine/')) AND
+        !$(AlisProjectDirNormalized.Contains('/1_Presentation/Installer/')) AND
+        !$(AlisProjectDirNormalized.Contains('/1_Presentation/Benchmark/')) AND
+        !$(AlisProjectDirNormalized.Contains('/Graphic/Direct3D/')) AND
+        !$(AlisProjectDirNormalized.Contains('/Graphic/Metal/')) AND
+        !$(AlisProjectDirNormalized.Contains('/Graphic/OpenGL/')) AND
+        !$(AlisProjectDirNormalized.Contains('/Graphic/Vulkan/'))
+        ">
+        <ProjectReference Update="@(ProjectReference)"
+                          Condition="!$([System.String]::Copy('%(ProjectReference.Identity)').Replace('\','/').Contains('/generator/'))">
+            <SetTargetFramework>TargetFramework=$(AlisTestLibraryTargetFramework)</SetTargetFramework>
+        </ProjectReference>
+    </ItemGroup>
 </Project>

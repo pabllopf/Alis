@@ -1,6 +1,6 @@
 # Alis Project Memory
 
-Persistent working memory for future agent sessions. Last updated: 31/12/2026.
+Persistent working memory for future agent sessions. Last updated: 01/01/2027.
 This document is written in English and complements `AGENTS.md` and
 `.github/copilot-instructions.md`; those files remain the source of truth for
 mandatory repository rules.
@@ -290,6 +290,18 @@ Catalog: `docs/implementation/generator-catalog.md`.
   browser projects, web graphics, mobile, etc.
 
 ## 8. Current State and Recent Work
+
+- **Default "Made with Alis" launch banner (Jan 2027)**: every game using the
+  `Alis` runtime now shows a fade-in/hold/fade-out banner with the text
+  `Made with Alis` during the first 3 seconds (`AlisBanner` in
+  `2_Application/Alis/src/Core/Ecs/Components/Ui/AlisBanner.cs`, rendered by
+  `GraphicManager` in a dedicated overlay batch above game UI and scene).
+  `GeneralSetting.ShowAlisBanner` defaults to `true`, persists through
+  `GeneralSetting` JSON, and can be disabled with
+  `.Settings(settings => settings.General(general => general.ShowAlisBanner(false)))`
+  or by setting `ShowAlisBanner = false`; the builder implements the new
+  `IShowAlisBanner` fluent word. `Alis.Test` covers banner rendering, timing,
+  opt-out, serialization and defaults.
 
 Recent commits (Dec 2026) focused on:
 

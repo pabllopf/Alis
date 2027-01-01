@@ -12,7 +12,8 @@
     <PropertyGroup Label="ConfigurationAssets">
         <_AlisConfigurationForAssets>$(Configuration)</_AlisConfigurationForAssets>
         <_AlisConfigurationForAssets Condition="'$(_AlisConfigurationForAssets)' == ''">Debug</_AlisConfigurationForAssets>
-        <MSBuildProjectExtensionsPath Condition="'$(MSBuildProjectExtensionsPath)' == ''">obj\$(_AlisConfigurationForAssets)\</MSBuildProjectExtensionsPath>
+        <_AlisTestLibraryTargetFrameworkSuffix Condition="'$(AlisTestLibraryTargetFramework)' != ''">-$(AlisTestLibraryTargetFramework)</_AlisTestLibraryTargetFrameworkSuffix>
+        <MSBuildProjectExtensionsPath Condition="'$(MSBuildProjectExtensionsPath)' == ''">obj\$(_AlisConfigurationForAssets)$(_AlisTestLibraryTargetFrameworkSuffix)\</MSBuildProjectExtensionsPath>
     </PropertyGroup>
     
     <PropertyGroup>
@@ -22,6 +23,7 @@
     <PropertyGroup>
         <VSTestLogger>trx%3bLogFileName=$(MSBuildProjectName).trx</VSTestLogger>
         <VSTestResultsDirectory>$(SolutionDir).test/$(TargetFramework)</VSTestResultsDirectory>
+        <VSTestResultsDirectory Condition="'$(AlisTestLibraryTargetFramework)' != ''">$(SolutionDir).test/$(TargetFramework)/$(AlisTestLibraryTargetFramework)</VSTestResultsDirectory>
     </PropertyGroup>
 
     <PropertyGroup>

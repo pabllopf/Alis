@@ -47,6 +47,28 @@
         <TargetFrameworks Condition="'$(_AlisTargetOs)' == 'Ios'">net10.0-ios;</TargetFrameworks>
 
         <TargetFrameworks Condition="'$(_AlisTargetOs)' == 'Android'">net10.0-android;</TargetFrameworks>
+
+        <!--
+            Test runs can force the library under test to build for a legacy target
+            framework (for example netstandard2.0) while the xUnit host keeps running
+            on the modern test framework. Keep the configured matrix and append it so
+            NuGet restore resolves the compatibility assets as well.
+        -->
+        <TargetFrameworks Condition="
+            '$(AlisTestLibraryTargetFramework)' != '' AND
+            '$(_AlisIsAndroid)' != 'true' AND
+            '$(_AlisIsIos)' != 'true' AND
+            '$(TargetFrameworks)' != '' AND
+            !$(TargetFrameworks.Contains('$(AlisTestLibraryTargetFramework)'))
+            ">$(TargetFrameworks);$(AlisTestLibraryTargetFramework)</TargetFrameworks>
+
+        <!--
+            Legacy test libraries run inside a modern test host that already provides
+            the System.Runtime.CompilerServices compatibility types. Flag the library
+            build so internal polyfills that would be visible through InternalsVisibleTo
+            do not collide with the host framework types (for example ModuleInitializerAttribute).
+        -->
+        <DefineConstants Condition="'$(AlisTestLibraryTargetFramework)' != ''">$(DefineConstants);ALIS_LEGACY_TEST_LIBRARY</DefineConstants>
     </PropertyGroup>
 
 

@@ -45,13 +45,14 @@ namespace Alis.Core.Ecs.Systems.Configuration.General
         string version,
         string author,
         string license,
-        string icon) : IGeneralSetting, IJsonSerializable, IJsonDesSerializable<GeneralSetting>
+        string icon,
+        bool showAlisBanner = true) : IGeneralSetting, IJsonSerializable, IJsonDesSerializable<GeneralSetting>
     {
         /// <summary>
         ///     Initializes a new instance of the <see cref="GeneralSetting" /> class with default values.
         /// </summary>
         public GeneralSetting() : this(false, "Default Name", "Default Description", "0.0.0",
-            "Pablo Perdomo Falcón", "GPL-3.0 license", "app.ico")
+            "Pablo Perdomo Falcón", "GPL-3.0 license", "app.ico", true)
         {
         }
 
@@ -91,6 +92,12 @@ namespace Alis.Core.Ecs.Systems.Configuration.General
         public string Icon { get; set; } = icon;
 
         /// <summary>
+        ///     Gets or sets whether the "Made with Alis" launch banner is displayed.
+        ///     Enabled by default.
+        /// </summary>
+        public bool ShowAlisBanner { get; set; } = showAlisBanner;
+
+        /// <summary>
         ///     Ons the save
         /// </summary>
         internal void OnSave() => JsonNativeAot.SerializeToFile(this, nameof(GeneralSetting), "Data");
@@ -114,6 +121,7 @@ namespace Alis.Core.Ecs.Systems.Configuration.General
             yield return (nameof(Author), Author);
             yield return (nameof(License), License);
             yield return (nameof(Icon), Icon);
+            yield return (nameof(ShowAlisBanner), ShowAlisBanner.ToString());
         }
 
         /// <summary>
@@ -128,7 +136,23 @@ namespace Alis.Core.Ecs.Systems.Configuration.General
             properties.TryGetValue(nameof(Version), out string versionValue) ? versionValue : "0.0.0",
             properties.TryGetValue(nameof(Author), out string authorValue) ? authorValue : "Pablo Perdomo Falcón",
             properties.TryGetValue(nameof(License), out string licenseValue) ? licenseValue : "GPL-3.0 license",
-            properties.TryGetValue(nameof(Icon), out string iconValue) ? iconValue : "app.jpeg"
+            properties.TryGetValue(nameof(Icon), out string iconValue) ? iconValue : "app.jpeg",
+            ParseShowAlisBanner(properties)
         );
+
+        /// <summary>
+        ///     Parses the persisted banner visibility flag, defaulting to enabled when absent or invalid.
+        /// </summary>
+        /// <param name="properties">Deserialized property table.</param>
+        /// <returns>The parsed banner visibility flag.</returns>
+        private static bool ParseShowAlisBanner(Dictionary<string, string> properties)
+        {
+            if (!properties.TryGetValue(nameof(ShowAlisBanner), out string value))
+            {
+                return true;
+            }
+
+            return !bool.TryParse(value, out bool parsed) || parsed;
+        }
     }
 }

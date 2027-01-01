@@ -54,6 +54,7 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration.General
             Assert.Equal("Pablo Perdomo Falcón", setting.Author);
             Assert.Equal("GPL-3.0 license", setting.License);
             Assert.Equal("app.ico", setting.Icon);
+            Assert.True(setting.ShowAlisBanner);
         }
 
         /// <summary>
@@ -70,6 +71,18 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration.General
             Assert.Equal("Author", setting.Author);
             Assert.Equal("MIT", setting.License);
             Assert.Equal("icon.png", setting.Icon);
+            Assert.True(setting.ShowAlisBanner);
+        }
+
+        /// <summary>
+        ///     Tests that the custom constructor stores an explicit banner visibility flag.
+        /// </summary>
+        [Fact]
+        public void CustomConstructor_WithBannerFlag_ShouldStoreValue()
+        {
+            GeneralSetting setting = new GeneralSetting(false, "Test", "Desc", "1.0", "Author", "MIT", "icon.png", false);
+
+            Assert.False(setting.ShowAlisBanner);
         }
 
         /// <summary>
@@ -83,12 +96,12 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration.General
         }
 
         /// <summary>
-        ///     Tests that GetSerializableProperties returns all 7 properties.
+        ///     Tests that GetSerializableProperties returns all 8 properties.
         /// </summary>
         [Fact]
         public void GetSerializableProperties_ShouldReturnAllProperties()
         {
-            GeneralSetting setting = new GeneralSetting(true, "TestName", "TestDesc", "2.0", "TestAuthor", "MIT", "test.ico");
+            GeneralSetting setting = new GeneralSetting(true, "TestName", "TestDesc", "2.0", "TestAuthor", "MIT", "test.ico", false);
             IJsonSerializable serializable = setting;
 
             List<(string PropertyName, string Value)> properties = serializable.GetSerializableProperties().ToList();
@@ -100,7 +113,8 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration.General
             Assert.Contains(properties, p => p.PropertyName == "Author" && p.Value == "TestAuthor");
             Assert.Contains(properties, p => p.PropertyName == "License" && p.Value == "MIT");
             Assert.Contains(properties, p => p.PropertyName == "Icon" && p.Value == "test.ico");
-            Assert.Equal(7, properties.Count);
+            Assert.Contains(properties, p => p.PropertyName == "ShowAlisBanner" && p.Value == "False");
+            Assert.Equal(8, properties.Count);
         }
 
         /// <summary>
@@ -121,7 +135,8 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration.General
             Assert.Contains(properties, p => p.PropertyName == "Author" && p.Value == "Pablo Perdomo Falcón");
             Assert.Contains(properties, p => p.PropertyName == "License" && p.Value == "GPL-3.0 license");
             Assert.Contains(properties, p => p.PropertyName == "Icon" && p.Value == "app.ico");
-            Assert.Equal(7, properties.Count);
+            Assert.Contains(properties, p => p.PropertyName == "ShowAlisBanner" && p.Value == "True");
+            Assert.Equal(8, properties.Count);
         }
 
         /// <summary>
@@ -138,7 +153,8 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration.General
                 { "Version", "3.0.0" },
                 { "Author", "CustomAuthor" },
                 { "License", "Apache-2.0" },
-                { "Icon", "custom.ico" }
+                { "Icon", "custom.ico" },
+                { "ShowAlisBanner", "false" }
             };
 
             IJsonDesSerializable<GeneralSetting> deserializable = new GeneralSetting();
@@ -151,6 +167,7 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration.General
             Assert.Equal("CustomAuthor", result.Author);
             Assert.Equal("Apache-2.0", result.License);
             Assert.Equal("custom.ico", result.Icon);
+            Assert.False(result.ShowAlisBanner);
         }
 
         /// <summary>
@@ -171,6 +188,7 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration.General
             Assert.Equal("Pablo Perdomo Falcón", result.Author);
             Assert.Equal("GPL-3.0 license", result.License);
             Assert.Equal("app.jpeg", result.Icon);
+            Assert.True(result.ShowAlisBanner);
         }
 
         /// <summary>
@@ -212,6 +230,24 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration.General
             Assert.Equal("Pablo Perdomo Falcón", result.Author);
             Assert.Equal("GPL-3.0 license", result.License);
             Assert.Equal("app.jpeg", result.Icon);
+            Assert.True(result.ShowAlisBanner);
+        }
+
+        /// <summary>
+        ///     Tests that CreateFromProperties defaults the banner flag to true when the value is invalid.
+        /// </summary>
+        [Fact]
+        public void CreateFromProperties_WithInvalidShowAlisBanner_ShouldDefaultToTrue()
+        {
+            Dictionary<string, string> properties = new Dictionary<string, string>
+            {
+                { "ShowAlisBanner", "not-a-bool" }
+            };
+
+            GeneralSetting result = ((IJsonDesSerializable<GeneralSetting>) new GeneralSetting())
+                .CreateFromProperties(properties);
+
+            Assert.True(result.ShowAlisBanner);
         }
     }
 }

@@ -58,6 +58,7 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration
             Assert.Equal("Pablo Perdomo Falcón", setting.Author);
             Assert.Equal("GPL-3.0 license", setting.License);
             Assert.Equal("app.ico", setting.Icon);
+            Assert.True(setting.ShowAlisBanner);
         }
 
         /// <summary>
@@ -86,6 +87,7 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration
             Assert.Equal("Author", properties[nameof(GeneralSetting.Author)]);
             Assert.Equal("MIT", properties[nameof(GeneralSetting.License)]);
             Assert.Equal("icon.png", properties[nameof(GeneralSetting.Icon)]);
+            Assert.Equal("True", properties[nameof(GeneralSetting.ShowAlisBanner)]);
         }
 
         /// <summary>
@@ -102,7 +104,8 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration
                 {nameof(GeneralSetting.Version), "2.0.0"},
                 {nameof(GeneralSetting.Author), "Alice"},
                 {nameof(GeneralSetting.License), "Apache-2.0"},
-                {nameof(GeneralSetting.Icon), "demo.ico"}
+                {nameof(GeneralSetting.Icon), "demo.ico"},
+                {nameof(GeneralSetting.ShowAlisBanner), "false"}
             };
 
             GeneralSetting setting = ((IJsonDesSerializable<GeneralSetting>) new GeneralSetting())
@@ -115,6 +118,7 @@ namespace Alis.Test.Core.Ecs.Systems.Configuration
             Assert.Equal("Alice", setting.Author);
             Assert.Equal("Apache-2.0", setting.License);
             Assert.Equal("demo.ico", setting.Icon);
+            Assert.False(setting.ShowAlisBanner);
         }
 
         /// <summary>
