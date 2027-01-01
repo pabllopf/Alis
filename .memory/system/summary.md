@@ -599,3 +599,11 @@
 - TestsAdded: 0
 - Commit: test: BinaryReaderWriter.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+## ImGuiP6.cs
+- File: 1_Presentation/Extension/Graphic/Ui/src/ImGuiP6.cs
+- CoverageBefore: 96.7%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: ImGuiP6.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
