@@ -903,3 +903,11 @@
 - TestsAdded: 0
 - Commit: test: Sdl.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+## SceneManager.cs
+- File: 2_Application/Alis/src/Core/Ecs/Systems/Manager/Scene/SceneManager.cs
+- CoverageBefore: 99.5%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: SceneManager.cs
+- Status: COMPLETED
