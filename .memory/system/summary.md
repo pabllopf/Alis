@@ -871,3 +871,11 @@
 - TestsAdded: 1
 - Commit: test: Gl.cs
 - Status: COMPLETED
+
+## UiBatch.cs
+- File: 4_Operation/Graphic/src/Ui/UiBatch.cs
+- CoverageBefore: 99.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: UiBatch.cs
+- Status: COMPLETED
