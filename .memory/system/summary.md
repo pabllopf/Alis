@@ -431,3 +431,11 @@
 - TestsAdded: 2
 - Commit: test: Window.cs
 - Status: COMPLETED
+
+## SoundBuffer.cs
+- File: 1_Presentation/Extension/Graphic/Sfml/src/Audios/SoundBuffer.cs
+- CoverageBefore: 90.1%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: SoundBuffer.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
