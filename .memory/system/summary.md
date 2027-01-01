@@ -447,3 +447,11 @@
 - TestsAdded: 0
 - Commit: test: ImGuiP4.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+## McpClient.cs
+- File: 1_Presentation/Extension/Ai/Agent/src/Mcp/McpClient.cs
+- CoverageBefore: 90.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: McpClient.cs
+- Status: COMPLETED
