@@ -590,5 +590,34 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
                 DestroyContexts(imgui);
             }
         }
+
+        /// <summary>
+        ///     Executes PlotStems wrappers with unicode and empty labels, horizontal flags and non-default ref, scale and start values.
+        /// </summary>
+        [RequireImNodesSystemFact]
+        public void PlotStems_UnicodeEmptyLabelsAndBoundaryValues_Execute()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                if (ImPlot.BeginPlot("P14 Boundary", new Vector2F(400, 300), ImPlotFlags.None))
+                {
+                    ImPlot.SetupAxes("x", "y");
+                    ImPlot.SetupFinish();
+                    byte[] bytes = {1, 2, 3};
+                    short[] shorts = {1, 2, 3};
+                    ImPlot.PlotStems(string.Empty, bytes, 3, -1.5, 2.5, -2.0, ImPlotStemsFlags.Horizontal, 0, sizeof(byte));
+                    ImPlot.PlotStems("stems-ñ", shorts, 3, -1.5, 2.5, -2.0, ImPlotStemsFlags.Horizontal);
+                    double xs = -1.5;
+                    double ys = 3.5;
+                    ImPlot.PlotStems("stems-ref-ñ", ref xs, ref ys, 1, -1.0, ImPlotStemsFlags.Horizontal, 0, sizeof(double));
+                    ImPlot.EndPlot();
+                }
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
+        }
     }
 }
