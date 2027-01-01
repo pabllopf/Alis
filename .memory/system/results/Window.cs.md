@@ -1,11 +1,11 @@
 # Window.cs Coverage Result
 
-File: 1_Presentation/Extension/Graphic/Sfml/src/Windows/Window.cs
-CoverageBefore: 59.4%
+File: 1_Presentation/Extension/Graphic/Glfw/src/Structs/Window.cs
+CoverageBefore: 90.0%
 CoverageAfter: pending SonarCloud refresh
 TestsAdded: 2
 Commit: test: Window.cs
 Status: COMPLETED
 
 ## Summary
-Added managed event dispatch isolation tests verifying that window lifecycle and touch events invoke only their matching handlers.
+Added inequality and hash-set key coverage for Glfw Structs.Window value equality.
