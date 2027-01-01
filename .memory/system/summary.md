@@ -351,3 +351,11 @@
 - TestsAdded: 8
 - Commit: test: ImPlotP9.cs
 - Status: COMPLETED
+
+## Context.cs
+- File: 1_Presentation/Extension/Graphic/Sfml/src/Windows/Context.cs
+- CoverageBefore: 86.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: Context.cs
+- Status: COMPLETED
