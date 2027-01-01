@@ -95,6 +95,7 @@
     "pabllopf-official_alis:4_Operation/Audio/src/AudioSettings.cs",
     "pabllopf-official_alis:4_Operation/Audio/src/MusicDirector.cs",
     "pabllopf-official_alis:4_Operation/Audio/src/Players/BrowserPlayer.cs",
+    "pabllopf-official_alis:4_Operation/Ecs/src/Kernel/Component.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/AssetPathSafety.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/Backends/GraphicsBackendSelector.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/Backends/GraphicsBackends.cs",
