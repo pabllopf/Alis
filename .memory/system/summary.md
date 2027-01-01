@@ -583,3 +583,11 @@
 - TestsAdded: 1
 - Commit: test: MusicDirector.cs
 - Status: COMPLETED
+
+## ContextHandler.cs
+- File: 2_Application/Alis/src/Core/Ecs/Systems/Scope/ContextHandler.cs
+- CoverageBefore: 96.6%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: ContextHandler.cs
+- Status: COMPLETED
