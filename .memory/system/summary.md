@@ -527,3 +527,11 @@
 - TestsAdded: 2
 - Commit: test: ImGuiP5.cs
 - Status: COMPLETED
+
+## ImmediateModeGame.cs
+- File: 2_Application/Alis/src/Core/Ecs/Components/Ui/ImmediateModeGame.cs
+- CoverageBefore: 95.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: ImmediateModeGame.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
