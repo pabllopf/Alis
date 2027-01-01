@@ -302,3 +302,11 @@
 - Commit: test: SampleLocalization.cs
 - Status: COMPLETED
 
+## Sound.cs
+- File: 1_Presentation/Extension/Graphic/Sfml/src/Audios/Sound.cs
+- CoverageBefore: 78.9%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 2
+- Commit: test: Sound.cs
+- Status: COMPLETED
+
