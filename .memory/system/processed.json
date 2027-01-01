@@ -83,6 +83,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Graphic/Vulkan/src/VulkanGraphicsBackend.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Language/Translator/src/Providers/JsonTranslationProvider.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Language/Translator/src/SampleLocalization.cs",
+    "pabllopf-official_alis:1_Presentation/Extension/Language/Translator/src/TranslationManager.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Math/HighSpeedPriorityQueue/src/FastPriorityQueueNode.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Math/HighSpeedPriorityQueue/src/GenericPriorityQueueNode.cs",
     "pabllopf-official_alis:1_Presentation/Extension/Math/HighSpeedPriorityQueue/src/SimplePriorityQueue.cs",
