@@ -143,3 +143,11 @@
 - TestsAdded: 8
 - Commit: test: ImPlotP19.cs
 - Status: COMPLETED
+
+## ImPlotP6.cs
+- File: 1_Presentation/Extension/Graphic/Ui/src/Extras/Plot/ImPlotP6.cs
+- CoverageBefore: 66.7%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 8
+- Commit: test: ImPlotP6.cs
+- Status: COMPLETED
