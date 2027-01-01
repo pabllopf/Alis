@@ -110,6 +110,7 @@
     "pabllopf-official_alis:1_Presentation/Extension/Ai/Agent/src/AgentSession.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/OpenGL/Gl.cs",
     "pabllopf-official_alis:4_Operation/Graphic/src/Ui/UiBatch.cs",
-    "pabllopf-official_alis:1_Presentation/Extension/Math/HighSpeedPriorityQueue/src/SimplePriorityQueue.cs"
+    "pabllopf-official_alis:1_Presentation/Extension/Math/HighSpeedPriorityQueue/src/SimplePriorityQueue.cs",
+    "pabllopf-official_alis:4_Operation/Graphic/src/Ui/UiMenu.cs"
   ]
 }
