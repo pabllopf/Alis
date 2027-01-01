@@ -561,5 +561,46 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
             sbyte pos = default;
             ImPlot.PlotErrorBars("err s8 p a", ref xs, ref ys, ref neg, ref pos, 0);
         }
+
+        /// <summary>
+        ///     Executes PlotErrorBars wrappers with unicode and empty labels while the item is hidden and the count is zero.
+        /// </summary>
+        [RequireImNodesSystemFact]
+        public void PlotErrorBars_UnicodeEmptyLabels_ExecuteWithZeroCount()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                if (ImPlot.BeginPlot("P3 Boundary", new Vector2F(400, 300), ImPlotFlags.None))
+                {
+                    ImPlot.SetupAxes("x", "y");
+                    ImPlot.SetupFinish();
+                    double dx = default;
+                    double dy = default;
+                    double derr = default;
+                    ImPlot.PlotErrorBars(string.Empty, ref dx, ref dy, ref derr, 0);
+                    ImPlot.PlotErrorBars("error-ñ", ref dx, ref dy, ref derr, 0, ImPlotErrorBarsFlags.None, 0, sizeof(double));
+                    float fx = default;
+                    float fy = default;
+                    float fneg = default;
+                    float fpos = default;
+                    ImPlot.PlotErrorBars(string.Empty, ref fx, ref fy, ref fneg, ref fpos, 0, ImPlotErrorBarsFlags.None);
+                    sbyte sx = default;
+                    sbyte sy = default;
+                    sbyte sneg = default;
+                    sbyte spos = default;
+                    ImPlot.PlotErrorBars("error-pair-ñ", ref sx, ref sy, ref sneg, ref spos, 0);
+                    ulong ux = default;
+                    ulong uy = default;
+                    ulong uerr = default;
+                    ImPlot.PlotErrorBars(string.Empty, ref ux, ref uy, ref uerr, 0, ImPlotErrorBarsFlags.None, 0, sizeof(ulong));
+                    ImPlot.EndPlot();
+                }
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
+        }
     }
 }
