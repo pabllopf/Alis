@@ -556,5 +556,41 @@ namespace Alis.Extension.Graphic.Ui.Test
             }
         }
 
+        /// <summary>
+        ///     Verifies byte array and ref string InputText boundary overloads execute inside a framed window.
+        /// </summary>
+        [RequireCImguiSystemFact]
+        public void InputText_ByteArrayAndStringRefBoundaries_ExecuteInsideWindow()
+        {
+            IntPtr ctx = CreateFramedContext();
+            try
+            {
+                ImGuiNative.igNewFrame();
+                ImGui.Begin("p4-inputtext-boundary-window");
+                byte[] buffer = Encoding.UTF8.GetBytes("p4-input");
+                _ = ImGui.InputText("p4-byte-1", buffer, (uint) buffer.Length);
+                _ = ImGui.InputText("p4-byte-2", buffer, (uint) buffer.Length, ImGuiInputTextFlags.None);
+                _ = ImGui.InputText("p4-byte-3", buffer, (uint) buffer.Length, ImGuiInputTextFlags.None, null);
+                _ = ImGui.InputText("p4-byte-4", buffer, (uint) buffer.Length, ImGuiInputTextFlags.None, null, IntPtr.Zero);
+                _ = ImGui.InputText("p4-byte-null", (byte[]) null, 0);
+                _ = ImGui.InputText("p4-byte-short", new byte[1], 0);
+
+                string input = "p4-string";
+                _ = ImGui.InputText("p4-str-1", ref input, 16);
+                _ = ImGui.InputText("p4-str-2", ref input, 16, ImGuiInputTextFlags.None);
+                _ = ImGui.InputText("p4-str-3", ref input, 16, ImGuiInputTextFlags.None, null);
+                _ = ImGui.InputText("p4-str-4", ref input, 16, ImGuiInputTextFlags.None, null, IntPtr.Zero);
+                string nullInput = null;
+                _ = ImGui.InputText("p4-str-null", ref nullInput, 0);
+                Assert.NotNull(nullInput);
+                ImGui.End();
+                ImGuiNative.igEndFrame();
+            }
+            finally
+            {
+                ImGuiNative.igDestroyContext(ctx);
+            }
+        }
+
     }
 }
