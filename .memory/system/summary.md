@@ -559,3 +559,11 @@
 - TestsAdded: 0
 - Commit: test: UpdateManager.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+## PlatformCapabilities.cs
+- File: 4_Operation/Graphic/src/Backends/PlatformCapabilities.cs
+- CoverageBefore: 96.1%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: PlatformCapabilities.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
