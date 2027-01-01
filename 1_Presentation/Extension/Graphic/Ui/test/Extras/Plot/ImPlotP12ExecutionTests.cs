@@ -523,5 +523,35 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
                 DestroyContexts(imgui);
             }
         }
+
+        /// <summary>
+        ///     Executes histogram wrappers with unicode and empty labels plus combined histogram flags.
+        /// </summary>
+        [RequireImNodesSystemFact]
+        public void PlotHistogram_UnicodeEmptyLabelsAndCombinedFlags_Execute()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                if (ImPlot.BeginPlot("P12 Histogram Labels", new Vector2F(400, 300), ImPlotFlags.None))
+                {
+                    ImPlot.SetupAxes("x", "y");
+                    ImPlot.SetupFinish();
+                    byte[] bytes = { 1, 2 };
+                    short[] shorts = { 1, 2 };
+                    float xs = 1;
+                    float ys = 2;
+                    ImPlotHistogramFlags flags = ImPlotHistogramFlags.Horizontal | ImPlotHistogramFlags.Cumulative;
+                    ImPlot.PlotHistogram("hist-ñ", bytes, 2, 2, 1.0, new ImPlotRange(), flags);
+                    ImPlot.PlotHistogram(string.Empty, shorts, 2);
+                    ImPlot.PlotHistogram2D("hist2d-ñ", ref xs, ref ys, 1, 1, 1, new ImPlotRect(), flags);
+                    ImPlot.EndPlot();
+                }
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
+        }
     }
 }
