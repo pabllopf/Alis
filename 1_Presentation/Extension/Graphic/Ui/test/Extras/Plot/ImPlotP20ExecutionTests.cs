@@ -447,5 +447,38 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
                 DestroyContexts(imgui);
             }
         }
+
+        /// <summary>
+        ///     Executes PlotHeatmap and PlotHistogram wrappers with unicode and empty labels, range boundaries and combined flags.
+        /// </summary>
+        [RequireImNodesSystemFact]
+        public void PlotHeatmapAndHistogram_UnicodeEmptyLabelsAndBoundaryValues_Execute()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                int[] heatValues = {-2, 0, 3, 6};
+                if (ImPlot.BeginPlot("P20 Boundary", new Vector2F(400, 300), ImPlotFlags.None))
+                {
+                    ImPlot.SetupAxes("x", "y");
+                    ImPlot.SetupFinish();
+                    ImPlotPoint min = new ImPlotPoint {X = -1, Y = -1};
+                    ImPlotPoint max = new ImPlotPoint {X = 2, Y = 2};
+                    ImPlot.PlotHeatmap(string.Empty, heatValues, 2, 2, -2.0, 6.0, "%.2f", min, max, ImPlotHeatmapFlags.ColMajor);
+                    byte[] bytes = {1, 2, 3};
+                    ImPlotHistogramFlags flags = ImPlotHistogramFlags.Horizontal | ImPlotHistogramFlags.Cumulative;
+                    ImPlotRange range = new ImPlotRange {Min = -1, Max = 5};
+                    _ = ImPlot.PlotHistogram("hist-ñ", bytes, 3, 4, 1.5, range, flags);
+                    _ = ImPlot.PlotHistogram(string.Empty, new float[] {-1.5f, 0f, 2.5f}, 3, 4, 1.5, range, flags);
+                    _ = ImPlot.PlotHistogram("hist-dbl-ñ", new double[] {-2.5, 0.0, 4.5}, 3, 4, 1.5, range, flags);
+                    _ = ImPlot.PlotHistogram(string.Empty, new sbyte[] {-2, 0, 4}, 3, 4, 1.5, range, flags);
+                    ImPlot.EndPlot();
+                }
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
+        }
     }
 }
