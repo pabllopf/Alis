@@ -247,3 +247,11 @@
 - TestsAdded: 8
 - Commit: test: ImPlot.cs
 - Status: COMPLETED
+
+## AudioVideoWriter.cs
+- File: 1_Presentation/Extension/Media/FFmpeg/src/Video/AudioVideoWriter.cs
+- CoverageBefore: 68.7%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 3
+- Commit: test: AudioVideoWriter.cs
+- Status: COMPLETED
