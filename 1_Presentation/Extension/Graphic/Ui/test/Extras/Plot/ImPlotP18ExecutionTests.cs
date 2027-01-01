@@ -33,6 +33,7 @@ using System.Runtime.InteropServices;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui.Extras.Plot;
 using Alis.Extension.Graphic.Ui.Test.Attributes;
+using Xunit;
 
 namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
 {
@@ -448,6 +449,62 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.Plot
             _ = ImPlot.PlotHistogram2D("p18 u64 xy", ref xs, ref ys, 1, 1, 1);
             _ = ImPlot.PlotHistogram2D("p18 u64 r", ref xs, ref ys, 1, 1, 1, range);
             _ = ImPlot.PlotHistogram2D("p18 u64 rf", ref xs, ref ys, 1, 1, 1, range, ImPlotHistogramFlags.None);
+        }
+
+        /// <summary>
+        ///     Executes the PlotImage and PlotInfLines wrapper overloads with empty and unicode labels.
+        /// </summary>
+        [RequireImNodesSystemFact]
+        public void ShouldExecuteImageAndInfLinesWithBoundaryLabels()
+        {
+            IntPtr imgui = CreateContexts();
+            try
+            {
+                Assert.True(ImPlot.BeginPlot("P18 Boundary Plot", new Vector2F(400, 300), ImPlotFlags.None));
+                try
+                {
+                    ImPlot.SetupAxes("x", "y");
+                    ImPlot.SetupFinish();
+                    ImPlotPoint boundsMin = new ImPlotPoint { X = 0.0, Y = 0.0 };
+                    ImPlotPoint boundsMax = new ImPlotPoint { X = 2.0, Y = 2.0 };
+                    Vector2F uv0 = new Vector2F(0.25f, 0.25f);
+                    Vector2F uv1 = new Vector2F(0.75f, 0.75f);
+                    Vector4F tint = new Vector4F(0.5f, 0.5f, 0.5f, 0.5f);
+                    ImPlot.PlotImage(string.Empty, new IntPtr(1), boundsMin, boundsMax);
+                    ImPlot.PlotImage("ñandú", new IntPtr(1), boundsMin, boundsMax, uv0);
+                    ImPlot.PlotImage("imagen", new IntPtr(1), boundsMin, boundsMax, uv0, uv1);
+                    ImPlot.PlotImage("imagen-2", new IntPtr(1), boundsMin, boundsMax, uv0, uv1, tint);
+                    ImPlot.PlotImage("imagen-3", new IntPtr(1), boundsMin, boundsMax, uv0, uv1, tint, ImPlotImageFlags.None);
+
+                    float[] floats = { 1f, 2f };
+                    double[] doubles = { 1d, 2d };
+                    sbyte[] signedBytes = { 1, 2 };
+                    byte[] bytes = { 1, 2 };
+                    ImPlot.PlotInfLines(string.Empty, floats, 2);
+                    ImPlot.PlotInfLines("línea", floats, 2, ImPlotInfLinesFlags.None);
+                    ImPlot.PlotInfLines("línea-2", floats, 2, ImPlotInfLinesFlags.None, 0);
+                    ImPlot.PlotInfLines("línea-3", floats, 2, ImPlotInfLinesFlags.None, 0, sizeof(float));
+                    ImPlot.PlotInfLines("double-1", doubles, 2);
+                    ImPlot.PlotInfLines("double-2", doubles, 2, ImPlotInfLinesFlags.None);
+                    ImPlot.PlotInfLines("double-3", doubles, 2, ImPlotInfLinesFlags.None, 0);
+                    ImPlot.PlotInfLines("double-4", doubles, 2, ImPlotInfLinesFlags.None, 0, sizeof(double));
+                    ImPlot.PlotInfLines("sbyte-1", signedBytes, 2);
+                    ImPlot.PlotInfLines("sbyte-2", signedBytes, 2, ImPlotInfLinesFlags.None);
+                    ImPlot.PlotInfLines("sbyte-3", signedBytes, 2, ImPlotInfLinesFlags.None, 0);
+                    ImPlot.PlotInfLines("sbyte-4", signedBytes, 2, ImPlotInfLinesFlags.None, 0, sizeof(sbyte));
+                    ImPlot.PlotInfLines("byte-1", bytes, 2);
+                    ImPlot.PlotInfLines("byte-2", bytes, 2, ImPlotInfLinesFlags.None);
+                    ImPlot.PlotInfLines("byte-3", bytes, 2, ImPlotInfLinesFlags.None, 0);
+                }
+                finally
+                {
+                    ImPlot.EndPlot();
+                }
+            }
+            finally
+            {
+                DestroyContexts(imgui);
+            }
         }
     }
 }
