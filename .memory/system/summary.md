@@ -623,3 +623,11 @@
 - TestsAdded: 2
 - Commit: test: AudioPlayer.cs
 - Status: COMPLETED
+
+## MobileNativePlatformBase.cs
+- File: 4_Operation/Graphic/src/Platforms/Mobile/MobileNativePlatformBase.cs
+- CoverageBefore: 97.4%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 1
+- Commit: test: MobileNativePlatformBase.cs
+- Status: COMPLETED
