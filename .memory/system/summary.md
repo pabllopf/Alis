@@ -62,3 +62,11 @@
 - Commit: test: OpenGlGraphicsSession.cs
 - Status: COMPLETED
 
+## NativeAppMenu.cs
+- File: 4_Operation/Graphic/src/Platforms/NativeAppMenu.cs
+- CoverageBefore: 43.0%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 3
+- Commit: test: NativeAppMenu.cs
+- Status: COMPLETED
+
