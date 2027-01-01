@@ -543,3 +543,11 @@
 - TestsAdded: 0
 - Commit: test: AssetPathSafety.cs
 - Status: BLOCKED_BY_PRODUCTION_CODE
+
+## ImGuiIOPtr.cs
+- File: 1_Presentation/Extension/Graphic/Ui/src/ImGuiIOPtr.cs
+- CoverageBefore: 95.6%
+- CoverageAfter: pending SonarCloud refresh
+- TestsAdded: 0
+- Commit: test: ImGuiIOPtr.cs
+- Status: BLOCKED_BY_PRODUCTION_CODE
