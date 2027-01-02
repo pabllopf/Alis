@@ -1,6 +1,6 @@
 # Alis Project Memory
 
-Persistent working memory for future agent sessions. Last updated: 01/01/2027.
+Persistent working memory for future agent sessions. Last updated: 02/01/2027.
 This document is written in English and complements `AGENTS.md` and
 `.github/copilot-instructions.md`; those files remain the source of truth for
 mandatory repository rules.
@@ -405,6 +405,10 @@ Recent commits (Dec 2026) focused on:
   `GraphicsRenderConfiguration`, `AudioConfiguration`, `EngineRuntimeSettings`
   and localization state. Use existing skip attributes for platform/native
   tests. Startup hooks must declare `StartupHook` in the global namespace.
+  GLFW native tests must guard every access to `GlfwNative` or `Window.Opacity`
+  with `GlfwTestBootstrap.Ready`: headless CI sets it to false, and an unguarded
+  access triggers the static constructor and runs `glfwInit` on an xUnit worker
+  thread, which hangs macOS runners instead of failing.
 - **Mobile environment on this machine** (from `mobile-platforms.md`): macOS
   arm64, .NET SDK 10, Android SDK at `~/Library/Android/sdk`, JDK 17 at
   `~/Library/Android/jdk`, Xcode with iOS simulator runtimes. iOS simulator

@@ -7,7 +7,7 @@ namespace Alis.Extension.Graphic.Glfw.Test.Structs
 {
     /// <summary>
     ///     Covers the <see cref="Window.Opacity" /> getter, setter and clamping through the
-    ///     test-only GLFW shim without requiring a live display or bootstrap window.
+    ///     test-only GLFW shim after the main-thread bootstrap initialized the native library.
     /// </summary>
     public class WindowOpacityShimCoverageTests
     {
@@ -17,7 +17,7 @@ namespace Alis.Extension.Graphic.Glfw.Test.Structs
         [Fact]
         public void Opacity_WithShim_GetSetAndClampValues()
         {
-            if (!OperatingSystem.IsMacOS())
+            if (!OperatingSystem.IsMacOS() || !GlfwTestBootstrap.Ready)
             {
                 return;
             }
