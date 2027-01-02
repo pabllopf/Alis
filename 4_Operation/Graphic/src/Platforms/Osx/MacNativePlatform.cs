@@ -1071,10 +1071,10 @@ namespace Alis.Core.Graphic.Platforms.Osx
         public IntPtr GetProcAddress(string procName)
         {
             const string OpenGLPath = "/System/Library/Frameworks/OpenGL.framework/OpenGL";
-            const int RtldDefault = 0;
+            const int RtldLazy = 1;
             if (_openGlHandle == IntPtr.Zero)
             {
-                _openGlHandle = ObjectiveCInterop.Dlopen(OpenGLPath, RtldDefault);
+                _openGlHandle = ObjectiveCInterop.Dlopen(OpenGLPath, RtldLazy);
                 if (_openGlHandle == IntPtr.Zero)
                 {
                     Logger.Info("❌ Could not open the OpenGL library");

@@ -97,6 +97,17 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.GuizMo
         }
 
         /// <summary>
+        ///     Resets the process-wide ImGuizmo hover state left by tests that ran Manipulate,
+        ///     DrawGrid or the demo window, so idle assertions do not depend on test ordering.
+        /// </summary>
+        private static void ResetInteractionState()
+        {
+            float[] identity = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
+            ImGuizMo.BeginFrame();
+            ImGuizMo.Manipulate(identity, identity, (Operations) 0, Mode.Local, identity);
+        }
+
+        /// <summary>
         ///     Verifies state setters accept boundary values and leave the gizmo idle.
         /// </summary>
         [RequireImGuizmoSystemFact]
@@ -113,6 +124,7 @@ namespace Alis.Extension.Graphic.Ui.Test.Extras.GuizMo
                 ImGuizMo.SetId(int.MaxValue);
                 ImGuizMo.SetDrawList();
                 ImGuizMo.BeginFrame();
+                ResetInteractionState();
 
                 Assert.False(ImGuizMo.IsOver());
                 Assert.False(ImGuizMo.IsUsing());

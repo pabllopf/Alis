@@ -240,7 +240,8 @@ namespace Alis.Core.Graphic.Test.Platforms.Osx
         }
 
         /// <summary>
-        ///     Verifies that the main thread worker read back the window position.
+        ///     Verifies that the main thread worker read back the window position. Coordinates may be
+        ///     negative on secondary displays, so only query completion is asserted.
         /// </summary>
         [MacOsOnly]
         public void Bootstrap_ReadsBackWindowPosition()
@@ -250,8 +251,7 @@ namespace Alis.Core.Graphic.Test.Platforms.Osx
                 return;
             }
 
-            Assert.True(MacNativePlatformBootstrap.PositionX >= 0);
-            Assert.True(MacNativePlatformBootstrap.PositionY >= 0);
+            Assert.True(MacNativePlatformBootstrap.PositionReadOk);
         }
 
         /// <summary>

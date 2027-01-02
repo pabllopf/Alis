@@ -289,6 +289,11 @@ namespace Alis.Core.Graphic.Test
         internal static bool HiddenAfterHide;
 
         /// <summary>
+        ///     Indicates whether the window position queries completed on the main thread.
+        /// </summary>
+        internal static bool PositionReadOk;
+
+        /// <summary>
         ///     The window position X read back after Initialize.
         /// </summary>
         internal static int PositionX;
@@ -383,6 +388,7 @@ namespace Alis.Core.Graphic.Test
                 Platform.SwapBuffers();
                 PositionX = Platform.GetWindowPositionX();
                 PositionY = Platform.GetWindowPositionY();
+                PositionReadOk = true;
                 Platform.GetWindowMetrics(out int winX, out int winY, out int winW, out int winH, out int fbW, out int fbH);
                 MetricW = winW;
                 MetricH = winH;
